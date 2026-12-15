@@ -1,0 +1,187 @@
+"""Local-only commands and a frame-numbered stream. No upload or network services."""
+
+from __future__ import annotations
+
+import ipaddress
+import json
+import secrets
+import struct
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+from .evidence import encode, now
+
+
+def terminal(gate):
+    for line in sys.stdin:
+        text = line.strip() or (
+            "把橙汁放进篮子里。" if gate.requested == 0 else "继续刚才的任务。"
+        )
+        try:
+            v = gate.submit(text, "terminal", pause=text == "/pause")
+            print("Submitted", v, text, flush=True)
+        except ValueError as e:
+            print(e, flush=True)
+
+
+class Server:
+    def __init__(self, gate, port, voice):
+        self.g = gate
+        self.voice = voice
+        self.cv = threading.Condition()
+        self.frame = None
+        self.closed = False
+        self.key = secrets.token_urlsafe(24)
+        app = self
+
+        class Handler(BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *args):
+                pass
+
+            def trusted(self):
+                # Only loopback Host and same-origin writes, including SSH forwards.
+                host = self.headers.get("Host", "")
+                try:
+                    parsed = urlparse("http://" + host)
+                    if parsed.username or parsed.password or parsed.path:
+                        return False
+                    if (
+                        parsed.hostname != "localhost"
+                        and not ipaddress.ip_address(parsed.hostname).is_loopback
+                    ):
+                        return False
+                except (TypeError, ValueError):
+                    return False
+                origin = self.headers.get("Origin")
+                return not origin or origin in {"http://" + host, "https://" + host}
+
+            def reply(self, payload, status=200, mime="application/json"):
+                data = (
+                    payload if isinstance(payload, bytes) else encode(payload).encode()
+                )
+                self.send_response(status)
+                self.send_header("Content-Type", mime)
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("X-Frame-Options", "DENY")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_GET(self):
+                if not self.trusted():
+                    return self.reply({}, 403)
+                if self.path == "/":
+                    content = (
+                        Path(__file__)
+                        .with_name("live.html")
+                        .read_text()
+                        .replace("SESSION_TOKEN", app.key)
+                    )
+                    return self.reply(content.encode(), mime="text/html; charset=utf-8")
+                if self.path == "/state":
+                    return self.reply(
+                        dict(**gate.public(), voice=bool(voice), clock_ns=now())
+                    )
+                if self.path == "/frames":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.close_connection = True
+                    last = -1
+                    try:
+                        while True:
+                            with app.cv:
+                                app.cv.wait_for(
+                                    lambda: (
+                                        app.closed
+                                        or (app.frame and app.frame[0] != last)
+                                    )
+                                )
+                                if app.closed:
+                                    return
+                                last, packet = app.frame
+                            self.wfile.write(packet)
+                    except (BrokenPipeError, ConnectionResetError):
+                        return
+                return self.reply({}, 404)
+
+            def do_POST(self):
+                self.close_connection = True
+                if not self.trusted() or self.headers.get("X-StreamRUA") != app.key:
+                    return self.reply({}, 403)
+                try:
+                    size = int(self.headers["Content-Length"])
+                    if not 0 <= size <= 36000:
+                        raise ValueError("Invalid length")
+                    data = self.rfile.read(size)
+                    if self.path == "/command":
+                        j = json.loads(data)
+                        text = j.get("text")
+                        if not isinstance(text, str):
+                            raise ValueError("Text required")
+                        v = gate.submit(
+                            text,
+                            "web",
+                            expected=j["version"],
+                            pause=j.get("control") == "pause",
+                        )
+                        return self.reply({"version": v})
+                    if voice and self.path in (
+                        "/voice/start",
+                        "/voice/pcm",
+                        "/voice/cancel",
+                    ):
+                        uid = self.headers["X-Utterance"]
+                        if self.path == "/voice/start":
+                            voice.start(uid)
+                        elif self.path == "/voice/cancel":
+                            voice.cancel(uid)
+                        else:
+                            voice.feed(uid, int(self.headers["X-Chunk"]), data)
+                        return self.reply({})
+                    return self.reply({}, 404)
+                except (TypeError, ValueError, KeyError, AttributeError) as e:
+                    return self.reply({"error": str(e)}, 409)
+
+        self.http = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+        self.thread = threading.Thread(target=self.http.serve_forever, daemon=True)
+        self.thread.start()
+        print(f"Local console   http://127.0.0.1:{self.http.server_port}/", flush=True)
+
+    def publish(self, row, jpeg):
+        header = encode(
+            dict(
+                step=row["step"],
+                begin_ns=row["begin_ns"],
+                active=row["version"],
+                phase=row["phase"],
+                target=row["target"],
+                requested=row["requested"],
+                held=next((o for o, c in row["contacts"].items() if c["grasp"]), None),
+                native=row["libero_success"],
+                length=len(jpeg),
+            )
+        ).encode()
+        with self.cv:
+            self.frame = (row["step"], struct.pack("!I", len(header)) + header + jpeg)
+            self.cv.notify_all()
+            return now()
+
+    def close(self):
+        if self.frame:
+            time.sleep(1.5)
+        with self.cv:
+            self.closed = True
+            self.cv.notify_all()
+        self.http.shutdown()
+        self.http.server_close()
+        self.thread.join()

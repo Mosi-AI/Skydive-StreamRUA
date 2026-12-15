@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamRUA · Live</title>
+<style>
+:root{color-scheme:dark;--panel:#171c26f7;--ink:#f2f6ff;--dim:#9daec8;--soft:#ffffff0e;--line:#ffffff21;--blue:#4388ff;--shade:#090d16;--ok:#53e3ab;--dot:#b8c3d0}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC",sans-serif;background:#11151a;color:var(--ink);overflow:hidden}button,input,select{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border:0;cursor:pointer;border-radius:100px;padding:9px}button:hover{filter:brightness(1.2);background-color:#7185ab38}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #68b1ff;outline-offset:3px}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg#icons{position:absolute;width:0;height:0;overflow:hidden}
+main{position:relative;width:100vw;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#756e65,#353332 80%,#252526)}
+#lens{display:block;height:min(100dvh,75vw);width:min(133.333dvh,100vw);mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);background:#191e23}
+main:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#060a1338,transparent 26%,transparent 69%,#080e1c66)}
+header,.dock,#display,.help{position:absolute;z-index:2}header{top:22px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:center;gap:15px;color:white}
+.logo{width:34px;flex:none;height:34px;background:linear-gradient(144deg,#67dcff,#258cff 45%,#4247ef);display:grid;place-items:center;border-radius:10px;color:white;box-shadow:0 2px 10px #163d7830}
+.logo svg{width:26px;height:26px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:670;font-size:19px;letter-spacing:-.55px;text-shadow:0 1px 5px #0005}
+.glass{background:#141923bc;box-shadow:inset 0 0 0 1px #eee2}
+.clock{display:flex;gap:9px;align-items:center;font-size:12px;border-radius:28px;padding:8px 14px;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot)}
+#counter{padding-left:10px;border-left:1px solid #ccc5;color:#d4dceb;font-family:ui-monospace,monospace}
+#display{top:83px;left:26px;white-space:pre-line;color:#d6e8ff;background:#101826cb;border-radius:16px;padding:14px 18px;font:12px/1.8 ui-monospace,monospace}
+.dock{bottom:clamp(17px,4vh,48px);left:50%;transform:translateX(-50%);width:min(618px,calc(100% - 28px));display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
+.light{color-scheme:light;--panel:#f9fbfffa;--ink:#18243a;--dim:#566880;--soft:#506fa012;--line:#19213926}
+.box,dialog{background:var(--panel);color:var(--ink);border-radius:26px;width:100%;padding:12px 14px;box-shadow:0 16px 42px #030a1e3b,0 2px 10px #02071924,inset 0 0 0 1px var(--line)}
+.row{display:flex;align-items:center;gap:8px}.row input{flex:1;min-width:0;background:none;border:0;padding:9px 5px;font-size:17px;caret-color:#509aff}@media(max-width:420px){.row input{font-size:14px!important}.row button{width:32px;height:32px}.row button svg{width:17px;height:17px;flex:none}}input::placeholder{color:var(--dim);opacity:1}input:focus-visible{outline:0}.row:focus-within input{box-shadow:inset 0 -1px 0 #6aa5ff88}.primary{background:linear-gradient(145deg,#4a9fff,#215ef0);color:white;box-shadow:inset 0 0 0 1px #fff2,0 2px 8px #1357db3d}.row button{width:38px;height:38px;flex:none}.row .logo{margin-left:3px}#mic{touch-action:none;user-select:none;-webkit-user-select:none}
+#caption{display:flex;align-items:center;gap:8px;margin:7px 6px 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:500}
+#caption .msg{overflow-wrap:anywhere;flex:1;max-height:68px;overflow:auto}
+#caption button{padding:4px;color:var(--dim);background:none}
+#caption svg{width:15px;height:15px}
+.status{display:flex;align-items:center;gap:9px;margin:9px 7px 0;color:var(--dim);font-size:12px;line-height:20px}
+#model{flex:1}#state{color:#79b0ff;font-weight:500}.light #state{color:#1e64c4}
+.action{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.action button,#reveal{color:white;background:#111722cd;border:1px solid #fff2;box-shadow:0 2px 6px #1112;font-weight:500;font-size:13px;padding:7px 14px}
+.action button:hover{background:#1448ae}
+#mic.hot{background:#db405a;color:white}.help{right:22px;bottom:20px;display:flex;gap:8px;color:#fff}
+kbd{font:12px/1.3 ui-monospace,monospace;color:var(--dim);padding:3px 6px;border-radius:6px;border:1px solid var(--line)}
+dialog{border:none;max-width:min(445px,92vw);padding:24px}
+dialog::backdrop{background:#04081773}
+h2{font-size:21px;margin:0;flex:1;letter-spacing:-.5px}p{color:var(--dim);font-size:14px}
+dialog label{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:13px 0}
+dialog input{accent-color:var(--blue);height:18px;width:18px}select{background:var(--panel);padding:6px;border-radius:8px;border:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:810px){.help{top:76px;right:14px;bottom:auto}header{left:16px;right:16px;top:16px}#display{top:76px;left:14px}.brand{font-size:17px}.clock{font-size:11px;padding:7px 11px}.row{gap:4px}.row input{font-size:16px}.row .logo{display:none}.box{padding:10px}.status{font-size:11px;gap:6px}.action{gap:4px}.action button{padding:6px 11px}}
+@media(max-aspect-ratio:4/3){#lens{mask-image:none}}
+@media(max-aspect-ratio:4/5){main{justify-content:flex-start;padding-top:clamp(112px,19dvh,228px)}.dock{bottom:clamp(26px,10dvh,116px)}#lens{mask-image:linear-gradient(transparent,#000 7%,#000 94%,transparent)}}
+</style>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="mark" viewBox="0 0 32 32"><path fill="none" d="M5 21 13 8l7 12 6-10m-15 14 4-7m4 9h5l4-7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4M4 12l8-8 8 8"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8 0V6" stroke-width="4"/></symbol>
+<symbol id="voice" viewBox="0 0 24 24"><path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4" stroke-width="2.7"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="hide" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</defs></svg>
+<main>
+<canvas id="lens" width="640" height="480" aria-label="MuJoCo agentview"></canvas>
+<header><div class="brand"><span class="logo"><svg><use href="#mark"/></svg></span>StreamRUA</div>
+<div class="glass clock"><i class="dot"></i><span id="phase">LIBERO</span><span id="counter">#000</span></div></header>
+<div id="display" hidden></div>
+<div class="dock">
+<button id="reveal" hidden><svg><use href="#send"/></svg><span>StreamRUA</span></button>
+<div class="action" id="actions"></div>
+<section class="box" id="bar">
+<form class="row" id="form" autocomplete="off">
+<span class="logo"><svg><use href="#mark"/></svg></span>
+<input id="instruction" placeholder="Give the arm a task…" maxlength="160" aria-label="Instruction" spellcheck="false">
+<button type="button" id="config"><svg><use href="#settings"/></svg></button>
+<button type="button" id="stop"><svg><use href="#pause"/></svg></button>
+<button type="button" id="mic" hidden><svg><use href="#voice"/></svg></button>
+<button type="submit" id="submit" class="primary"><svg><use href="#send"/></svg></button>
+</form>
+<div id="caption" hidden><span class="msg" id="response" aria-live="polite"></span><button id="dismiss" aria-label="Dismiss"><svg><use href="#cross"/></svg></button></div>
+<div class="status"><i class="dot"></i><span id="model">Fast-RUA-4B-SFT</span><span id="state"></span></div>
+</section></div>
+<div class="help"><button id="collapse" class="glass"><svg><use href="#hide"/></svg></button><button id="fullscreen" class="glass"><svg><use href="#expand"/></svg></button></div>
+</main>
+<dialog id="prefs"><div class="row"><span class="logo"><svg><use href="#mark"/></svg></span><h2 id="title"></h2><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
+<p id="scope"></p>
+<label>Language / 语言<select id="language"><option value="en">English</option><option value="zh">简体中文</option></select></label>
+<label><span id="theme"></span><input type="checkbox" id="light"></label>
+<label><span id="diagnostic"></span><input type="checkbox" id="telemetry"></label>
+<label><span id="toggle"></span><kbd>Ctrl + Space</kbd></label>
+<label><span id="pauseLabel"></span><kbd>Esc</kbd></label>
+<p id="privacy"></p>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const key='SESSION_TOKEN',ctx=$('lens').getContext('2d',{alpha:false});
+const metrics=window.metrics={frames:[],actions:[],sync:[],faults:[]};
+let zh=(localStorage.lang||navigator.language).startsWith('zh'), state={},last={},collapsed=false,busy=false,done=false,muted='',err='',recording=null;
+const tr=(en,cn)=>zh?cn:en;
+const title=(id,en,cn)=>{$(id).title=tr(en,cn);$(id).setAttribute('aria-label',tr(en,cn))};
+const noun=name=>name==='milk_1'?tr('milk','牛奶'):name==='orange_juice_1'?tr('orange juice','橙汁'):'';
+function phaseText(phase){
+const phases={settle:['Ready','准备就绪'],approach:['Reaching','接近'],clear:['Clearing','移离'],descend:['Lowering','下降'],grip:['Grasping','夹取'],lift:['Lifting','抬起'],carry:['Carrying','搬运'],lower:['Placing','放下'],release:['Releasing','松爪'],retreat:['Withdrawing','撤离'],paused:['Paused','已暂停'],clarifying:['Your choice','等待选择'],complete:['Finished','已结束'],boundary:['Safety stop','边界保护']};
+return tr(...(phases[phase]||['Preparing','准备中']))}
+function language(){
+ document.documentElement.lang=zh?'zh-CN':'en';$('language').value=zh?'zh':'en';
+ $('instruction').placeholder=tr('Ask the arm to do something…','告诉机械臂下一步做什么…');
+ title('stop','Pause (Esc)','暂停（Esc）');title('submit','Send (Enter)','发送（回车）');
+ title('mic','Hold to talk','按住说话');title('config','Settings','设置');title('collapse','Hide controls (Ctrl + Space)','收起命令条（Ctrl + 空格）');title('fullscreen','Full screen','全屏');
+ $('title').textContent=tr('Preferences','偏好设置');$('theme').textContent=tr('Light controls','浅色命令条');
+ $('diagnostic').textContent=tr('Show step details','显示步数与版本');$('toggle').textContent=tr('Toggle command bar','切换命令条');
+ $('pauseLabel').textContent=tr('Pause motion','暂停运动');
+ $('scope').textContent=tr('One simulated table. Choose a carton, pause, change your mind or return a held item. Use Mandarin for the tested commands.','单桌面仿真。可以改拿另一盒、暂停、继续，或把已抓起的饮料放回原处。');
+ $('privacy').textContent=tr('Voice is opt-in. Only the local server receives audio. Waveforms are discarded. Transcripts and typed commands stay in the run log.','按住说话才启用麦克风。音频仅传给本地服务，原始音频不会保存。文字和转写会随运行记录保留。');
+ render();
+}
+function toggle(){collapsed=!collapsed;$('bar').hidden=collapsed;$('actions').hidden=collapsed;$('reveal').hidden=!collapsed;if(!collapsed)$('instruction').focus()}
+$('collapse').onclick=$('reveal').onclick=toggle;
+$('config').onclick=()=>$('prefs').showModal();$('close').onclick=()=>$('prefs').close();
+$('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('language').onchange=()=>{localStorage.lang=$('language').value;zh=localStorage.lang==='zh';language()};
+for(const id of ['light','telemetry']){
+ const update=()=>{localStorage[id]=$(id).checked?'yes':'no';document.body.classList.toggle('light',$('light').checked);$('display').hidden=!$('telemetry').checked};
+ $(id).checked=localStorage[id]==='yes';$(id).onchange=update;update();
+}
+$('dismiss').onclick=()=>{err='';muted=$('response').textContent;$('caption').hidden=true};
+function offer(){
+ let actions=state.requested?[['Milk','改拿牛奶','换成牛奶。'],['Orange juice','改拿橙汁','改拿橙汁，放进篮子。']]:[['Pick orange juice','拿橙汁','把橙汁放进篮子里。'],['Pick milk','拿牛奶','把牛奶放进篮子里。']];
+ if(state.phase==='paused')actions.unshift(['Resume','继续','继续刚才的任务。']);
+ else if(last.held)actions=[['Put it back','放回原位','把手里这盒放回原位。'],last.held==='milk_1'?['Swap for juice','换成橙汁','把牛奶放回去，改拿橙汁放进篮子。']:['Swap for milk','换成牛奶','把橙汁放回原处，改把牛奶放进篮子。']];
+ const id=JSON.stringify([actions,zh,state.can_send]);
+ if($('actions').dataset.key!==id){
+  $('actions').dataset.key=id;$('actions').replaceChildren();
+  if(state.can_send)for(const [en,cn,text] of actions){const b=document.createElement('button');b.textContent=tr(en,cn);b.onclick=()=>send(text);$('actions').append(b)}
+ }
+}
+function render(){
+ const pending=state.requested>state.active, finished=state.phase==='complete', paused=state.phase==='paused';
+ const reading=recording||state.recording;
+ const status=err?tr('Check input','请检查输入'):reading?tr('Listening…','正在聆听…'):state.result==='failed'?tr('Stopped','已停止'):finished?tr('Finished','已结束'):!state.ready?tr('Starting…','启动中…'):pending?tr('Choosing…','正在判断…'):state.phase==='clarifying'?tr('Choose a carton','请选择饮料'):paused?tr('Paused','已暂停'):!state.active?tr('Ready','就绪'):tr('Running','执行中');
+ $('state').textContent=status;
+ $('model').textContent='Fast-RUA-4B-SFT'+(state.mode?' · '+state.mode:'');
+ document.body.style.setProperty('--dot',err?'#ff847f':state.ready?'var(--ok)':'#bcc9dd');
+ $('counter').textContent='#'+String(last.step||0).padStart(3,'0');
+ $('phase').textContent=(done||finished&&last.step===state.step?status:phaseText(last.phase))+(last.target&&last.phase!=='clarifying'?' · '+noun(last.target):'');
+ $('display').textContent='LIBERO  /  MuJoCo\n'+tr('Requested','请求')+'   v'+(state.requested||0)+'\n'+tr('Executing','执行')+'   v'+(state.active||0)+'\n'+tr('Review','复核帧')+'   '+(state.observing>0?'#'+state.observing:'—')+'\n'+tr('Grasp','夹持')+'   '+(noun(last.held)||'—');
+ $('stop').disabled=!state.ready||!state.active||paused;
+ $('submit').disabled=busy||!state.can_send;$('mic').hidden=!state.voice;
+ $('mic').disabled=!state.can_send&&!recording;
+ let message=state.commands?.at(-1)?.text||'';
+ if(state.phase==='clarifying'&&!pending)message=tr('I can pick milk or orange juice. Which one?','可以选择牛奶或橙汁。想拿哪一盒？');
+ if(state.phase==='paused'&&!pending)message=tr('Paused. I’ll keep my grip.','已暂停，保留当前夹持。');
+ if(reading)message=state.subtitle||tr('Release to send · Mandarin','松开发送 · 普通话');
+ if(pending&&state.active&&state.target)message=message+'   ·   '+tr('Still moving toward ','仍在执行 ')+noun(state.target);
+ if(err)message=err;
+ $('response').textContent=message;$('caption').hidden=!message||muted===message;
+ offer();
+}
+async function post(path,body,headers={}){
+ const r=await fetch(path,{method:'POST',body,headers:{'X-StreamRUA':key,...headers}});
+ if(!r.ok)throw Error((await r.json()).error||'Request failed');
+ return r.json()
+}
+async function send(text,pause=false){
+ const at=performance.now();
+ if(!pause&&(!text.trim()||busy||!state.can_send))return;
+ if(pause&&(!state.active||state.phase==='paused'))return;
+ busy=true;err='';muted='';render();
+ try{
+  const r=await post('/command',JSON.stringify({text,version:state.requested,control:pause?'pause':'text'}));
+  metrics.actions.push({at,ack:performance.now(),version:r.version,text});
+  if(!pause)$('instruction').value='';
+  state.requested=r.version;
+ }catch(e){err=e.message}
+ finally{busy=false;render()}
+}
+$('form').onsubmit=e=>{e.preventDefault();send($('instruction').value)};
+$('stop').onclick=()=>send('Pause',true);
+window.addEventListener('keydown',e=>{
+ if(e.isComposing||$('prefs').open)return;
+ if(e.ctrlKey&&e.code==='Space'){e.preventDefault();toggle()}
+ if(e.key==='Escape'&&!e.repeat)send('Pause',true)
+});
+async function poll(){
+ try{
+  const at=performance.now(),r=await (await fetch('/state',{cache:'no-store'})).json(),after=performance.now();
+  metrics.sync.push({at,after,server:r.clock_ns/1e6});
+  if(!state.requested||r.requested>=state.requested)state=r;
+  render();
+  if(r.result){done=true;render();return}
+  setTimeout(poll,65);
+ }catch(e){if(!done){if(state.phase!=='complete')err=tr('Session closed','会话已结束');done=true;render()}}
+}
+async function camera(){
+ const reader=(await fetch('/frames')).body.getReader(),decoder=new TextDecoder();
+ let pending=new Uint8Array(0),head=null;
+ while(true){
+  const {done:ended,value}=await reader.read();if(ended)break;
+  const data=new Uint8Array(pending.length+value.length);data.set(pending);data.set(value,pending.length);pending=data;
+  while(pending.length){
+   if(!head){
+    if(pending.length<4)break;
+    const len=new DataView(pending.buffer,pending.byteOffset).getUint32(0);
+    if(pending.length<4+len)break;
+    head=JSON.parse(decoder.decode(pending.subarray(4,4+len)));pending=pending.subarray(4+len);
+   }
+   if(pending.length<head.length)break;
+   const f=head,b=new Blob([pending.subarray(0,f.length)],{type:'image/jpeg'});
+   pending=pending.subarray(f.length);head=null;
+   const seen=performance.now(),bitmap=await createImageBitmap(b),load=performance.now();
+   await new Promise(resolve=>requestAnimationFrame(()=>{
+     ctx.drawImage(bitmap,0,0);bitmap.close();
+     const draw=performance.now();last=f;render();
+     const row={...f,seen,load,draw};metrics.frames.push(row);
+     requestAnimationFrame(()=>{row.present=performance.now()});
+     resolve();
+   }));
+  }
+ }
+}
+async function talk(e){
+ if(recording||!state.voice)return;
+ e.preventDefault();$('mic').setPointerCapture(e.pointerId);
+ const rec={id:crypto.randomUUID(),i:0,queue:Promise.resolve(),released:false};
+ recording=rec;err='';$('mic').classList.add('hot');render();
+ try{
+  const hdr={'X-Utterance':rec.id};
+  rec.start=post('/voice/start','',hdr);
+  await rec.start;
+  if(rec.released)return;
+  rec.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true}});
+  if(rec.released){rec.stream.getTracks().forEach(t=>t.stop());return}
+  rec.ctx=new AudioContext({sampleRate:16000});
+  if(rec.ctx.sampleRate!==16000)throw Error('Need 16 kHz audio support');
+  const code='class PCM extends AudioWorkletProcessor{process(inputs){const ch=inputs[0][0];if(ch){const a=new Int16Array(ch.length);for(let i=0;i<a.length;i++)a[i]=Math.max(-32768,Math.min(32767,ch[i]*32768));this.port.postMessage(a,[a.buffer])}return true}}registerProcessor("pcm",PCM)';
+  const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
+  try{await rec.ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+  if(rec.released)return;
+  const node=new AudioWorkletNode(rec.ctx,'pcm');
+  rec.send=b=>{rec.queue=rec.queue.then(()=>post('/voice/pcm',b,{'X-Chunk':String(rec.i++),...hdr}));rec.queue.catch(()=>finishTalk(true))};
+  rec.buf=[];
+  node.port.onmessage=msg=>{
+    if(rec.released)return;
+    rec.buf.push(msg.data);
+    if(rec.buf.length>=12){rec.send(new Blob(rec.buf));rec.buf=[]}
+  };
+  rec.ctx.createMediaStreamSource(rec.stream).connect(node);node.connect(rec.ctx.destination);
+  await rec.ctx.resume();
+ }catch(e){err=tr('Microphone unavailable. You can still type.','麦克风不可用，可继续输入文字。');await finishTalk(true)}
+}
+async function finishTalk(cancel=false){
+ const rec=recording;if(!rec||rec.released)return;
+ rec.released=true;
+ rec.stream?.getTracks().forEach(t=>t.stop());rec.ctx?.close().catch(()=>{});
+ $('mic').classList.remove('hot');
+ try{
+  await rec.start;
+  if(!cancel&&rec.send){
+   if(rec.buf.length)rec.send(new Blob(rec.buf));
+   rec.send(new Blob());await rec.queue;
+  }else await post('/voice/cancel','',{'X-Utterance':rec.id});
+ }catch(e){
+   err=e.message;await post('/voice/cancel','',{'X-Utterance':rec.id}).catch(()=>{});
+ }finally{recording=null;render()}
+}
+$('mic').onpointerdown=talk;
+$('mic').onpointerup=()=>finishTalk();
+$('mic').onpointercancel=()=>finishTalk(true);
+window.addEventListener('blur',()=>finishTalk(true));
+language();poll();camera().catch(e=>{if(!done)metrics.faults.push(e.message)});
+</script>
+</html>

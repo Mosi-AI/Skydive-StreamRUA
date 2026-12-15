@@ -1,0 +1,301 @@
+"""A pool of prewarmed workers. All device selection happens in the parent."""
+
+from __future__ import annotations
+
+import json
+import os
+import select
+import subprocess
+import threading
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .devices import allocate
+from .evidence import Frame, encode, inputs, now, pixels_sha
+from .motion import held_object
+from .integrity import verify_weights
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Worker:
+    def __init__(self, card):
+        env = dict(
+            os.environ,
+            CUDA_VISIBLE_DEVICES=card["uuid"],
+            OMP_NUM_THREADS="2",
+            MKL_NUM_THREADS="2",
+        )
+        env.pop("PYTHONPATH", None)
+        self.p = subprocess.Popen(
+            [env["STREAMRUA_MODEL_PY"], "-Bu", str(ROOT / "streamrua/model.py")],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            env=env,
+        )
+
+    def read(self, kind):
+        if not select.select([self.p.stdout], [], [], 180)[0]:
+            raise TimeoutError(f"Fast-RUA timed out waiting for {kind}")
+        line = self.p.stdout.readline()
+        if not line:
+            raise RuntimeError("Fast-RUA worker exited unexpectedly")
+        reply = json.loads(line)
+        if reply["kind"] != kind:
+            raise ValueError("Out-of-order reply")
+        return reply
+
+    def infer(self, request, images, on_start=None):
+        q = {
+            **request,
+            "image_sizes": [im.size for im in images],
+            "notify": on_start is not None,
+        }
+        self.p.stdin.write((encode(q) + "\n").encode())
+        for im in images:
+            self.p.stdin.write(im.tobytes())
+        self.p.stdin.flush()
+        if on_start:
+            msg = self.read("started")
+            if msg["seq"] != request["seq"]:
+                raise RuntimeError("Start sequence mismatch")
+            on_start(msg["forward_start_ns"])
+        result = self.read("decision")
+        returned = now()
+        if any(result[k] != request[k] for k in ("seq", "version", "instruction")):
+            raise RuntimeError("Decision identity mismatch")
+        if result["rgb_sha256"] != [pixels_sha(im) for im in images]:
+            raise RuntimeError("Model input mismatch")
+        return result, returned
+
+    def close(self):
+        try:
+            self.p.stdin.close()
+        except BrokenPipeError:
+            pass
+        try:
+            self.p.wait(12)
+        except subprocess.TimeoutExpired:
+            self.p.terminate()
+            try:
+                self.p.wait(8)
+            except subprocess.TimeoutExpired:
+                self.p.kill()
+                self.p.wait()
+        self.p.stdout.close()
+        return self.p.returncode
+
+
+class Replicas:
+    def __init__(self, count):
+        self.start_ns = now()
+        self.sha256 = verify_weights(os.environ["STREAMRUA_WEIGHTS"])
+        self.check_ms = (now() - self.start_ns) / 1e6
+        self.cards, self.samples = allocate(count)
+        self.workers = []
+        self.meta = []
+        self.cold = []
+        try:
+            for c in self.cards:
+                self.workers.append(Worker(c))
+        except BaseException:
+            self.close()
+            raise
+
+    def warm(self, frame):
+        im, _ = frame.image.result()
+        images = inputs(im, frame.proposals)
+
+        def prepare(item):
+            i, w = item
+            meta = w.read("ready")
+            if meta["weights_sha256"] != self.sha256:
+                raise RuntimeError("Unexpected checkpoint")
+            if meta["device"] != self.cards[i]["uuid"]:
+                raise RuntimeError("Worker binding")
+            q = dict(seq=0, version=0, instruction="有哪些可选的饮料？")
+            calls = []
+            for _ in range(2):
+                result, stamp = w.infer(q, images)
+                calls.append(dict(**result, returned_ns=stamp))
+            return dict(logical=i, **meta, warmup=calls)
+
+        with ThreadPoolExecutor(len(self.workers)) as executor:
+            self.meta = list(executor.map(prepare, enumerate(self.workers)))
+        self.ready_ns = now()
+
+    def close(self):
+        with ThreadPoolExecutor(4) as executor:
+            return list(executor.map(lambda w: w.close(), self.workers))
+
+
+@dataclass
+class Job:
+    seq: int
+    version: int
+    kind: str
+    frame: Frame
+    text: str
+    previous: str
+    paused: bool
+    queued_ns: int = field(default_factory=now)
+    assigned_ns: int = 0
+    returned_ns: int = 0
+    received_ns: int = 0
+    worker: int = -1
+    reply: dict | None = None
+
+    @property
+    def step(self):
+        return self.frame.row["step"]
+
+    def info(self):
+        return dict(
+            seq=self.seq, version=self.version, kind=self.kind, input_step=self.step
+        )
+
+
+class Dispatch:
+    """One pending slot per priority. The receipt fault never occupies a worker."""
+
+    def __init__(self, gate, replicas):
+        self.gate = gate
+        self.cv = gate.cv
+        self.log = gate.log
+        self.fg = self.bg = None
+        self.closed = False
+        self.count = len(replicas.workers)
+        self.threads = []
+        self.next_observer = 0
+        for i, w in enumerate(replicas.workers):
+            t = threading.Thread(
+                target=self.serve, args=(i, w), name=f"dispatch-{i}", daemon=True
+            )
+            self.threads.append(t)
+            t.start()
+
+    def offer(self, job):
+        attr = "fg" if job.kind == "command" else "bg"
+        old = getattr(self, attr)
+        if old:
+            self.log.event("coalesced", **old.info(), replacement=job.seq)
+        self.log.event("queued", **job.info(), queued_ns=job.queued_ns)
+        setattr(self, attr, job)
+        self.cv.notify_all()
+
+    def cancel_pending(self):
+        for j in (self.fg, self.bg):
+            if j:
+                self.log.event("coalesced", **j.info(), replacement=None)
+        self.fg = self.bg = None
+
+    def take(self, i):
+        with self.cv:
+            while not self.closed:
+                if self.fg and (self.count == 1 or i >= 2):
+                    # Prefer the command lane. A busy command lane frees its sibling.
+                    if i == 3 and not self.front_busy:
+                        self.cv.wait(0.005)
+                        continue
+                    job, self.fg = self.fg, None
+                    if i == 2:
+                        self.front_busy = True
+                elif self.bg and (self.count == 1 or i == self.next_observer):
+                    job, self.bg = self.bg, None
+                    self.next_observer = 1 - i
+                else:
+                    self.cv.wait()
+                    continue
+                job.assigned_ns, job.worker = now(), i
+                self.log.event(
+                    "assigned", **job.info(), worker=i, assigned_ns=job.assigned_ns
+                )
+                return job
+        return None
+
+    front_busy = False
+
+    def serve(self, i, w):
+        try:
+            while (j := self.take(i)) is not None:
+                frame = j.frame
+                scene, render_ns = frame.image.result(timeout=10)
+                images = inputs(scene, frame.proposals)
+                held = held_object(frame.row)
+                index = next(
+                    (k for k, p in enumerate(frame.proposals, 1) if p["body"] == held),
+                    None,
+                )
+                q = dict(
+                    version=j.version,
+                    seq=j.seq,
+                    instruction=j.text,
+                    previous=j.previous,
+                    held=index if j.kind == "command" else None,
+                    grip_check=j.kind == "observe" and bool(held),
+                    paused=j.paused,
+                )
+                req = dict(
+                    **q,
+                    kind=j.kind,
+                    step=j.step,
+                    worker=i,
+                    proposals=frame.proposals,
+                    state_sha256=frame.row["state_sha256"],
+                    render_ns=render_ns,
+                    phase=frame.row["phase"],
+                    queued_ns=j.queued_ns,
+                    assigned_ns=j.assigned_ns,
+                )
+                with self.cv:
+                    if j.version != self.gate.requested or self.closed:
+                        self.log.event("dropped_before_forward", **j.info())
+                        if i == 2:
+                            self.front_busy = False
+                        self.cv.notify_all()
+                        continue
+
+                def start(ts):
+                    self.log.event(
+                        "forward_started", **j.info(), forward_start_ns=ts, worker=i
+                    )
+                    if j.kind == "command":
+                        self.gate.on_start(j.version)
+
+                j.reply, j.returned_ns = w.infer(q, images, start)
+                self.log.event(
+                    "worker_return",
+                    **j.info(),
+                    worker=i,
+                    returned_ns=j.returned_ns,
+                    render_ns=render_ns,
+                    forward_start_ns=j.reply["forward_start_ns"],
+                    forward_end_ns=j.reply["forward_end_ns"],
+                    selected=j.reply["selected"],
+                    margin=j.reply["margin"],
+                )
+                with self.cv:
+                    if i == 2:
+                        self.front_busy = False
+                    if self.closed:
+                        self.log.event("discard", **j.info(), reason="closing")
+                    else:
+                        self.gate.receive(j)
+                    self.cv.notify_all()
+                self.log.tasks.append(
+                    self.log.disk.submit(self.log.archive, j.seq, images, req, j.reply)
+                )
+        except BaseException:
+            with self.cv:
+                self.gate.error = traceback.format_exc()
+                self.cv.notify_all()
+
+    def close(self):
+        with self.cv:
+            self.closed = True
+            self.cancel_pending()
+            self.cv.notify_all()
+        for t in self.threads:
+            t.join()
