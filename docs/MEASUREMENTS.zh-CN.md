@@ -110,12 +110,15 @@ D07 将[时长 4,141.06 毫秒的合成语音](../assets/zh-correction-01.wav) �
 | B | 175 | 211.18 / 221.34 / 253.86 | 50.0 / 66.9 / 83.2 | 0 |
 | B | 135 | 169.44 / 175.94 / 206.04 | 50.0 / 67.0 / 88.2 | 0 |
 
+[另一次 D01 短测](data/probes/display-135-short.json.gz)在 175 毫秒档出现 115.6 毫秒的呈现间隔。第 19、20 步的开始时间相差 50.01 毫秒。第 20 步在开始后 236.59 毫秒才完成渲染，两帧进入发送队列的间隔为 114.42 毫秒。284 帧全部到达。135 毫秒档的最大间隔为 83.1 毫秒。用 `longest_gap` 字段可以定位两步的编号和各阶段时间。缓冲越短，可容纳的渲染波动越小。
+
 使用 Python 3.10 以上版本即可从[逐帧相对时间](data/probes/display.json.gz)复算表格。重新测试时请安装仿真环境，用 Node 24 安装锁定的浏览器依赖，并选择新的输出目录。去掉 `--short` 可跑全四组。
 
 ```bash
 python3 -B tools/display_probe.py --verify docs/data/probes/display.json.gz
 python3 -B tools/display_probe.py --low-latency --verify docs/data/probes/display-135-1.json.gz
 python3 -B tools/display_probe.py --low-latency --verify docs/data/probes/display-135-2.json.gz
+python3 -B tools/display_probe.py --short --low-latency --verify docs/data/probes/display-135-short.json.gz
 
 ./run.sh setup sim
 npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
@@ -132,6 +135,14 @@ npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
 用 [Fast-RUA-9B-SFT](data/layouts9.json) 在独立进程中重做 12 次，任务结果、动作 token、控制量和影片哈希都与 4B 相同。对相同的输入，4B 视觉打分中每次排在第二位的都是另一盒饮料，9B 每次的第二位都是询问。不同模型的分差不能直接比较。[演示页](http://127.0.0.1:8080/?lang=zh#layouts)按真实顺序展示输入、所选编号和前两名的分差。13 张去重后的 PNG 包括六张全图、六张牛奶特写和一张固定的橙汁特写。
 
 [Fast-RUA-Qwen4-35B-A3B-SFT](data/layouts35.json) 在 CPU 上用 BF16 独立运行 12 次。得分第二的选项始终是列出两种饮料。首选、1,026 个动作 token、3,070 个物理步以及六段视频文件均与另外两个模型一致。视觉与动作提示词使用 Qwen4 对话模板，分别核对哈希。运行 `./run.sh layouts --verify docs/data/layouts35.json` 即可复核仿真，无需权重。
+
+每个进程使用 6 个 CPU 线程。[交互对照](http://127.0.0.1:8080/?lang=zh#layout/2/reversed/6)显示当前摆位和特写顺序对应的两段时间。视觉耗时包含图像预处理和选择。动作耗时为完整的贪心生成调用，不含动作提示词分词。两项都不含权重加载和物理仿真。每组 12 次，包含首次调用，按最近秩计算的 p95 恰为最大值。各组精度、软件版本及当时主机负载有差异。
+
+| CPU 模型 | 精度 | 视觉秒数 p50 / p95 / 最大 | 动作生成秒数 p50 / p95 / 最大 |
+| --- | --- | ---: | ---: |
+| 4B | FP32 | 7.53 / 8.89 / 8.89 | 33.70 / 34.61 / 34.61 |
+| 9B | FP32 | 12.72 / 14.71 / 14.71 | 58.84 / 63.33 / 63.33 |
+| 35B | BF16 | 34.53 / 88.25 / 88.25 | 54.00 / 56.59 / 56.59 |
 
 第一条命令只需仿真环境。第二条用准备好的权重和独立模型环境重新推理，建议至少 24 GB 可用主存。全程不使用 GPU。第三条将新记录导出为网页所用格式。可用 `./run.sh layouts --verify docs/data/layouts9.json` 核验 9B。重新推理用的独立权重见[选配模型说明](../experiments/models/README.md)。
 

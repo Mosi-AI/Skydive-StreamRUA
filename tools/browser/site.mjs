@@ -505,6 +505,8 @@ try {
   assert.equal(layouts35.trials.length,12)
   assert.equal(layouts.trials.length,12)
   assert.equal(layouts9.trials.length,12)
+  await click('#layoutTiming summary')
+  assert.ok(await page.locator('#layoutTimes').isVisible())
   for(const row of layouts.trials){
     await click('#layoutSeeds button',row.seed-1)
     await click('#layoutPair button',Number(row.reverse))
@@ -518,6 +520,17 @@ try {
     const runners=await page.locator('#layoutScores td:nth-child(3)').allTextContents()
     assert.match(runners[1],/^(Clarify|请确认)$/)
     assert.match(runners[2],/^(List drinks|列出饮料)$/)
+    const clocks=await page.locator('#layoutTimes tr').evaluateAll(rows=>rows.map(
+      tr=>[...tr.cells].map(cell=>cell.textContent)))
+    for(const [index,data] of [layouts,layouts9,layouts35].entries()){
+      const n=data.trials.findIndex(r=>r.seed===row.seed&&r.reverse===row.reverse)
+      const measured=data.cpu_times.rows[n]
+      assert.equal(clocks[index][0],['4B','9B','35B'][index])
+      assert.equal(clocks[index][1],index===2?'BF16':'FP32')
+      assert.equal(parseFloat(clocks[index][2]),+(measured.visual_ns/1e9).toFixed(2))
+      assert.equal(parseFloat(clocks[index][3]),+(measured.generation_ns/1e9).toFixed(2))
+      assert.equal(+clocks[index][4],data.trials[n].prediction.generated_ids.length)
+    }
     const inputs=page.locator('#layoutInputs img')
     assert.deepEqual(await inputs.evaluateAll(imgs=>imgs.map(img=>img.src.split('/').pop())),
       row.rgb_sha256.map(x=>x+'.png'))

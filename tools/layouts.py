@@ -332,6 +332,71 @@ def images(paths, recorded):
     }
 
 
+def trial_digest(result):
+    text = json.dumps(result, allow_nan=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def cpu_times(trial, response):
+    """Retain intervals, never absolute host clocks, from the actual model reply."""
+    require(
+        response["instruction"] == trial["query"]["instruction"]
+        and response["rgb_sha256"] == trial["rgb_sha256"],
+        "Response from a different layout",
+    )
+    for key, expected in trial["prediction"].items():
+        if key in ("prompt_sha256", "motion_prompt_sha256"):
+            value = hashlib.sha256(
+                response[key.removesuffix("_sha256")].encode()
+            ).hexdigest()
+        else:
+            value = response[key]
+        require(value == expected, f"Layout response mismatch in {key}")
+    return dict(
+        result_sha256=trial_digest(trial),
+        visual_ns=round(response["inference_ms"] * 1_000_000),
+        forward_ns=response["forward_end_ns"] - response["forward_start_ns"],
+        generation_ns=response.get("generation_ns"),
+    )
+
+
+def timing_summary(trials, times):
+    from tools.check_pairs import ranks
+
+    visual, forward, generation = [], [], []
+    for trial, item in zip(trials, times, strict=True):
+        total, model, text = (
+            item[k] for k in ("visual_ns", "forward_ns", "generation_ns")
+        )
+        require(
+            item["result_sha256"] == trial_digest(trial)
+            and type(total) is int
+            and type(model) is int
+            and 0 < model <= total,
+            "Layout visual timing mismatch",
+        )
+        if "generated_ids" in trial["prediction"]:
+            require(type(text) is int and text > 0, "Missing generation time")
+            generation.append(text / 1e6)
+        else:
+            require(text is None, "Unexpected generation time")
+        visual.append(total / 1e6)
+        forward.append(model / 1e6)
+    return dict(
+        visual_ms=ranks(visual),
+        forward_ms=ranks(forward),
+        generation_ms=ranks(generation),
+    )
+
+
+def check_timing(study):
+    times = study["cpu_times"]
+    expected = timing_summary(study["trials"], times["rows"])
+    require(
+        study["device"] == "cpu" and times["summary"] == expected, "CPU timing summary"
+    )
+
+
 def gallery(folder, out=None):
     """Package the original films only once when both orders were identical."""
     from streamrua.evidence import encode, save
@@ -340,12 +405,13 @@ def gallery(folder, out=None):
     doc = json.loads((folder / "layouts.json").read_text())
     out = out or folder / "gallery"
     out.mkdir()
-    media, files = {}, {}
+    media, files, times = {}, {}, []
     pictures = out / "layout-inputs"
     pictures.mkdir()
     for (seed, rev), rec in zip(plan(doc.get("only_seed")), doc["trials"], strict=True):
         path = folder / f"{seed}-{'reversed' if rev else 'normal'}"
         require(json.loads((path / "result.json").read_text()) == rec, str(path))
+        times.append(cpu_times(rec, json.loads((path / "response.json").read_text())))
         frames = [path / name for name in ("scene.png", "first.png", "second.png")]
         for (digest, file_sha), image in zip(
             images(frames, rec).items(), frames, strict=True
@@ -396,6 +462,7 @@ def gallery(folder, out=None):
         )
     doc["media"] = media
     doc["images"] = files
+    doc["cpu_times"] = dict(rows=times, summary=timing_summary(doc["trials"], times))
     label = {
         "Fast-RUA-4B-SFT": "layouts",
         "Fast-RUA-9B-SFT": "layouts9",
@@ -443,6 +510,8 @@ def main():
     trials = []
     if args.verify:
         report = json.loads(args.verify.read_text())
+        if "cpu_times" in report:
+            check_timing(report)
         for (seed, reverse), recorded in zip(
             plan(report.get("only_seed")), report["trials"], strict=True
         ):

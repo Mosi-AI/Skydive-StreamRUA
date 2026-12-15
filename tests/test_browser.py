@@ -385,7 +385,19 @@ def test_shorter_buffer_probe_keeps_both_paired_runs():
 
 
 @pytest.mark.parametrize(
-    "change", ["clock", "order", "trace", "step", "version", "nan", "drop"]
+    "change",
+    [
+        "clock",
+        "order",
+        "trace",
+        "step",
+        "version",
+        "nan",
+        "drop",
+        "stage",
+        "reorder",
+        "length",
+    ],
 )
 def test_replayed_controls_have_separate_clocks_and_preserve_gaps(change):
     import gzip
@@ -408,6 +420,13 @@ def test_replayed_controls_have_separate_clocks_and_preserve_gaps(change):
         rows[0]["chromium"] = "modified"
     elif change == "nan":
         rows[0]["present_ms"][10][1] = float("nan")
+    elif change == "stage":
+        rows[1]["stages_ms"]["render"][2] = 0
+    elif change == "reorder":
+        sent = rows[1]["stages_ms"]["display"]
+        sent[2] = sent[3] + 1
+    elif change == "length":
+        rows[0]["stages_ms"]["scene"].pop()
     elif change == "drop":
         del rows[0]["present_ms"][1:6]
         missing = summarize(rows, ["D01"])
@@ -417,3 +436,19 @@ def test_replayed_controls_have_separate_clocks_and_preserve_gaps(change):
         return
     with pytest.raises(ValueError):
         summarize(rows, ["D01"])
+
+
+def test_short_display_diagnostic_exposes_the_slow_render():
+    import gzip
+    import json
+    from tools.display_probe import ROOT, SHORT_BUFFERS, summarize
+
+    data = ROOT / "docs/data/probes/display-135-short.json.gz"
+    rows = json.loads(gzip.decompress(data.read_bytes()))
+    report = summarize(rows, ["D01"], SHORT_BUFFERS)
+    row = report[175]["longest_gap"]
+    assert (row["from_step"], row["to_step"]) == (19, 20)
+    assert row["control_gap_ms"] == 50.012
+    assert row["render_age_ms"] == 236.5944
+    assert row["present_gap_ms"] == 115.6
+    assert report[175]["over_100"] == 1 and report[135]["over_100"] == 0

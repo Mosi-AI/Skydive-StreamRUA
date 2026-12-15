@@ -292,6 +292,14 @@
 .layoutScores tbody td:nth-child(2){color:var(--secondary);font-weight:650}
 .layoutProof small{display:block;margin-top:12px;color:var(--muted);font-size:14px;line-height:1.5}
 #layouts .layoutNote{font-size:14px;color:var(--muted);margin:15px 0 0}
+#layoutTiming{margin-top:14px;padding:12px 0;border-top:1px solid var(--line)}
+#layoutTiming summary{cursor:pointer;font-size:15px;color:var(--secondary);font-weight:560}
+#layoutTiming table{max-width:720px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#layoutTiming :is(th,td){font-size:14px;padding:8px 4px}
+#layoutTimes tr:last-child{font-weight:inherit;color:inherit}
+@media(max-width:500px){
+  #layoutTiming :is(th,td){font-size:clamp(11px,3.2vw,14px);padding:8px 2px}
+}
 @media(max-width:960px){.layoutProof{grid-template-columns:1fr 1fr;gap:3%}}
 @media(max-width:790px){.layoutProof{grid-template-columns:1fr;gap:10px}#layoutInputs{gap:8px}}
 @media(max-width:410px){.layoutScores :is(th,td){padding:8px 2px;font-size:13px}.layoutTop b{font-size:16px}.layoutTop span{font-size:12px}}

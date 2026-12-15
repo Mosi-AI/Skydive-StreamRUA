@@ -145,6 +145,32 @@ def test_layout_records_bind_the_input_pair_to_the_film(field):
         release.layout_check(study, study["weights_sha256"])
 
 
+@pytest.mark.parametrize(
+    "field", ["clock", "size", "order", "summary", "profile", "type"]
+)
+def test_layout_measurements_match_the_same_trial(field):
+    from tools.layouts import check_timing
+
+    data = release.read("layouts35.json")
+    clocks = data["cpu_times"]
+    rows = clocks["rows"]
+    check_timing(data)
+    if field == "clock":
+        rows[0]["visual_ns"] = rows[0]["forward_ns"] - 1
+    elif field == "size":
+        rows.pop()
+    elif field == "order":
+        rows[2], rows[3] = rows[3], rows[2]
+    elif field == "summary":
+        clocks["summary"]["generation_ms"]["p50"] = 0
+    elif field == "profile":
+        data["cpu_times"] = release.read("layouts9.json")["cpu_times"]
+    else:
+        rows[0]["generation_ns"] = True
+    with pytest.raises(ValueError):
+        check_timing(data)
+
+
 def test_unreviewed_media_rejected():
     assert not release.reviewed_binary(release.ROOT / "assets/extra.wav")
     assert not release.reviewed_binary(release.DOCS / "interview.mp4")

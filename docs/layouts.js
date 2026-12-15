@@ -98,6 +98,21 @@
         }
         return tr
       }))
+      byId('layoutTimes').replaceChildren(...models.map(([model,study])=>{
+        const index=study.trials.findIndex(r=>r.seed===key&&r.reverse===rev)
+        const elapsed=study.cpu_times.rows[index]
+        const seconds=ns=>(ns/1e9).toFixed(2)+t(' s',' 秒')
+        const tr=document.createElement('tr')
+        const type=study.dtype==='torch.float32'?'FP32':'BF16'
+        const count=study.trials[index].prediction.generated_ids.length
+        for(const value of [model,type,seconds(elapsed.visual_ns),seconds(elapsed.generation_ns),count]){
+          const cell=document.createElement(tr.cells.length?'td':'th')
+          if(!tr.cells.length)cell.scope='row'
+          cell.textContent=value
+          tr.append(cell)
+        }
+        return tr
+      }))
       const clip=data.media[row.trajectory_sha256]
       const same=rows[0].trajectory_sha256===rows[1].trajectory_sha256
       video.setAttribute('aria-label',t('Simulation, seed ','仿真录像，种子 ')+key)

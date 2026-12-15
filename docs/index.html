@@ -285,6 +285,14 @@
     </div>
   </div>
   <p class="layoutNote" data-zh="三个模型在 CPU 上独立推理，视觉分数各有不同。每个模型的 1,026 个动作 token（含结束标记）、3,070 个物理步及录像哈希完全一致，所以上面共用六段录像。此处不计入四卡延迟结果。">The three models ran independently on CPU and scored the visual choices differently. All 1,026 motion tokens including end markers, 3,070 simulation steps and video hashes matched across models, so all three experiments share these six films. The four-GPU timing results exclude this test.</p>
+  <details id="layoutTiming">
+    <summary data-zh="执行这段动作前，模型算了多久？">How long did the models think before this run?</summary>
+    <p data-zh="每次运行使用 6 个 CPU 线程。视觉耗时含图像处理，动作耗时覆盖整段程序的生成。两者都发生在上方录像中的机械臂开始运动之前。">Each run used six CPU threads. Vision includes image processing. Generation covers the complete program. Both intervals ended before the first arm movement in the clip above.</p>
+    <table>
+      <thead><tr><th scope="col" data-zh="模型">Model</th><th scope="col" data-zh="精度">Type</th><th scope="col" data-zh="视觉">Vision</th><th scope="col" data-zh="动作生成">Generation</th><th scope="col">Tokens</th></tr></thead>
+      <tbody id="layoutTimes"></tbody>
+    </table>
+  </details>
 </section>
 <div class="wrap">
 <section class="section" id="results">

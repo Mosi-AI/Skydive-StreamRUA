@@ -135,12 +135,55 @@ def trial(folder, label, delay, browser):
         rtt_ms=sync["after"] - sync["at"],
         settle=SETTLE,
         begin_ms=[round(r["begin_ns"] / 1e6 - origin, 4) for r in actual[SETTLE + 1 :]],
+        stages_ms=stage_times(actual[SETTLE + 1 :]),
         present_ms=[
             [f["step"], round(f["present"] + offset - origin, 4)]
             for f in metrics["frames"]
             if f["step"] > SETTLE and "present" in f
         ],
     )
+
+
+STAGES = ("end", "scene", "render", "display")
+
+
+def stage_times(rows):
+    """Use the server clock throughout. Display means published to the frame queue."""
+    origin = rows[0]["begin_ns"] / 1e6
+    return {
+        stage: [round(r[stage + "_ns"] / 1e6 - origin, 4) for r in rows]
+        for stage in STAGES
+    }
+
+
+def check_stages(starts, clocks):
+    if set(clocks) != set(STAGES):
+        raise ValueError("Missing camera stage")
+    previous = -math.inf
+    for start, end, scene, render, sent in zip(
+        starts, *(clocks[k] for k in STAGES), strict=True
+    ):
+        if not (start <= end <= scene <= render <= sent < math.inf and previous < sent):
+            raise ValueError("Invalid camera stage order")
+        previous = sent
+
+
+def describe_gap(item, previous, step, elapsed):
+    first = item["settle"] + 1
+    i, j = previous - first, step - first
+    result = dict(
+        case=item["label"],
+        from_step=previous,
+        to_step=step,
+        present_gap_ms=round(elapsed, 4),
+        control_gap_ms=round(item["begin_ms"][j] - item["begin_ms"][i], 4),
+    )
+    if "stages_ms" in item:
+        clocks = item["stages_ms"]
+        for name in STAGES:
+            result[name + "_gap_ms"] = round(clocks[name][j] - clocks[name][i], 4)
+        result["render_age_ms"] = round(clocks["render"][j] - item["begin_ms"][j], 4)
+    return result
 
 
 def summarize(rows, cases, buffers=BUFFERS):
@@ -168,6 +211,7 @@ def summarize(rows, cases, buffers=BUFFERS):
     result = {}
     for ms in buffers:
         ages, gaps, expected = [], [], 0
+        longest, slowest = -math.inf, None
         for item in rows:
             if item["display_ms"] != ms:
                 continue
@@ -175,6 +219,8 @@ def summarize(rows, cases, buffers=BUFFERS):
             first = item["settle"] + 1
             count = lengths[label] - first
             starts = item["begin_ms"]
+            if "stages_ms" in item:
+                check_stages(starts, item["stages_ms"])
             if (
                 item["trace"] != hashes[label]
                 or first != 13
@@ -199,7 +245,11 @@ def summarize(rows, cases, buffers=BUFFERS):
                 if stamp is not None:
                     if t < stamp:
                         raise ValueError("Non-monotonic presentation")
-                    gaps.append(t - stamp)
+                    gap = round(t - stamp, 4)
+                    gaps.append(gap)
+                    if gap > longest:
+                        longest = gap
+                        slowest = describe_gap(item, prev, step, gap)
                 ages.append(t - starts[step - first])
                 prev, stamp = step, t
         if not gaps or not ages:
@@ -220,6 +270,7 @@ def summarize(rows, cases, buffers=BUFFERS):
             gap_p95_ms=quantile(gaps, 0.95),
             gap_max_ms=quantile(gaps, 1),
             over_100=sum(v > 100 for v in gaps),
+            longest_gap=slowest,
         )
     return result
 

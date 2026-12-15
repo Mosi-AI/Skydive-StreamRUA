@@ -2514,5 +2514,101 @@
     "61fdd52ca829a40a22c6da323812ffc59dd36e3a1389e7958c7b9d7a8b4e0e71": "16ebf1e6f80cce7e44ce29e294e9dec4a9941408a1db7d74e72e36a278b0906f",
     "b7f5eebc463c88b0b142db685722faae3a133174d13c9e1b04e39523d29fbb8b": "65f1fffc9aa84b82adf18005b2eb3d7e8c3dad8f370d6041d86c26ff0a29b148",
     "1c3f0b5cf11e756c5066c382425c27e05b9289157f382c08c329852979cac44f": "fb81c2e713b7c50d1744541149c0eab19d3f939208431ecc72d2714355217583"
+  },
+  "cpu_times": {
+    "rows": [
+      {
+        "result_sha256": "908799633ea5c83a01cc3a9021ffcccf095e9fbb586f36add73950b663f0dfa2",
+        "visual_ns": 14714492141,
+        "forward_ns": 14610819945,
+        "generation_ns": 60481188962
+      },
+      {
+        "result_sha256": "a2051a7f5ff089b0486c8816225232d6d3551e16120646fb8e78fed20712ceb4",
+        "visual_ns": 13281049091,
+        "forward_ns": 13262714530,
+        "generation_ns": 63330725114
+      },
+      {
+        "result_sha256": "570a584e42368256240e0abe7a6954384ec9b7f4d666b2814a840b732139a7d7",
+        "visual_ns": 12783420236,
+        "forward_ns": 12763397526,
+        "generation_ns": 55898500805
+      },
+      {
+        "result_sha256": "8fa316be6e40d71ffd13d6470479fac12f3beb11101e099db74ef69cab9bb267",
+        "visual_ns": 12572259391,
+        "forward_ns": 12450098421,
+        "generation_ns": 58836525350
+      },
+      {
+        "result_sha256": "6aeeaa0437cc87837d6e67bf660fc81e7fed4411720271f2a6ce20992a7e0a0a",
+        "visual_ns": 13754589903,
+        "forward_ns": 13700399801,
+        "generation_ns": 59437932289
+      },
+      {
+        "result_sha256": "972683995d8b03bb4bf9d2fdd9b74685d599dce09d70c27adaffe0993d579681",
+        "visual_ns": 12266413628,
+        "forward_ns": 12250392618,
+        "generation_ns": 57602507887
+      },
+      {
+        "result_sha256": "55b682f9587c53905fb2f02e4de97f121835e5e3e684518adb7fd6fd5d611517",
+        "visual_ns": 12589756631,
+        "forward_ns": 12575077483,
+        "generation_ns": 58661083087
+      },
+      {
+        "result_sha256": "19ae5d734d891d0cad692abbff19807b71062ec6a9927a1b4632d9ebb7deb4e4",
+        "visual_ns": 12631639448,
+        "forward_ns": 12615094939,
+        "generation_ns": 61194857829
+      },
+      {
+        "result_sha256": "3169801e4ed178131237480e5b2a1a6ae22875b3c960192d9432c1c6223b46f6",
+        "visual_ns": 12662861185,
+        "forward_ns": 12639464585,
+        "generation_ns": 59134292164
+      },
+      {
+        "result_sha256": "9c43d34cedf561681827826de04768e6c895ac719a6b42f1caad77d3d70b30e4",
+        "visual_ns": 13042807995,
+        "forward_ns": 12835065203,
+        "generation_ns": 62729523252
+      },
+      {
+        "result_sha256": "5a0001a4f9714c68e0abd46657dbb1de5c7eb37fb81559a0024125bb482adbcb",
+        "visual_ns": 12723723506,
+        "forward_ns": 12411467852,
+        "generation_ns": 58518114049
+      },
+      {
+        "result_sha256": "61d52fc279eb6f006366ecf8dea662b870d4740f08936b13fac25420095a196f",
+        "visual_ns": 13523838033,
+        "forward_ns": 13506564646,
+        "generation_ns": 55979567621
+      }
+    ],
+    "summary": {
+      "visual_ms": {
+        "n": 12,
+        "p50": 12723.723506,
+        "p95": 14714.492141,
+        "max": 14714.492141
+      },
+      "forward_ms": {
+        "n": 12,
+        "p50": 12639.464585,
+        "p95": 14610.819945,
+        "max": 14610.819945
+      },
+      "generation_ms": {
+        "n": 12,
+        "p50": 58836.52535,
+        "p95": 63330.725114,
+        "max": 63330.725114
+      }
+    }
   }
 }

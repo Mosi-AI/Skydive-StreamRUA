@@ -126,6 +126,7 @@ def reviewed_binary(path):
         DATA / "probes/display.json.gz",
         DATA / "probes/display-135-1.json.gz",
         DATA / "probes/display-135-2.json.gz",
+        DATA / "probes/display-135-short.json.gz",
     }
 
 
@@ -496,16 +497,18 @@ def check_prediction(pred, query, model):
 
 def layout_check(study, weights, model="Fast-RUA-4B-SFT", dtype="torch.float32"):
     """Check every paired input and the recorded model text before CPU replay."""
-    from tools.layouts import INSTRUCTION, TRIALS
+    from tools.layouts import INSTRUCTION, TRIALS, check_timing
     from streamrua.program import parse
 
     require(
         study["weights_sha256"] == weights
         and study["device"] == "cpu"
         and study["model"] == model
-        and study["dtype"] == dtype,
+        and study["dtype"] == dtype
+        and study["threads"] == 6,
         "Layout model",
     )
+    check_timing(study)
     media = study["media"]
     inputs = study["images"]
     folder = DATA / "layout-inputs"
@@ -738,6 +741,13 @@ def evidence():
         )
         for n in (1, 2)
     ]
+    short = json.loads(
+        gzip.decompress((DATA / "probes/display-135-short.json.gz").read_bytes())
+    )
+    require(
+        all("stages_ms" in r for group in (display, short, *faster) for r in group),
+        "Missing frame timing stages",
+    )
     require(
         all(a["present_ms"] != b["present_ms"] for a, b in zip(*faster, strict=True)),
         "Duplicate camera replay",
@@ -796,6 +806,7 @@ def evidence():
         traces=trace_check(data),
         control_sources=origins(),
         camera_replay=display_check(display, CASES),
+        camera_short=display_check(short, CASES[:1], SHORT_BUFFERS),
         low_latency_replays=[
             display_check(run, CASES, SHORT_BUFFERS) for run in faster
         ],

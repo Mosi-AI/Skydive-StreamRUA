@@ -110,12 +110,15 @@ We repeated the CPU test twice using 175 and 135 ms on a different set of eight 
 | B | 175 | 211.18 / 221.34 / 253.86 | 50.0 / 66.9 / 83.2 | 0 |
 | B | 135 | 169.44 / 175.94 / 206.04 | 50.0 / 67.0 / 88.2 | 0 |
 
+[A separate D01 run](data/probes/display-135-short.json.gz) had a 115.6 ms presentation gap at the 175 ms setting. Steps 19 and 20 began 50.01 ms apart. Rendering step 20 finished 236.59 ms after its start, and consecutive frames reached the server queue 114.42 ms apart. All 284 frames arrived. The 135 ms run had a maximum gap of 83.1 ms. The `longest_gap` field gives both step numbers and the timing at each stage. A shorter buffer leaves less margin for late renders.
+
 Recompute the table from [relative frame times](data/probes/display.json.gz) with Python 3.10+. For a new run, install the simulator and the locked browser packages with Node 24. Choose a new output directory. Omit `--short` for all four pairs.
 
 ```bash
 python3 -B tools/display_probe.py --verify docs/data/probes/display.json.gz
 python3 -B tools/display_probe.py --low-latency --verify docs/data/probes/display-135-1.json.gz
 python3 -B tools/display_probe.py --low-latency --verify docs/data/probes/display-135-2.json.gz
+python3 -B tools/display_probe.py --short --low-latency --verify docs/data/probes/display-135-short.json.gz
 
 ./run.sh setup sim
 npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
@@ -132,6 +135,14 @@ All 12 trials achieved two-finger lift and stable release in the basket, left th
 We repeated all 12 trials using [Fast-RUA-9B-SFT](data/layouts9.json) in a separate process. These runs reproduced the same physical outcomes, motion tokens, controls and video hashes. With the same inputs, the runner-up in 4B's visual scores was the other carton each time. For 9B it was the option to ask. Different models have different score scales. The [gallery](http://127.0.0.1:8080/?lang=en#layouts) shows each input at its actual crop order, the selected option and the top-two gap. The 13 distinct PNGs comprise six scenes, six milk crops and one unchanged juice crop.
 
 [Fast-RUA-Qwen4-35B-A3B-SFT](data/layouts35.json) used BF16 on CPU. In all 12 independent runs, the next-highest choice was to list the drinks. Its winning choice, all 1,026 motion tokens, all 3,070 simulated steps and all six video files matched the other two models. The visual and motion prompts follow Qwen4’s chat template and have separate hashes. Run `./run.sh layouts --verify docs/data/layouts35.json` to check the simulations without model weights.
+
+Each process used six CPU threads. The [interactive comparison](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6) lists the two intervals for the selected seed and crop order. Vision includes image preparation and selection. Generation measures the full greedy motion call, excluding tokenization of its prompt. These times exclude checkpoint loading and simulation. The first request is included, so with 12 runs the nearest-rank p95 is the maximum. Dtypes, software versions and host load differ across runs.
+
+| CPU model | Type | Vision in s, p50 / p95 / max | Program in s, p50 / p95 / max |
+| --- | --- | ---: | ---: |
+| 4B | FP32 | 7.53 / 8.89 / 8.89 | 33.70 / 34.61 / 34.61 |
+| 9B | FP32 | 12.72 / 14.71 / 14.71 | 58.84 / 63.33 / 63.33 |
+| 35B | BF16 | 34.53 / 88.25 / 88.25 | 54.00 / 56.59 / 56.59 |
 
 The first command requires only the simulation environment. The second reruns inference with the installed weights and model environment. Allow at least 24 GB of available host RAM. No GPU is used. The third exports the new records in the gallery format. To check 9B, run `./run.sh layouts --verify docs/data/layouts9.json`. The [model guide](../experiments/models/README.md) covers the separate weights.
 
