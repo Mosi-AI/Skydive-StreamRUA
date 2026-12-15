@@ -100,7 +100,7 @@ const play=v=>v.play().catch(()=>{})
 const toggle=v=>v.paused?play(v):v.pause()
 let manualPause=reduced,visible=true
 function heroPlayback(){
-  if(!manualPause&&visible&&!document.hidden&&demo.paused&&take.paused&&$('layoutVideo').paused&&!player.open)play(hero)
+  if(!manualPause&&visible&&!document.hidden&&demo.paused&&take.paused&&$('layoutVideo').paused&&!window.branchesPlaying?.()&&!player.open)play(hero)
   else hero.pause()
 }
 function heroControls(){icon('heroToggle',hero.paused?'play':'pause',hero.paused?tr('Play preview','播放预览'):tr('Pause preview','暂停预览'))}
@@ -532,6 +532,12 @@ document.querySelector('.theater').addEventListener('keydown',e=>{
 })
 function route(){
   const key=location.hash.slice(1)
+  const branch=key.match(/^branch\/(juice|milk)(?:\/(\d{1,4}))?$/)
+  if(branch&&window.openBranches){
+    window.openBranches(branch[1],branch[2]?Number(branch[2]):undefined)
+    $('branches').scrollIntoView({behavior:'instant'})
+    return
+  }
   const layout=key.match(/^layout\/([1-6])\/(normal|reversed)(?:\/([1-8]))?$/)
   if(layout&&window.openLayout){
     window.openLayout(+layout[1],layout[2]==='reversed',+layout[3]||0)
@@ -929,6 +935,7 @@ function language(){
   window.renderAttribution?.(zh)
   window.renderDisplay?.(zh)
   window.renderLayouts?.(zh,watchClock)
+  window.renderBranches?.(zh)
 }
 $('theme').onclick=()=>{dark=!dark;theme();remember('theme',root.dataset.theme)}
 $('lang').onclick=()=>{

@@ -23,6 +23,8 @@ This is an opt-in adapter for two additional [Fast-RUA checkpoints](https://gith
 - **35B** · 独立安装和 32,075 个源张量的映射核验通过。三个 BF16 权重文件逐一通过[清单](35b.json)哈希校验。[查表核验](results/table35.json)逐元素比对了 4,096 行和原始权重切片，包含 128 个分片各自的首尾。该文件中的计时仅涵盖内存映射和查表钩子的设置。
 - **35B** · [Twelve fresh rollouts](../../docs/data/layouts35.json) on CPU with BF16 reached the basket in both crop orders for each of the six seeds. The visual scores differed from 4B in all twelve runs. The 1,026 generated motion tokens and the 3,070 physical steps matched. The [viewer](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6) shows one movie for identical trajectories. The simulation started executing after the complete command text arrived.
 - **35B** · [12 个独立回合](../../docs/data/layouts35.json)使用 CPU 和 BF16，在六种摆位的两种特写顺序下均将牛奶送入篮中。每次的视觉分数均与 4B 不同，1,026 个动作 token 与 3,070 个物理步一致。[网页](http://127.0.0.1:8080/?lang=zh#layout/2/reversed/6)将轨迹完全一致的录像合并展示。此处先生成完整动作，再进入物理执行。
+- **35B** · [Eight late edits](results/late35.json) used the native Qwen4 chat template and full BF16 weights on CPU. The scores differed from 4B for all 15 requests. The choices, 1,212 motion tokens and 2,954 simulated steps matched. Seven edits triggered and succeeded. The lift with 8 mm left in D05 crossed the trigger between samples and counts as a failed start.
+- **35B** · [八次持物晚改口](results/late35.json)使用 Qwen4 模板和 CPU BF16 全量权重。15 次视觉分数均与 4B 不同，选择、1,212 个动作 token 与 2,954 个物理步全部相同。7 次触发并成功。D05 在抬升还剩 8 毫米时跨过触发区，计一次失败。
 - No closed-loop or latency claims for these profiles are included in the 4B tables. 选配模型的闭环、性能和 4B 结果始终分开。
 
 ## Setup · 安装
@@ -125,6 +127,7 @@ Qwen4 处理器将同一段用户内容放入自身的非思考模式模板。�
 )
 ./run.sh layouts --model 35b --threads 6 --output runs/35b-layouts
 ./run.sh layouts --verify docs/data/layouts35.json
+./run.sh late --verify experiments/models/results/late35.json
 ./run.sh late --model 35b --threads 6 --output runs/35b-late
 ```
 

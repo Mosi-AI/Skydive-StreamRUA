@@ -93,6 +93,14 @@ def expected():
         steps = rows[0]["steps"]
         require(all(r["steps"] == steps for r in rows), "Different clip length")
         timestamps[Path(movie["file"]).stem] = [i * 50 for i in range(steps + 1)]
+    branches = json.loads((ROOT / "docs/data/branches.json").read_text())
+    for r in branches["trials"]:
+        movie = branches["media"][r["held"] + "-" + r["edit"]]
+        first = r["requests"][1]["step"]
+        require(movie["first"] == first and movie["hz"] == 20, "Branch time base")
+        times = [50 * (k - first) for k in range(first, r["steps"] + 1)]
+        require(len(times) == movie["frames"], "Branch clip length")
+        timestamps[Path(movie["file"]).stem] = times
     return timestamps, voice
 
 

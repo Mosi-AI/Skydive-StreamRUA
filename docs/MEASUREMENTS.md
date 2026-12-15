@@ -126,6 +126,25 @@ npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
 ./run.sh display_probe --short --low-latency --output runs/camera-shorter
 ```
 
+## Same grip, three instructions
+
+We tried three revisions at [step 130 with juice](http://127.0.0.1:8080/?lang=en#branch/juice/130) and at [step 132 with milk](http://127.0.0.1:8080/?lang=en#branch/milk/132). Every run starts a fresh scene and invokes Fast-RUA-4B-SFT to select a goal and generate motion. We match the full view, two crops, measured poses, held carton and previous instruction against D05 and D04. The model receives only the current inputs. The controller has no access to the group or expected outcome.
+
+In this [CPU FP32 study](data/branches.json), simulation time stops for inference. After generation the old program runs for ten more steps. Within each group, control and state hashes match through the last step before handover. The second program takes over at step 141 or 143. The viewer plays from the revision at 20 Hz. Shorter clips hold their last frame after completion. Each action label follows its own video frame. Pause or step to align the clips exactly.
+
+| Already holding | Request | First generated waypoint in mm | Observed result |
+| --- | --- | --- | --- |
+| Juice | Deliver | `G -1 263 286` | Juice in basket |
+| Juice | Return | `G 149 30 286` | 1.11 mm from home in XY, milk untouched |
+| Juice | Swap for milk | `G 150 30 286` | Juice back, milk in basket |
+| Milk | Deliver | `G -1 263 286` | Milk in basket |
+| Milk | Return | `G -125 -239 286` | 0.50 mm from home in XY, juice untouched |
+| Milk | Swap for juice | `G -125 -239 286` | Milk back, juice in basket |
+
+The juice carton started at X = 150 mm. At the revision its measured center was X = 149 mm. Fast-RUA wrote 149 on the return and 150 on the swap. Both are within the controller's tolerance. The request to deliver the milk reauthorized the exact waypoint in flight and preserved the velocity profile. The other five revisions used a join from measured position, velocity and acceleration. All six completed with zero detected motion stalls.
+
+Run `./run.sh branches --verify docs/data/branches.json` to reconstruct 1,960 steps and 1,180 frames from the programs and verify the source lines, controls, states and clips. For fresh inference use `./run.sh branches --output runs/three-edits` with a new directory, followed by `./run.sh branches --gallery runs/three-edits`. These measurements are separate from live latency and the four-GPU comparison.
+
 ## Same instruction, fresh starts
 
 The [layout experiment](../tools/layouts.py) keeps the same BDDL task and 12 settling steps. Only the LIBERO initialization seed changes, from 1 to 6. Two independent worlds per seed receive the same Mandarin request to put the milk in the basket. The second run reverses the two crops and their corresponding anonymous coordinates. The stock 4B checkpoint scores the new images and greedily generates a complete program in CPU FP32. It has access to calibrated heights and object positions. The interpreter checks each command and computes OSC_POSE from measured feedback.
@@ -165,11 +184,13 @@ The juice lift passed through the 8 mm trigger between control samples. That sta
 
 Rebuild all 2,954 steps with `./run.sh late --verify docs/data/probes/late.json`. The replay checks the state and three image hashes at each of the 15 requests, the submitted commands and the physical outcomes. To repeat inference with the installed model use `./run.sh late --threads 6 --output runs/late-4b` with a new directory.
 
+The [9B](../experiments/models/results/late9.json) and [35B](../experiments/models/results/late35.json) checkpoints also ran all eight starts independently on CPU. Each matched all 1,212 motion tokens and 2,954 physical steps, including the missed trigger. Each scored seven passes in eight starts. The prompt and score checks use the native template of each model.
+
 ## Check playback speed and speech
 
 The first player offers two angles for D05, D07 and D08. **Model view** shows the recorded full camera feed, compressed for playback. Use the model output panel for the actual input PNGs. **Studio** uses [an orthographic camera](../tools/stage.py), a display surface, studio lighting and shadows. The offline renderer steps the original controls in MuJoCo and verifies each state before drawing. The [camera index](data/stage.js) binds the 1,100 displayed frames to trace digests, state hashes, video hashes and measured timestamps. Switching views seeks to the corresponding physical step.
 
-`./run.sh playback` reconstructs timestamps from the distributed control traces and decodes all 23 MP4s. [All 9,063 frames](data/playback.json) match their respective clocks. The main recordings use observed wall time rounded to milliseconds for 7,522 frames. The layout study uses 50 ms of simulated time per step for 1,541 frames. The comparison grid uses the union of step times. Each tile holds the latest available real frame, including the serial wait. The main film changes runs at chapter boundaries. Cross-correlation against the synthetic fixture peaks at the expected 16 kHz sample on all four AAC tracks, in D07, the D07 close-up, story and the main film.
+`./run.sh playback` reconstructs timestamps from the distributed control traces and decodes all 29 MP4s. [All 10,243 frames](data/playback.json) match their respective clocks. The main recordings use observed wall time rounded to milliseconds for 7,522 frames. The layout study uses 1,541 frames and the three-instruction study uses 1,180, each at 50 ms per simulation step. The comparison grid uses the union of step times. Each tile holds the latest available real frame, including the serial wait. The main film changes runs at chapter boundaries. Cross-correlation against the synthetic fixture peaks at the expected 16 kHz sample on all four AAC tracks, in D07, the D07 close-up, story and the main film.
 
 ## What can be recomputed
 

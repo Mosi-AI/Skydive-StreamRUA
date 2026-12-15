@@ -43,10 +43,13 @@ jobs:
           ./run.sh layouts --verify docs/data/layouts.json
           ./run.sh layouts --verify docs/data/layouts9.json
           ./run.sh layouts --verify docs/data/layouts35.json
+      - name: Rerun six changes of mind from the original camera observations
+        run: ./run.sh branches --verify docs/data/branches.json
       - name: Retest edits near the end of the lift and carry
         run: |
           ./run.sh late --verify docs/data/probes/late.json
           ./run.sh late --verify experiments/models/results/late9.json
+          ./run.sh late --verify experiments/models/results/late35.json
   gallery:
     name: Local website in headless Chromium
     runs-on: ubuntu-22.04

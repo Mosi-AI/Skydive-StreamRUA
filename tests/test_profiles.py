@@ -22,6 +22,7 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
         trials=12, passed=12, same_trajectory_pairs=6, shared_tokens=1026
     )
     assert counts["late9"] == dict(starts=8, passed=7, untriggered=1, requests=15)
+    assert counts["late35"] == counts["late9"]
     assert counts["layouts35"] == counts["layouts"]
     assert counts["phrasing"]["4b"]["initial"]["asked"] == 3
     assert counts["phrasing"]["9b"]["initial"]["asked"] == 5
@@ -115,6 +116,38 @@ def test_layout_comparison_rejects_mixed_records(field, model):
         extra["dtype"] = "torch.float16"
     with pytest.raises(ValueError):
         compare_layouts(extra, model)
+
+
+@pytest.mark.parametrize("model", ["9b", "35b"])
+@pytest.mark.parametrize(
+    "field", ["trigger", "scene", "input", "control", "outcome", "prompt", "logits"]
+)
+def test_late_edits_require_fresh_predictions_on_the_matching_trajectory(field, model):
+    import json
+    from experiments.models.prompt_report import HERE
+    from tools.check_release import compare_late, read
+
+    study = json.loads((HERE / "results" / f"late{model[:-1]}.json").read_text())
+    trial = study["trials"][0]
+    query = trial["requests"][-1]
+    if field == "trigger":
+        study["trials"].pop(5)
+    if field == "scene":
+        query["state_sha256"] = "9" * 64
+    if field == "input":
+        query["rgb_sha256"].reverse()
+    if field == "control":
+        trial["trajectory_sha256"] = "8" * 64
+    if field == "outcome":
+        trial["native"] = not trial["native"]
+    if field == "prompt":
+        query["prediction"]["motion_prompt_sha256"] = "a" * 64
+    if field == "logits":
+        other = read("probes/late.json")["trials"][0]["requests"][-1]
+        for key in ("margin", "logits"):
+            query["prediction"][key] = other["prediction"][key]
+    with pytest.raises(ValueError):
+        compare_late(study, model)
 
 
 def test_9b_rejects_a_second_copy_of_the_first_attempt():

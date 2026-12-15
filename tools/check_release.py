@@ -585,6 +585,154 @@ def layout_check(study, weights, model="Fast-RUA-4B-SFT", dtype="torch.float32")
     )
 
 
+def branch_check(study, data, *, media=MEDIA):
+    """Bind six physical runs to the real D04/D05 observations and generated lines."""
+    from streamrua.program import parse
+    from tools.branches import CARTONS, EDITS, LAG, REFERENCE, order, outcome
+    from tools.layouts import trial_digest
+
+    trials = study["trials"]
+    require(
+        study["model"] == "Fast-RUA-4B-SFT"
+        and study["weights_sha256"] == data["weights_sha256"]
+        and study["device"] == "cpu"
+        and study["dtype"] == "torch.float32"
+        and study["lag_steps"] == LAG
+        and len(trials) == len(order())
+        and set(study["media"]) == {f"{k}-{op}" for k, op in order()},
+        "Unexpected branch study",
+    )
+    common, paths = {}, set()
+    total = 0
+    for (held, edit), r in zip(order(), trials, strict=True):
+        case, step = REFERENCE[held]
+        physical = data["episodes"][case]["commands"]
+        movie = study["media"][f"{held}-{edit}"]
+        require(
+            (r["held"], r["edit"]) == (held, edit)
+            and len(r["requests"]) == len(physical) == len(movie["cpu_times"]) == 2
+            and r["passed"]
+            and "error" not in r
+            and not r["stalls"]
+            and outcome(r["objects"], r["native"], held, edit),
+            "Branch order or outcome",
+        )
+        require(
+            movie["file"] == f"branch-{held}-{edit}.mp4"
+            and movie["sha256"] == sha(media / movie["file"])
+            and movie["first"] == step
+            and movie["frames"] == r["steps"] - step + 1
+            and movie["hz"] == 20
+            and all(
+                re.fullmatch(r"[a-f0-9]{64}", r[k])
+                for k in ("trajectory_sha256", "frames_sha256", "common_sha256")
+            ),
+            "Branch film",
+        )
+        paths.add(r["trajectory_sha256"])
+        starts = r["starts"]
+        require(
+            starts
+            and starts[0]["step"] == 13
+            and starts[-1]["step"] <= r["steps"]
+            and all(
+                a["step"] < b["step"] and a["seq"] <= b["seq"]
+                for a, b in zip(starts, starts[1:])
+            ),
+            "Non-monotone branch controls",
+        )
+        require(
+            {line["seq"] for line in starts} == {1, 2}
+            and r["before"]["step"] == step + LAG,
+            "Wrong branch handover",
+        )
+        first = [line for line in starts if line["seq"] == 1]
+        prefix = (r["common_sha256"], r["before"], first, r["requests"][0])
+        require(common.setdefault(held, prefix) == prefix, "Different control prefix")
+        join = r["join"]
+        if join is None:
+            require(
+                edit == "keep"
+                and first[-1]["phase"] == "carry"
+                and first[-1]["call"] == starts[len(first)]["call"],
+                "Unexplained missing join",
+            )
+        else:
+            require(
+                join["start"]
+                == [r["before"][k] for k in ("eef", "velocity", "acceleration")]
+                and max(join["start_errors"] + join["end_errors"]) < 1e-8,
+                "Discontinuous branch handover",
+            )
+        for version, (req, source, clocks) in enumerate(
+            zip(r["requests"], physical, movie["cpu_times"], strict=True), 1
+        ):
+            query, pred = req["query"], req["prediction"]
+            expected = {
+                k: source[k]
+                for k in ("version", "held", "paused", "previous", "measurements")
+            }
+            expected["seq"] = version
+            expected["instruction"] = (
+                source["instruction"] if version == 1 else EDITS[held][edit]
+            )
+            require(
+                query == expected
+                and req["held"] == (None if version == 1 else CARTONS[held])
+                and all(
+                    req[k] == source[k]
+                    for k in ("step", "proposals", "state_sha256", "rgb_sha256")
+                )
+                and req["step"] == (12 if version == 1 else step),
+                "Branch observation differs from the reference",
+            )
+            check_prediction(pred, query, study["model"])
+            require(
+                clocks["result_sha256"] == trial_digest(req)
+                and 0 < clocks["forward_ns"] <= clocks["visual_ns"]
+                and clocks["generation_ns"] > 0,
+                "Branch inference clocks",
+            )
+            calls = [parse(line).data() for line in pred["text"].splitlines()]
+            active = [s for s in starts if s["seq"] == version]
+            require(
+                active
+                and active[0]["step"] == (13 if version == 1 else step + LAG + 1)
+                and len(active) < len(calls)
+                and calls[-1]["op"] == "end"
+                and all(
+                    line["index"] == i and line["call"] == calls[i]
+                    for i, line in enumerate(active)
+                ),
+                "Branch program and controls differ",
+            )
+            if version == 1:
+                require(
+                    pred["text"] == source["program"]["text"]
+                    and pred["selected"] == source["selected"],
+                    "Changed pickup",
+                )
+            else:
+                current = query["held"]
+                target = {
+                    "keep": str(current),
+                    "return": "3",
+                    "swap": str(3 - current),
+                }[edit]
+                require(
+                    pred["selected"] == target and len(active) == len(calls) - 1,
+                    "Branch did not execute the complete requested program",
+                )
+            total += len(pred["generated_ids"])
+    require(len(paths) == len(trials), "Repeated branch trajectory")
+    return dict(
+        trials=len(trials),
+        observations=len(common),
+        steps=sum(t["steps"] for t in trials),
+        tokens=total,
+    )
+
+
 def late_check(study, weights, model="Fast-RUA-4B-SFT", dtype="torch.float32"):
     """Audit the offline delays separately from the wall-clock reference trials."""
     from tools.check_pairs import PLAN
@@ -754,6 +902,8 @@ def evidence():
     )
     late = read("probes/late.json")
     late_frames(late["trials"][0])
+    branches = read("branches.json")
+    require(embedded("branches.js", "BRANCHES") == branches, "Branch viewer")
     layouts = read("layouts.json")
     require(embedded("layouts.js", "LAYOUTS") == layouts, "Layout viewer")
     probes = read("probes/attribution.json")
@@ -814,6 +964,7 @@ def evidence():
         images=len(data["images"]),
         inference=stock_check(data),
         runs=ledger_check(),
+        branches=branch_check(branches, data),
         layouts=layout_check(layouts, data["weights_sha256"]),
         late=late_check(late, data["weights_sha256"]),
     )
@@ -850,6 +1001,24 @@ def compare_layouts(study, key):
     return dict(stats, shared_tokens=n)
 
 
+def compare_late(study, key):
+    """Compare independently executed CPU trajectories, including a missed trigger."""
+    from experiments.models.identity import Profile
+
+    profile = Profile(key)
+    dtype = "torch.bfloat16" if key == "35b" else "torch.float32"
+    stats = late_check(study, profile.sha256, profile.name, dtype)
+    reference = read("probes/late.json")["trials"]
+    for t, ref in zip(study["trials"], reference, strict=True):
+        require(
+            dict(t, requests=ref["requests"]) == ref,
+            f"{key} late-edit trajectory or outcome",
+        )
+        for q, orig in zip(t["requests"], ref["requests"], strict=True):
+            require(paired_predictions(q, orig), f"{key} late-edit inputs or commands")
+    return stats
+
+
 def check_table35(probe):
     """Bind the 128 physical row shards to the pinned Qwen4 checkpoint."""
     from experiments.models.identity import Profile
@@ -872,7 +1041,6 @@ def check_table35(probe):
 
 
 def optional_model_inputs():
-    from experiments.models.identity import Profile
     from experiments.models.prompt_report import report
     from experiments.models.phrasing import audit as check_wording
 
@@ -885,22 +1053,16 @@ def optional_model_inputs():
     layouts35 = read("layouts35.json")
     require(embedded("layouts35.js", "LAYOUTS35") == layouts35, "35B layout viewer")
     study = json.loads((folder / "late9.json").read_text(encoding="utf8"))
-    profile = Profile("9b")
-    late = late_check(study, profile.sha256, profile.name)
-    for t, ref in zip(study["trials"], read("probes/late.json")["trials"], strict=True):
-        require(
-            dict(t, requests=ref["requests"]) == ref,
-            "9B late-edit trajectory or outcome",
-        )
-        for q, orig in zip(t["requests"], ref["requests"], strict=True):
-            require(paired_predictions(q, orig), "9B late-edit inputs or commands")
     return dict(
         probe["counts"],
         layouts=compare_layouts(layouts, "9b"),
         layouts35=compare_layouts(layouts35, "35b"),
         table35=check_table35(table),
         phrasing=check_wording(),
-        late9=late,
+        late9=compare_late(study, "9b"),
+        late35=compare_late(
+            json.loads((folder / "late35.json").read_text(encoding="utf8")), "35b"
+        ),
     )
 
 

@@ -498,6 +498,50 @@ try {
     assert.equal(file.sample.mode,'stream-4')
     assert.equal(file.sample.policy,'arm')
   }
+  const branches=await page.evaluate(()=>window.BRANCHES)
+  assert.equal(branches.model,'Fast-RUA-4B-SFT')
+  assert.equal(branches.trials.length,6)
+  assert.ok(await page.locator('#branches').isVisible())
+  const atBranch=async step=>{
+    await page.waitForFunction(step=>{
+      const cards=[...document.querySelectorAll('#branchCards video')]
+      const start=Number(document.getElementById('branchRange').min)
+      return cards.length===3 && cards.every(v=>v.readyState>=2 && v.paused && !v.seeking &&
+             Math.abs(v.currentTime-Math.min((step-start)/20,v.duration-.05))<.005)
+    },step)
+    assert.equal(Number(await page.inputValue('#branchRange')),step)
+  }
+  for(const [i,held] of ['juice','milk'].entries()){
+    await click('#branchSelect button',i)
+    const group=branches.trials.filter(r=>r.held===held)
+    const first=group[0].requests[1].step, switchStep=first+branches.lag_steps+1
+    await atBranch(first)
+    assert.equal(new Set(group.map(r=>r.common_sha256)).size,1)
+    await click('#branchTransfer')
+    await atBranch(switchStep)
+    const visible=()=>page.locator('#branchCards code').allTextContents()
+    assert.deepEqual(await visible(),group.map(r=>'v2  '+r.requests[1].prediction.text.split('\n')[0]))
+    await click('#branchPrev')
+    await atBranch(switchStep-1)
+    assert.ok((await visible()).every(t=>t.startsWith('v1 ')))
+    await click('#branchNext')
+    await atBranch(switchStep)
+    await click('#branchPlay')
+    await page.waitForFunction(k=>Number(document.getElementById('branchRange').value)>=k,switchStep+4)
+    await click('#branchPlay')
+    await atBranch(Number(await page.inputValue('#branchRange')))
+    await click('#branches summary')
+    const commands=page.locator('#branchPrograms .branchProgram').last()
+    const last=group.at(-1).starts.at(-1)
+    await commands.locator('button').last().click()
+    await atBranch(last.step)
+    assert.equal(await commands.locator('[aria-current="true"] small').textContent(),'#'+last.step)
+    assert.equal(await page.locator('#branchCards [data-ended="true"]').count(),2)
+    await click('#branches summary')
+    await click('#branchOrigin')
+    await atBranch(first)
+    await noOverflow()
+  }
   const layouts=await page.evaluate(()=>window.LAYOUTS)
   const layouts9=await page.evaluate(()=>window.LAYOUTS9)
   const layouts35=await page.evaluate(()=>window.LAYOUTS35)

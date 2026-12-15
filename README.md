@@ -18,11 +18,12 @@ From a local checkout with Bash and Python 3.10+, run
 ./run.sh preview
 ```
 
-Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally without weights, GPUs or a Python package install. The interactive demos follow the measured wall clock. The six extra [layout checks](http://127.0.0.1:8080/?lang=en#layouts) use simulation time. The featured film cuts between episodes. The long takes each use one reset.
+Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally without weights, GPUs or a Python package install. The interactive demos follow the measured wall clock. The three-instruction comparison and six extra [layout checks](http://127.0.0.1:8080/?lang=en#layouts) use simulation time. The featured film cuts between episodes. The long takes each use one reset.
 
 - Click the second request to pause at the correction. Switch between **Studio** and **Model view** at the same step. Studio renders the verified physics from a different angle with new lighting. Model view plays the recorded `agentview` camera. Each model call also gets two close-ups.
 - [Follow the swap](http://127.0.0.1:8080/?lang=en#action/D05/2/1) from the three input images through the exact prompts and decoded lines. Jump to [opening the fingers](http://127.0.0.1:8080/?lang=en#step/D05/187) or [the next grasp](http://127.0.0.1:8080/?lang=en#step/D05/308).
 - [Step through a turn](http://127.0.0.1:8080/?lang=en#action/D01/1/1/55). Select **Full precision**, focus the slider and press →. At step 56 the target changes, while the gripper still moves forward. [Inspect a release](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187) to compare the model’s line, the seven inputs to `env.step` and the measured contacts.
+- **[Same grip, three instructions](http://127.0.0.1:8080/?lang=en#branch/juice/141)**. Select **Play all** to compare delivery, return and a swap. Then start [with milk in hand](http://127.0.0.1:8080/?lang=en#branch/milk/143). All six runs use fresh predictions. The clips use simulation time. Expand the programs for CPU timings.
 - [Compare two crop orders](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6). The highlighted crop and the basket have measured XY coordinates. Check those numbers against lines 1 and 6 of the model output.
 - [Compare 4B, 9B and 35B](experiments/models/README.md) in 12 fresh CPU simulations per model. Each model wrote its own program. All three placed the milk in the basket on all 12 attempts.
 - [Inspect one trial](http://127.0.0.1:8080/?lang=en#trial/D10/1) to compare four schedules. Each control mark uses a measured step start. [D08 trial 2](http://127.0.0.1:8080/?lang=en#trial/D08/2) includes a failed timing check.
@@ -128,6 +129,7 @@ export PATH="$HOME/.local/bin:$PATH"
 ./run.sh test
 ./run.sh replay D05 --all-frames
 ./run.sh playback
+./run.sh branches --verify docs/data/branches.json
 ./run.sh layouts --verify docs/data/layouts.json
 ./run.sh decisions --verify docs/data --case D05 --version 2 --step 130
 python3 tools/check_release.py

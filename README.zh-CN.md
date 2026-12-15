@@ -18,11 +18,12 @@
 ./run.sh preview
 ```
 
-打开[中文网页](http://127.0.0.1:8080/?lang=zh)。预览不需要安装 Python 依赖、模型或 GPU。交互演示使用实测墙钟时间，另外六个[摆位测试](http://127.0.0.1:8080/?lang=zh#layouts)用仿真时间。首页短片标注了不同回合的剪辑点，三部长片各自只重置一次场景。
+打开[中文网页](http://127.0.0.1:8080/?lang=zh)。预览不需要安装 Python 依赖、模型或 GPU。交互演示使用实测墙钟时间，三种改口对照和六个[摆位测试](http://127.0.0.1:8080/?lang=zh#layouts)用仿真时间。首页短片标注了不同回合的剪辑点，三部长片各自只重置一次场景。
 
 - 点第二条指令停在改口处，再切换**展示视角**和**模型视角**。前者用相同物理状态换机位和灯光重绘，后者播放原始 `agentview` 相机录像。两者停在同一步。模型每次还会看到两张特写。
 - [看持物换物的三张输入图、完整提示词与模型逐行输出](http://127.0.0.1:8080/?lang=zh#action/D05/2/1)，跳到[第 187 步松爪](http://127.0.0.1:8080/?lang=zh#step/D05/187)或[第 308 步再抓取](http://127.0.0.1:8080/?lang=zh#step/D05/308)。
 - [逐步看机械臂转向](http://127.0.0.1:8080/?lang=zh#action/D01/1/1/55)。点**完整精度**，选中滑块按 →。第 56 步目标已换，夹爪仍保留向前的速度。再看[松爪的第一步](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/187)，对照 Fast-RUA 原文、送入 `env.step` 的七个数值和实测接触。
+- **[一次抓取，三种改口](http://127.0.0.1:8080/?lang=zh#branch/juice/141)**。点“同步播放”，并排看橙汁入篮、原地放回、换拿牛奶。再试[手里是牛奶](http://127.0.0.1:8080/?lang=zh#branch/milk/143)。六次独立运行均重新推理，两组各自从相同的画面与位姿改口。影片按仿真时间播放，展开即可看 CPU 耗时。
 - [交换两张特写](http://127.0.0.1:8080/?lang=zh#layout/2/reversed/6)，对照被选纸盒和篮子的 XY 坐标与模型生成的第 1、6 行。点击行号可跳到该路点开始执行的物理步。
 - [对照 4B、9B 和 35B](experiments/models/README.md)。每个模型在 CPU 上分别完成 12 次独立推理和仿真，三个模型都在全部 12 个回合中将牛奶稳定放进篮子。
 - [对齐一次改口](http://127.0.0.1:8080/?lang=zh#trial/D10/1)，比较四种调度。每个圆点对应一次真实控制步的开始时刻。[D08 第 2 组](http://127.0.0.1:8080/?lang=zh#trial/D08/2)保留了一次并发时序检查失败。
@@ -128,6 +129,7 @@ export PATH="$HOME/.local/bin:$PATH"
 ./run.sh test
 ./run.sh replay D05 --all-frames
 ./run.sh playback
+./run.sh branches --verify docs/data/branches.json
 ./run.sh layouts --verify docs/data/layouts.json
 ./run.sh decisions --verify docs/data --case D05 --version 2 --step 130
 python3 tools/check_release.py

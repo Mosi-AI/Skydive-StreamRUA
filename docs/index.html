@@ -11,12 +11,15 @@
 <link rel="preload" href="fonts/DM-Sans.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="overview.css">
 <link rel="stylesheet" href="decisions.css">
+<link rel="stylesheet" href="branches.css">
 <link rel="stylesheet" href="pairs.css">
 <script src="data/decisions.js" defer></script>
 <script src="control.js" defer></script>
 <script src="decisions.js" defer></script>
 <script src="data/probes/attribution.js" defer></script>
 <script src="attribution.js" defer></script>
+<script src="data/branches.js" defer></script>
+<script src="branches.js" defer></script>
 <script src="data/layouts.js" defer></script>
 <script src="data/layouts9.js" defer></script>
 <script src="data/layouts35.js" defer></script>
@@ -244,6 +247,39 @@
 </div>
 <section class="section wrap" id="decisions"></section>
 <section class="wrap" id="probe" aria-labelledby="probeTitle"></section>
+<section class="wrap" id="branches" aria-labelledby="branchTitle" hidden>
+  <div class="titleline">
+    <h3 id="branchTitle" data-zh="夹着同一盒饮料，只换一句话">Same grip, three instructions</h3>
+    <a class="blueLink" href="data/branches.json" data-zh="六次独立运行 ↗">Six independent runs ↗</a>
+  </div>
+  <p class="branchIntro" data-zh="每组三次运行的位姿、全图和两张特写一致，只有文字不同。Fast-RUA-4B 分别生成动作。旧轨迹再走 10 个仿真步后，新程序接管。">Same pose, same three views. Only the words change. Fast-RUA-4B writes each program independently. The arm follows its previous path for ten more steps before switching.</p>
+  <div class="branchTop">
+    <div class="picks" id="branchSelect" role="group" aria-labelledby="branchTitle">
+      <button type="button" data-held="juice" data-zh="手里是橙汁">Holding juice</button>
+      <button type="button" data-held="milk" data-zh="手里是牛奶">Holding milk</button>
+    </div>
+    <a class="blueLink" id="branchRef"></a>
+  </div>
+  <div class="branchGrid" id="branchCards"></div>
+  <div class="branchBar">
+    <button type="button" id="branchPlay"><svg aria-hidden="true"><use href="#play"/></svg><span></span></button>
+    <button type="button" id="branchPrev"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+    <input id="branchRange" type="range" min="0" max="1" value="0" step="1">
+    <button type="button" id="branchNext"><svg aria-hidden="true"><use href="#next"/></svg></button>
+    <output id="branchCount" for="branchRange"></output>
+  </div>
+  <div class="branchLinks">
+    <button type="button" id="branchOrigin"></button><button type="button" id="branchTransfer"></button>
+    <span id="branchVersion"></span>
+    <span class="branchClock" data-zh="仿真时间 · 20 Hz · 不含 CPU 推理耗时">Simulation time · 20 Hz · CPU inference excluded</span>
+  </div>
+  <p id="branchNote"></p>
+  <details class="branchMore">
+    <summary data-zh="查看逐行动作和真实 CPU 耗时">Inspect each program and its CPU time</summary>
+    <p data-zh="点一行跳到该动作开始执行的物理步。G 后的三个数是毫米坐标，C 和 O 控制闭爪、开爪，E 标记程序结束。每列下方分别列出改口后的视觉选择和整段动作生成耗时。">Choose a line to jump to its first control step. G takes millimetre coordinates, C closes the gripper, O opens it and E ends a program. Times below each column cover visual selection and full program generation for the revision.</p>
+    <div class="branchGrid" id="branchPrograms"></div>
+  </details>
+</section>
 <section class="wrap" id="layouts" aria-labelledby="layoutTitle">
   <div class="titleline">
     <h3 id="layoutTitle" data-zh="同一句话，六个不同的摆位">One instruction, six starting positions</h3>

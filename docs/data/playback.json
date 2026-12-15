@@ -108,6 +108,60 @@
       ],
       "audio": null
     },
+    "branch-juice-keep": {
+      "frames": 127,
+      "last_pts_ms": 6300,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "branch-juice-return": {
+      "frames": 103,
+      "last_pts_ms": 5100,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "branch-juice-swap": {
+      "frames": 348,
+      "last_pts_ms": 17350,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "branch-milk-keep": {
+      "frames": 125,
+      "last_pts_ms": 6200,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "branch-milk-return": {
+      "frames": 122,
+      "last_pts_ms": 6050,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "branch-milk-swap": {
+      "frames": 355,
+      "last_pts_ms": 17700,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
     "inspection": {
       "frames": 542,
       "last_pts_ms": 27051,
@@ -244,6 +298,6 @@
       }
     }
   },
-  "frames": 9063,
+  "frames": 10243,
   "audio_tracks": 4
 }
