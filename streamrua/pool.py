@@ -17,7 +17,7 @@ from .evidence import Frame, encode, inputs, now, pixels_sha
 from .motion import held_object
 from .integrity import verify_weights
 from .arm import Stream
-from .program import measure
+from .program import measure, prefix_checkpoint
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,29 +85,63 @@ class Worker:
         # The parent can hash its own snapshots during the forward. Validate
         # the worker's independently decoded pixels before any call is visible.
         expected = [pixels_sha(im) for im in images]
-        cancelled = None
-        if latest is not None:
-            check = self.read("before_motion")
+        result, returned = self.read_decision(request, latest)
+        if any(result[k] != request[k] for k in ("seq", "version", "instruction")):
+            raise RuntimeError("Decision identity mismatch")
+        if result["rgb_sha256"] != expected:
+            raise RuntimeError("Model input mismatch")
+        return result, returned
+
+    def read_decision(self, request, latest):
+        cancelled = partial = None
+        tokens = 0
+        check = self.read("before_motion" if latest is not None else "decision")
+        while check["kind"] != "decision":
             if any(check[k] != request[k] for k in ("seq", "version")):
                 raise RuntimeError("Wrong request at motion boundary")
+            if check["kind"] == "motion_prefix":
+                count = check.get("tokens")
+                if not prefix_checkpoint(count) or count <= tokens:
+                    raise RuntimeError("Invalid motion prefix length")
+                tokens = count
             current = latest()
             if type(current) is not int or current < request["version"]:
                 raise ValueError("Request version moved backwards")
             if current > request["version"]:
-                cancelled = current
+                if tokens:
+                    partial = current
+                else:
+                    cancelled = current
             status = dict(seq=request["seq"], requested=current)
             self.p.stdin.write((encode(status) + "\n").encode())
             self.p.stdin.flush()
-        result = self.read("decision")
+            allowed = (
+                ("motion_prefix", "decision")
+                if current == request["version"]
+                else "decision"
+            )
+            check = self.read(allowed)
+        result = check
         returned = now()
         if result.get("cancelled_by") != cancelled or (
             cancelled is not None and ("arm_first" in result or "program" in result)
         ):
             raise RuntimeError("Motion cancellation mismatch")
-        if any(result[k] != request[k] for k in ("seq", "version", "instruction")):
-            raise RuntimeError("Decision identity mismatch")
-        if result["rgb_sha256"] != expected:
-            raise RuntimeError("Model input mismatch")
+        program = result.get("program") or {}
+        if (
+            program.get("prefix_cancelled_by") != partial
+            or (program.get("stop_reason") == "superseded_prefix")
+            != (partial is not None)
+            or (
+                partial is not None
+                and (
+                    "arm_first" in result
+                    or program.get("lines") != []
+                    or len(program["ids"]) != tokens
+                )
+            )
+        ):
+            raise RuntimeError("Motion prefix cancellation mismatch")
         return result, returned
 
     def ack(self, seq, superseded):
@@ -394,6 +428,10 @@ class Dispatch:
                     selected=j.reply["selected"],
                     margin=j.reply["margin"],
                     cancelled_by=j.reply.get("cancelled_by"),
+                    prefix_cancelled_by=(j.reply.get("program") or {}).get(
+                        "prefix_cancelled_by"
+                    ),
+                    prefix_length=len((j.reply.get("program") or {}).get("ids", [])),
                 )
                 with self.cv:
                     if i == 2 and j.stream is None:

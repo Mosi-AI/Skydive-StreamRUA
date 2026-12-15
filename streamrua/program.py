@@ -11,6 +11,17 @@ import re
 from dataclasses import dataclass
 
 MAX_LINES = 24
+MAX_TOKENS = 240
+CHECK_INTERVAL = 4
+
+
+def prefix_checkpoint(length):
+    """Check after prefill and every four more tokens until the first call."""
+    return (
+        type(length) is int
+        and 1 <= length < MAX_TOKENS
+        and (length - 1) % CHECK_INTERVAL == 0
+    )
 
 
 @dataclass(frozen=True)
@@ -154,7 +165,7 @@ def compile_text(processor, q, selected):
     )
 
 
-def generate(model, processor, q, selected, send):
+def generate(model, processor, q, selected, send, *, check_pending=None):
     """Stream complete calls as soon as the model emits their terminator.
 
     Retain every generated token including malformed outputs. The transport
@@ -174,12 +185,22 @@ def generate(model, processor, q, selected, send):
     tokens, calls = [], []
     error = None
     superseded = False
+    cancelled_by = None
 
     def on_token(token, stamp):
-        nonlocal error, superseded
+        nonlocal error, superseded, cancelled_by
         tokens.append(token)
         content = tok.decode(tokens, skip_special_tokens=True)
         if not content.endswith("\n") and token != tok.eos_token_id:
+            # After the first complete line the arm may own this program.
+            # Pause/resume must still be able to consume the rest of it.
+            if not calls and check_pending and prefix_checkpoint(len(tokens)):
+                current = check_pending(len(tokens))
+                if type(current) is not int or current < q["version"]:
+                    raise ValueError("Invalid pending motion version")
+                if current > q["version"]:
+                    cancelled_by = current
+                    return True
             return False
         lines = [line.strip() for line in content.splitlines() if line.strip()]
         for line in lines[len(calls) :]:
@@ -210,12 +231,14 @@ def generate(model, processor, q, selected, send):
     start = time.monotonic_ns()
     output = model.arm_decoder.generate(
         inputs,
-        limit=240,
+        limit=MAX_TOKENS,
         stop_ids=(tok.eos_token_id,),
         on_token=on_token,
         fixed_tokens=getattr(model, "actor_tokens", None),
     )
-    if superseded:
+    if cancelled_by is not None:
+        output.update(stop_reason="superseded_prefix", prefix_cancelled_by=cancelled_by)
+    elif superseded:
         output["stop_reason"] = "superseded"
     elif not error and (not calls or calls[-1]["call"]["op"] != "end"):
         error = "Incomplete program"
@@ -230,7 +253,9 @@ def generate(model, processor, q, selected, send):
     )
 
 
-def stream(model, processor, request, visual, emit, first_ack=None):
+def stream(
+    model, processor, request, visual, emit, first_ack=None, *, check_pending=None
+):
     """Two-stage policy. No user goal or pick/place macro reaches the servo."""
     selected = visual["selected"]
     if motion_goal(request, selected) is None:
@@ -246,7 +271,9 @@ def stream(model, processor, request, visual, emit, first_ack=None):
             emit(dict(kind="arm_call", seq=request["seq"], fields=fields))
         return False
 
-    output = generate(model, processor, request, selected, send)
+    output = generate(
+        model, processor, request, selected, send, check_pending=check_pending
+    )
     if not output["lines"]:
         emit(dict(visual, program=output))
     else:

@@ -162,6 +162,16 @@ def report(folder, metrics, portable=None):
             for e in events
             if e["event"] == "worker_return" and e.get("cancelled_by")
         ]
+        sample["partial"] = [
+            [
+                e["version"],
+                e["prefix_cancelled_by"],
+                e["returned_ns"] - origin,
+                e["prefix_length"],
+            ]
+            for e in events
+            if e["event"] == "worker_return" and e.get("prefix_cancelled_by")
+        ]
     result = measure(sample)
     if result["turn_step"] != turn["turn_step"]:
         raise ValueError("Turn detection differs from the server")

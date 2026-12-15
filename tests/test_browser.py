@@ -191,6 +191,15 @@ def test_rapid_edits_only_commit_the_last_new_version(clocks):
     with pytest.raises(ValueError, match="cancellation"):
         measure(clocks)
     clocks["retired"] = []
+    clocks["partial"] = [[2, 3, -40_000_000, 5], [3, 4, 20_000_000, 9]]
+    assert measure(clocks)["burst"]["cancelled_during_motion_decode"] == [
+        [2, 5],
+        [3, 9],
+    ]
+    clocks["partial"][0][-1] = 6
+    with pytest.raises(ValueError, match="prefix cancellation"):
+        measure(clocks)
+    clocks["partial"] = []
     clocks["control"][15]["v"] = clocks["frames"][2]["v"] = 3
     with pytest.raises(ValueError, match="superseded"):
         measure(clocks)

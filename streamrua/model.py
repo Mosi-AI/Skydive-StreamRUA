@@ -288,14 +288,13 @@ def decide(model, processor, ids, request, images, *, hash_pool=None):
     )
 
 
-def before_motion(request, answer, source, send):
-    """Give an interactive caller a chance to retire stale visual work.
-
-    Neither branch grants the right to move. The parent can report a newer
-    request number here, never a tool, coordinate or replacement token.
-    """
+def requested_version(request, source, send, length=0):
+    """Only a version number may enter the decoder from the parent."""
     seq, version = request["seq"], request["version"]
-    send(dict(kind="before_motion", seq=seq, version=version))
+    if length:
+        send(dict(kind="motion_prefix", seq=seq, version=version, tokens=length))
+    else:
+        send(dict(kind="before_motion", seq=seq, version=version))
     status = json.loads(source.readline())
     current = status.get("requested")
     if (
@@ -304,8 +303,14 @@ def before_motion(request, answer, source, send):
         or current < version
         or set(status) != {"seq", "requested"}
     ):
-        raise ValueError("Invalid request version before motion generation")
-    if current == version:
+        raise ValueError("Invalid request version before the first motion call")
+    return current
+
+
+def before_motion(request, answer, source, send):
+    """Give an interactive caller a chance to retire stale visual work."""
+    current = requested_version(request, source, send)
+    if current == request["version"]:
         return True
     send(dict(answer, cancelled_by=current))
     return False
@@ -317,6 +322,8 @@ def serve(model, processor, ids):
 
 
 def _serve(model, processor, ids, hash_pool):
+    from functools import partial
+
     if __package__:
         from .program import compile_text, stream
     else:
@@ -360,9 +367,12 @@ def _serve(model, processor, ids, hash_pool):
                 batch, limit=3, fixed_tokens=model.actor_tokens
             )
         if "measurements" in q:
-            if q.get("check_version") and not before_motion(q, answer, source, emit):
-                continue
-            stream(model, processor, q, answer, emit, first_ack)
+            check = None
+            if q.get("check_version"):
+                if not before_motion(q, answer, source, emit):
+                    continue
+                check = partial(requested_version, q, source, emit)
+            stream(model, processor, q, answer, emit, first_ack, check_pending=check)
         else:
             emit(answer)
 

@@ -17,7 +17,7 @@ from .evidence import inputs, pixels_sha
 from .motion import Intent, Motion, decode, held_object, kinematics
 from .physics import CARTONS, SETTLE, TASK, World
 from .arm import Arm, Stream
-from .program import measure, motion_goal, parse, prompt
+from .program import measure, motion_goal, parse, prefix_checkpoint, prompt
 
 
 def require(test, reason):
@@ -54,10 +54,42 @@ def verify_cancellation(req, reply, event, commands, stream, accepted):
     )
 
 
+def verify_prefix(req, reply, event, commands, stream, accepted):
+    """No partial line can authorize a step or interrupt an active program."""
+    code = reply.get("program") or {}
+    version = code.get("prefix_cancelled_by")
+    if version is None:
+        require(
+            event.get("prefix_cancelled_by") is None
+            and code.get("stop_reason") != "superseded_prefix",
+            "Unconfirmed prefix cancellation",
+        )
+        return
+    require(
+        type(version) is int
+        and version > req["version"]
+        and version == event.get("prefix_cancelled_by")
+        and version in commands
+        and commands[version]["received_ns"] <= code["end_ns"] <= event["returned_ns"]
+        and code["stop_reason"] == "superseded_prefix"
+        and prefix_checkpoint(len(code["ids"]))
+        and event.get("prefix_length") == len(code["ids"])
+        and code["error"] is None
+        and code["lines"] == []
+        and not code["text"].endswith("\n")
+        and "cancelled_by" not in reply
+        and "arm_first" not in reply
+        and stream is None
+        and not accepted,
+        "Invalid cancellation of a pending motion prefix",
+    )
+
+
 def verify_program(req, reply, stream, rows, accepted, event, commands):
     home = {k: v["pos"] for k, v in rows[SETTLE]["objects"].items()}
     scene = measure(rows[req["step"]], req["proposals"], home)
     require(req["measurements"] == scene, "Model measured a different scene")
+    verify_prefix(req, reply, event, commands, stream, accepted)
     if "cancelled_by" in reply:
         verify_cancellation(req, reply, event, commands, stream, accepted)
         return

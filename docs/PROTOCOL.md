@@ -98,6 +98,28 @@ In an interactive session the worker sends `before_motion` after scoring the ima
 
 在交互会话中，工作进程计算完视觉得分后发出 `before_motion`。主进程只回传推理序号和最新请求版本。如果请求已过时，工作进程会保留视觉得分，写入 `cancelled_by`，跳过动作生成。这个接口不能传坐标或更改模型选择。之后到达的改口仍受首行动作和实际提交时的版本检查约束。脚本 D08 保留真实的首行生成，用于测试旧结果晚到。
 
+While the first line is incomplete, the interactive worker checks again after token 1 and every four tokens thereafter. An obsolete request keeps the decoded prefix and the replacing version in the log. It sends zero arm calls. These checks end at the first complete line. An active program can still supply the rest of its motion after a pause and explicit resume.
+
+现场模式还会在第一行未完成时复查版本，从首个 token 开始，每四个 token 检查一次。过时的请求保留已生成的前缀和取代它的版本号，不发动作。第一行完整后结束这项复查，避免误删显式暂停后仍可恢复的动作。
+
+| D08 v2 on CPU · CPU 上重跑第二条指令 | Generated text · 实际生成内容 | Calls sent · 发出动作数 |
+| --- | --- | --- |
+| Edit at token 1 · 第 1 个 token 时改口 | `G` | 0 |
+| 5 | `G -125` | 0 |
+| 9 | `G -125 -239` | 0 |
+| 13 | `G -125 -239 237` | 0 |
+| First complete line at 14 · 生成完整首行 | `G -125 -239 237` + newline | 1 |
+
+The [CPU diagnostic](data/probes/preempt.json) uses the full FP32 checkpoint, recorded images and actual worker pipes. It injects version changes at the specified token counts. The same process then generated all 81 recorded v3 tokens and nine calls. No simulator runs here. The timing does not enter the GPU measurements.
+
+[CPU 诊断](data/probes/preempt.json)使用完整 FP32 权重、录像对应的三张输入图和实际进程管道，在指定 token 处注入新版本。随后同一进程完整生成 v3 的九行程序，81 个 token 全部匹配。这个测试没有驱动仿真，不计入 GPU 耗时。
+
+```bash
+./run.sh preempt --verify docs/data/probes/preempt.json
+# Full CPU run after model setup · 安装模型后重新推理
+./run.sh preempt --threads 6 --output fresh-preemption.json
+```
+
 ## Local browser · 本机浏览器
 
 Open [the loopback console](http://127.0.0.1:8765/) after `./run.sh live` reports ready. Click the checkpoint name to see the admitted program. Its highlighted row follows the latest completed control. The command at the bottom follows the video frame, which has a display buffer. The two step numbers can differ. The interface is local to one simulation episode.

@@ -695,6 +695,7 @@ def late_frames(example):
 
 def evidence():
     from tools.transfer import REPEATS, summarize
+    from tools.preempt import verify as preempt_check
 
     data = read("decisions.json")
     late = read("probes/late.json")
@@ -749,6 +750,7 @@ def evidence():
     )
     return dict(
         traces=trace_check(data),
+        preemption=preempt_check(read("probes/preempt.json")),
         images=len(data["images"]),
         inference=stock_check(data),
         runs=ledger_check(),

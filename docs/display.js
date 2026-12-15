@@ -129,7 +129,14 @@
         ?t('The transcript matched the fixture.','识别定稿逐字匹配。')
         :t('The transcript differed from the fixture.','识别定稿与原句有出入。'))
     }
-    if(current.burst)notes.push(t('Only the last of three edits took control.','三次改口中只有最后一次接管。'))
+    if(current.burst){
+      notes.push(t('Only the last of three edits took control.','三次改口中只有最后一次接管。'))
+      for(const v of current.burst.cancelled_before_motion||[])
+        notes.push(t('v'+v+' stopped after the visual choice.','v'+v+' 在视觉选择后退出。'))
+      for(const [v,n] of current.burst.cancelled_during_motion_decode||[])
+        notes.push(t('v'+v+' stopped at token '+n+' before its first waypoint.',
+          'v'+v+' 在第 '+n+' 个 token 退出，没发出路点。'))
+    }
     notes.push(t('Full run','全回合')+' · '+(current.full_complete?t('all frames recorded','帧记录完整'):t('incomplete capture','帧记录不完整'))+' · '+t('max gap ','最长间隔 ')+ms(current.full_max))
     const footer=make('div',null,'displayFoot')
     const raw=make('a',t('Per-frame clocks ↗','逐帧时间 ↗'),'blueLink')

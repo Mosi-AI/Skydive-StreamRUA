@@ -10,7 +10,7 @@ import math
 import re
 from pathlib import Path
 
-from streamrua.program import parse
+from streamrua.program import parse, prefix_checkpoint
 from tools.check_pairs import DESIGN, FIRST, ranks, require
 
 
@@ -270,6 +270,19 @@ def measure(sample):
             edits_ms=[t / 1e6 for _, t in requests[1:]],
             cancelled_before_motion=[old for old, _, _ in sample["retired"]],
         )
+        if sample.get("partial"):
+            require(
+                all(
+                    1 < old < new <= version
+                    and latest[new] <= stamp
+                    and prefix_checkpoint(n)
+                    for old, new, stamp, n in sample["partial"]
+                ),
+                "Invalid prefix cancellation",
+            )
+            burst["cancelled_during_motion_decode"] = [
+                [old, n] for old, _, _, n in sample["partial"]
+            ]
     target = DESIGN["expect"]
     action = (
         measure_action(sample["action"], rows, commit) if "action" in sample else None
