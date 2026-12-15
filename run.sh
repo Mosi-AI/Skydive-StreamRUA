@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 source tools/env.sh
 case "${1:-auto}" in
     preview) exec python3 -B tools/preview.py "${2:-8080}" ;;
-    reproduce|attribution)
+    reproduce|attribution|transfer)
         tool="$1"; shift
         [[ -x "$STREAMRUA_MODEL_PY" ]] || { echo 'Run ./run.sh setup model first' >&2; exit 1; }
         exec "$STREAMRUA_MODEL_PY" -Bu "tools/$tool.py" "$@" ;;

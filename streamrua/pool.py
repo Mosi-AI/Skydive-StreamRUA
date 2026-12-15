@@ -82,6 +82,9 @@ class Worker:
             if msg["seq"] != request["seq"]:
                 raise RuntimeError("Start sequence mismatch")
             on_start(msg["forward_start_ns"])
+        # The parent can hash its own snapshots during the forward. Validate
+        # the worker's independently decoded pixels before any call is visible.
+        expected = [pixels_sha(im) for im in images]
         cancelled = None
         if latest is not None:
             check = self.read("before_motion")
@@ -103,7 +106,7 @@ class Worker:
             raise RuntimeError("Motion cancellation mismatch")
         if any(result[k] != request[k] for k in ("seq", "version", "instruction")):
             raise RuntimeError("Decision identity mismatch")
-        if result["rgb_sha256"] != [pixels_sha(im) for im in images]:
+        if result["rgb_sha256"] != expected:
             raise RuntimeError("Model input mismatch")
         return result, returned
 

@@ -111,3 +111,54 @@ def test_replay_rejects_forged_cancellation(mutation):
         args["event"].pop("cancelled_by")
     with pytest.raises(ValueError):
         verify_cancellation(**args)
+
+
+@pytest.mark.parametrize("corrupt", [False, True])
+def test_raw_pixels_are_checked_before_exposing_a_waypoint(corrupt):
+    from PIL import Image
+    from streamrua.model import image_hashes
+
+    command = dict(seq=2, version=3, instruction="牛奶")
+    images = [
+        Image.new("RGB", size, color)
+        for size, color in (((64, 32), "white"), ((16, 12), "red"), ((16, 12), "blue"))
+    ]
+    child_read, parent_write = os.pipe()
+    parent_read, child_write = os.pipe()
+    worker = Worker.__new__(Worker)
+    worker.p = SimpleNamespace(
+        stdin=os.fdopen(parent_write, "wb"), stdout=os.fdopen(parent_read, "rb")
+    )
+    worker.buffer = bytearray()
+    worker.timeout = 3
+
+    def child():
+        with os.fdopen(child_read, "rb") as source, os.fdopen(child_write, "wb") as out:
+            header = json.loads(source.readline())
+            raw = tuple(source.read(3 * w * h) for w, h in header["image_sizes"])
+            assert raw == tuple(im.tobytes() for im in images)
+            if corrupt:
+                raw = raw[:1] + raw[:0:-1]
+            with ThreadPoolExecutor(1) as executor:
+                hashes = executor.submit(image_hashes, raw)
+                out.write(b'{"kind":"started","seq":2,"forward_start_ns":9}\n')
+                out.flush()
+                payload = dict(
+                    command,
+                    kind="decision",
+                    rgb_sha256=hashes.result(),
+                    arm_first={"index": 0},
+                )
+                out.write((json.dumps(payload) + "\n").encode())
+
+    with worker.p.stdin, worker.p.stdout, ThreadPoolExecutor(1) as executor:
+        future = executor.submit(child)
+        starts = []
+        if corrupt:
+            with pytest.raises(RuntimeError, match="input mismatch"):
+                worker.infer(command, images, starts.append)
+        else:
+            answer, _ = worker.infer(command, images, starts.append)
+            assert answer["arm_first"] == {"index": 0}
+        assert starts == [9]
+        future.result(timeout=3)

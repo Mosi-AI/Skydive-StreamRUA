@@ -18,6 +18,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.check_pairs import audit, require
+from tools.browser_measure import audit_browser
 from tools.tables import refresh
 
 DOCS = ROOT / "docs"
@@ -510,6 +511,8 @@ def layout_check(study, weights):
 
 
 def evidence():
+    from tools.transfer import REPEATS, summarize
+
     data = read("decisions.json")
     layouts = read("layouts.json")
     require(embedded("layouts.js", "LAYOUTS") == layouts, "Layout viewer")
@@ -537,6 +540,23 @@ def evidence():
     require(
         {f.stem for f in (DATA / "inputs").iterdir()} == set(data["images"]),
         "Image coverage",
+    )
+    transfer = read("probes/transfer.json")
+    frames = [
+        [label, cmd["seq"], cmd["rgb_sha256"]]
+        for label, episode in data["episodes"].items()
+        for cmd in episode["commands"]
+        if cmd["kind"] == "model"
+    ]
+    require(
+        transfer["device"] == "cpu"
+        and transfer["repeats"] == REPEATS
+        and transfer["inputs"] == frames
+        and len(transfer["runs"]) == 2
+        and all(
+            t["summary"] == summarize(t["rows"], len(frames)) for t in transfer["runs"]
+        ),
+        "CPU image transfer results",
     )
     return dict(
         traces=trace_check(data),
@@ -609,6 +629,7 @@ def main():
         **evidence(),
         additional_cpu_probes=optional_model_inputs(),
         comparisons=audit(DATA),
+        browser=audit_browser(DATA / "browser"),
     )
     print(json.dumps(result, indent=2))
 

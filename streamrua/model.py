@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
@@ -175,11 +176,19 @@ def prompt_for(q):
     return prompt, tools
 
 
-def decide(model, processor, ids, request, images):
+def image_hashes(buffers):
+    return [hashlib.sha256(buf).hexdigest() for buf in buffers]
+
+
+def decide(model, processor, ids, request, images, *, hash_pool=None):
     import torch
 
     start = time.monotonic_ns()
-    hashes = [hashlib.sha256(img.tobytes()).hexdigest() for img in images]
+    # The worker hashes the exact decoded RGB pixels. Keep PIL and the
+    # processor on this thread and give the checksum thread immutable bytes.
+    pixels = tuple(img.tobytes() for img in images)
+    checking = hash_pool.submit(image_hashes, pixels) if hash_pool else None
+    hashes = None if checking else image_hashes(pixels)
     prompt, tools = prompt_for(request)
     layout = getattr(model, "streamrua_prefix", "off")
     content = [] if layout == "off" else [{"type": "text", "text": prompt + "\n"}]
@@ -263,7 +272,7 @@ def decide(model, processor, ids, request, images):
         instruction=request["instruction"],
         prompt=text,
         tools=tools,
-        rgb_sha256=hashes,
+        rgb_sha256=checking.result() if checking else hashes,
         token_count=batch.input_ids.size(1),
         image_grid_thw=batch.image_grid_thw.tolist(),
         token_ids=dict(zip(TOKENS, ids)),
@@ -303,6 +312,11 @@ def before_motion(request, answer, source, send):
 
 
 def serve(model, processor, ids):
+    with ThreadPoolExecutor(1, thread_name_prefix="pixel-digest") as hash_pool:
+        _serve(model, processor, ids, hash_pool)
+
+
+def _serve(model, processor, ids, hash_pool):
     if __package__:
         from .program import compile_text, stream
     else:
@@ -323,7 +337,7 @@ def serve(model, processor, ids):
             Image.frombytes("RGB", (w, h), source.read(3 * w * h))
             for w, h in q["image_sizes"]
         ]
-        answer = decide(model, processor, ids, q, images)
+        answer = decide(model, processor, ids, q, images, hash_pool=hash_pool)
         if q.get("warm_program"):
             if getattr(model, "arm_decoder", None) is None:
                 if __package__:

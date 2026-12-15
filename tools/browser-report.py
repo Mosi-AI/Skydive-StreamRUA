@@ -17,6 +17,38 @@ def line(arm):
     return [arm["seq"], arm["index"]] if arm else None
 
 
+def action_evidence(folder, rows, events, turn):
+    """Keep only accepted arm programs and relative times, never user input."""
+    workers = json.loads((folder / "replicas.json").read_text())["workers"]
+    origin = turn["received_ns"]
+    used = {r["arm"]["seq"] for r in rows if r.get("arm")}
+    calls = [
+        [e["seq"], e["index"], e["at_ns"] - origin, e["text"]]
+        for e in events
+        if e["event"] == "arm_call" and e["seq"] in used
+    ]
+    return dict(
+        weights=sorted({w["weights_sha256"] for w in workers}),
+        models=sorted({w["model"] for w in workers}),
+        replicas=len(workers),
+        seq=turn["seq"],
+        calls=calls,
+        clocks={
+            name: turn[name + "_ns"] - origin
+            for name in (
+                "queued",
+                "assigned",
+                "snapshot",
+                "forward_start",
+                "forward_end",
+                "returned",
+                "received_action",
+                "validation",
+            )
+        },
+    )
+
+
 def report(folder, metrics, portable=None):
     session = evaluate(folder)
     if session["case"] != "live" or session["mode"] != "stream-4":
@@ -33,15 +65,13 @@ def report(folder, metrics, portable=None):
     cmd = commands[-1]
     key = audio = None
     if cmd["source"] == "web":
-        n = next(
-            i for i, a in enumerate(data["actions"]) if a["version"] == cmd["version"]
-        )
-        if (
-            data["actions"][n]["text"] != cmd["text"]
-            or data["keys"][n]["key"] != "Enter"
-        ):
+        action = next(a for a in data["actions"] if a["version"] == cmd["version"])
+        # A queued edit can be merged before the server sees it. Never rely on
+        # equality of keyboard event indices and HTTP acknowledgement indices.
+        keys = [k for k in data["keys"] if k["at"] <= action["at"]]
+        if action["text"] != cmd["text"] or not keys or keys[-1]["key"] != "Enter":
             raise ValueError("Browser command differs from the server")
-        key = data["keys"][n]["at"]
+        key = keys[-1]["at"]
     if data["test"] == "voice":
         spoken = [
             a
@@ -92,6 +122,7 @@ def report(folder, metrics, portable=None):
         viewport=data["viewport"],
         test=data["test"],
         policy=meta.get("policy", "tools"),
+        driver_complete=data.get("driverComplete", False),
         runtime=hashlib.sha256(encode(meta["source"]).encode()).hexdigest(),
         mode=session["mode"],
         case_pass=session["case_pass"],
@@ -112,12 +143,16 @@ def report(folder, metrics, portable=None):
                 phase=r["phase"],
                 target=r["target"],
                 line=line(r.get("arm")),
+                waypoint=r.get("waypoint"),
+                grip=r["action"][-1] if r.get("action") else None,
                 milk=xy(r, MILK),
                 juice=xy(r, JUICE),
             )
             for r in rows
         ],
     )
+    if sample["policy"] == "arm":
+        sample["action"] = action_evidence(folder, rows, events, turn)
     if sample["test"] == "burst":
         sample["requests"] = [
             [c["version"], c["received_ns"] - origin] for c in commands

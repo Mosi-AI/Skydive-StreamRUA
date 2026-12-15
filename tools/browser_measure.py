@@ -5,9 +5,103 @@ navigation in Chromium milliseconds. The best-RTT midpoint is used only for
 estimating frame age. No typed text, audio, cookies or browser profile needed.
 """
 
+import json
 import math
+import re
+from pathlib import Path
 
+from streamrua.program import parse
 from tools.check_pairs import DESIGN, FIRST, ranks, require
+
+
+def measure_action(action, rows, commit):
+    """Check the first accepted line and every subsequent control reference."""
+    weights = Path(__file__).resolve().parents[1] / "requirements/weights.json"
+    require(
+        action["weights"]
+        == [json.loads(weights.read_text())["model.safetensors"]["sha256"]]
+        and action["models"] == ["Fast-RUA-4B-SFT"]
+        and action["replicas"] == 4,
+        "Expected the reference 4B replicas",
+    )
+    accepted = {}
+    for seq, index, stamp, text in action["calls"]:
+        parse(text)
+        lines = accepted.setdefault(seq, [])
+        require(
+            index == len(lines) and (not lines or lines[-1][0] <= stamp),
+            "Arm line order",
+        )
+        lines.append((stamp, text))
+    seq = action["seq"]
+    require(
+        len(accepted) == 2 and rows[commit]["line"] == [seq, 0] and seq in accepted,
+        "Expected the initial and corrected programs",
+    )
+    require(rows[FIRST]["line"], "Missing initial line")
+    original = rows[FIRST]["line"][0]
+    require(original != seq, "Expected an actual program switch")
+    last = {original: -1, seq: -1}
+    grip, waypoint = -1, None
+    for step in range(FIRST, len(rows)):
+        row = rows[step]
+        if row["phase"] == "paused":
+            require(
+                row["line"] is None and row["grip"] == grip,
+                "Unexpected motion during pause",
+            )
+            continue
+        owner = original if step < commit else seq
+        line = row["line"]
+        require(
+            line
+            and owner in accepted
+            and line[0] == owner
+            and 0 <= line[1] < len(accepted[owner])
+            and 0 <= line[1] - last[owner] <= 1
+            and accepted[owner][line[1]][0] <= row["begin"],
+            f"Missing, premature or obsolete arm instruction at step {step}",
+        )
+        last[owner] = line[1]
+        call = parse(accepted[owner][line[1]][1])
+        if call.op == "goto":
+            waypoint = [x / 1000 for x in call.xyz_mm]
+        else:
+            require(call.op in {"open", "close"}, "Move after end")
+            grip = 1 if call.op == "close" else -1
+        require(
+            row["waypoint"] == waypoint and row["grip"] == grip,
+            f"Control differs from decoded line at step {step}",
+        )
+    c = action["clocks"]
+    first, move = accepted[seq][0]
+    require(
+        parse(move).op == "goto"
+        and c["snapshot"] <= c["forward_start"]
+        and 0
+        <= c["queued"]
+        <= c["assigned"]
+        <= c["forward_start"]
+        <= c["forward_end"]
+        <= c["returned"]
+        <= first
+        <= c["received_action"]
+        <= c["validation"]
+        <= rows[commit]["begin"],
+        "Out-of-order motion handover",
+    )
+    return dict(
+        first_call=move,
+        returned_ms=c["returned"] / 1e6,
+        validated_ms=c["validation"] / 1e6,
+        commit_ms=rows[commit]["begin"] / 1e6,
+        ready_to_commit_ms=(rows[commit]["begin"] - c["returned"]) / 1e6,
+        frames_in_forward=[
+            i
+            for i, r in enumerate(rows)
+            if c["forward_start"] <= r["begin"] <= r["end"] <= c["forward_end"]
+        ],
+    )
 
 
 def measure(sample):
@@ -177,8 +271,12 @@ def measure(sample):
             cancelled_before_motion=[old for old, _, _ in sample["retired"]],
         )
     target = DESIGN["expect"]
+    action = (
+        measure_action(sample["action"], rows, commit) if "action" in sample else None
+    )
     smooth = bool(
         sample["case_pass"]
+        and sample.get("driver_complete", True)
         and sample["final_milk"]
         and not sample["faults"]
         and not sample["errors"]
@@ -201,6 +299,7 @@ def measure(sample):
         text_window_pass=bool(smooth and delay),
         speech_window_pass=bool(smooth and speech),
         speech=speech,
+        **({"action": action} if action else {}),
         **({"burst": burst} if burst else {}),
         full_capture_complete=bool(
             full["in_order"]
@@ -219,3 +318,38 @@ def measure(sample):
         faults=sample["faults"],
         errors=sample["errors"],
     )
+
+
+def audit_browser(folder, *, strict=True):
+    """Replay each exported timing report, including failed presentation tests."""
+    tests = ("text", "voice", "pause", "burst")
+    passing = {name: [] for name in tests}
+    seen = set()
+    for path in sorted(folder.glob("*.json")):
+        payload = json.loads(path.read_text())
+        sample = payload["sample"]
+        run, test = sample["run"], sample["test"]
+        require(
+            run not in seen
+            and test in tests
+            and path.stem == run
+            and re.fullmatch(r"\d{8}-\d{6}-live-stream-4-[A-Za-z0-9_-]+", run)
+            and re.fullmatch(r"[0-9a-f]{64}", sample["runtime"])
+            and sample["mode"] == "stream-4"
+            and sample["policy"] == "arm"
+            and "action" in sample
+            and type(sample["driver_complete"]) is bool,
+            "Expected a distinct direct-control browser run",
+        )
+        seen.add(run)
+        report = measure(sample)
+        require(payload["report"] == report, f"Browser timing mismatch in {run}")
+        field = "speech_window_pass" if test == "voice" else "text_window_pass"
+        if report[field]:
+            passing[test].append(run)
+    if strict:
+        require(
+            passing["text"] and passing["voice"],
+            "Live keyboard and microphone checks required",
+        )
+    return dict(trials=len(seen), passed=passing)

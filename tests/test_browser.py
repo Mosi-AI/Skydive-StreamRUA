@@ -194,3 +194,128 @@ def test_rapid_edits_only_commit_the_last_new_version(clocks):
     clocks["control"][15]["v"] = clocks["frames"][2]["v"] = 3
     with pytest.raises(ValueError, match="superseded"):
         measure(clocks)
+
+
+@pytest.fixture
+def arm_capture(clocks):
+    import json
+    from pathlib import Path
+
+    weights = Path(__file__).resolve().parents[1] / "requirements/weights.json"
+    clocks.update(
+        run="20260101-091500-live-stream-4-unit",
+        mode="stream-4",
+        driver_complete=True,
+        policy="arm",
+        runtime="a" * 64,
+        action=dict(
+            seq=8,
+            models=["Fast-RUA-4B-SFT"],
+            weights=[json.loads(weights.read_text())["model.safetensors"]["sha256"]],
+            replicas=4,
+            calls=[
+                [1, 0, -550_000_000, "G 150 30 237"],
+                [8, 0, 257_000_000, "G -125 -239 237"],
+                [8, 1, 423_000_000, "C"],
+            ],
+            clocks=dict(
+                queued=10_000,
+                assigned=500_000,
+                snapshot=15_000_000,
+                forward_start=40_000_000,
+                forward_end=150_000_000,
+                returned=250_000_000,
+                received_action=258_000_000,
+                validation=299_000_000,
+            ),
+        ),
+    )
+    for i, row in enumerate(clocks["control"]):
+        row.update(
+            waypoint=[0.15, 0.03, 0.237] if i < 24 else [-0.125, -0.239, 0.237],
+            grip=-1 if i < 29 else 1,
+        )
+        if i >= 29:
+            row["line"] = [8, 1]
+            clocks["frames"][i - 13]["line"] = [8, 1]
+    return clocks
+
+
+def test_action_timing_and_driver_status(arm_capture):
+    result = measure(arm_capture)
+    assert result["action"] == dict(
+        first_call="G -125 -239 237",
+        returned_ms=250,
+        validated_ms=299,
+        commit_ms=300,
+        ready_to_commit_ms=50,
+        frames_in_forward=[19, 20],
+    )
+    assert result["text_window_pass"]
+    arm_capture["driver_complete"] = False
+    assert not measure(arm_capture)["text_window_pass"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["clock", "wrong_weights", "obsolete", "shift", "grip", "before_read", "reorder"],
+)
+def test_browser_rejects_inconsistent_control(arm_capture, fault):
+    s = arm_capture
+    if fault == "clock":
+        s["action"]["clocks"]["validation"] = 300_000_001
+    elif fault == "wrong_weights":
+        s["action"]["weights"] = ["9" * 64]
+    elif fault == "obsolete":
+        s["control"][26]["line"] = s["frames"][26 - 13]["line"] = [1, 0]
+    elif fault == "shift":
+        s["action"]["calls"][1][-1] = "G -124 -239 237"
+    elif fault == "grip":
+        s["control"][29]["grip"] = -1
+    elif fault == "before_read":
+        s["action"]["calls"][2][2] = 600_000_000
+    elif fault == "reorder":
+        s["action"]["calls"].reverse()
+    with pytest.raises(ValueError):
+        measure(s)
+
+
+def test_browser_release_audit_requires_independent_voice(arm_capture, tmp_path):
+    import json
+    from tools.browser_measure import audit_browser
+
+    sample = arm_capture
+    path = tmp_path / (sample["run"] + ".json")
+
+    def store():
+        path.write_text(json.dumps(dict(sample=sample, report=measure(sample))))
+
+    store()
+    assert audit_browser(tmp_path, strict=False)["passed"]["text"] == [sample["run"]]
+    with pytest.raises(ValueError, match="microphone"):
+        audit_browser(tmp_path)
+    sample.update(
+        test="voice",
+        run=sample["run"] + "2",
+        key=None,
+        audio=dict(
+            duration=3970,
+            chunks=42,
+            partials=31,
+            press=577,
+            first_sample=622,
+            exact=True,
+            release=4850,
+            visible=5150,
+            server_end=-60_000_000,
+            server_final=-10_000,
+        ),
+    )
+    path = tmp_path / (sample["run"] + ".json")
+    store()
+    assert audit_browser(tmp_path)["trials"] == 2
+    obj = json.loads(path.read_text())
+    obj["report"]["window"]["presented"]["max"] = 42
+    path.write_text(json.dumps(obj))
+    with pytest.raises(ValueError, match="timing mismatch"):
+        audit_browser(tmp_path)

@@ -123,6 +123,18 @@ The first command requires only the simulation environment. The second reruns in
 | [Film timing](data/film.json) · [media hashes](data/media-sha256.json) | 1,107 film frames follow the integer-millisecond timestamps, with zero additional PTS error. The comparison holds the most recent real sample at each source time. No invented frames. |
 | [Historical controllers](data/history/tools/README.md) | The first baseline made eight neutral steps and lifted the wrist 35.095 mm. It fails the current rule. Later goal-only experiments are also kept outside the arm counts. |
 
+### Image transfer and verification
+
+[Two CPU measurements](data/probes/transfer.json) rotate three schedules six times on the same 49 recorded requests. In each run, all 294 sets per schedule matched the original scene and both close-ups by SHA-256. Time starts at the parent process and includes the two pipes, tokenization, image preprocessing and both checksums. The test omits GPU transfer, model inference and robot motion.
+
+| Checksum schedule | First run p50 / p95 / max (ms) | Second run p50 / p95 / max (ms) |
+| --- | ---: | ---: |
+| Sequential | 13.86 / 15.63 / 27.85 | 13.37 / 14.19 / 22.63 |
+| Parent checks during processing | 9.51 / 11.47 / 21.97 | 8.98 / 9.91 / 12.36 |
+| Both processes check concurrently | 7.91 / 9.59 / 42.41 | 7.46 / 8.14 / 11.02 |
+
+The first run had a longer worst case with both checks in flight. The current worker hashes immutable RGB bytes while preparing model inputs. The parent hashes the source images during inference. A mismatch blocks the reply before any motion reaches the controller. The original scheduling comparison predates this change. To repeat one block after installing the model environment and processor, run `./run.sh transfer --output runs/checksums.json` with a new output filename.
+
 ### Reproduction
 
 Use the [installation instructions](../README.md) first. From the checkout root, CPU-only checks are

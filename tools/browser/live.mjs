@@ -21,6 +21,7 @@ const errors=[]
 page.on('pageerror',e=>errors.push(String(e)))
 const capture=process.env.STREAMRUA_SCREENSHOTS==="1"
 const snap=name=>capture && page.screenshot({path:output+'/'+name+'.png'})
+let driverComplete=false
 try {
   await page.addInitScript(()=>{
     if(location.protocol==='http:')localStorage.lang='zh'
@@ -114,9 +115,10 @@ try {
   await snap('done')
   assert.equal(await page.evaluate(()=>state.result),'complete')
   assert.equal(errors.length,0)
+  driverComplete=true
 } finally {
   const data=await page.evaluate(()=>({keys:window.keys,...window.metrics})).catch(()=>({}))
-  const result={browser:browser.version(),test,viewport,...data,errors}
+  const result={browser:browser.version(),test,viewport,...data,errors,driverComplete}
   await writeFile(output+'/metrics.json',JSON.stringify(result,null,2)+'\n',{flag:'wx'})
   console.log(result.browser, data.frames?.length,'frames',data.actions?.length,'actions',errors)
   await browser.close()
