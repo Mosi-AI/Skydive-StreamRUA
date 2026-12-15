@@ -42,7 +42,7 @@ def inputs(episodes, item):
 
 
 def reference(profile):
-    if profile == "9b":
+    if profile in ("9b", "35b"):
         model = Profile(profile)
         return model.name, model.sha256
     require(profile == "4b", "Unexpected profile")
@@ -54,7 +54,7 @@ def summarize(samples, episodes, profile, run):
     require(
         (run["model"], run["weights_sha256"]) == reference(profile)
         and run["device"] == "cpu"
-        and run["dtype"] == "torch.float32"
+        and run["dtype"] == ("torch.bfloat16" if profile == "35b" else "torch.float32")
         and run["samples_sha256"] == hashlib.sha256(SAMPLES.read_bytes()).hexdigest(),
         "Wrong model or utterance list",
     )
@@ -103,7 +103,10 @@ def summarize(samples, episodes, profile, run):
 def audit():
     samples, episodes = load()
     reports = json.loads(RESULTS.read_text(encoding="utf-8"))
-    require(set(reports) == {"4b", "9b"}, "Expected both dense models")
+    require(
+        set(reports) in ({"4b", "9b"}, {"4b", "9b", "35b"}),
+        "Unknown or missing wording results",
+    )
     return {
         profile: summarize(samples, episodes, profile, run)
         for profile, run in reports.items()
@@ -114,10 +117,16 @@ def repeat(samples, episodes, args):
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     import torch
     from streamrua.model import decide, TOKENS
-    from tools.attribution import cpu_model
     from tools.reproduce import images
 
-    model, processor, info = cpu_model(args.threads, args.model, args.folder)
+    if args.model == "35b":
+        from experiments.models.qwen4 import cpu_model
+
+        model, processor, info = cpu_model(args.threads, args.folder)
+    else:
+        from tools.attribution import cpu_model
+
+        model, processor, info = cpu_model(args.threads, args.model, args.folder)
     tokens = [processor.tokenizer.encode(s, add_special_tokens=False) for s in TOKENS]
     require(all(len(row) == 1 for row in tokens), "Single-token choices required")
     ids = [row[0] for row in tokens]
@@ -156,7 +165,7 @@ def repeat(samples, episodes, args):
 if __name__ == "__main__":
     samples, episodes = load()
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--model", choices=("4b", "9b"))
+    p.add_argument("--model", choices=("4b", "9b", "35b"))
     p.add_argument("--group", choices=samples)
     p.add_argument("--folder", type=Path)
     p.add_argument("--output", type=Path)

@@ -282,7 +282,7 @@ def test_browser_rejects_inconsistent_control(arm_capture, fault):
 
 def test_browser_release_audit_requires_independent_voice(arm_capture, tmp_path):
     import json
-    from tools.browser_measure import audit_browser
+    from tools.browser_measure import audit_browser, presentation
 
     sample = arm_capture
     path = tmp_path / (sample["run"] + ".json")
@@ -314,6 +314,14 @@ def test_browser_release_audit_requires_independent_voice(arm_capture, tmp_path)
     path = tmp_path / (sample["run"] + ".json")
     store()
     assert audit_browser(tmp_path)["trials"] == 2
+    keyboard, voice = presentation(tmp_path)
+    for view in (keyboard, voice):
+        assert view["observed"] == 14 and view["turn"] == 26
+        assert view["steps"][8]["physical_ms"] == 420
+        assert view["steps"][8]["call"] == "G -125 -239 237"
+        assert view["steps"][11]["call"] == "C"
+    assert keyboard["steps"][8]["visible_ms"] == 583
+    assert voice["steps"][8]["visible_ms"] == 723
     obj = json.loads(path.read_text())
     obj["report"]["window"]["presented"]["max"] = 42
     path.write_text(json.dumps(obj))

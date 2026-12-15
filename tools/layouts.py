@@ -25,7 +25,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from streamrua.program import compile_text, measure, parse
+from streamrua.program import compile_text, measure, motion_goal, parse
 
 INSTRUCTION = "把牛奶放进篮子里。"
 TRIALS = [(seed, reverse) for seed in range(1, 7) for reverse in [False, True]]
@@ -70,7 +70,7 @@ def worker(threads, profile, folder):
                 with Image.open(path) as frame:
                     frames.append(frame.convert("RGB"))
             result = decide(model, processor, ids, query, frames)
-            if result["selected"] in ("1", "2"):
+            if motion_goal(query, result["selected"]) is not None:
                 text = compile_text(processor, query, result["selected"])
                 model.model.rope_deltas = None
                 batch = tok(text, return_tensors="pt")

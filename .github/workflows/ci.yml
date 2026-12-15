@@ -36,10 +36,16 @@ jobs:
         run: ./run.sh playback
       - name: Rebuild the simulation and check every camera frame
         run: ./run.sh replay D01 --all-frames
+      - name: Check grasp, return and release against robosuite
+        run: ./run.sh contacts D05
       - name: Recompute the new layout trajectories from their recorded arm programs
         run: |
           ./run.sh layouts --verify docs/data/layouts.json
           ./run.sh layouts --verify docs/data/layouts9.json
+      - name: Retest edits near the end of the lift and carry
+        run: |
+          ./run.sh late --verify docs/data/probes/late.json
+          ./run.sh late --verify experiments/models/results/late9.json
   gallery:
     name: Local website in headless Chromium
     runs-on: ubuntu-22.04

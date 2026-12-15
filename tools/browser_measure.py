@@ -353,3 +353,76 @@ def audit_browser(folder, *, strict=True):
             "Live keyboard and microphone checks required",
         )
     return dict(trials=len(seen), passed=passing)
+
+
+def presentation(folder):
+    """Reduce audited samples for the gallery, preserving both independent clocks."""
+    audit_browser(folder, strict=False)
+    views = []
+    for path in sorted(folder.glob("*.json")):
+        record = json.loads(path.read_text())
+        s, r = record["sample"], record["report"]
+        window = r["window"]
+        voice = s["test"] == "voice"
+        anchor = s["audio"]["release"] if voice and s["audio"] else s["key"]
+        frames = {f["step"]: f for f in s["frames"]}
+        lines = {(seq, index): text for seq, index, _, text in s["action"]["calls"]}
+        steps = []
+        for step in range(window["start"], window["end"] + 1):
+            control = s["control"][step]
+            frame = frames.get(step, {})
+            callback = frame.get("present")
+            steps.append(
+                dict(
+                    step=step,
+                    version=control["v"],
+                    call=lines.get(tuple(control["line"] or ())),
+                    physical_ms=control["end"] / 1e6,
+                    visible_ms=callback - anchor
+                    if callback is not None and anchor is not None
+                    else None,
+                )
+            )
+        views.append(
+            dict(
+                run=s["run"],
+                browser=s["browser"],
+                test=s["test"],
+                passed=r["speech_window_pass" if voice else "text_window_pass"],
+                commit=s["commit"],
+                turn=r["turn_step"],
+                steps=steps,
+                first_action_ms=r["action"]["returned_ms"],
+                commit_ms=r["action"]["commit_ms"],
+                presented_max=window["presented"]["max"],
+                full_max=r["full"]["presented"]["max"],
+                observed=len({n["step"] for n in steps if n["visible_ms"] is not None}),
+                age_ms=window["age_ms"]["p50"],
+                full_complete=r["full_capture_complete"],
+                speech=r["speech"],
+                burst=r.get("burst"),
+            )
+        )
+    return views
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(
+        description="Build the local gallery view from browser-report exports."
+    )
+    parser.add_argument(
+        "folder", type=Path, help="Folder with RUN_ID.json measurement exports"
+    )
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    data = presentation(args.folder)
+    require(data, "No browser reports found")
+    with args.output.open("x", encoding="utf8") as f:
+        print(
+            "window.PRESENTATION="
+            + json.dumps(data, separators=(",", ":"), allow_nan=False)
+            + ";",
+            file=f,
+        )

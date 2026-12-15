@@ -28,6 +28,8 @@
 <script src="data/stage.js" defer></script>
 <script src="stage.js" defer></script>
 <script src="pairs.js" defer></script>
+<script src="data/presentation.js" defer></script>
+<script src="display.js" defer></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -79,6 +81,10 @@
     <figure class="stage">
       <div class="camera">
         <div class="viewInfo"><span id="featureID">D05</span><span id="featureName"></span></div>
+        <div id="views" role="group" aria-label="Camera view" hidden>
+          <button id="studioView" aria-pressed="true" data-zh="展示视角">Studio</button>
+          <button id="modelView" aria-pressed="false" data-zh="模型视角">Model view</button>
+        </div>
         <div class="clock">1× <span data-zh="实速重放">REPLAY</span></div>
         <div class="viewport">
           <video id="heroVideo" preload="auto" muted playsinline aria-label="MuJoCo replay"></video>
@@ -89,7 +95,6 @@
             <circle id="trailEnd" r="6"/>
           </svg>
         </div>
-        <svg class="axes" aria-hidden="true" viewBox="0 0 60 50"><path d="M23 3v31l32-6M23 34 4 19"/><path d="m20 7 3-4 3 4m24 5M50 26l5 2-4 4M4 24v-5h5"/></svg>
         <span id="stepSpeed"></span>
       </div>
       <figcaption>
@@ -287,6 +292,7 @@
   <div class="under" id="sources" hidden><span id="pairCoverage"></span>
     <div class="dataLinks"><a href="data/trials.csv" download data-zh="逐次 CSV ↓">Trials CSV ↓</a><a href="data/intervals.json.gz" download data-zh="每步时钟 ↓">Step clocks ↓</a><a href="data/results.json" data-zh="统计结果 ↗">Metrics ↗</a></div></div>
   <article id="pairs" hidden></article>
+  <article id="displayTiming" hidden></article>
   <article id="motionLab" class="motionLab">
     <div class="titleline"><h3 data-zh="转向有多平滑？">How smooth was the turn?</h3><a class="blueLink" href="data/motion.json" data-zh="三条轨迹 ↗">Motion data ↗</a></div>
     <p class="motionText" id="motionText"></p>

@@ -291,6 +291,9 @@ class Motion:
             )
         return 0.0
 
+    def reversible_budget(self, segment, row, remaining):
+        return remaining + self.reversible_extension(segment)
+
     def control(self, world, row, pending, tail_s):
         self.guard = None
         if self.hold:
@@ -304,7 +307,7 @@ class Motion:
         speed = float(np.linalg.norm(row["velocity"]))
         brake = speed**2 / (2 * 1.5) + speed * DT
         remaining = float(np.linalg.norm(delta))
-        budget = remaining + self.reversible_extension(s)
+        budget = self.reversible_budget(s, row, remaining)
         limit = s.limit
         if pending and s.name in ("grip", "release") and self.age == 0:
             self.guard = "irreversible_" + s.name

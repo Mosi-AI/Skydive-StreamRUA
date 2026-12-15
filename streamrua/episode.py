@@ -9,6 +9,7 @@ import time
 import traceback
 from pathlib import Path
 
+from .arm import ARM_PROTOCOL
 from .evidence import Ledger, Recorder, now, save
 from .physics import HZ, SEED, SETTLE, TASK, World
 from .pool import Replicas
@@ -138,7 +139,7 @@ def episode(
             else "Fast-RUA-4B-SFT tool selection, truth-assisted crops and OSC_POSE"
         ),
         policy=policy,
-        arm_protocol=2 if policy == "arm" else None,
+        arm_protocol=ARM_PROTOCOL if policy == "arm" else None,
         source=fingerprint(),
         stimuli=len(events),
         start_ns=start,

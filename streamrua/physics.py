@@ -25,6 +25,23 @@ def distance(a, b):
     return float(np.linalg.norm(np.asarray(a) - np.asarray(b)))
 
 
+def contact_flags(pairs, cartons, groups):
+    """Evaluate the Panda's contact predicates on one current MuJoCo snapshot."""
+    contacts = {}
+    for obj, ids in cartons.items():
+        neighbors = set()
+        for a, b in pairs:
+            if a in ids:
+                neighbors.add(b)
+            if b in ids:
+                neighbors.add(a)
+        flags = {key: not neighbors.isdisjoint(group) for key, group in groups.items()}
+        # robosuite's Panda grasp requires both finger pads on the same object.
+        flags["grasp"] = flags["left_pad"] and flags["right_pad"]
+        contacts[obj] = flags
+    return contacts
+
+
 class World:
     def __init__(self, *, stream=False, seed=SEED):
         from libero.libero import get_libero_path
@@ -49,12 +66,33 @@ class World:
         self.sim = self.env.sim
         self.gripper = self.env.robots[0].gripper
         self.objects = list(self.env.env.objects_dict)
+        self._cartons, self._groups = self._contact_groups()
         if stream:
             # Change only the offscreen antialiasing. Physics, textures and meshes stay intact.
             ctx = self.sim._render_context_offscreen
             self.sim.model._model.vis.quality.offsamples = 0
             ctx.con.free()
             ctx._set_mujoco_context_and_buffers()
+
+    def _contact_groups(self):
+        # Geometry identifiers are fixed after the single reset. Contact
+        # pairs and the placement predicates must be read again on every tick.
+        def ids(names):
+            names = (names,) if isinstance(names, str) else names
+            return frozenset(int(self.sim.model.geom_name2id(n)) for n in names)
+
+        obj = self.env.env.get_object
+        pads = self.gripper.important_geoms
+        return (
+            {name: ids(obj(name).contact_geoms) for name in CARTONS},
+            dict(
+                left_pad=ids(pads["left_fingerpad"]),
+                right_pad=ids(pads["right_fingerpad"]),
+                any_gripper=ids(self.gripper.contact_geoms),
+                on_table=ids("floor"),
+                on_basket=ids(obj(BASKET).contact_geoms),
+            ),
+        )
 
     def scene(self, scene=None):
         """Detach the current agentview geometry. Render threads never see live MjData."""
@@ -122,23 +160,18 @@ class World:
             items.append({"body": name, "center_uv": [u, v], "crop_xyxy": box})
         return sorted(items, key=lambda item: item["center_uv"][0])
 
-    def state(self):
+    def contacts(self):
         env, data = self.env.env, self.sim.data
-        contacts = {}
+        pairs = data._data.contact.geom.tolist()
+        contacts = contact_flags(pairs, self._cartons, self._groups)
         for obj in CARTONS:
-            target = env.get_object(obj)
-            groups = self.gripper.important_geoms
-            contacts[obj] = {
-                "left_pad": bool(env.check_contact(groups["left_fingerpad"], target)),
-                "right_pad": bool(env.check_contact(groups["right_fingerpad"], target)),
-                "any_gripper": bool(env.check_contact(self.gripper, target)),
-                "on_table": bool(env.check_contact("floor", target)),
-                "on_basket": bool(env.check_contact(env.get_object(BASKET), target)),
-                "grasp": bool(env._check_grasp(self.gripper, target)),
-                "in_basket": bool(
-                    env._eval_predicate(["in", obj, "basket_1_contain_region"])
-                ),
-            }
+            contacts[obj]["in_basket"] = bool(
+                env._eval_predicate(["in", obj, "basket_1_contain_region"])
+            )
+        return contacts
+
+    def state(self):
+        data = self.sim.data
         return {
             "step": self.step_count,
             "sim_s": float(data.time),
@@ -152,7 +185,7 @@ class World:
                 }
                 for obj in self.objects
             },
-            "contacts": contacts,
+            "contacts": self.contacts(),
             "libero_success": bool(self.env.check_success()),
             "reward": float(self.reward),
             "done": bool(self.done),

@@ -40,6 +40,34 @@ PY
 
 The end marker `E` has no control step. Rebuild the physics separately with `./run.sh replay D05 --all-frames`. Run the stock model with `./run.sh reproduce D05` to compare the generated tokens. 结束符 `E` 不占控制步。物理重放与模型复算是两项独立检查。
 
+## A correction near the end of a lift · 抬升即将结束时改口
+
+These three MuJoCo frames come from a separate [offline controller test](../tools/late.py) using the two D04 instructions. Each request runs the full 4B checkpoint on the current observations. The test withholds the second program for ten **simulation steps**. CPU generation time is excluded. The wall-clock D04 demo is a separate recording.
+
+下面三帧来自[离线控制测试](../tools/late.py)。测试使用 D04 的两条指令，每条都将当时画面交给完整 4B 重新推理。测试在仿真里将第二段程序延后十个控制步交付，CPU 生成耗时不计入这十步。主页的 D04 实速录像属于独立回合。
+
+| Step 121 · 收到改口 | Step 131 · 交接前 | Step 231 · 放回完成 |
+| --- | --- | --- |
+| ![Milk above its starting point](data/probes/held/request-121.png) | ![Moving toward the basket under the previous program](data/probes/held/before-switch-131.png) | ![Milk back on the table](data/probes/held/final-231.png) |
+| v1 · `G -125 -239 286` | v1 · `G -1 263 286` | v2 · `G -125 -239 300` |
+
+Only 13.60 mm remained in the lift at step 121. The earlier controller would brake here. The new controller can count the next carry if the model has already sent it and the destination agrees with the grasp and task. The fingers stayed closed and the gripper moved 76.97 mm closer to the basket in XY before the switch. At step 132 the new program began with `G -125 -239 286`. It inherited the measured pose, velocity and acceleration. Milk settled within 0.41 mm of its initial XY.
+
+第 121 步离本次抬升终点只剩 13.60 毫米，旧控制器此时会提前制动。新控制器检查已收到的下一行。只有抓持和目标都允许继续搬运，才将那段距离计入制动余量。交接前夹爪保持闭合，水平上向篮子靠近了 76.97 毫米。第 132 步起新程序以 `G -125 -239 286` 接管，衔接当时的位姿、速度和加速度。牛奶放稳后的水平误差不超过 0.41 毫米。
+
+At the end of a carry, the controller may count only the upper part of an already decoded vertical descent. It reserves braking distance above 205 mm. Later lines, an open command and an unverified destination contribute no distance. The next step still checks the physical state before committing.
+
+搬运即将结束时，只有已生成的垂直下降段上部可以计入余量。控制器在 205 毫米以上保留制动距离。改口后才到的旧指令、开爪指令和目的地未通过校验的动作都不能增加余量。执行前仍会用真实状态复核。
+
+[Frames and poses · 画面与位姿](data/probes/held/frames.json) · [4B results · 逐次记录](data/probes/late.json)
+
+```bash
+./run.sh late --verify docs/data/probes/late.json --frames runs/held-replay
+./run.sh late --threads 6 --output runs/held-fresh
+```
+
+The first command uses the simulation environment. The second needs the model environment and the verified weights. Use new output directories. 第一条命令仅需仿真环境。第二条需要模型环境与已校验权重。每次使用新目录。
+
 ## Model worker · 推理进程
 
 1. [Dispatch](../streamrua/pool.py) writes one UTF-8 JSON line to the worker pipe followed by the three RGB images. Each buffer is exactly `width × height × 3` bytes. A foreground request carries the instruction, previous task, grasp context and anonymous measurements. Inputs are frozen at the assigned observation. The request has a unique `seq` and a user revision `version`. Background reviews and retries also consume sequence numbers.

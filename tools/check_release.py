@@ -18,7 +18,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.check_pairs import audit, require
-from tools.browser_measure import audit_browser
+from tools.browser_measure import audit_browser, presentation
 from tools.tables import refresh
 
 DOCS = ROOT / "docs"
@@ -108,6 +108,12 @@ def check_links(path, text):
 def reviewed_binary(path):
     if path.parent == MEDIA:
         return path.suffix in (".png", ".mp4", ".webp")
+    if path.parent == DATA / "probes/held":
+        return path.name in {
+            "request-121.png",
+            "before-switch-131.png",
+            "final-231.png",
+        }
     if path.parent in (DATA / "inputs", DATA / "layout-inputs"):
         return path.suffix == ".png" and bool(re.fullmatch("[0-9a-f]{64}", path.stem))
     if path.parent == DATA / "traces":
@@ -222,8 +228,41 @@ def media_check():
     return len(manifest)
 
 
+def stage_check(label, stage, trace, digest):
+    """Require both camera angles to show the same controls at the same times."""
+    rows = trace["steps"]
+    chain = hashlib.sha256()
+    for row in rows:
+        chain.update(bytes.fromhex(row["state_sha256"]))
+    require(
+        stage["run"] == trace["run"]
+        and stage["states_verified"] == len(rows)
+        and stage["state_chain_sha256"] == chain.hexdigest()
+        and stage["first"] == 13
+        and stage["last"] == len(rows) - 1
+        and stage["frames"] == len(rows) - 13
+        and 0 <= stage["max_pts_error_ms"] <= 0.5
+        and [v[:2] for v in stage["samples"]]
+        == [[round(r["begin_ns"] / 1e6), r["step"]] for r in rows[13:]]
+        and stage["trace_sha256"] == digest
+        and stage["poster_sha256"] == sha(MEDIA / f"stage-{label}.png")
+        and stage["video_sha256"] == sha(MEDIA / f"stage-{label}.mp4"),
+        f"Camera alignment {label}",
+    )
+
+
 def trace_check(decisions):
+    from tools.contacts import summarize
+
     traces = read("traces/manifest.json")
+    sensors = read("probes/contacts.json")
+    samples = sensors["rows_ns"]
+    require(
+        sensors["traces"] == traces
+        and set(samples) == set(traces)
+        and sensors["summary"] == summarize(samples),
+        "Contact reader comparison",
+    )
     sources = read("selection.json")
     reports = read("episodes.json")
     videos = embedded("viewer.js", "EPISODES")
@@ -242,6 +281,7 @@ def trace_check(decisions):
         episode = decisions["episodes"][label]
         require(digest == sha(path) == episode["trace_sha256"], f"{label} digest")
         trace = json.loads(gzip.decompress(path.read_bytes()))
+        require(len(samples[label]) == len(trace["steps"]), "Missing contact timings")
         require(trace["label"] == label and trace["metadata"]["policy"] == "arm", label)
         run = episode["run"]
         require(trace["run"] == run and episode["policy"] == "arm", label)
@@ -254,7 +294,7 @@ def trace_check(decisions):
                 label,
             )
         if label in stages:
-            require(stages[label]["run"] == run, label)
+            stage_check(label, stages[label], trace, digest)
         if label in videos:
             require(videos[label]["run"] == run, label)
     return len(traces)
@@ -396,6 +436,36 @@ def ledger_check():
     return ledger["totals"]
 
 
+def check_prediction(pred):
+    # Verified ASCII subset of the motion tokenizer, including whitespace and EOS.
+    vocab = {
+        **{i + 15: str(i) for i in range(10)},
+        34: "C",
+        36: "E",
+        38: "G",
+        46: "O",
+        198: "\n",
+        220: " ",
+        471: " -",
+    }
+    logits = pred["logits"]
+    first, second = sorted(logits, key=logits.get, reverse=True)[:2]
+    gap = logits[first] - logits[second]
+    require(
+        pred["margin"] == gap and pred["selected"] == (first if gap >= 1.5 else "0"),
+        "Visual selection",
+    )
+    if "text" in pred:
+        ids = pred["generated_ids"]
+        require(
+            ids
+            and ids[-1] == 248046
+            and all(i in vocab for i in ids[:-1])
+            and "".join(vocab[i] for i in ids[:-1]) == pred["text"],
+            "Arm tokens",
+        )
+
+
 def layout_check(study, weights):
     """Check every paired input and the recorded model text before CPU replay."""
     from tools.layouts import INSTRUCTION, TRIALS
@@ -425,17 +495,6 @@ def layout_check(study, weights):
     require(
         set(media) == {r["trajectory_sha256"] for r in study["trials"]}, "Layout films"
     )
-    # ASCII subset of the verified Qwen3.5 tokenizer, including whitespace and EOS.
-    vocab = {
-        **{i + 15: str(i) for i in range(10)},
-        34: "C",
-        36: "E",
-        38: "G",
-        46: "O",
-        198: "\n",
-        220: " ",
-        471: " -",
-    }
     previous = None
     matched = 0
     for (seed, rev), r in zip(TRIALS, study["trials"], strict=True):
@@ -459,23 +518,7 @@ def layout_check(study, weights):
             matched += r["trajectory_sha256"] == previous["trajectory_sha256"]
         else:
             previous = r
-        logits = pred["logits"]
-        first, second = sorted(logits, key=logits.get, reverse=True)[:2]
-        gap = logits[first] - logits[second]
-        require(
-            pred["margin"] == gap
-            and pred["selected"] == (first if gap >= 1.5 else "0"),
-            "Layout selection",
-        )
-        if "text" in pred:
-            ids = pred["generated_ids"]
-            require(
-                ids
-                and ids[-1] == 248046
-                and all(i in vocab for i in ids[:-1])
-                and "".join(vocab[i] for i in ids[:-1]) == pred["text"],
-                "Layout tokens",
-            )
+        check_prediction(pred)
         film = media[r["trajectory_sha256"]]
         require(
             sha_by_name[film["file"]] == film["sha256"]
@@ -510,10 +553,152 @@ def layout_check(study, weights):
     )
 
 
+def late_check(study, weights, model="Fast-RUA-4B-SFT", dtype="torch.float32"):
+    """Audit the offline delays separately from the wall-clock reference trials."""
+    from tools.check_pairs import PLAN
+    from tools.late import CASES, LAG, order
+    from streamrua.program import parse
+
+    plans = {c["id"]: c["events"] for c in PLAN["cases"] if c["id"] in CASES}
+    require(
+        study["device"] == "cpu"
+        and study["model"] == model
+        and study["dtype"] == dtype
+        and study["weights_sha256"] == weights
+        and study["lag_steps"] == LAG
+        and len(study["trials"]) == len(order()),
+        "Late-edit study identity",
+    )
+    passed = untriggered = generated = 0
+    for expected, r in zip(order(), study["trials"], strict=True):
+        case, phase, limit = expected
+        events = plans[case]
+        require(
+            (r["case"], r["phase"], r["limit_mm"]) == expected, "Late-edit trial order"
+        )
+        require(
+            re.fullmatch(r"[0-9a-f]{64}", r["trajectory_sha256"]),
+            "Late-edit trajectory",
+        )
+        missed = r.get("error") == "untriggered"
+        requests = r["requests"]
+        require(len(requests) == (1 if missed else 2), "Missing late-edit request")
+        for version, request in enumerate(requests, 1):
+            q, pred = request["query"], request["prediction"]
+            require(
+                q["seq"] == q["version"] == version
+                and not q["paused"]
+                and (version != 1 or q["held"] is request["held"] is None)
+                and q["instruction"] == events[version - 1]["text"]
+                and q["previous"] == ("" if version == 1 else events[0]["text"])
+                and request["step"] == (12 if version == 1 else r["edit"])
+                and re.fullmatch(r"[0-9a-f]{64}", request["state_sha256"])
+                and len(request["rgb_sha256"]) == 3
+                and all(
+                    re.fullmatch(r"[0-9a-f]{64}", x) for x in request["rgb_sha256"]
+                ),
+                "Wrong late-edit query",
+            )
+            check_prediction(pred)
+            if "text" in pred:
+                calls = [
+                    parse(line) for line in pred["text"].splitlines() if line.strip()
+                ]
+                require(
+                    calls and calls[0].op == "goto" and calls[-1].op == "end",
+                    "Late-edit calls",
+                )
+            generated += 1
+        if missed:
+            require(
+                not r["passed"] and "edit" not in r, "Untriggered trial was counted"
+            )
+            untriggered += 1
+            continue
+        if not r["passed"]:
+            require(r.get("error"), "Unexplained late-edit failure")
+            continue
+        old = "milk_1" if case == "D04" else "orange_juice_1"
+        new = requests[1]
+        hold = new["query"]["held"]
+        obj = r["objects"][old]
+        pending = r["pending_motion"]
+        require(
+            "error" not in r
+            and not r["stalls"]
+            and hold in (1, 2)
+            and requests[0]["prediction"]["selected"] in ("1", "2")
+            and requests[0]["proposals"][
+                int(requests[0]["prediction"]["selected"]) - 1
+            ]["body"]
+            == old
+            and new["prediction"]["selected"]
+            == ("3" if case == "D04" else str(3 - hold))
+            and new["held"] == new["proposals"][hold - 1]["body"] == old
+            and 0 <= r["left_mm"] <= limit
+            and r["old_guard"] == "braking_distance"
+            and r["switch"] == r["edit"] + LAG + 1
+            and pending["start"] == r["edit"] + 1
+            and pending["end"] == r["switch"] - 1
+            and r["pending_phases"]
+            == ([phase, "carry"] if phase == "lift" else [phase, "lower"])
+            and max(r["join"]["start_errors"] + r["join"]["end_errors"]) < 1e-8
+            and obj["at_origin"]
+            and obj["lift_ok"]
+            and not obj["ever_in_basket"]
+            and obj["origin_xy_m"] <= 0.03
+            and obj["origin_z_m"] <= 0.01
+            and obj["release_free"]
+            and r["native"] == (case == "D05")
+            and (
+                r["objects"]["orange_juice_1"]["untouched"]
+                if case == "D04"
+                else r["objects"]["milk_1"]["stable_in_basket"]
+                and r["objects"]["milk_1"]["lift_ok"]
+            ),
+            "Invalid late-edit handover or physical result",
+        )
+        passed += 1
+    return dict(
+        starts=len(order()), untriggered=untriggered, passed=passed, requests=generated
+    )
+
+
+def late_frames(example):
+    index = read("probes/held/frames.json")
+    require(
+        index["trajectory"] == example["trajectory_sha256"], "Wrong late-edit example"
+    )
+    steps = [example["edit"], example["switch"] - 1, example["steps"]]
+    labels = ("request", "before-switch", "final")
+    require(len(index["captures"]) == 3, "Unexpected late-edit snapshots")
+    for label, step in zip(labels, steps, strict=True):
+        name = f"{label}-{step}.png"
+        frame = index["captures"][name]
+        require(
+            frame["step"] == step
+            and frame["version"] == (1 if step < example["switch"] else 2)
+            and frame["arm"]["seq"] == frame["version"]
+            and frame["sha256"] == sha(DATA / "probes/held" / name),
+            "Late-edit frame identity",
+        )
+        if label == "request":
+            request = example["requests"][1]
+            require(
+                request["rgb_sha256"][0] == frame["rgb_sha256"]
+                and request["state_sha256"] == frame["state_sha256"],
+                "Wrong held frame",
+            )
+        elif label == "before-switch":
+            require(frame["eef"] == example["join"]["start"][0], "Wrong join pose")
+
+
 def evidence():
     from tools.transfer import REPEATS, summarize
 
     data = read("decisions.json")
+    late = read("probes/late.json")
+    late_frames(late["trials"][0])
     layouts = read("layouts.json")
     require(embedded("layouts.js", "LAYOUTS") == layouts, "Layout viewer")
     probes = read("probes/attribution.json")
@@ -526,6 +711,10 @@ def evidence():
     )
     require(embedded("decisions.js", "DECISIONS") == data, "Decision viewer")
     require(embedded("motion.js", "MOTION") == read("motion.json"), "Motion viewer")
+    require(
+        embedded("presentation.js", "PRESENTATION") == presentation(DATA / "browser"),
+        "Local browser timing viewer",
+    )
     require(
         embedded("results.js", "MEASUREMENTS") == read("results.json"),
         "Benchmark viewer",
@@ -564,6 +753,7 @@ def evidence():
         inference=stock_check(data),
         runs=ledger_check(),
         layouts=layout_check(layouts, data["weights_sha256"]),
+        late=late_check(late, data["weights_sha256"]),
     )
 
 
@@ -598,6 +788,7 @@ def compare_layouts9(study):
 
 
 def optional_model_inputs():
+    from experiments.models.identity import Profile
     from experiments.models.prompt_report import report
     from experiments.models.phrasing import audit as check_wording
 
@@ -606,8 +797,29 @@ def optional_model_inputs():
     require(probe == report(probe["requests"]), "9B request summary")
     layouts = read("layouts9.json")
     require(embedded("layouts9.js", "LAYOUTS9") == layouts, "9B layout viewer")
+    study = json.loads((folder / "late9.json").read_text(encoding="utf8"))
+    profile = Profile("9b")
+    late = late_check(study, profile.sha256, profile.name)
+    for t, ref in zip(study["trials"], read("probes/late.json")["trials"], strict=True):
+        require(
+            dict(t, requests=ref["requests"]) == ref,
+            "9B late-edit trajectory or outcome",
+        )
+        for q, orig in zip(t["requests"], ref["requests"], strict=True):
+            p, base = q["prediction"], orig["prediction"]
+            require(
+                p["logits"] != base["logits"]
+                and dict(
+                    q, prediction=dict(p, logits=base["logits"], margin=base["margin"])
+                )
+                == orig,
+                "9B late-edit inputs or commands",
+            )
     return dict(
-        probe["counts"], layouts=compare_layouts9(layouts), phrasing=check_wording()
+        probe["counts"],
+        layouts=compare_layouts9(layouts),
+        phrasing=check_wording(),
+        late9=late,
     )
 
 

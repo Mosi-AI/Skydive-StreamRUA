@@ -21,12 +21,46 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
     assert counts["layouts"] == dict(
         trials=12, passed=12, same_trajectory_pairs=6, shared_tokens=1026
     )
+    assert counts["late9"] == dict(starts=8, passed=7, untriggered=1, requests=15)
     assert counts["phrasing"]["4b"]["initial"]["asked"] == 3
     assert counts["phrasing"]["9b"]["initial"]["asked"] == 5
     for model in ("4b", "9b"):
         controls = counts["phrasing"][model]
         assert not set(controls["resume"]["misses"]).intersection((3, 4, 5))
         assert controls["held"]["matched"] == controls["held"]["total"] == 16
+
+
+def test_qwen4_uses_a_distinct_template_around_the_same_user_content():
+    from experiments.models.prompt_report import rendered_prompt
+    from tools.check_release import read
+
+    entries = read("decisions.json")["episodes"].values()
+    prompts = [
+        c["prompt"] for ep in entries for c in ep["commands"] if c["kind"] == "model"
+    ]
+    assert len(prompts) == 49
+    for text in prompts:
+        assert rendered_prompt(text, "9b") == text
+        q4 = rendered_prompt(text, "35b")
+        assert q4.startswith("<|im_start|>system\nReasoning effort is set to off.")
+        assert q4.endswith("<think></think>")
+        assert (
+            q4.split("<|im_start|>user")[1].split("<think>")[0]
+            == text.split("<|im_start|>user")[1].split("<think>")[0]
+        )
+    with pytest.raises(ValueError, match="chat template"):
+        rendered_prompt(prompts[0].strip(), "35b")
+
+
+def test_9b_log_cannot_be_scored_as_qwen4():
+    import json
+    from experiments.models.prompt_report import DATA, report
+
+    rows = json.loads(
+        (DATA.parents[1] / "experiments/models/results/cpu9.json").read_text()
+    )["requests"]
+    with pytest.raises(ValueError, match="Qwen4 template or weights"):
+        report(rows, "35b")
 
 
 @pytest.mark.parametrize("field", ["instruction", "held", "image", "score", "answer"])

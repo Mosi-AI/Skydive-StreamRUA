@@ -1,12 +1,13 @@
-"""Run a CPU-only 9B prompt check on real recorded observations.
+"""Run a CPU-only 9B or 35B prompt check on real recorded observations.
 
-Uses original Transformers FP32 greedy generation. This diagnostic cannot
+Uses Transformers greedy generation in FP32 (9B) or BF16 (35B). This diagnostic cannot
 execute any motion or establish a closed-loop success or a GPU latency.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
 from experiments.models.download import default_dir
+from experiments.models.prompt_report import rendered_prompt
 from streamrua.model import TOKENS, decide
 from streamrua.program import compile_text, motion_goal, parse
 from tools.reproduce import DATA, images
@@ -48,17 +50,25 @@ def main():
         help="Recording/version[/attempt], e.g. D05/2 D09/2/2",
     )
     parser.add_argument("--all", action="store_true", help="Run all original inputs")
-    parser.add_argument("--folder", type=Path, default=default_dir("9b"))
+    parser.add_argument("--model", choices=("9b", "35b"), default="9b")
+    parser.add_argument("--folder", type=Path)
     parser.add_argument("--threads", type=int, choices=range(1, 17), default=4)
     args = parser.parse_args()
     reference = json.loads((DATA / "decisions.json").read_text())["episodes"]
     batch_requests = requests(reference, args.inputs, args.all)
-    from tools.attribution import cpu_model
     import torch
 
-    print("Loading 9B on CPU in float32", flush=True)
+    folder = args.folder or default_dir(args.model)
+    print("Loading", args.model, "on CPU", flush=True)
     begin = time.monotonic()
-    model, proc, _ = cpu_model(args.threads, "9b", args.folder)
+    if args.model == "35b":
+        from experiments.models.qwen4 import cpu_model
+
+        model, proc, info = cpu_model(args.threads, folder)
+    else:
+        from tools.attribution import cpu_model
+
+        model, proc, info = cpu_model(args.threads, "9b", folder)
     print(
         "Ready",
         type(model).__name__,
@@ -87,6 +97,12 @@ def main():
         start = time.monotonic()
         with torch.inference_mode():
             result = decide(model, proc, [x[0] for x in ids], q, images(entry))
+            metadata = {}
+            if args.model == "35b":
+                metadata.update(
+                    prompt_sha256=hashlib.sha256(result["prompt"].encode()).hexdigest(),
+                    weights_sha256=info["weights_sha256"],
+                )
             print(
                 json.dumps(
                     dict(
@@ -98,8 +114,10 @@ def main():
                         margin=result["margin"],
                         scores=result["logits"],
                         rgb=result["rgb_sha256"],
-                        prompt_matches=entry["prompt"] == result["prompt"],
+                        prompt_matches=rendered_prompt(entry["prompt"], args.model)
+                        == result["prompt"],
                         matches_choice=result["selected"] == entry["selected"],
+                        **metadata,
                     ),
                     ensure_ascii=False,
                 ),

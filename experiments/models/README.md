@@ -17,6 +17,8 @@ This is an opt-in adapter for two additional [Fast-RUA checkpoints](https://gith
 - **9B** · [全部 49 次输入](results/cpu9.json) 用完整权重、CPU FP32 运行。视觉选择和未约束首选 token 均与 4B 相同。44 段完整动作与 1 段提前取消的前缀共 3,689 个已录制 token 一致。D08 的第 2 版指令在 4B 上被取消，9B 多生成的 70 个 token 没有对照。45 段动作都通过语法解析。此实验未推进物理环境。
 - **9B** · [Twelve fresh rollouts](../../docs/data/layouts9.json) used six LIBERO seeds, each with the two candidates in both orders. On CPU, 9B produced the full arm program before execution. Milk reached the basket 12/12 times, with no contact with juice. The logits differed from [4B](../../docs/data/layouts.json). All 1,026 motion tokens including EOS, 3,070 simulation steps and the movie hashes matched. The two reports therefore reference the same six films. This test measures physical outcomes on one task. The films use simulation time.
 - **9B** · [独立实跑的 12 个回合](../../docs/data/layouts9.json)覆盖六个 LIBERO 种子，每个种子正反各排一次候选。CPU 先生成完整机械臂程序，再执行。12 次都把牛奶放进篮子，没有碰到橙汁。视觉分数与 [4B](../../docs/data/layouts.json) 不同，1,026 个含 EOS 的动作 token、3,070 个仿真步和视频哈希全部相同，因此两份报告共用六部影片。此项只测一项任务的物理结果，影片按仿真时间播放。
+- **9B** · [Late changes while carrying a carton](results/late9.json) used current RGB observations for each of 15 CPU requests. The visual scores differed from 4B on all 15, with the same choices and 1,212 identical motion tokens. The eight trajectories matched across all 2,954 steps. Seven changes triggered and completed. One juice lift passed through the 8 mm trigger between samples. This [offline test](../../docs/PROTOCOL.md) holds the replacement for ten simulation steps after generation.
+- **9B** · [持物晚改口](results/late9.json)在 CPU 上用当步画面重新推理 15 次。每次视觉分数都与 4B 有差异，选择和 1,212 个动作 token 一致。八次启动共 2,954 步的轨迹哈希均相同。七次改口触发并完成，另一次橙汁抬升跨过 8 毫米触发区。[离线测试](../../docs/PROTOCOL.md)在生成后将新动作暂存十个仿真步。
 - **35B** · The separate install, structured processor and shape mapping for all 32,075 source tensors have passed. A small random configuration exercised the three D05 camera inputs and the 690-token motion prompt. The same logits were recovered after motion decoding and 20 incremental tokens matched the library implementation. This tests software integration. Full-checkpoint validation is pending.
 - **35B** · 已验证独立环境、结构化图文输入与 32,075 个源张量的形状映射。随机小模型用 D05 三张图和 690 个 token 的运动提示测试接口。运动解码前后视觉分数相同，增量解码与库实现的 20 个 token 一致。完整权重仍待实测。
 - No closed-loop or latency claims for these profiles are included in the 4B tables. 选配模型的闭环、性能和 4B 结果始终分开。
@@ -66,6 +68,8 @@ Check the published 9B arm programs with only the simulation environment. To rep
 ```bash
 ./run.sh layouts --verify docs/data/layouts9.json
 ./run.sh layouts --output runs/9b-layouts --model 9b --threads 6
+./run.sh late --verify experiments/models/results/late9.json
+./run.sh late --output runs/9b-late --model 9b --threads 6
 ```
 
 ### 35B · Qwen4 MoE
@@ -95,6 +99,25 @@ experiments/models/run.sh 35b D01 --mode event-1
 The 128 embedding shards occur in lexical order in one file. A CPU memory map and a lookup hook translate each logical row into its physical file offset. This avoids a second 40.96 GB allocation. The operating system can still cache that many bytes as pages are read. Use fast local storage and keep the checkpoint unchanged while loaded. The mapped module is for inference only. Saving it without the hook would permute the rows. [Check the table](check_table.py) against 4,096 individual rows including both edges of every shard.
 
 128 个嵌入分片按字符串顺序存放在同一个文件中。CPU 通过内存映射读取，查表前按文件偏移换算行号，省去一份 40.96 GB 的连续副本。操作系统仍可能缓存等量的文件页。建议使用本地高速存储，模型运行期间不要修改权重文件。该映射只用于推理，脱离行号换算直接另存会打乱行序。[查表自检](check_table.py) 对照文件核验 4,096 行，包含每个分片的两端。
+
+### Checking the 35B inputs on CPU · 在 CPU 上检查 35B 输入
+
+The Qwen4 processor wraps the same user text with its own non-thinking chat template. We checked that wrapper on all 49 recorded prompts, and round-tripped all 45 saved motion sequences through the Qwen4 tokenizer. Those are processor checks. The following commands run fresh BF16 inference with the full checkpoint. Reserve at least 128 GB of available host memory for one run, including file cache, and run one job at a time.
+
+Qwen4 处理器将同一段用户内容放入自身的非思考模式模板。已核对 49 次录制输入的模板，并验证 45 段动作 token 经过 Qwen4 解码再编码后保持一致。以上仅验证处理器。以下命令用完整权重进行新的 BF16 推理。建议为一次运行预留至少 128 GB 可用主机内存，含文件缓存，依次运行。
+
+```bash
+(
+  set -e
+  source tools/env.sh
+  OUT=$(mktemp -d "$STREAMRUA_HOME/probe-35b-XXXXXX")
+  "$STREAMRUA_HOME/q4/bin/python" -Bu experiments/models/probe9.py --model 35b --all --threads 6 >"$OUT/log"
+  python3 -B experiments/models/prompt_report.py --model 35b "$OUT/log" "$OUT/comparison.json"
+  "$STREAMRUA_HOME/q4/bin/python" -Bu experiments/models/phrasing.py --model 35b --output "$OUT/wording.json"
+)
+./run.sh layouts --model 35b --threads 6 --output runs/35b-layouts
+./run.sh late --model 35b --threads 6 --output runs/35b-late
+```
 
 ## Editing an instruction · 换个说法
 

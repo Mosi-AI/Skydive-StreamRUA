@@ -292,3 +292,78 @@ def test_library_and_cli_choose_model_programs():
         Gate(None, "stream-4", policy="invalid")
     with pytest.raises(ValueError):
         Replicas(2)
+
+
+@pytest.mark.parametrize(
+    "protocol,following,eligible",
+    [
+        (2, "G -1 263 286", False),
+        (3, "G -1 263 286", True),
+        (3, "G -1 263 115", False),
+        (3, "G -125 -239 286", False),
+        (3, "G 250 100 286", False),
+        (3, "O", False),
+        (3, None, False),
+    ],
+)
+def test_lift_only_budgets_a_buffered_and_checked_carry(
+    record, protocol, following, eligible
+):
+    from streamrua.motion import Segment
+
+    row = next(s for s in record["steps"] if s["phase"] == "lift")
+    arm = Arm(record["steps"][12], protocol=protocol)
+    arm.stream = feed(["G -125 -239 286"] + ([following] if following else []))
+    arm.index = 0
+    arm.intent = Intent("pick_place", MILK, "basket")
+    arm.last = segment = Segment("lift", (-0.125, -0.239, 0.286), 1, 0.028, body=MILK)
+    arm.grip = 1
+    arm.supersede()
+    if not following:
+        text = "G -1 263 286"
+        arm.stream.push(dict(index=1, text=text, call=parse(text).data()))
+    value = arm.reversible_budget(segment, row, 0.015)
+    expected = 0.015 + ((0.124**2 + 0.502**2) ** 0.5 if eligible else 0)
+    assert value == pytest.approx(expected)
+    assert arm.index == 0 and arm.last is segment
+    lost = copy.deepcopy(row)
+    lost["contacts"][MILK]["grasp"] = False
+    assert arm.reversible_budget(segment, lost, 0.015) == 0.015
+
+
+@pytest.mark.parametrize(
+    "following,extra",
+    [
+        ("G -1 263 115", 0.081),
+        ("G -1 262 115", 0.0),
+        ("G -1 263 200", 0.0),
+        ("G -1 263 85", 0.0),
+        ("O", 0.0),
+    ],
+)
+def test_carry_budget_excludes_lowering_below_clearance(record, following, extra):
+    row = next(s for s in record["steps"] if s["phase"] == "carry")
+    arm = Arm(record["steps"][12])
+    arm.grip = 1
+    arm.apply(
+        Intent("pick_place", MILK, "basket"), row, 1, feed(["G -1 263 286", following])
+    )
+    arm.supersede()
+    assert arm.reversible_budget(arm.plan[0], row, 0.009) == pytest.approx(
+        0.009 + extra
+    )
+    assert arm.source()["index"] == 0
+
+
+def test_lowering_never_borrows_distance_to_the_support(record):
+    from streamrua.motion import Segment
+
+    lower = Segment(
+        "lower", (-0.001, 0.263, 0.115), 1, 0.021, body=MILK, destination="basket"
+    )
+    arm = Arm(record["steps"][12])
+    for height, expected in [(0.24, 0.035), (0.205, 0), (0.19, 0)]:
+        row = dict(eef=[-0.001, 0.263, height])
+        assert arm.reversible_budget(lower, row, height - 0.115) == pytest.approx(
+            expected
+        )

@@ -107,7 +107,7 @@ function heroControls(){icon('heroToggle',hero.paused?'play':'pause',hero.paused
 const featured=['D05','D07','D08']
 let slot=0,renderAtlas=null,atlas=false,lastFrame=-1
 const preview=$('stage'),poster=$('stageCover')
-let showPath=true, startAt=null
+let showPath=true, startAt=null, modelView=false
 function featureText(){
   const key=featured[slot]
   const cards=[
@@ -125,6 +125,10 @@ function featureText(){
   $('inspect').href='#'+key
   $('heroScrub').setAttribute('aria-label',tr('Replay frame','重放帧'))
   $('showPath').title=tr('Show the gripper path','显示夹爪轨迹')
+  $('views').setAttribute('aria-label',tr('Replay camera','重放相机'))
+  $('studioView').title=tr('Same controls rendered from an alternate MuJoCo camera','同一回合的动作，由另一台 MuJoCo 相机重新渲染')
+  $('modelView').title=tr('Recorded agentview camera. The model also receives two close-ups.','录制的 agentview 全景。模型还会收到两张特写。')
+  hero.setAttribute('aria-label',atlas?$('studioView').title:$('modelView').title)
   $('listen').hidden=key!=='D07'
   soundIcon()
   const tabs=featured.map((k,i)=>{
@@ -176,6 +180,7 @@ function pathPaint(key,k){
 }
 function heroPaint(ms){
   const key=featured[slot], {samples,requests}=episodes[key]
+  if(startAt!==null)ms=samples[startAt][0]
   const k=at(samples,ms+.02),s=samples[k]
   const c=requests.findLast(c=>c.at<=ms)||requests[0]
   if(atlas && !hero.seeking && hero.readyState>=2 && hero.currentSrc.endsWith('/stage-'+key+'.mp4') && k!==lastFrame){
@@ -186,7 +191,7 @@ function heroPaint(ms){
       poster.hidden=true
       lastFrame=k
     }catch{
-      return feature(slot,true)
+      return feature(slot,true,true)
     }
   }
   pathPaint(key,k)
@@ -205,18 +210,25 @@ function heroPaint(ms){
   $('heroScrub').style.setProperty('--progress',(k/(samples.length-1))*100+'%')
   $('heroScrub').setAttribute('aria-valuetext',fmt(ms,2)+' · '+phase(s))
 }
-function feature(index,fallback=false){
+function feature(index,fallback=false,sameStep=false){
   slot=(index+featured.length)%featured.length
   const key=featured[slot]
-  startAt=null
-  atlas=!!window.STAGE?.[key]&&!fallback&&location.protocol!=='file:'
+  // Both MP4s share the same physical steps and wall-clock frame table. Seek
+  // by that table, including on a paused frame or a slow metadata load.
+  startAt=sameStep?Number($('heroScrub').value):null
+  const available=!!window.STAGE?.[key]&&!fallback&&location.protocol!=='file:'
+  atlas=available&&!modelView
+  $('views').hidden=!available
+  $('studioView').setAttribute('aria-pressed',String(atlas))
+  $('modelView').setAttribute('aria-pressed',String(!atlas))
+  hero.closest('.camera').classList.toggle('original',!atlas)
   $('showPath').hidden=!atlas
   lastFrame=-1
   preview.hidden=true
   hero.classList.toggle('atlas',atlas)
-  poster.hidden=!atlas
-  if(atlas)poster.src='media/stage-'+key+'.png'
-  hero.muted=true
+  poster.hidden=!atlas||sameStep
+  if(!poster.hidden)poster.src='media/stage-'+key+'.png'
+  if(!sameStep)hero.muted=true
   hero.src='media/'+(atlas?'stage-':'')+key+'.mp4'
   featureText()
   heroPaint(0)
@@ -226,9 +238,22 @@ function soundIcon(){
   icon('listen',hero.muted?'mute':'sound',hero.muted?tr('Hear recording','听原始语音'):tr('Mute','静音'))
 }
 watchClock(hero,heroPaint)
-hero.onloadedmetadata=()=>{if(startAt!==null){const i=startAt;startAt=null;seekStage(i)}}
+hero.onloadedmetadata=()=>{
+  if(startAt===null)return
+  const ms=episodes[featured[slot]].samples[startAt][0]
+  startAt=null
+  hero.currentTime=(ms+.25)/1000
+  heroPlayback()
+}
 hero.onloadeddata=()=>heroPaint(hero.currentTime*1000)
-hero.onerror=()=>{if(atlas)feature(slot,true)}
+hero.onerror=()=>{if(atlas)feature(slot,true,true)}
+for(const [id,original] of [['studioView',false],['modelView',true]]){
+  $(id).onclick=()=>{
+    if(original===modelView)return
+    modelView=original
+    feature(slot,false,true)
+  }
+}
 hero.onplay=hero.onpause=heroControls
 hero.onended=()=>{if(!manualPause)feature(slot+1)}
 $('heroToggle').onclick=()=>{manualPause=!hero.paused;take.pause();demo.pause();heroPlayback()}
@@ -505,6 +530,12 @@ function route(){
   const key=location.hash.slice(1)
   const evidence=key.match(/^action\/([a-zA-Z0-9-]+)\/(\d+)\/(\d+)$/)
   const step=key.match(/^step\/([a-zA-Z0-9-]+)\/(\d+)$/)
+  const display=key.match(/^display\/([A-Za-z0-9_-]+)$/)
+  if(display&&window.PRESENTATION?.some(r=>r.run===display[1])){
+    window.renderDisplay(zh,display[1])
+    $('displayTiming').scrollIntoView({behavior:'instant'})
+    return
+  }
   const pair=key.match(/^trial\/(D08|D10)\/(\d+)$/)
   if(pair&&window.MEASUREMENTS?.timelines?.some(r=>r.case===pair[1]&&r.trial===Number(pair[2]))){
     tab=pair[1]==='D08'?1:0
@@ -884,6 +915,7 @@ function language(){
   choices();details();longText();methods();results();motionLab();setup()
   window.renderDecisions?.(tr('en','zh'))
   window.renderAttribution?.(zh)
+  window.renderDisplay?.(zh)
   window.renderLayouts?.(zh,watchClock)
 }
 $('theme').onclick=()=>{dark=!dark;theme();remember('theme',root.dataset.theme)}

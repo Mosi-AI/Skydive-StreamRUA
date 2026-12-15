@@ -149,3 +149,29 @@ def test_candidate_indices_are_frame_local(gate):
     assert decode("1", options[::-1], None).target == JUICE
     with pytest.raises(ValueError):
         decode("3", options, None)
+
+
+def test_contact_flags_match_each_body_and_never_reuse_a_previous_grip():
+    from streamrua.physics import contact_flags
+
+    cartons = {"a": {10, 11}, "b": {12}}
+    groups = dict(
+        left_pad={1},
+        right_pad={2},
+        any_gripper={1, 2, 3},
+        on_table={4},
+        on_basket={5, 6},
+    )
+    # Each pad touches a different carton. A non-pad contact is insufficient too.
+    pairs = [(10, 1), (2, 12), (4, 11), (12, 6), (10, 3), (8, 7)]
+    actual = contact_flags(pairs, cartons, groups)
+    assert not actual["a"]["grasp"] and not actual["b"]["grasp"]
+    assert actual["a"]["on_table"] and not actual["b"]["on_table"]
+    assert actual["b"]["on_basket"] and not actual["a"]["on_basket"]
+    pairs.extend([(2, 11), (1, 10)])
+    flags = contact_flags(pairs, cartons, groups)
+    assert flags["a"]["grasp"] and not flags["b"]["grasp"]
+    assert flags == contact_flags([(b, a) for a, b in pairs], cartons, groups)
+    assert not any(contact_flags([], cartons, groups)["a"].values())
+    touch = contact_flags([(12, 3)], cartons, groups)["b"]
+    assert touch["any_gripper"] and not touch["grasp"]

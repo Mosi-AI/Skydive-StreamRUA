@@ -7,6 +7,7 @@ are executed. A truncated recording is scored over its recorded prefix only.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -16,17 +17,32 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from streamrua.program import motion_goal, parse
 from tools.check_pairs import require
+from experiments.models.identity import Profile
 
 DATA = ROOT / "docs/data"
 HERE = Path(__file__).resolve().parent
 
 
-def report(requests):
+def rendered_prompt(original, profile):
+    """Check the same user content inside the checkpoint's non-thinking template."""
+    if profile == "9b":
+        return original
+    suffix = "<think>\n\n</think>\n\n"
+    require(profile == "35b" and original.endswith(suffix), "Unexpected chat template")
+    return (
+        "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n"
+        + original.removesuffix(suffix)
+        + "<think></think>"
+    )
+
+
+def report(requests, profile="9b"):
     def read(p):
         return json.loads(p.read_text(encoding="utf-8"))
 
     cases = read(DATA / "decisions.json")["episodes"]
     stock = read(DATA / "stock.json")
+    identity = Profile(profile)
     refs = {(p["run"], p["seq"]): p for p in stock["pairs"]}
     index = {
         f"{label}/{c['version']}/{c['attempt']}": (ep["run"], c)
@@ -60,6 +76,15 @@ def report(requests):
             r["rgb"] == c["rgb_sha256"] and r["prompt_matches"],
             name + " input identity",
         )
+        if profile == "35b":
+            expected = rendered_prompt(c["prompt"], profile)
+            require(
+                r.get("prompt_sha256") == hashlib.sha256(expected.encode()).hexdigest()
+                and r.get("weights_sha256") == identity.sha256,
+                name + " Qwen4 template or weights",
+            )
+        else:
+            require("weights_sha256" not in r, "Mismatched probe profile")
         scores = r["scores"]
         require(
             set(scores) == set(c["tools"])
@@ -116,17 +141,17 @@ def report(requests):
                 tokens == recorded and text.strip() == code["text"].strip()
             )
     return dict(
-        model="Fast-RUA-9B-SFT",
+        model=identity.name,
         device="cpu",
-        dtype="float32",
-        weights_sha256=read(HERE / "9b.json")["files"]["model.safetensors"]["sha256"],
+        dtype="bfloat16" if profile == "35b" else "float32",
+        weights_sha256=identity.sha256,
         reference_weights_sha256=stock["summary"]["weights_sha256"],
         counts=counts,
         requests=requests,
     )
 
 
-def collect(path):
+def collect(path, profile="9b"):
     requests = []
     for line in path.read_text().splitlines():
         if not line.startswith('{"input"'):
@@ -147,6 +172,9 @@ def collect(path):
                     )
                 }
             )
+            for key in ("weights_sha256", "prompt_sha256"):
+                if key in raw:
+                    requests[-1][key] = raw[key]
         else:
             require(
                 raw["stage"] == "motion"
@@ -156,15 +184,16 @@ def collect(path):
                 "Unexpected motion entry",
             )
             requests[-1]["output"] = {k: raw[k] for k in ("text", "tokens")}
-    return report(requests)
+    return report(requests, profile)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--model", choices=("9b", "35b"), default="9b")
     args = parser.parse_args()
-    result = collect(args.log)
+    result = collect(args.log, args.model)
     with args.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
         f.write("\n")

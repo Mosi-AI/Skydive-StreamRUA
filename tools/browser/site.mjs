@@ -177,6 +177,32 @@ try {
     await range.press('ArrowRight')
     await checkStageFrame(id, middle + 1)
 
+    // Switch only the replay camera. Check the physical sample, decoded time,
+    // active arm instruction, pause state and D07 sound selection in both views.
+    const line = await page.locator('#heroCall').textContent()
+    const frame = Number(await range.inputValue())
+    await click('#modelView')
+    await page.waitForFunction(id => {
+      const v = document.querySelector('#heroVideo')
+      return v.paused && !v.seeking && v.readyState >= 2 &&
+        v.currentSrc.endsWith('/' + id + '.mp4') && v.videoWidth === 640 && v.videoHeight === 480
+    }, id)
+    const camera = await page.evaluate(({id, frame}) => {
+      const v = document.querySelector('#heroVideo')
+      return {time: v.currentTime * 1000, ms: window.EPISODES[id].samples[frame][0], muted:v.muted}
+    }, {id, frame})
+    assert.ok(Math.abs(camera.time - camera.ms) < 1, id + ' original view time')
+    assert.equal(camera.muted, id !== 'D07')
+    assert.equal(await page.locator('#modelView').getAttribute('aria-pressed'), 'true')
+    assert.equal(await page.locator('#projection').isVisible(), false)
+    assert.equal(await page.locator('#heroCall').textContent(), line)
+    assert.equal(Number(await range.inputValue()), frame)
+    await noOverflow()
+    await click('#studioView')
+    await checkStageFrame(id, frame)
+    assert.equal(await page.locator('#heroCall').textContent(), line)
+    assert.equal(await page.locator('#studioView').getAttribute('aria-pressed'), 'true')
+
     for (const {version, frame} of metadata.commands) {
       await click('#dialogue button', version - 1)
       const {active, step} = await checkStageFrame(id, frame)
@@ -445,6 +471,25 @@ try {
     assert.equal(await options.count(),2)
     assert.deepEqual(await options.evaluateAll(cells=>cells.map(c=>Number(c.textContent[0]))),expected)
     assert.equal(await options.first().locator('img').getAttribute('src'),await options.last().locator('img').getAttribute('src'))
+  }
+  const displays=await page.evaluate(()=>window.PRESENTATION)
+  assert.equal(await page.locator('#displayTiming').isVisible(),displays.length>0)
+  for(const view of displays){
+    await page.selectOption('#displayPick',view.run)
+    for (const [index,step] of [[0,view.commit],[1,view.turn]]){
+      const s=view.steps.find(item=>item.step===step)
+      await click('.displaySelection button',index)
+      assert.equal(await page.locator('#displayStep').inputValue(),String(step))
+      const expected=[s.physical_ms,s.visible_ms].map(v=>Number.isFinite(v)?v.toFixed(1)+' ms':'—')
+      assert.deepEqual(await page.locator('#displayTiming output').allTextContents(),expected)
+      assert.equal(await page.locator('.displaySelection code').textContent(),'#'+step+' · v'+s.version+' · '+(s.call||'—'))
+    }
+    const path='data/browser/'+view.run+'.json'
+    assert.equal(await page.locator('#displayTiming a').getAttribute('href'),path)
+    const file=await page.evaluate(async path=>(await fetch(path)).json(),path)
+    assert.equal(file.report.turn_step,view.turn)
+    assert.equal(file.sample.mode,'stream-4')
+    assert.equal(file.sample.policy,'arm')
   }
   const layouts=await page.evaluate(()=>window.LAYOUTS)
   const layouts9=await page.evaluate(()=>window.LAYOUTS9)

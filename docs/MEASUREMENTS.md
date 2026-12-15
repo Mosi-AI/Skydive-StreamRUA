@@ -106,7 +106,22 @@ The first command requires only the simulation environment. The second reruns in
 ./run.sh layouts --gallery runs/new-layouts
 ```
 
+## A late change with a carton in the gripper
+
+In [eight fresh starts](data/probes/late.json), we asked for a change with either 18 or 8 mm left in a lift, or 20 or 12 mm left in a carry. Each start used the same scene and one reset. We ran the full 4B model on CPU in FP32 with the images, candidate order and measured grasp from that step. After generation, the [test](../tools/late.py) kept the second program back for ten physics steps. This isolates the handover from inference latency. These trials are outside D10.
+
+| Request | Starts | Triggered | Completed | Returned carton, XY error |
+| --- | ---: | ---: | ---: | ---: |
+| D04 · Put milk back | 4 | 4 | 4 | 0.40–1.09 mm |
+| D05 · Return juice and deliver milk | 4 | 3 | 3 | 0.52–0.99 mm |
+
+The juice lift passed through the 8 mm trigger between control samples. That start counts as untriggered. All seven triggered changes kept the two-finger grip and used the active program until the switch. No trial had two consecutive active steps below 5 mm/s. D05's 12 mm carry trial had one sample at 3.84 mm/s at step 172. The previous controller would have applied its braking guard at all seven requests. The [three frames and controller rules](PROTOCOL.md) show how an already generated, checked continuation adds usable distance without permitting release.
+
+Rebuild all 2,954 steps with `./run.sh late --verify docs/data/probes/late.json`. The replay checks the state and three image hashes at each of the 15 requests, the submitted commands and the physical outcomes. To repeat inference with the installed model use `./run.sh late --threads 6 --output runs/late-4b` with a new directory.
+
 ## Check playback speed and speech
+
+The first player offers two angles for D05, D07 and D08. **Model view** shows the recorded full camera feed, compressed for playback. Use the model output panel for the actual input PNGs. **Studio** uses [an orthographic camera](../tools/stage.py), a display surface, studio lighting and shadows. The offline renderer steps the original controls in MuJoCo and verifies each state before drawing. The [camera index](data/stage.js) binds the 1,100 displayed frames to trace digests, state hashes, video hashes and measured timestamps. Switching views seeks to the corresponding physical step.
 
 `./run.sh playback` reconstructs timestamps from the distributed control traces and decodes all 23 MP4s. [All 9,063 frames](data/playback.json) match their respective clocks. The main recordings use observed wall time rounded to milliseconds for 7,522 frames. The layout study uses 50 ms of simulated time per step for 1,541 frames. The comparison grid uses the union of step times. Each tile holds the latest available real frame, including the serial wait. The main film changes runs at chapter boundaries. Cross-correlation against the synthetic fixture peaks at the expected 16 kHz sample on all four AAC tracks, in D07, the D07 close-up, story and the main film.
 
@@ -122,6 +137,10 @@ The first command requires only the simulation environment. The second reruns in
 | [Image preprocessing](data/probes/image-processor.json) · [visual prefix](data/probes/visual-prefix.json) · [tiny model tests](data/probes/tiny-cache.json) | The alternate text-first visual layout changed three choices versus the original and worsened p95. It stays off. A longer tiny BF16 test also showed divergence. |
 | [Film timing](data/film.json) · [media hashes](data/media-sha256.json) | 1,107 film frames follow the integer-millisecond timestamps, with zero additional PTS error. The comparison holds the most recent real sample at each source time. No invented frames. |
 | [Historical controllers](data/history/tools/README.md) | The first baseline made eight neutral steps and lifted the wrist 35.095 mm. It fails the current rule. Later goal-only experiments are also kept outside the arm counts. |
+
+### Checking the fingers and support surface
+
+The [contact reader](../streamrua/physics.py) resolves the geometry IDs at reset and reads the current contact pairs once per control step. A grasp still requires contact with both finger pads on the same carton. LIBERO checks containment and its own success predicate. On 7,134 states across 19 recordings, both the indexed reader and robosuite's separate queries matched every recorded flag. We alternated which ran first on each state. The [paired timings](data/probes/contacts.json) for both cartons had p50 / p95 of 1.431 / 1.671 ms with separate queries and 0.049 / 0.064 ms with the indexed reader. These CPU timings exclude rendering, physics integration and model calls. The scheduling comparison used the earlier reader. Run `./run.sh contacts D05` for one episode or `./run.sh contacts --output runs/contacts.json` for all 19.
 
 ### Image transfer and verification
 

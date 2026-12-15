@@ -13,6 +13,8 @@ from .motion import Join, Motion, Segment, held_object
 from .physics import BASKET, CARTONS, distance
 from .program import MAX_LINES, parse
 
+ARM_PROTOCOL = 3
+
 
 @dataclass
 class Stream:
@@ -33,7 +35,7 @@ class Stream:
 class Arm(Motion):
     """OSC with measured feedback and no automatic pick or transport routine."""
 
-    def __init__(self, base, live=False, hard=False, *, protocol=2):
+    def __init__(self, base, live=False, hard=False, *, protocol=ARM_PROTOCOL):
         super().__init__(base, live, hard)
         self.protocol = protocol
         self.stream = None
@@ -65,6 +67,48 @@ class Arm(Motion):
                 if xyz[:2] == segment.xyz[:2] and 0.090 <= xyz[2] <= 0.120:
                     return max(0.0, segment.xyz[2] - xyz[2] - 0.035)
         return 0.0
+
+    def reversible_budget(self, segment, row, remaining):
+        """Credit only a decoded, checked continuation for a held carton.
+
+        A lift can have very little height left yet a full trip ahead. At the
+        end of a carry, only the top of a vertical descent permits a new lateral
+        join. Keep the existing braking margin above the 205 mm join floor.
+        """
+        if self.protocol < 3 or segment.name not in ("lift", "carry", "lower"):
+            return super().reversible_budget(segment, row, remaining)
+        if segment.name == "lower":
+            return min(remaining, max(0.0, row["eef"][2] - 0.205))
+        if (
+            self.grip != 1
+            or held_object(row) != segment.body
+            or self.index + 1 >= self.available
+        ):
+            return remaining
+        call = parse(self.stream.lines[self.index + 1]["text"])
+        if call.op != "goto":
+            return remaining
+        xyz = tuple(x / 1000 for x in call.xyz_mm)
+        # Screen the proposed continuation at the segment end without
+        # consuming the line. _next checks again on the actual future pose.
+        try:
+            following = self._move(dict(row, eef=segment.xyz), xyz)
+        except ValueError:
+            return remaining
+        if (
+            segment.name == "lift"
+            and following.name == "carry"
+            and min(xyz[2], segment.xyz[2]) >= 0.23
+        ):
+            return remaining + distance(segment.xyz[:2], xyz[:2])
+        if (
+            segment.name == "carry"
+            and following.name == "lower"
+            and xyz[:2] == segment.xyz[:2]
+            and following.destination == segment.destination
+        ):
+            return remaining + max(0.0, segment.xyz[2] - 0.205)
+        return remaining
 
     def apply(self, intent, row, version, stream=None):
         if intent.tool in ("pause", "ask", "resume"):

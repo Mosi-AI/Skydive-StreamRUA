@@ -21,7 +21,65 @@ def test_gallery_references_the_recorded_runs():
     summary = release.evidence()
     assert summary["traces"] == 19
     assert summary["inference"] == dict(visual=49, motion=45, tokens=3689)
+    assert summary["late"] == dict(starts=8, untriggered=1, passed=7, requests=15)
     assert summary["runs"]["fail"] >= 2
+
+
+@pytest.mark.parametrize(
+    "field", ["clock", "grip", "previous", "miss", "version", "old", "token", "stalls"]
+)
+def test_late_edits_are_bound_to_the_held_carton_and_measured_steps(field):
+    study = release.read("probes/late.json")
+    t = study["trials"][2]
+    first, new = t["requests"]
+    # The held carton changes candidate index as it crosses the other carton in X.
+    assert first["prediction"]["selected"] == "1" and new["query"]["held"] == 2
+    if field == "clock":
+        t["switch"] -= 1
+    elif field == "grip":
+        new["held"] = "orange_juice_1"
+    elif field == "previous":
+        new["query"]["previous"] = ""
+    elif field == "version":
+        new["query"]["seq"] = 1
+    elif field == "old":
+        first["proposals"].reverse()
+    elif field == "token":
+        new["prediction"]["generated_ids"].pop()
+    elif field == "stalls":
+        t["stalls"].append(t["switch"] - 1)
+    else:
+        next(r for r in study["trials"] if r.get("error") == "untriggered")[
+            "passed"
+        ] = True
+    with pytest.raises(ValueError):
+        release.late_check(study, study["weights_sha256"])
+
+
+def test_held_example_uses_the_frame_at_the_measured_pose():
+    sample = release.read("probes/late.json")["trials"][0]
+    sample["requests"][1]["rgb_sha256"][0] = "f" * 64
+    with pytest.raises(ValueError, match="Wrong held frame"):
+        release.late_frames(sample)
+
+
+@pytest.mark.parametrize("field", ["timestamp", "step", "state", "film", "duration"])
+def test_camera_change_cannot_relabel_a_different_simulation_step(field):
+    stage = release.embedded("stage.js", "STAGE")["D05"]
+    path = release.DATA / "traces/D05.json.gz"
+    trace = json.loads(gzip.decompress(path.read_bytes()))
+    if field == "timestamp":
+        stage["samples"][17][0] -= 1
+    elif field == "step":
+        stage["samples"][17][1] += 1
+    elif field == "state":
+        trace["steps"][187]["state_sha256"] = trace["steps"][186]["state_sha256"]
+    elif field == "film":
+        stage["video_sha256"] = release.sha(release.MEDIA / "D05.mp4")
+    else:
+        stage["frames"] += 1
+    with pytest.raises(ValueError, match="Camera alignment"):
+        release.stage_check("D05", stage, trace, release.sha(path))
 
 
 def test_bad_stock_tokens_rejected():

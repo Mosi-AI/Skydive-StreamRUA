@@ -20,6 +20,7 @@ From a local checkout with Bash and Python 3.10+, run
 
 Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally without weights, GPUs or a Python package install. The interactive demos follow the measured wall clock. The six extra [layout checks](http://127.0.0.1:8080/?lang=en#layouts) use simulation time. The featured film cuts between episodes. The long takes each use one reset.
 
+- Click the second request to pause at the correction. Switch between **Studio** and **Model view** at the same step. Studio renders the verified physics from a different angle with new lighting. Model view plays the recorded `agentview` camera. Each model call also gets two close-ups.
 - [Follow the swap](http://127.0.0.1:8080/?lang=en#action/D05/2/1) from the three input images through the exact prompts and decoded lines. Jump to [opening the fingers](http://127.0.0.1:8080/?lang=en#step/D05/187) or [the next grasp](http://127.0.0.1:8080/?lang=en#step/D05/308).
 - [Inspect one trial](http://127.0.0.1:8080/?lang=en#trial/D10/1) to compare four schedules. Each control mark uses a measured step start. [D08 trial 2](http://127.0.0.1:8080/?lang=en#trial/D08/2) includes a failed timing check.
 - [Browse the ledger](http://127.0.0.1:8080/runs.html?lang=en) to see the failed attempts and the exact runs used for the videos.
