@@ -438,17 +438,8 @@ def ledger_check():
 
 
 def check_prediction(pred):
-    # Verified ASCII subset of the motion tokenizer, including whitespace and EOS.
-    vocab = {
-        **{i + 15: str(i) for i in range(10)},
-        34: "C",
-        36: "E",
-        38: "G",
-        46: "O",
-        198: "\n",
-        220: " ",
-        471: " -",
-    }
+    from tools.origin import decode, EOS
+
     logits = pred["logits"]
     first, second = sorted(logits, key=logits.get, reverse=True)[:2]
     gap = logits[first] - logits[second]
@@ -459,10 +450,7 @@ def check_prediction(pred):
     if "text" in pred:
         ids = pred["generated_ids"]
         require(
-            ids
-            and ids[-1] == 248046
-            and all(i in vocab for i in ids[:-1])
-            and "".join(vocab[i] for i in ids[:-1]) == pred["text"],
+            ids and ids[-1] == EOS and decode(ids) == pred["text"],
             "Arm tokens",
         )
 
@@ -698,6 +686,7 @@ def evidence():
     from tools.transfer import REPEATS, summarize
     from tools.preempt import verify as preempt_check
     from tools.display_probe import CASES, summarize as display_check
+    from tools.origin import verify as origins
 
     data = read("decisions.json")
     display = json.loads(
@@ -755,6 +744,7 @@ def evidence():
     )
     return dict(
         traces=trace_check(data),
+        control_sources=origins(),
         camera_replay=display_check(display, CASES),
         preemption=preempt_check(read("probes/preempt.json")),
         images=len(data["images"]),

@@ -4,6 +4,33 @@
 ;(() => {
   const recent = new Map()
   let stepFocus=null, fullPrecision=false
+  let stock
+  async function motionIds(episode, command) {
+    if (!command.program) return []
+    if (!stock) stock=fetch('data/stock.json').then(r=>{
+      if (!r.ok) throw Error('comparison')
+      return r.json()
+    }).catch(e=>{stock=null;throw e})
+    const report=await stock
+    const pair=report.pairs.find(p=>p.run===episode.run && p.seq===command.seq)
+    if (report.summary.weights_sha256!==window.DECISIONS.weights_sha256 ||
+        pair?.version!==command.version || !pair.exact ||
+        pair.saved_ids.length!==command.program.tokens ||
+        pair.saved_ids.length!==pair.generated_ids.length ||
+        !pair.saved_ids.every((id,i)=>id===pair.generated_ids[i])) throw Error('motion tokens')
+    let start=0
+    const spans=command.program.lines.map(line=>{
+      const span=pair.saved_ids.slice(start,line.token_end)
+      const decode=i=>i>=15&&i<=24?String(i-15):
+        ({34:'C',36:'E',38:'G',46:'O',198:'\n',220:' ',471:' -',248046:''})[i]??'�'
+      if (![198,248046].includes(span.at(-1)) ||
+          span.map(decode).join('').replace(/\n$/,'')!==line.text) throw Error('motion text')
+      start=line.token_end
+      return span
+    })
+    if(start!==pair.saved_ids.length) throw Error('incomplete program')
+    return spans
+  }
   async function read(key, expected) {
     const reply = await fetch('data/traces/' + key + '.json.gz')
     if (!reply.ok) throw Error('trace')
@@ -102,6 +129,8 @@
       if (!Number.isInteger(start) || !Number.isInteger(end) || initial < start || initial > end ||
           rows[initial]?.version !== cmd.version) throw Error('step')
       const lines = command.program?.lines
+      const spans = await motionIds(episode,command)
+      if (!box.isConnected) return
       for (let i=start; i<=end; i++) {
         const row=rows[i], arm=row.arm, source=lines?.[arm?.index]
         if (row.step!==i || row.version!==cmd.version || row.action?.length!==7 ||
@@ -137,6 +166,13 @@
         motion.append(field)
         return value
       })
+      const tokens=document.createElement('div')
+      tokens.className='dc-tokens'
+      const ids=document.createElement('code')
+      const provenance=document.createElement('small')
+      const shell=document.createElement('code')
+      tokens.append(provenance,ids,shell)
+      motion.append(tokens)
       box.append(motion)
       const precision=document.createElement('button')
       precision.type='button'
@@ -149,6 +185,12 @@
       const drawVector=row=>{
         const detailed=precision.getAttribute('aria-pressed')==='true'
         motion.hidden=!detailed
+        if(detailed){
+          provenance.textContent=row.arm ? t('Motion token IDs · matched to stock decode',
+            '动作 token ID · 已核对原版解码') : t('No motion line during this hold','保持期间无动作行')
+          ids.textContent=row.arm ? spans[row.arm.index].join(' ') : ''
+          shell.textContent='./run.sh trace '+key+' '+row.step
+        }
         if(detailed)measures.forEach(([field,,,factor,digits],i)=>{
           const values=row[field].map(v=>v*factor)
           outputs[i].textContent=vector(values,digits)

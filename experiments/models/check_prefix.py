@@ -23,6 +23,7 @@ from experiments.models.moe import system_tokens
 from experiments.models.prompt_report import rendered_prompt
 from experiments.models.qwen4 import cpu_model
 from streamrua.program import generate, parse
+from tools.origin import decode
 
 SAMPLES = (
     "D05/2",
@@ -122,7 +123,11 @@ def summary(data):
                     for line in sample["text"].splitlines()
                     if line.strip()
                 ]
-                if not sample["ids"] or calls != sample["calls"] or call is None:
+                if (
+                    decode(sample["ids"]) != sample["text"]
+                    or calls != sample["calls"]
+                    or call is None
+                ):
                     raise ValueError("Missing tokens or mismatched parsed motion")
         equal += all(a[k] == b[k] for k in ("ids", "text", "calls", "error"))
         complete += all(

@@ -212,3 +212,69 @@ def test_tables_follow_published_data():
     from tools.tables import refresh
 
     refresh()
+
+
+def test_fast_rua_program_ownership_and_resume():
+    from tools.origin import verify
+
+    assert verify() == dict(
+        episodes=19,
+        model_steps=6648,
+        resumed_steps=257,
+        pause=203,
+        ask=36,
+        lines=401,
+        used_lines=214,
+        tokens=3689,
+    )
+    before, after = (verify("D01", step) for step in (55, 56))
+    assert before["requested"] == after["requested"] == 2
+    assert before["active"] == before["source"]["version"] == 1
+    assert after["active"] == after["source"]["version"] == 2
+    opening = verify("D05", 187)
+    assert opening["source"]["token_ids"] == [46, 198] and opening["action"][-1] == -1
+    assert opening["contacts"]["orange_juice_1"]["grasp"]
+    assert verify("D03", 63)["source"] is None
+    resumed = verify("D03", 64)
+    assert resumed["active"] == 3 and resumed["source"]["version"] == 1
+    assert verify("D06", 36)["mode"] == "ask"
+    assert verify("D09", 63)["source"]["attempt"] == 2
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ["boundary", "choice", "counts", "owner", "future", "text", "both_ids", "end"],
+)
+def test_every_control_follows_received_tokens(bad):
+    from tools.origin import inspect_episode
+
+    e = release.read("decisions.json")["episodes"]["D05"]
+    p = {(x["run"], x["seq"]): x for x in release.read("stock.json")["pairs"]}
+    raw = (release.DATA / "traces/D05.json.gz").read_bytes()
+    tr = json.loads(gzip.decompress(raw))
+    c = e["commands"][1]
+    line = c["program"]["lines"][2]
+    key = e["run"], c["seq"]
+    if bad == "boundary":
+        line["token_end"] += 1
+    elif bad == "choice":
+        tr["steps"][187]["arm"]["call"] = {"op": "close"}
+    elif bad == "counts":
+        line["steps"] += 1
+    elif bad == "owner":
+        tr["steps"][140]["arm"] = tr["steps"][139]["arm"]
+    elif bad == "future":
+        receipt = next(
+            x
+            for x in tr["events"]
+            if x["event"] == "arm_call" and x["index"] == 2 and x["seq"] == c["seq"]
+        )
+        receipt["at_ns"] = tr["steps"][187]["begin_ns"] + 1
+    elif bad == "text":
+        line["text"] = "C"
+    elif bad == "both_ids":
+        p[key]["saved_ids"][25] = p[key]["generated_ids"][25] = 34
+    elif bad == "end":
+        c["program"]["lines"].pop()
+    with pytest.raises(ValueError):
+        inspect_episode(e, tr, p)

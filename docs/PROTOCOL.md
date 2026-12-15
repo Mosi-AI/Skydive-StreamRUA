@@ -2,6 +2,26 @@
 
 [Home](../README.md) · [中文首页](../README.zh-CN.md) · [D05 input and output](http://127.0.0.1:8080/?lang=zh#action/D05/2/1) · [Replay record](data/traces/D05.json.gz)
 
+## From token to control · 从 token 核对到控制步
+
+The [command inspector](../tools/origin.py) needs Python 3.10+ with its standard library. Commands run in the checkout root.
+
+[控制步查询](../tools/origin.py)只依赖 Python 3.10 以上版本的标准库。在仓库根目录运行。
+
+```bash
+./run.sh trace D05 187
+./run.sh trace D03 64
+./run.sh trace
+```
+
+The first command reports the opening instruction. `source.line` counts from one, while the event log's `index` starts at zero. `source.token_ids` includes the line terminator. `action` contains all seven OSC_POSE inputs. `contacts` is the observation after the step. All nanosecond timestamps are relative to the first active control. The second example shows an explicit resume. The executing version is v3 and the model line still belongs to v1. A pause or clarification has a null source.
+
+第一条命令核对开爪。`source.line` 从 1 开始，事件中的 `index` 从 0 开始。`source.token_ids` 含行尾标识，`action` 是送入 OSC_POSE 的七个数，`contacts` 是执行后的接触状态。纳秒时间戳以首个动作步开始时刻为零点。第二个例子是显式恢复，执行版本是 v3，沿用的模型行来自 v1。暂停和澄清期间动作来源显示为空。
+
+Across all 19 recordings, the inspector matches 3,689 motion tokens from the stock decoder to 401 received lines. Of these, 214 supplied at least one control step. The rest were end markers, discarded calls or lines replaced before execution. Of 6,887 post-settle steps, 6,648 track model lines including 257 after resume. The other 203 and 36 steps are explicit pause and clarification holds. This is a consistency check on saved records. Use `./run.sh reproduce D05` for fresh model inference or `./run.sh replay D05 --all-frames` for a new physics replay after installing the respective dependencies.
+
+19 段记录中，原版解码的 3,689 个动作 token 对应 401 行，其中 214 行实际参与控制。其余是结束标识、被淘汰或在执行前被替换的行。静置后的 6,887 步中，6,648 步跟踪模型行，含显式恢复后的 257 步。其余 203 步为显式暂停，36 步为澄清。此处只核对已保存记录的一致性。安装对应环境后，可用 `./run.sh reproduce D05` 重新推理，或用 `./run.sh replay D05 --all-frames` 重跑物理与相机。
+
 ## What changes at handover? · 接管的那一步发生了什么？
 
 Run `./run.sh preview` and open [D01 at step 55](http://127.0.0.1:8080/?lang=en#action/D01/1/1/55). Turn on **Full precision**, focus the slider and press →. The inspector follows the version that actually controlled the next step. It skips a stale reply in [D08](http://127.0.0.1:8080/?lang=en#action/D08/1/1/41) and follows the second attempt in [D09](http://127.0.0.1:8080/?lang=en#action/D09/1/1/62).

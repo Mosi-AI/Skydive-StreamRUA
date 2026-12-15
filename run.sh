@@ -4,6 +4,7 @@ umask 077
 cd "$(dirname "$0")"
 source tools/env.sh
 case "${1:-auto}" in
+    trace) shift; exec python3 -B tools/origin.py "$@" ;;
     preview) exec python3 -B tools/preview.py "${2:-8080}" ;;
     reproduce|attribution|transfer)
         tool="$1"; shift

@@ -44,6 +44,9 @@
     <p lang="zh-CN">在<a href="index.html#action/D05/1/1/139">第 139 步</a>，请求已变为 v2，夹爪仍由 v1 控制。选中滑块，按一次 → 就能看见 v2 的第一次提交。再看 <a href="index.html#action/D08/1/1/41">D08 第 41 步</a>，下一步直接切换到 v3。</p>
     <p lang="en">In this one simulated scene, Fast-RUA chooses the task from a restricted menu and then generates the arm's XYZ waypoints in millimetres and its gripper commands. The simulator supplies the crops and measurements. The controller checks each line and sends seven values to MuJoCo at 20 Hz. A preview runs entirely from saved data.</p>
     <p lang="zh-CN">这个演示只有一张仿真桌。Fast-RUA 从受限选项中选择任务，再生成毫米级 XYZ 路点和夹爪命令。仿真器提供裁剪和测量值。控制器逐行校验，每秒向 MuJoCo 提交 20 次七维控制量。预览只读取已保存的数据。</p>
+    <p lang="en">Use the standard Python library to find the original model line behind any recorded step. In this example token 46 opens the gripper and 198 ends the line. The fingers still touch the carton when the opening starts.</p>
+    <p lang="zh-CN">只用 Python 标准库即可查询记录中每步对应的模型原文。这个例子中，token 46 表示开爪，198 表示换行。开爪刚开始时指垫仍贴着纸盒。</p>
+    <pre><code>./run.sh trace D05 187</code></pre>
   </section>
   <section id="physics">
     <div class="tag">02　/　LIBERO · MuJoCo</div>

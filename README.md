@@ -60,6 +60,8 @@ In the [offline input experiment](http://127.0.0.1:8080/?lang=en#probe), reversi
 
 In [six new LIBERO layouts](http://127.0.0.1:8080/?lang=en#layouts), the same request to put the milk in the basket produced different pickup and delivery coordinates. We ran each seed twice, reversing both crops and their measurements. **All 12 trials lifted the milk and left it stable in the basket.** Each pair switched from choice 1 to 2 with identical controls and physics states. This separate CPU test generates the entire program first. Films use the 20 Hz simulation clock. [12 outputs](docs/data/layouts.json) · [Experiment](tools/layouts.py)
 
+**Trace a control back to its tokens.** From the checkout, run `./run.sh trace D05 187` with Python 3.10+ and no extra dependencies. The third line from inference 29 is `O` followed by a newline, token IDs `[46, 198]`. The seventh control value is −1. Both pads still touch the carton. Compare step 201, or run `./run.sh trace` to audit all 19 recordings against the saved [stock decode](docs/data/stock.json). [What the check covers](docs/PROTOCOL.md).
+
 ## How the handover works
 
 ![Continuous observation, four Fast-RUA workers, validated motion and a single simulation owner](docs/architecture.svg)
