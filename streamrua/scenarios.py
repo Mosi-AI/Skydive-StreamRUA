@@ -5,6 +5,7 @@ import json
 import threading
 from pathlib import Path
 
+from .evidence import now
 from .motion import held_object
 from .story import STORY
 from .bonus import BONUS
@@ -106,17 +107,19 @@ class Script:
         if "audio_fixture" in e:
             self.voice.play(ROOT / "assets" / (e["audio_fixture"] + ".wav"))
         elif "control" in e:
-            self.g.submit("Pause", "control", pause=True)
+            self.g.accept(now(), "Pause", "control", pause=True)
         else:
-            self.g.submit(e["text"], "script")
+            self.g.accept(now(), e["text"], "script")
 
     def started(self, v):
-        with self.g.cv:
-            if self.index == len(self.events):
-                return
-            e = self.events[self.index]
-            if e["when"] == "inference_started" and e["version"] == v:
-                self.emit()
+        self.g.ingress(self._started, v)
+
+    def _started(self, v):
+        if self.index == len(self.events):
+            return
+        e = self.events[self.index]
+        if e["when"] == "inference_started" and e["version"] == v:
+            self.emit()
 
     def check(self):
         with self.g.cv:

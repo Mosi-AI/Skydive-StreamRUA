@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Local guide · Skydive StreamRUA</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js" defer></script>
+</head>
+<body>
+<header class="guideHead"><div>
+  <a href="index.html" class="brand"><img src="mark.svg" alt="" width="34" height="34"><strong>Skydive StreamRUA</strong></a>
+  <a href="index.html#demos"><span lang="en">10 experiments</span><span lang="zh-CN">10 项实验</span> ↗</a>
+  <button id="switchLang" type="button">中文</button>
+</div></header>
+<div class="reader">
+<nav aria-label="Guide">
+  <strong>v0.1　/　4B</strong>
+  <a href="#watch"><i>01</i><span lang="en">Watch &amp; inspect</span><span lang="zh-CN">观看与核对</span></a>
+  <a href="#physics"><i>02</i><span lang="en">Replay on CPU</span><span lang="zh-CN">物理重放</span></a>
+  <a href="#model"><i>03</i><span lang="en">Load Fast-RUA</span><span lang="zh-CN">加载模型</span></a>
+  <a href="#live"><i>04</i><span lang="en">Change the order</span><span lang="zh-CN">中途改口</span></a>
+  <a href="#speech"><i>05</i><span lang="en">Voice input</span><span lang="zh-CN">语音输入</span></a>
+  <a href="#check"><i>06</i><span lang="en">Check a run</span><span lang="zh-CN">验收回合</span></a>
+  <a href="#help"><i>07</i><span lang="en">Troubleshooting</span><span lang="zh-CN">故障排查</span></a>
+</nav>
+<main>
+  <section id="watch">
+    <div class="tag">01　/　Python 3</div>
+    <h1><span lang="en">Try a mid-grasp revision</span><span lang="zh-CN">从抓起后的改口开始</span></h1>
+    <p lang="en">The gallery works offline after checkout. Open <a href="index.html#D05">D05</a> and choose the second instruction. Use the arrow keys in the player to step through the recording. Click the line next to Fast-RUA to inspect the actual prompts and output.</p>
+    <p lang="zh-CN">下载仓库后即可离线观看。打开 <a href="index.html#D05">D05</a>，点第二条指令，在播放器内用左右方向键逐步前进和后退。点击 Fast-RUA 旁的动作行，查看两轮输入与原始输出。</p>
+    <pre><code>./run.sh preview
+# http://127.0.0.1:8080/</code></pre>
+    <div class="sequence">
+      <a href="index.html#action/D05/2/1"><code>#140　G 150 30 286</code><span lang="en">First action</span><span lang="zh-CN">首个动作接管</span></a>
+      <a href="index.html#step/D05/187"><code>#187　O</code><span lang="en">Release juice</span><span lang="zh-CN">放开橙汁</span></a>
+      <a href="index.html#step/D05/308"><code>#308　C</code><span lang="en">Grasp milk</span><span lang="zh-CN">抓取牛奶</span></a>
+    </div>
+    <p lang="en">In this one simulated scene, Fast-RUA chooses the task from a restricted menu and then generates the arm's XYZ waypoints in millimetres and its gripper commands. The simulator supplies the crops and measurements. The controller checks each line and sends seven values to MuJoCo at 20 Hz. A preview runs entirely from saved data.</p>
+    <p lang="zh-CN">这个演示只有一张仿真桌。Fast-RUA 从受限选项中选择任务，再生成毫米级 XYZ 路点和夹爪命令。仿真器提供裁剪和测量值。控制器逐行校验，每秒向 MuJoCo 提交 20 次七维控制量。预览只读取已保存的数据。</p>
+  </section>
+  <section id="physics">
+    <div class="tag">02　/　LIBERO · MuJoCo</div>
+    <h2><span lang="en">Rebuild the scene on CPU</span><span lang="zh-CN">用 CPU 重建物理现场</span></h2>
+    <p lang="en">Start in the repository root on Ubuntu 22.04, x86-64. Use a host with Python 3, pip, wget, build-essential, linux-libc-dev, libllvm15, libgl1, libglib2.0-0 and fonts-dejavu-core. Skip the first command if uv is already on PATH. Setup installs managed CPython 3.10.22, the pinned simulator and offscreen renderer under <code>.local/</code>.</p>
+    <p lang="zh-CN">在 Ubuntu 22.04 x86-64 的项目根目录运行。系统需提供 Python 3、pip、wget、build-essential、linux-libc-dev、libllvm15、libgl1、libglib2.0-0 和 fonts-dejavu-core。若已有 uv 可跳过首条命令。安装脚本把 CPython 3.10.22、固定版本仿真器与离屏渲染环境装入 <code>.local/</code>。</p>
+    <pre><code>python3 -m pip install --user uv==0.13.13
+export PATH="$HOME/.local/bin:$PATH"
+./run.sh setup sim
+./run.sh doctor
+./run.sh test
+./run.sh playback
+./run.sh replay D05 --all-frames
+./run.sh decisions --verify docs/data</code></pre>
+    <p lang="en">Replay recomputes controls and physics from recorded model calls. The last command checks saved prompts, decisions and images. Both run with no GPU. The replay does not generate new model predictions.</p>
+    <p lang="zh-CN">重放从保存的模型指令重新计算控制量与物理状态。最后一条命令核对提示词、决策与输入图。两项均无需 GPU，重放不会重新调用模型。</p>
+  </section>
+  <section id="model">
+    <div class="tag">03　/　Fast-RUA-4B-SFT</div>
+    <h2><span lang="en">Prepare the model</span><span lang="zh-CN">准备推理环境与权重</span></h2>
+    <p lang="en">This step adds a separate PyTorch environment. It needs an NVIDIA driver compatible with the pinned CUDA wheels. The checkpoint is about 10.35 GB. Allow additional space for temporary chunks, environments and lossless recording. An existing checkpoint can be selected with <code>STREAMRUA_WEIGHTS</code>.</p>
+    <p lang="zh-CN">这一步另装独立的 PyTorch 环境，需要与固定 CUDA 包兼容的 NVIDIA 驱动。模型约 10.35 GB，另需预留分块下载、依赖和无损录像的空间。已有完整模型可用 <code>STREAMRUA_WEIGHTS</code> 指向其目录。</p>
+    <pre><code>./run.sh setup model
+./run.sh weights --download
+./run.sh weights
+export STREAMRUA_GPUS=0,1,2,3
+./run.sh doctor --model --gpus 4</code></pre>
+    <p lang="en">Choose only devices you have permission to use. The launcher checks for idle RTX 4090s again at startup. With just one free card, use <code>--gpus 1</code> for the check and <code>--mode stream-1</code> when running.</p>
+    <p lang="zh-CN">只填写获准使用的卡号。启动时会再次检查 RTX 4090 是否空闲。只有一张卡时，自检使用 <code>--gpus 1</code>，启动时使用 <code>--mode stream-1</code>。</p>
+    <h3><span lang="en">Regenerate the arm commands</span><span lang="zh-CN">让模型从输入重新生成机械臂指令</span></h3>
+    <p lang="en">The first command runs stock Transformers on one idle GPU. It compares visual decisions and every recorded motion token with a fresh generation. Omit <code>D05</code> to check all 19 recordings. The second command runs the <a href="index.html#probe">input experiments</a> on the CPU in FP32. It swaps the crops and changes measured coordinates. Neither check drives the arm. Choose new output paths for each attempt.</p>
+    <p lang="zh-CN">第一条命令在一张空闲卡上使用原版 Transformers，重新推理并逐个核对视觉选择和动作 token。去掉 <code>D05</code> 可核对全部 19 段记录。第二条命令在 CPU 上用 FP32 执行<a href="index.html#probe">输入实验</a>，交换两张特写、改变测量坐标。两项检查都不控制机械臂。每次运行请使用新目录。</p>
+    <pre><code>./run.sh reproduce D05 --output runs/check-d05
+./run.sh attribution --output runs/input-test</code></pre>
+    <h3><span lang="en">Try six new starting positions</span><span lang="zh-CN">换六组新摆位</span></h3>
+    <p lang="en">The first command checks the <a href="./?lang=en#layouts">recorded trials</a> without a model. The second uses the installed weights on CPU to generate and execute fresh programs. Allow 24 GB of available RAM. Each clip follows simulation time.</p>
+    <p lang="zh-CN">第一条命令无需模型即可复核<a href="./?lang=zh#layouts">已有试验</a>。第二条使用本地权重，在 CPU 上重新生成并执行动作。建议至少留出 24 GB 可用主存。影片按物理仿真时间播放。</p>
+    <pre><code>./run.sh layouts --verify docs/data/layouts.json
+./run.sh layouts --output runs/new-layouts</code></pre>
+    <p lang="en">The 9B experiment uses the same physical scene and two input orders per seed. Check its recorded commands and RGB inputs with the simulation environment alone.</p>
+    <p lang="zh-CN">9B 实验沿用同一场景和每个种子的两种输入顺序。只安装仿真环境即可核验已录制的动作和输入图像。</p>
+    <pre><code>./run.sh layouts --verify docs/data/layouts9.json</code></pre>
+  </section>
+  <section id="live">
+    <div class="tag">04　/　127.0.0.1</div>
+    <h2><span lang="en">Give the next instruction</span><span lang="zh-CN">发出下一条指令</span></h2>
+    <pre><code>./run.sh live --mode stream-4
+# http://127.0.0.1:8765/</code></pre>
+    <ol lang="en"><li>Wait for the ready message. Choose orange juice in the browser, or press Enter in the terminal.</li><li>When the gripper has lifted the carton, choose the milk swap or submit the second line below.</li><li>Watch the requested and active versions. During a revision, the arm keeps following its authorized reversible path. Another correction can replace the pending request.</li><li>Use Esc or the pause button for an explicit hold. In the terminal type <code>/pause</code>. Resume with the third line.</li></ol>
+    <ol lang="zh-CN"><li>等终端提示准备就绪。在页面点选橙汁，或在终端直接回车。</li><li>夹爪抬起橙汁后，点换牛奶，或发送下方第二行。</li><li>观察请求版本和执行版本。改口期间机械臂继续走已获准的可逆路径。再一次改口可以替换尚未生效的请求。</li><li>按 Esc 或点击暂停键可显式保持。在终端输入 <code>/pause</code> 也可以。用第三行继续。</li></ol>
+    <pre><code>把橙汁放进篮子里。
+把橙汁放回原处，改把牛奶放进篮子。
+请解除暂停，恢复之前的任务。</code></pre>
+    <p lang="en">Click the model name for the <a href="PROTOCOL.md">arm commands</a>. The highlighted line follows the latest control step. The bar follows the displayed video frame. The tested instructions are in Mandarin. The browser and terminal share a single episode. The interactive server closes when it completes. Run the command again to reset. A remote host needs SSH port forwarding. Use the same port on both sides.</p>
+    <p lang="zh-CN">点模型名展开<a href="PROTOCOL.md">逐行指令</a>。高亮行对应最新控制步，底栏指令对应已显示的视频帧。实测指令为普通话。页面和终端控制同一回合，任务完成后交互服务关闭，重启命令可开新回合。远程主机可通过 SSH 转发，在两端使用相同端口。</p>
+    <pre><code>ssh -N -L 8080:127.0.0.1:8080 -L 8765:127.0.0.1:8765 user@host</code></pre>
+  </section>
+  <section id="speech">
+    <div class="tag">05　/　Local ASR</div>
+    <h2><span lang="en">Add push-to-talk</span><span lang="zh-CN">开启按住说话</span></h2>
+    <pre><code>./run.sh setup voice
+./run.sh doctor --voice
+./run.sh live --mode stream-4 --voice</code></pre>
+    <p lang="en">Hold the button or focus it and hold Space. Start speaking after the listening indicator appears. In noisy rooms, enable browser noise suppression in Preferences. The next recording requests this setting if the browser supports it.</p>
+    <p lang="zh-CN">按住按钮或聚焦后按住空格，看到“正在聆听”再说话。环境嘈杂时可以在偏好设置里打开浏览器环境降噪。下一段录音会向浏览器请求该设置，实际效果取决于浏览器支持。</p>
+    <p lang="en">Allow microphone access on localhost. Hold the mic button to stream mono audio and release to submit one final transcript. Partial text only updates the captions. Audio is discarded by default. Typed text and transcripts remain in local logs. For a repeatable synthetic Mandarin test, run <code>./run.sh D07</code>.</p>
+    <p lang="zh-CN">在本机页面授权麦克风。按住按钮传入单声道音频，松手提交一条转写定稿。中途文本只更新字幕。默认丢弃波形，输入的文字和转写保存在本地日志。用 <code>./run.sh D07</code> 重测固定的合成普通话样本。</p>
+  </section>
+  <section id="check">
+    <div class="tag">06　/　Audit</div>
+    <h2><span lang="en">Verify a new episode</span><span lang="zh-CN">核对新一轮记录</span></h2>
+    <pre><code>./run.sh D05 --mode stream-4
+./run.sh inspect "$RUN"
+./run.sh verify "$RUN" --physics --all-frames</code></pre>
+    <p lang="en">Set <code>RUN</code> to the new directory printed after “Recording”. Preserve the whole directory, including failures. Look for exactly one reset, zero stale commits, uninterrupted progress during an ordinary correction and supported release. The native success flag only checks milk in the basket.</p>
+    <p lang="zh-CN">把终端中 Recording 后的新目录赋给 <code>RUN</code>。保留完整目录，包括失败。核查单次 reset、过时提交数为零、普通改口期间持续前进、松爪时有支撑。原生成功条件只判断牛奶是否入篮。</p>
+    <p><a href="index.html#action/D08/2/1">D08 · <span lang="en">Superseded answer</span><span lang="zh-CN">过时的回答</span></a>　<a href="index.html#action/D09/2/2">D09 · <span lang="en">Fresh retry</span><span lang="zh-CN">过期后重试</span></a></p>
+  </section>
+  <section id="help">
+    <div class="tag">07　/　Support</div>
+    <h2><span lang="en">Troubleshooting</span><span lang="zh-CN">故障排查</span></h2>
+    <details><summary><span lang="en">The gallery opens, but I cannot issue a command.</span><span lang="zh-CN">能看录像，却不能发指令。</span></summary>
+      <p lang="en">The gallery runs at 8080. Start <code>live</code> and open 8765 for the interactive simulation. Wait until the initial warmup completes.</p><p lang="zh-CN">8080 是本地录像页。运行 <code>live</code> 后打开 8765，等初次预热结束，再操作交互仿真。</p></details>
+    <details><summary><span lang="en">The download was interrupted.</span><span lang="zh-CN">权重下载中断。</span></summary>
+      <p lang="en">Run <code>./run.sh weights --download</code> again. Complete ranges are reused. The loader verifies all hashes before allocating GPUs.</p><p lang="zh-CN">重新运行 <code>./run.sh weights --download</code> 复用已完成的分块。启动器在分配 GPU 前检查文件哈希。</p></details>
+    <details><summary><span lang="en">The arm stopped at a physical boundary.</span><span lang="zh-CN">机械臂在物理边界停止。</span></summary>
+      <p lang="en">Inspect <code>events.jsonl</code> for boundary, discard and invalid_action records. A late decision can exhaust the reversible path. The run fails when an ordinary correction requires a hold. Keep it and repeat with the same settings.</p><p lang="zh-CN">在 <code>events.jsonl</code> 中查看 boundary、discard 和 invalid_action。新动作过晚可能用尽可逆路径。若普通改口导致停顿，该次算失败。保留原记录，用同样参数复测。</p></details>
+    <details><summary><span lang="en">Replay reports a pixel mismatch.</span><span lang="zh-CN">重放提示像素不一致。</span></summary>
+      <p lang="en">Check the locked packages and OSMesa with <code>./run.sh doctor</code>. Use the recorded viewport and unmodified assets. Keep the original hashes. An exact pixel check can depend on the CPU and rendering stack.</p><p lang="zh-CN">用 <code>./run.sh doctor</code> 检查依赖锁与 OSMesa。保持原视口和场景素材，保留原始哈希。逐像素一致性可能受 CPU 和渲染栈影响。</p></details>
+  </section>
+  <a class="return" href="index.html"><span lang="en">← Back to the experiments</span><span lang="zh-CN">← 返回演示</span></a>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+# What was measured
+
+[Home](../README.md) · [简体中文](MEASUREMENTS.zh-CN.md) · [Four-mode tables](data/schedules.md) · [Individual attempts](data/attempts.md) · [Case specification](../cases.json)
+
+## One fixed scene
+
+The reference task uses LIBERO's `libero_object/pick_up_the_milk_and_place_it_in_the_basket.bddl` with seed 0. A single owner resets the world once, settles it for 12 steps and drives a simulated Panda through seven-dimensional OSC_POSE actions at a target 20 Hz. Frame zero is the reset. Active motion starts at step 13. The agent uses a 640 × 480 `agentview` image and two crops. Offscreen multisampling is disabled. The gallery's closer view is a second rendering of the verified states, never a policy input.
+
+| Component | Reference |
+| --- | --- |
+| Hardware | Four distinct NVIDIA GeForce RTX 4090 cards, driver 535.179, Intel Xeon Platinum 8362, Ubuntu 22.04 x86-64 |
+| Simulator | [LIBERO f78abd6](https://github.com/Lifelong-Robot-Learning/LIBERO/tree/f78abd68ee283de9f9be3c8f7e2a9ad60246e95c), robosuite 1.4.1, MuJoCo 3.2.7, CPU OSMesa |
+| Policy | Fast-RUA-4B-SFT, BF16, PyTorch 2.7.1+cu128, Transformers 5.6.2, greedy generation, no training |
+| Weights | SHA-256 `9df2b14eab3608b60ad6dbdf07471ec4c2b64304561edd988aeeeb713123aab2` |
+| Recorded runtime | Git `bd7ab98ab99d806aafe2ebc2d1e57338c7bd2019`. [Fingerprint](../streamrua/episode.py) `c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77` |
+
+The fingerprint covers runtime sources, the console, requirements and cases. The gallery and analysis tools can evolve independently. Later code adds a FIFO for arrivals during a control step, a second device check before CUDA, and experimental model and kernel options. Measurements stay attached to the recorded revision. [Source of the measurements](data/results.json) · [Package locks](../requirements)
+
+## What the model receives
+
+1. Simulator geometry identifies two candidate cartons, their image boxes and their physical positions. The agent sees the scene, ordered crops and a Mandarin prompt with the current request, active task and grip context. It scores valid single-token choices. A top-two margin below 1.5 maps to clarification. The explicit pause key bypasses inference.
+2. The selected goal and anonymized measured positions enter the same model as text. The [motion prompt](../streamrua/program.py) gives fixed heights for approach, grasp, transport, placement and retreat, plus four examples in a different workspace. Each actual XYZ and gripper operation is decoded by the model. The controller checks support, proximity, reach, contact and the visual decision. It chooses orientation, tolerances, speed bounds and closed-loop control. The four examples provide a strong prior on action order. This experiment does not isolate unassisted planning or vision-only pose estimation.
+3. Every moving review uses a new observation step. Two workers alternate in four-card mode. In single-card streaming, reviews and instructions share one replica. Reviews cannot change the owner. A visual contradiction asks for more frequent checks and blocks an unconfirmed contact transition. A real review consumes model time even when it confirms the plan. [Checks and dispatch](../streamrua/runtime.py)
+4. Text or a non-empty ASR final advances the requested version. A new revision freezes the older program at the already available lines. Requests waiting for inference are coalesced. A stale reply cannot add movement. The active program retains its reversible portion until a checked replacement takes ownership. During motion, an observation older than 1.5 seconds or 30 steps, or a changed grip or hold state, triggers a retry.
+
+The motion cache preserves constant system tokens only. In a representative request it reuses 512 of 572 prompt tokens in blocks of 64. It restores convolution and recurrent state as well as attention keys and values. All current measurements and visual tokens are processed anew. The experimental text-first visual prefix is disabled in the reference runs.
+
+## Read one handover
+
+In [D01](data/traces/D01.json.gz), the request after step 45 changes juice to milk. Every entry below is a measured server time in milliseconds from receipt.
+
+| Event | Time |
+| --- | ---: |
+| Queued / assigned | 0.056 / 0.755 |
+| Snapshot rendered | 95.611 |
+| Vision forward | 133.565 – 242.658 |
+| Complete physical step 49 | 160.742 – 196.595 |
+| Complete physical step 50 | 210.856 – 239.858 |
+| First complete XYZ returned / received | 483.313 / 496.858 |
+| Validation complete / first new control at step 56 | 511.012 / 511.968 |
+| First measured turn, end of step 59 | 694.880 |
+
+The old program supplied steps 46–55. The arm advanced 54.80 mm toward juice before the new action reached the gate and 64.27 mm in total before turning. No old step followed handover. The largest gap during this correction was 51.37 ms. A 145.94 ms gap at step 22 appears in the full run, before the edit. See the [per-command measurements](data/episodes.json).
+
+In [D01-late](data/traces/D01-late.json.gz) the horizontal clearance was 17.68 mm at step 208. Measured speed was 27.30 mm/s versus 111.14 mm/s in default D01. The live-speed variant moved 12.02 mm toward the old carton before receipt and 13.07 mm in total. Step 218 took over and step 220 turned after 596.99 ms. **This variant has its own approach speed.** The automatic D10 schedule always uses default D01.
+
+## Motion and physical outcomes
+
+Position differences at the fixed simulation timestep give velocity, acceleration and jerk. The join starts at the measured state and tests 4–12 control cycles, preserving a moving endpoint when feasible. If the newly authorized waypoint is identical, the existing velocity profile can be retained. The boundary check reserves braking distance and a lookahead based on observed upper-tail response time. A late change may continue an already authorized vertical descent above the fingers. The system cannot invent that descent or cross an old close or release boundary.
+
+[Aligned measurements](data/motion.json) use steps 45–64 with the same state and initial speed. Each row is a single diagnostic episode. Heading changes exclude speeds below 5 mm/s.
+
+| Episode | Min speed mm/s | Peak speed mm/s | Peak acceleration m/s² | Peak jerk m/s³ | Largest heading change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Continue straight | 103.50 | 111.14 | 0.032 | 0.128 | 0.74° |
+| D01 smooth handover | 64.34 | 160.89 | 1.394 | 14.855 | 58.71° |
+| Abrupt switch | 61.96 | 174.83 | 2.199 | 43.879 | 74.42° |
+
+For D01 the four-cycle polynomial has zero recorded starting error in position, velocity and acceleration. This is a property of the polynomial. The measured arm still has finite jerk. The abrupt switch turned earlier at 546.08 ms and changed heading more sharply.
+
+- **Stall** means two consecutive active travel steps below 5 mm/s, including pending reversible travel. Reached-pose settling, deliberate pause, clarification and grip dwell are separate. A missed ordinary revision at a boundary fails. The blocking serial control can have long wall gaps even with zero slow simulated steps.
+- **Lift** requires two finger pads on the carton and elevation of at least 8 cm for five consecutive steps. Basket success requires the last ten steps in the basket without gripper contact.
+- **Return** requires table support, no gripper contact over the final ten steps, horizontal error ≤ 30 mm, height error ≤ 10 mm, tilt ≤ 5° and drift below 1 mm. Untouched means no gripper contact and less than 3 mm displacement. In D05, the returned juice ended 0.36 mm from home horizontally. Milk rose 188.4 mm.
+- **Task success** follows the latest valid request plus the case's timing and motion checks. The native LIBERO predicate only tests milk in the basket. D02, D04 and D08 pass with that predicate false. [Outcome code](../streamrua/audit.py)
+
+## Timing protocol
+
+[Per-mode quantiles, startup and frequency](data/schedules.md) · [All trial rows](data/trials.csv) · [Step-level data](data/intervals.json.gz)
+
+Each of 20 rotations schedules D10 and D08 under each mode. D10 repeats default D01. D08 requests the original object while v2 is in flight. A receiver holds the real v2 response until v3 arrives. The model worker and simulation keep running. D08 evaluates the v1 → v3 handover and response overlap, with no expected direction change. The first revised state is matched across modes. Later v3 images can differ and their match counts are reported separately.
+
+| Mode | Worker allocation and scheduling |
+| --- | --- |
+| serial-1 | One reference card. Deliberately block physics on a revised instruction. |
+| event-1 | Same card. Overlap commands with motion, without visual reviews. |
+| stream-1 | Same card. Combine foreground commands and background reviews on one replica. |
+| stream-4 | Four replicas. The same reference card takes normal commands. A second foreground replica handles bursts, and two others review frames. |
+
+The prefix digest binds pre-change state, actions, camera hashes, actual model inputs, both prompts and backend identity. A matched group needs all four modes. Use only matched rows for comparisons. Queue time is assignment minus enqueue time. The snapshot can become ready after assignment. First XYZ measures motion generation from the second pass start. It excludes vision. Total return includes both passes. The first control begins at `env.step`. The turn ends on the first step that approaches the new target by more than 1 mm horizontally while moving away from the old one.
+
+D10 four-card criteria are p95 turn ≤ 800 ms, p95 first valid action return to commit ≤ 60 ms, p95 step gap ≤ 65 ms, maximum window gap ≤ 100 ms, at least 19/20 successes, zero stalls and zero version errors. Pool step starts from the last pre-change step through turn + 5. D08 uses the entire burst through handover + 5. Full-run gaps begin at the first active step. Percentiles use rank ceil(p × n). Missing turns enter the distribution as positive infinity. All failures stay in the denominator.
+
+D09 delays one real response by an extra second. Steps 34–53 ran completely inside the delay, with 111.03 mm of progress toward juice. The first response expired, the retry took control at step 63, and step 66 turned at 2,133.07 ms. D09 is excluded from D10.
+
+## Audio and browser
+
+D07 plays [a 4,141.06 ms synthetic utterance](../assets/zh-correction-01.wav) through a local streaming ASR process in 42 chunks. Partials change only captions. The confirmed transcript is “还是橙汁不对改拿牛奶放进篮子”. The recording measured 156.66 ms from audio end to final, 634.57 ms from final to physical turn and 791.22 ms from audio end to turn. Playback start to turn was 4,936.02 ms. Four of 62 related preparation attempts matched the selected text. This fixture demonstrates the path, with no estimate of speech recognition accuracy or real microphone quality.
+
+The live browser test uses a separate real simulation over loopback. It requires every step from the last pre-edit sample through turn + 5 in order, with no missing callbacks and maximum gap ≤ 100 ms in image load, canvas draw and subsequent animation-frame callbacks. That callback is a presentation proxy. The browser measures key to frame on its own clock. Age is an estimate calibrated by the minimum round-trip midpoint. The display uses a 210 ms buffer. Raw server and client clocks are never subtracted directly. [Browser driver](../tools/browser/live.mjs) · [Report code](../tools/browser-report.py)
+
+In a separate local Chromium diagnostic we changed only the browser noise suppression setting and played the D07 file through a virtual microphone four times per setting. With suppression on, all four transcripts substituted “箭子” for “篮子”. With suppression off, all four matched. On 16 other synthetic utterances with varied speeds and silence, each setting matched 11 exactly. The console requests suppression off by default and offers an opt-in setting. This diagnostic sent no arm commands and tested neither a physical microphone nor environmental noise.
+
+## Same instruction, fresh starts
+
+The [layout experiment](../tools/layouts.py) keeps the same BDDL task and 12 settling steps. Only the LIBERO initialization seed changes, from 1 to 6. Two independent worlds per seed receive the same Mandarin request to put the milk in the basket. The second run reverses the two crops and their corresponding anonymous coordinates. The stock 4B checkpoint scores the new images and greedily generates a complete program in CPU FP32. It has access to calibrated heights and object positions. The interpreter checks each command and computes OSC_POSE from measured feedback.
+
+All 12 trials achieved two-finger lift and stable release in the basket, left the juice untouched and satisfied the native milk predicate. Peak lifts ranged from 188.32 to 189.17 mm. Per-step controls, simulation states and encoded video bytes match within each pair, so each pair shares one MP4. The [records](data/layouts.json) retain both input hashes, choices, scores, all 1,026 generated tokens including EOS, and decoded commands. Replay rebuilds 3,070 physics steps including settling from the original commands. This checks small position changes in one scene. It provides no evidence about interactive latency.
+
+We repeated all 12 trials using [Fast-RUA-9B-SFT](data/layouts9.json) in a separate process. These runs reproduced the same physical outcomes, motion tokens, controls and video hashes. With the same inputs, the runner-up in 4B's visual scores was the other carton each time. For 9B it was the option to ask. Different models have different score scales. The [gallery](http://127.0.0.1:8080/?lang=en#layouts) shows each input at its actual crop order, the selected option and the top-two gap. The 13 distinct PNGs comprise six scenes, six milk crops and one unchanged juice crop.
+
+The first command requires only the simulation environment. The second reruns inference with the installed weights and model environment. Allow at least 24 GB of available host RAM. No GPU is used. The third exports the new records in the gallery format. To check 9B, run `./run.sh layouts --verify docs/data/layouts9.json`. The [model guide](../experiments/models/README.md) covers the separate weights.
+
+```bash
+./run.sh layouts --verify docs/data/layouts.json
+./run.sh layouts --output runs/new-layouts
+./run.sh layouts --gallery runs/new-layouts
+```
+
+## Check playback speed and speech
+
+`./run.sh playback` reconstructs timestamps from the distributed control traces and decodes all 23 MP4s. [All 9,063 frames](data/playback.json) match their respective clocks. The main recordings use observed wall time rounded to milliseconds for 7,522 frames. The layout study uses 50 ms of simulated time per step for 1,541 frames. The comparison grid uses the union of step times. Each tile holds the latest available real frame, including the serial wait. The main film changes runs at chapter boundaries. Cross-correlation against the synthetic fixture peaks at the expected 16 kHz sample on all four AAC tracks, in D07, the D07 close-up, story and the main film.
+
+## What can be recomputed
+
+| Evidence | Scope |
+| --- | --- |
+| [Standalone ledger](data/attempts.md) | Includes both direct-control revisions, early setup failures, physical failures and pilots. Browser and matched trials are separate. |
+| [Control traces](data/traces/manifest.json) · [selected episodes](data/selection.json) | 19 physical replays, including 3 long tasks and the additional modes. All selected episodes have one reset. |
+| [Decisions](data/decisions.json) · [original decoder](data/stock.json) | Three explicit pause commands bypassed inference. The 49 model attempts include a retry. 46 became active. Replayed tokens cover the recorded length of each response. |
+| [Input perturbations](data/probes/attribution.json) | CPU FP32. Three image-order pairs. D05 renumbers the held carton too. Five motion prompts reuse the same goal. Changing all three XY inputs changed exactly nine lines. Hypothetical measurements were never executed. |
+| [Motion cache](data/probes/motion-prefix.json) · [vision graph](data/probes/visual-graph.json) | Nine cache pairs agree on 745 tokens. Vision logits matched in 92/92 checks over 71 distinct inputs. Median vision forward fell from 106.39 to 99.57 ms. These are isolated experiments. |
+| [Image preprocessing](data/probes/image-processor.json) · [visual prefix](data/probes/visual-prefix.json) · [tiny model tests](data/probes/tiny-cache.json) | The alternate text-first visual layout changed three choices versus the original and worsened p95. It stays off. A longer tiny BF16 test also showed divergence. |
+| [Film timing](data/film.json) · [media hashes](data/media-sha256.json) | 1,107 film frames follow the integer-millisecond timestamps, with zero additional PTS error. The comparison holds the most recent real sample at each source time. No invented frames. |
+| [Historical controllers](data/history/tools/README.md) | The first baseline made eight neutral steps and lifted the wrist 35.095 mm. It fails the current rule. Later goal-only experiments are also kept outside the arm counts. |
+
+### Reproduction
+
+Use the [installation instructions](../README.md) first. From the checkout root, CPU-only checks are
+
+```bash
+./run.sh decisions --verify docs/data
+./run.sh replay D01 --all-frames
+./run.sh replay story --all-frames
+python3 tools/check_pairs.py
+python3 tools/tables.py --check
+```
+
+For fresh model runs use new output directories. Attribution uses the model environment and about 21 GB for FP32 parameters on CPU. Reproduction needs one free RTX 4090.
+
+```bash
+./run.sh attribution --threads 6 --output runs/changed-inputs
+./run.sh reproduce --output runs/decoder-check
+```
+
+To repeat the original scheduling revision, create a worktree from the project root and point it at the previously installed runtime. Use absolute paths. Keep the comparison directory printed by the last command, then run `./run.sh report "$COMPARISON" "$COMPARISON/report"` from the current checkout.
+
+```bash
+export STREAMRUA_HOME="${STREAMRUA_HOME:-$PWD/.local}"
+export STREAMRUA_RUNS="$PWD/runs"
+export STREAMRUA_GPUS=0,1,2,3
+git worktree add --detach ../streamrua-measured bd7ab98ab99d806aafe2ebc2d1e57338c7bd2019
+../streamrua-measured/run.sh compare --policy arm --trials 20
+```
+
+For the local browser measurement start `./run.sh live --mode stream-4` and use a second terminal. For the virtual-mic run start a new episode with `--voice` and change `text` to `voice`. Set `RUN` to the corresponding new server directory.
+
+```bash
+npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
+node tools/browser/live.mjs http://127.0.0.1:8765/ browser-run text
+./run.sh browser-report "$RUN" browser-run/metrics.json --portable browser-run/clocks.json
+```
+
+Use a new output directory for each episode. The optional `pause` run sends Escape and resumes before changing the target. The `burst` run sends three edits 125 ms apart plus browser input overhead. It checks that the first plan remains active until the fourth request takes control. The report lists requests that became obsolete before motion decoding. Timing and completion in these extra runs are separate from D08 and D10.

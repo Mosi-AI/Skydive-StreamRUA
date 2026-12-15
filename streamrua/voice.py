@@ -16,6 +16,17 @@ from pathlib import Path
 from .evidence import now
 
 
+def check_fixture(path):
+    if (
+        hashlib.sha256(path.read_bytes()).hexdigest()
+        != "3261808925c5c50cfa468705ce1880824f34c352def6fd5180cee11993fd5689"
+    ):
+        raise ValueError("Unexpected audio fixture")
+    with wave.open(str(path), "rb") as f:
+        if (f.getnchannels(), f.getframerate(), f.getsampwidth()) != (1, 16000, 2):
+            raise ValueError("Fixture must be 16 kHz mono PCM16")
+
+
 class Voice:
     def __init__(self, gate):
         self.g = gate
@@ -47,18 +58,24 @@ class Voice:
             raise TimeoutError("ASR did not respond")
         return json.loads(self.proc.stdout.readline())
 
-    def start(self, uid):
+    def start(self, uid, expected=None):
         with self.lock:
             if self.uid:
                 raise ValueError("Recording in progress")
-            self.g.begin_audio(uid)
+            self.g.begin_audio(uid, expected=expected)
             self.uid = uid
             self.total = 0
             self.index = 0
 
     def feed(self, uid, i, data):
         with self.lock:
-            if self.uid != uid or i != self.index or len(data) % 2 or len(data) > 32000:
+            if (
+                not uid
+                or self.uid != uid
+                or i != self.index
+                or len(data) % 2
+                or len(data) > 32000
+            ):
                 raise ValueError("Unknown utterance or out-of-order PCM")
             self.total += len(data)
             self.index += 1
@@ -79,29 +96,19 @@ class Voice:
 
     def cancel(self, uid):
         with self.lock:
-            if uid != self.uid:
+            if not uid or uid != self.uid:
                 return
             self.uid = None
             self.chunks.put((uid, b"", True))
 
     def play(self, path):
-        if (
-            hashlib.sha256(path.read_bytes()).hexdigest()
-            != "3261808925c5c50cfa468705ce1880824f34c352def6fd5180cee11993fd5689"
-        ):
-            raise ValueError("Unexpected audio fixture")
+        check_fixture(path)
         uid = uuid.uuid4().hex
         self.start(uid)
 
         def send():
             try:
                 with wave.open(str(path), "rb") as f:
-                    if (
-                        f.getnchannels() != 1
-                        or f.getframerate() != 16000
-                        or f.getsampwidth() != 2
-                    ):
-                        raise ValueError("Fixture must be 16 kHz mono PCM16")
                     start = now()
                     i = 0
                     while data := f.readframes(1600):

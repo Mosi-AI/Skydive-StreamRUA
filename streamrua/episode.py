@@ -107,13 +107,16 @@ def episode(
     policy = policy or getattr(replicas, "policy", "arm")
     if policy != getattr(replicas, "policy", policy):
         raise ValueError("Worker pool does not match the control policy")
-    gate = Gate(ledger, mode, live, case == "cut", policy)
+    gate = Gate(ledger, mode, live, case == "cut", policy, interactive=case == "live")
     receiver = Receiver(gate, fault)
     own = replicas is None
     world = rec = voice = server = None
     status = "error"
     failed = None
     start = now()
+    profile = getattr(replicas, "profile", None)
+    checkpoint = profile.name if profile else "Fast-RUA-4B-SFT"
+    gate.checkpoint = checkpoint
     meta = dict(
         format=1,
         case=case,
@@ -129,7 +132,7 @@ def episode(
         height=480,
         offsamples=0,
         method=(
-            "Fast-RUA-4B-SFT visual decision and generated Cartesian and gripper calls, "
+            f"{checkpoint} visual decision and generated Cartesian and gripper calls, "
             "truth-assisted measurements and OSC_POSE"
             if policy == "arm"
             else "Fast-RUA-4B-SFT tool selection, truth-assisted crops and OSC_POSE"
@@ -141,6 +144,8 @@ def episode(
         start_ns=start,
         date=time.strftime("%FT%T%z"),
     )
+    if profile:
+        meta.update(experimental_model=checkpoint, adapter_source=profile.source())
     try:
         import mujoco
         import robosuite

@@ -1,0 +1,194 @@
+# Skydive StreamRUA
+
+[English](README.md) · [49 秒实速短片](docs/media/streamrua.mp4) · [本地运行指南](docs/guide.html) · [测量方法](docs/MEASUREMENTS.zh-CN.md) · [逐次记录](docs/data/attempts.md)
+
+**机械臂已经举起橙汁，你忽然想喝牛奶。** Fast-RUA 一边控制机械臂运动，一边写出放回、松爪、再抓取和送入篮子的动作。上一次改口还在推理时，你还可以再改。
+
+[![实速回放，机械臂放回橙汁后去拿牛奶](docs/media/handoff.webp)](docs/media/streamrua.mp4)
+
+**v0.1 本地候选** · LIBERO 和 MuJoCo 中的一张桌子、一台 Panda 机械臂和两盒饮料。固定 Fast-RUA-4B-SFT，免训练。参考模式在四张 RTX 4090 上各运行一个副本。支持多轮中文文字和可选本地语音转写。[9B 与 35B 适配实验](experiments/models/README.md) 单独列出。
+
+录像来自真实物理仿真。Fast-RUA 输出毫米级笛卡尔路点和显式夹爪指令。仿真器提供特写定位、物体位置和接触状态，提示词给出标定高度。控制器检查每条指令，以 20 Hz 跟踪执行。十个演示共用固定布局。补充实验仅在同一场景小幅改变初始位置。结果只反映这个场景中的修订目标，不能外推到真实硬件，也不代表标准 LIBERO 任务集得分。
+
+## 先看录像
+
+在本地仓库根目录使用 Bash 和 Python 3.10 以上版本运行
+
+```bash
+./run.sh preview
+```
+
+打开[中文网页](http://127.0.0.1:8080/?lang=zh)。预览不需要安装 Python 依赖、模型或 GPU。交互演示使用实测墙钟时间，另外六个[摆位测试](http://127.0.0.1:8080/?lang=zh#layouts)用仿真时间。首页短片标注了不同回合的剪辑点，三部长片各自只重置一次场景。
+
+- [看持物换物的三张输入图、完整提示词与模型逐行输出](http://127.0.0.1:8080/?lang=zh#action/D05/2/1)，跳到[第 187 步松爪](http://127.0.0.1:8080/?lang=zh#step/D05/187)或[第 308 步再抓取](http://127.0.0.1:8080/?lang=zh#step/D05/308)。
+- [对齐一次改口](http://127.0.0.1:8080/?lang=zh#trial/D10/1)，比较四种调度。每个圆点对应一次真实控制步的开始时刻。[D08 第 2 组](http://127.0.0.1:8080/?lang=zh#trial/D08/2)保留了一次并发时序检查失败。
+- [打开逐次记录](http://127.0.0.1:8080/runs.html?lang=zh)，查阅失败原因和影片使用的原始回合编号。
+
+若程序在远端机器上运行，可在自己电脑的终端转发两个端口，再打开上面的本机地址。
+
+```bash
+ssh -N -L 8080:127.0.0.1:8080 -L 8765:127.0.0.1:8765 user@host
+```
+
+## 机械臂由谁控制
+
+在 [D05](docs/media/D05.mp4) 中，系统在第 130 步之后收到第二条指令。旧计划沿已批准的轨迹继续 9 步。Fast-RUA 选中另一盒饮料，开始生成下方程序。**收件 471 毫秒后**，第 140 步开始执行第一个完整路点，此时模型还在生成后面的动作。
+
+```text
+G 150 30 286
+G 150 30 98
+O
+G 150 30 300
+G -125 -239 237
+G -125 -239 100
+C
+G -125 -239 286
+G -1 263 286
+G -1 263 115
+O
+G -1 263 300
+E
+```
+
+第一轮推理读场景全图、两张由仿真器定位的特写、当前指令和已有上下文，对受限候选打分。第二轮把匿名位置、所选目标、标定高度和另一个布局中的四个例子交给同一份权重。模型逐行写出 `G` 移动、`O` 开爪、`C` 闭爪、`E` 结束。[解析器](streamrua/program.py) 只接受这套语法。[控制器](streamrua/arm.py) 可以拒绝指令、设置容差并插值到指定路点。模型文本不会作为 Python 代码执行。显式暂停、恢复与询问有各自的控制逻辑。
+
+使用原版 Transformers 解码器对 19 段记录重新推理，**49/49 次视觉选择一致，45 段动作输出的 3,689/3,689 个 token 逐个相同**。已淘汰的回复和重试也在其中。每次生成到当时保存的长度，取消过的回复只核对已生成部分。[输入与输出](docs/data/decisions.json) · [逐 token 对照](docs/data/stock.json) · [早期仅由模型选择目标的版本](docs/data/history/tools/README.md)
+
+在[离线输入实验](http://127.0.0.1:8080/?lang=zh#probe)里，交换两张特写后，4B 在三组任务中都随图改变了候选编号。把三处 XY 测量值同时改掉，模型生成的 9 个路点随之改变，开合指令和高度保持不变。这部分使用 CPU 和 FP32，未向仿真器发送动作。[原始输出](docs/data/probes/attribution.json)
+
+另做了[六组随机摆位](http://127.0.0.1:8080/?lang=zh#layouts)，实际执行同一句“把牛奶放进篮子里”。换种子后，4B 随测量值改变抓取和放置坐标。每个种子交换特写与对应测量值的顺序再跑一次。**12 次均抓起牛奶并稳定入篮**，每对的候选编号由 1 变为 2，控制量和物理状态逐步一致。这里先在 CPU 上生成完整程序，再按 20 Hz 仿真时间执行，单独检验坐标和操控。[12 次输出](docs/data/layouts.json) · [实验代码](tools/layouts.py)
+
+## 机械臂怎样接住改口
+
+![持续观察、四个模型副本、动作检查与单线程仿真](docs/architecture.zh.svg)
+
+| 机制 | 实际工作方式 |
+| --- | --- |
+| 持续多模态输入 | 每个物理步保存一份相机快照。运动时从新画面发起视觉复核。D05 相机 20.01 Hz，模型视觉调用 3.73 Hz，不同画面复核 3.64 Hz。抓持复核出现矛盾时需重新确认。 |
+| 低延迟推理 | 两个预热副本交错看新帧，另两个处理用户改口。[常驻池](streamrua/pool.py) 让新指令优先，合并积压的画面。CUDA Graph 加速部分视觉、循环状态计算与解码。 |
+| 流式动作下发 | 每生成一行完整指令就解析并发送。首个合规路点可在整段生成结束前接手。只有目标编号或半行坐标时，机械臂仍按原计划运动。 |
+| 跨请求前缀复用 | 动作解码器复用固定指令中的 512 个 token，以及注意力 KV、卷积状态和循环状态。变化的测量值重新计算，图像逐次更新。在 [9 组相同输入](docs/data/probes/motion-prefix.json) 上，首个完整路点的生成中位数从 270.7 降至 215.7 毫秒。 |
+
+普通改口只更新请求版本。旧版本可使用的指令冻结在收件时已经到达的部分，机械臂继续当前可逆运动。[交接逻辑](streamrua/runtime.py) 在控制步边界检查时效、版本、几何条件和抓持状态。[五次多项式接续](streamrua/motion.py) 从实测位姿、速度和加速度开始。交接以后的控制步只属于新版本。显式暂停优先。新动作就绪前若耗尽可逆余量，系统受控停止并把该次普通改口判为失败。[时序、限制与对照](docs/MEASUREMENTS.zh-CN.md)
+
+## 十个案例和三部长片
+
+下表链接直接打开 MP4。用相同编号运行 `./run.sh replay` 可重算物理过程，运行 `./run.sh` 则发起新的模型推理。D10 影片展示一组对齐的结果，完整实验用 `compare` 运行。
+
+| 案例 | 如何改口 | 核验重点 |
+| --- | --- | --- |
+| [D01](docs/media/D01.mp4) | 橙汁 → 牛奶 | 等新结果时，机械臂仍沿旧轨迹前进。 |
+| [D02](docs/media/D02.mp4) | 橙汁 → 牛奶 → 橙汁 | 两次实际转向，只有橙汁入篮。 |
+| [D03](docs/media/D03.mp4) | 暂停后恢复 | 显式暂停稳定 20 步，之后只抓取一次。 |
+| [D04](docs/media/D04.mp4) | 把手中的牛奶放回原位 | 一直夹持，到桌面支撑后才松爪。 |
+| [D05](docs/media/D05.mp4) | 抓起橙汁后换牛奶 | 先放回橙汁，松爪，再抓牛奶。 |
+| [D06](docs/media/D06.mp4) | 先问有哪些饮料 | 等到回答后才抓取。 |
+| [D07](docs/media/D07.mp4) | 文字 → 普通话语音 | 仅提交一次识别定稿。 |
+| [D08](docs/media/D08.mp4) | 上一次改口还没完成又改 | 测试程序故意晚交付 v2，执行版本从 v1 直接到 v3。 |
+| [D09](docs/media/D09.mp4) | 一次回复人为延后 1 秒 | 沿批准的路线继续运动，回复过期后用新图重试。 |
+| [D10](docs/media/D10.mp4) | 同机四种调度 | 各模式按同一改口的收件时刻对齐。 |
+| [story](docs/media/story.mp4) | 早餐店的最后一单 · 37.9 秒 | 八次输入，含连续改口、询问、暂停、语音以及持牛奶时两次修订。 |
+| [inspection](docs/media/inspection.mp4) | 两盒验货，原位退回 · 27.1 秒 | 两盒都举起检查，中途暂停恢复，最终都放回桌面。 |
+| [boomerang](docs/media/boomerang.mp4) | 回旋订单 · 37.1 秒 | 两次持物换单，抓取三次，最后仍然要橙汁。 |
+
+[案例配置](cases.json) 供外部输入触发器与验收程序读取。推理进程只接收当前请求、观察和已有上下文，无法读取案例编号、未来指令和预期答案。
+
+## 实测结果
+
+<!-- summary:start -->
+**中期记录，已测 82 / 160 个回合。** 各行使用本模式已完成的全部记录。组数尚未补齐，暂不验收或比较收益。
+
+| 调度 | 通过 | 转向 p50 | 转向 p95 | 返回至交接 p95 | 步间隔 p95 | 最长步间隔 | 复核 Hz 中位数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `serial-1` | 10/10 | 623.0 | 674.7 | 9.9 | 483.3 | 528.1 | 0.00 |
+| `event-1` | 10/10 | 695.7 | 703.1 | 53.8 | 50.9 | 52.4 | 0.00 |
+| `stream-1` | 11/11 | 689.0 | 769.1 | 56.0 | 51.2 | 74.2 | 2.12 |
+| `stream-4` | 10/10 | 689.5 | 703.4 | 50.4 | 50.8 | 58.3 | 3.67 |
+
+步间隔窗口从收件前一步到转向后第五步。串行会冻结仿真，因而单看转向时间无法反映运动连续性。浏览器呈现和全回合间隔另列。
+<!-- summary:end -->
+
+[测量协议和失败统计](docs/MEASUREMENTS.zh-CN.md) · [逐次 CSV](docs/data/trials.csv) · [逐步时钟](docs/data/intervals.json.gz) · [完整统计量](docs/data/results.json)
+
+## 安装并在 CPU 上重放
+
+参考系统为 Ubuntu 22.04 x86-64。准备 Python 3、pip、wget、build-essential、linux-libc-dev、libllvm15、libgl1、libglib2.0-0 和 fonts-dejavu-core。如已有 uv 可跳过安装命令。安装脚本使用受管的 CPython 3.10.22、相互独立的锁定环境、指定版本的 LIBERO 和本地 Mesa。首次安装要联网下载依赖，无需训练数据集。
+
+```bash
+python3 -m pip install --user uv==0.13.13
+export PATH="$HOME/.local/bin:$PATH"
+./run.sh setup sim
+./run.sh doctor
+./run.sh test
+./run.sh replay D05 --all-frames
+./run.sh playback
+./run.sh layouts --verify docs/data/layouts.json
+./run.sh decisions --verify docs/data --case D05 --version 2 --step 130
+python3 tools/check_release.py
+```
+
+重放从保存的控制序列重建仿真，核对状态与观察哈希。加 `--all-frames` 会逐帧核对每张相机图。精确像素受 CPU 和渲染环境影响，若有差异请保留失败记录并运行 `doctor`。[19 段轨迹](docs/data/traces/manifest.json) 含晚改口 `D01-late`、不中断 `straight` 与硬切 `cut`。
+
+## 本地运行 Fast-RUA
+
+需要兼容的 NVIDIA 驱动。请将允许设备改成分配给自己的卡号。启动器会多次采样空闲状态，按 UUID 绑定不同设备。四卡模式需要四张 RTX 4090。只有一张空闲卡时，自检用 `--gpus 1`，运行用 `--mode stream-1`。
+
+```bash
+export STREAMRUA_GPUS=0,1,2,3
+./run.sh setup model
+./run.sh weights --download
+./run.sh doctor --model --gpus 4
+./run.sh D05 --mode stream-4
+./run.sh live --mode stream-4
+```
+
+预热完成后打开[实时控制台](http://127.0.0.1:8765/)。先从浏览器或终端发送第一行。夹爪抬起橙汁后发送第二行。想再改一次，可在牛奶被举起后发送第三行。
+
+```text
+把橙汁放进篮子里。
+把橙汁放回原处，改把牛奶放进篮子。
+把牛奶放回原处，改把橙汁放进篮子。
+```
+
+点击控制台底栏的模型名，展开[逐行指令与来源](docs/PROTOCOL.md)。高亮行跟随实际控制步，底栏指令跟随已显示的画面，二者分别标出步号。
+
+正在放回时还可以改口。趁机械臂仍夹着纸盒，点**牛奶入篮**或**橙汁入篮**。悬停在按钮上可以看见它发送的完整文字，和手打指令一样交给 Fast-RUA 判断。遇到询问时可以直接说出饮料名称。[查看不同说法和未命中的记录](experiments/models/README.md#editing-an-instruction--换个说法)。
+
+网页按 Esc、终端输入 `/pause` 可暂停，发送“请解除暂停，恢复之前的任务。”可恢复。服务只监听回环地址。每次启动运行一个回合，默认在预热后计时 120 秒，想留更多时间可加 `--timeout 240`。
+
+- `./run.sh setup` 一次安装仿真与模型环境，语音单独安装。需更改默认的 `.local/` 目录时，在安装前设置 `STREAMRUA_HOME`。
+- [权重清单](requirements/weights.json) 固定 10,350,019,328 字节的权重和处理器文件。重新执行下载命令可续传。已有相同模型时，把 `STREAMRUA_WEIGHTS` 设为对应目录，再运行 `./run.sh weights` 校验。另留足分块下载、运行环境与原始视频空间。
+- `./run.sh reproduce D05` 会用一张空闲卡和原版模型实现，从影片对应的真实输入重新生成动作。去掉案例编号可复核全部输入。CPU 物理重放无需这一步。
+
+### 可选本地语音
+
+```bash
+./run.sh setup voice
+./run.sh doctor --voice
+./run.sh D07
+./run.sh live --voice
+```
+
+`doctor --voice` 把[合成普通话样本](assets/zh-correction-01.wav)分块送入独立的本地 Zipformer 进程，检查中间字幕、定稿和下一段静音。D07 和长片按原时长播放同一条样本，选片考虑了转写是否清楚。
+
+本机控制台可以按住麦克风按钮，或聚焦该按钮后按住空格。看到**正在聆听**再说话，松开发送。录音时提交文字会取消这次录音。只有定稿可以请求动作。麦克风默认关闭，处理完即丢弃实时音频，文字和转写保留在本地日志里。浏览器测试用的是虚拟麦克风，实体麦克风仍待本机验证。
+
+### 核验自己的运行
+
+每次启动在 `runs/` 或 `STREAMRUA_RUNS` 下新建目录。把终端输出的回合目录赋给 `RUN`，把对照目录赋给 `COMPARISON`。保存所有失败证据，原始目录只留在本地。
+
+```bash
+./run.sh inspect "$RUN"
+./run.sh verify "$RUN" --physics --all-frames
+./run.sh compare --trials 20
+./run.sh report "$COMPARISON" "$COMPARISON/report"
+python3 tools/check_pairs.py "$COMPARISON/report"
+```
+
+等卡超时且进程已退出时，可以用 `./run.sh compare --resume "$COMPARISON"` 接续。程序会检查源码、Git 提交、设备和逐次记录，只追加尚未启动的回合。已结束的失败保留在原位置。若日志在回合中途截断，请保留该目录，另开新一组测量。
+
+## 来源和发布状态
+
+交互方式受 [OpenAI Skydive](https://openai.com/index/meet-skydive/) 和 [OpenSky](https://github.com/saadkamal/opensky) 启发。项目独立开发，使用 [Fast-RUA](https://github.com/roboterax/Fast-RUA)、[LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) 与 [MuJoCo](https://github.com/google-deepmind/mujoco)。无官方关联，也没有访问私有系统。
+
+本地候选仍待作者确认自有代码许可与素材分发权限。自有代码建议采用 MIT，本说明不授予许可。参阅[第三方声明](THIRD_PARTY.md)、[引用信息](CITATION.cff)、[贡献指南](CONTRIBUTING.md)与 [CPU CI](.github/workflows/ci.yml)。

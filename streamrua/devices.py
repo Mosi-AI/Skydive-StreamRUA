@@ -80,3 +80,22 @@ def allocate(n):
     if len(cards) < n:
         raise RuntimeError(f"Need {n} unused RTX 4090 GPUs, found {len(cards)}")
     return cards[:n], samples
+
+
+def confirm_idle(count):
+    """Recheck UUIDs in the worker immediately before its first CUDA use.
+
+    Processor imports and reading the checkpoint manifest can take seconds
+    after the parent's three-sample selection. Never silently switch devices.
+    """
+    ordered = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")
+    sample = inventory()
+    available = {card["uuid"] for card in eligible([sample])}
+    if (
+        len(ordered) != count
+        or len(set(ordered)) != count
+        or not available.issuperset(ordered)
+    ):
+        raise RuntimeError(
+            "GPU assignment is missing or no longer idle. Wait for a free device and retry."
+        )

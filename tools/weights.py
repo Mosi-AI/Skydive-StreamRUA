@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from streamrua.integrity import matches
 
 
-def fetch(path, expected):
+def fetch(path, expected, *, checkpoint=CHECKPOINT, revision=REVISION, workers=4):
     if path.exists():
         raise FileExistsError(f"Existing file differs from manifest: {path}")
     size = expected["size"]
@@ -38,8 +38,8 @@ def fetch(path, expected):
             limit = min(end, offset + (8 << 20) - 1) if failure else end
             split = size > PART or bool(completed) or limit < end
             origin = ("www.modelscope.cn", "modelscope.cn")[failure % 2]
-            rev = REVISION if failure < 2 else "master"
-            url = f"https://{origin}/models/{CHECKPOINT}/resolve/{rev}/{path.name}"
+            rev = revision if failure < 2 else "master"
+            url = f"https://{origin}/models/{checkpoint}/resolve/{rev}/{path.name}"
             expected_bytes = limit - offset + 1
             try:
                 req = urllib.request.Request(
@@ -77,7 +77,7 @@ def fetch(path, expected):
 
     count = (size + PART - 1) // PART
     tmp = path.with_name(path.name + ".partial")
-    with ThreadPoolExecutor(4) as pool, tmp.open("wb") as f:
+    with ThreadPoolExecutor(workers) as pool, tmp.open("wb") as f:
         parts = []
         for part in pool.map(download, range(count)):
             f.write(part.read_bytes())

@@ -5,6 +5,10 @@ cd "$(dirname "$0")"
 source tools/env.sh
 case "${1:-auto}" in
     preview) exec python3 -B tools/preview.py "${2:-8080}" ;;
+    reproduce|attribution)
+        tool="$1"; shift
+        [[ -x "$STREAMRUA_MODEL_PY" ]] || { echo 'Run ./run.sh setup model first' >&2; exit 1; }
+        exec "$STREAMRUA_MODEL_PY" -Bu "tools/$tool.py" "$@" ;;
     weights) shift; exec python3 -Bu tools/weights.py "$@" ;;
     setup) shift; exec tools/setup.sh "$@" ;;
     auto) if (( $# )); then shift; fi; set -- run D01 "$@" ;;
@@ -15,6 +19,6 @@ esac
 case "$1" in
     test) shift; exec "$SIM_PY" -B -m pytest -p no:cacheprovider -q tests "$@" ;;
     replay) shift; exec "$SIM_PY" -Bu tools/traces.py "$@" ;;
-    doctor|report|showcase|gallery|browser-report|longtake|stage|films|decisions) tool="$1"; shift; exec "$SIM_PY" -Bu "tools/$tool.py" "$@" ;;
+    doctor|report|showcase|gallery|browser-report|longtake|stage|films|decisions|playback|layouts) tool="$1"; shift; exec "$SIM_PY" -Bu "tools/$tool.py" "$@" ;;
 esac
 exec "$SIM_PY" -Bu -m streamrua "$@"

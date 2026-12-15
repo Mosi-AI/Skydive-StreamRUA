@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.mp4 binary
+*.webp binary
+*.png binary
+*.wav binary
+*.gz binary
+*.ttf binary
+# WebVTT cues include a terminating blank line. Preserve their recorded hash.
+*.vtt text eol=lf whitespace=-blank-at-eof

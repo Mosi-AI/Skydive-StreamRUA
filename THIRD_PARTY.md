@@ -1,0 +1,43 @@
+# Third-party notices · 第三方声明
+
+Skydive StreamRUA v0.1 is an independent simulation project. MIT has been proposed for the project's original code and awaits approval. This page grants no license. Each upstream work retains its own terms.
+
+Skydive StreamRUA v0.1 是独立仿真项目。自有代码拟采用 MIT 许可，尚未获批。本页不授予任何许可。第三方作品分别适用各自的条款。
+
+## Included files · 随仓库提供
+
+| Files · 文件 | Origin and scope · 来源及范围 |
+| --- | --- |
+| [DM Sans](docs/fonts/DM-Sans.ttf) | Copyright 2014 The DM Sans Project Authors. [Google Fonts](https://raw.githubusercontent.com/google/fonts/main/ofl/dmsans/METADATA.pb) · SIL Open Font License 1.1. Keep the [copyright and full license](docs/fonts/dmsans-OFL.txt) with the font. <br>网页字体随附完整版权与许可文本，分发字体时一并保留。 |
+| [zh-correction-01.wav](assets/zh-correction-01.wav) | Scripted Mandarin generated offline with [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) using [sherpa-onnx's ONNX package](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html), speaker index 3. The model card lists Apache-2.0. Voice and output rights remain under review. <br>普通话脚本由上述模型离线合成，包内音色编号为 3。模型卡标注 Apache-2.0。音色及输出的再分发权另行核查。 |
+| [Demo media](docs/media) · [Replay data](docs/data) | Recordings, crops, previews and traces come from local runs of the LIBERO milk-to-basket scene. They include rendered robot and scene assets. The upstream demonstration dataset is excluded. <br>录像、裁剪图、预览和轨迹来自本地运行的 LIBERO 牛奶入篮场景。画面呈现机器人与场景素材，仓库未附上游示范数据集。 |
+
+The synthetic line also appears in `D07.mp4`, `stage-D07.mp4`, `streamrua.mp4` and `story.mp4`. The speech synthesis engine, voice bank and [eSpeak NG data](https://github.com/espeak-ng/espeak-ng) used in preparation are excluded.
+
+上述四部影片也使用了这段合成语音。制备样本用的语音合成引擎、音色库及 eSpeak NG 数据均未随附。
+
+## Obtained separately · 安装或运行时另取
+
+This repository excludes third-party source trees and model weights. The [installer](tools/setup.sh) and [weight downloader](tools/weights.py) retrieve external components. Package versions are listed in the [simulation](requirements/sim.txt), [inference](requirements/model.txt), [optional speech](requirements/voice.txt) and [browser test](tools/browser/package-lock.json) manifests.
+
+仓库未附第三方源码树或模型权重。安装脚本及权重下载器另行获取外部组件。仿真、推理、可选语音及浏览器测试的版本详见上方清单。
+
+| Component · 组件 | Upstream terms and use · 上游条款与用途 |
+| --- | --- |
+| [Fast-RUA-4B-SFT](https://github.com/roboterax/Fast-RUA#model-checkpoints) | The [ModelScope checkpoint](https://www.modelscope.cn/models/haodong123/Fast-RUA-4B-SFT) card matched the [SHA-256 manifest](requirements/weights.json). It identifies [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) as the base. Both cards list Apache-2.0. <br>已按哈希核对下载的模型卡。微调权重和底座的模型卡均标注 Apache-2.0。仓库不含权重及分词器。 |
+| [Fast-RUA-9B-SFT](https://huggingface.co/Haodong082399/Fast-RUA-9B-SFT/tree/fe3303b771c8ffac285607e38e993d57e4840f80) | Optional. Hugging Face metadata for the [recorded revision](experiments/models/9b.json) names Qwen3.5-9B and lists Apache-2.0. <br>选配 9B 的上游元数据列出 Qwen3.5-9B 和 Apache-2.0。 |
+| [Fast-RUA-Qwen4-35B-A3B-SFT](https://huggingface.co/zhide730/Fast-RUA-Qwen4-35B-A3B-SFT) | Optional. We could not confirm a separate license for these weights or the three Python processor files. The [manifest](experiments/models/35b.json) lists their hashes. The [adapter](experiments/models/qwen4.py) checks and runs those files locally when this option is requested. Review them and their terms before use. <br>选配 35B 的权重和三个处理器 Python 文件的单独许可尚未确认。此适配器会校验并在本地执行指定文件，使用前请审阅源码与许可。 |
+| [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO#license) · [robosuite 1.4.1](https://raw.githubusercontent.com/ARISE-Initiative/robosuite/v1.4.1/LICENSE) · [MuJoCo](https://github.com/google-deepmind/mujoco) | LIBERO lists MIT for code and CC BY 4.0 for datasets. robosuite code uses MIT. MuJoCo uses Apache-2.0. Individual mesh and texture rights remain to be checked. <br>LIBERO 区分代码与数据集许可。机器人网格、物体模型和纹理的具体授权仍需逐项核实。 |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) · [Chinese Zipformer INT8, 2025-06-30](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html) | The local ASR engine uses Apache-2.0. A separate license for the [recognition weights](https://huggingface.co/yuekai/icefall-asr-multi-zh-hans-zipformer-large) could not be verified. <br>可选的本地识别引擎采用 Apache-2.0，识别权重的独立许可尚未核实。 |
+| [PyTorch](https://raw.githubusercontent.com/pytorch/pytorch/v2.7.1/LICENSE) · [Transformers](https://raw.githubusercontent.com/huggingface/transformers/v5.6.2/LICENSE) · NVIDIA | PyTorch includes BSD-style terms. Transformers uses Apache-2.0. NVIDIA supplies separate [CUDA](https://docs.nvidia.com/cuda/eula/index.html) and [cuDNN](https://docs.nvidia.com/deeplearning/cudnn/backend/latest/reference/eula.html) agreements. <br>推理库与 NVIDIA 组件分别适用各自的许可及软件协议。 |
+| [Mesa](https://docs.mesa3d.org/license.html) · [WenQuanYi Zen Hei](https://metadata.ftp-master.debian.org/changelogs/main/f/fonts-wqy-zenhei/fonts-wqy-zenhei_0.9.45-8_copyright) · [DejaVu](https://dejavu-fonts.github.io/License.html) | Mesa core uses MIT, with file-specific terms. WenQuanYi lists GPL-2 with the font embedding exception and the M+ Fonts License. DejaVu publishes its own font notices. <br>离屏渲染使用 Mesa。影片字幕使用文泉驿正黑及系统 DejaVu 字体，仓库只保留渲染结果。 |
+| [PyAV](https://raw.githubusercontent.com/PyAV-Org/PyAV/v16.1.0/LICENSE.txt) · [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) | The wrappers use BSD-3-Clause and BSD-2-Clause respectively. [FFmpeg terms](https://ffmpeg.org/legal.html) depend on the build, including GPL components such as libx264. <br>编码工具按实际构建核对许可。仓库提供成片，未附 FFmpeg 或 x264 二进制文件。 |
+| [Playwright](https://github.com/microsoft/playwright) · [@sparticuz/chromium](https://github.com/Sparticuz/chromium) | Browser tests use Playwright Core (Apache-2.0) and the Chromium wrapper (MIT). [Chromium](https://chromium.googlesource.com/chromium/src/+/HEAD/LICENSE) and its dependencies have separate notices. <br>浏览器测试依赖另装。封装包、浏览器本体及其依赖分别适用各自的声明。 |
+
+## Before public release · 公开发布前
+
+- [ ] Obtain approval for the original code license. 确认自有代码许可并取得批准。
+- [ ] Verify public distribution rights for the synthetic voice, the WAV and all films carrying it. 核实音色、音频样本及含该音轨影片的公开分发权。
+- [ ] Check scene and robot asset credits and permissions for the published renders. 核实场景与机器人素材在渲染画面中的署名和发布要求。
+- [ ] Confirm ASR weight terms. Review applicable codec terms and notices for the intended distribution. 确认识别权重许可，按实际分发方式核对编解码条款和声明。
+- [ ] Check the optional Qwen4 checkpoint and processor terms separately. NVIDIA runtime compilation for the opt-in DeltaNet kernel uses NVRTC from the CUDA packages. 单独核实选配 Qwen4 权重和处理器条款。可选 DeltaNet 算子使用 CUDA 软件包中的 NVRTC 做运行时编译。

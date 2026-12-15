@@ -21,13 +21,14 @@ def emit(reply):
 def load_model():
     start = time.monotonic()
     import torch
-    import transformers
     from transformers import AutoProcessor, Qwen3_5ForConditionalGeneration
 
+    if __package__:
+        from .devices import confirm_idle
+    else:
+        from devices import confirm_idle
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
-    if torch.cuda.device_count() != 1 or "4090" not in torch.cuda.get_device_name(0):
-        raise RuntimeError("Bind one idle RTX 4090 by UUID before starting a worker")
     path = Path(os.environ["STREAMRUA_WEIGHTS"])
     weights = json.loads((ROOT / "requirements/weights.json").read_text())[
         "model.safetensors"
@@ -35,6 +36,9 @@ def load_model():
     if (path / "model.safetensors").stat().st_size != weights["size"]:
         raise ValueError("Local checkpoint size differs from weights.json")
     processor = AutoProcessor.from_pretrained(path, local_files_only=True)
+    confirm_idle(1)
+    if torch.cuda.device_count() != 1 or "4090" not in torch.cuda.get_device_name(0):
+        raise RuntimeError("Bind one idle RTX 4090 by UUID before starting a worker")
     model = Qwen3_5ForConditionalGeneration.from_pretrained(
         path,
         dtype=torch.bfloat16,
@@ -42,6 +46,11 @@ def load_model():
         local_files_only=True,
         attn_implementation="sdpa",
     ).eval()
+    configure_qwen35(model, processor)
+    return announce(model, processor, "Fast-RUA-4B-SFT", weights["sha256"], start)
+
+
+def configure_qwen35(model, processor):
     # Keep the vision and language accelerators independently switchable.
     graph = None
     eager = os.environ.get("STREAMRUA_EAGER") == "1"
@@ -83,26 +92,34 @@ def load_model():
             from actor_cache import system_tokens
         model.actor_tokens = system_tokens(processor.tokenizer)
     model.text_snapshot = None
+
+
+def announce(model, processor, checkpoint, sha256, start, **metadata):
+    import torch
+    import transformers
+
     ids = [processor.tokenizer.encode(t, add_special_tokens=False) for t in TOKENS]
     if not all(len(row) == 1 for row in ids):
         raise ValueError("Expected one token per choice")
     emit(
         dict(
             kind="ready",
-            delta_graph=bool(graph),
+            delta_graph=bool(model.streamrua_graph),
+            fused_delta=bool(model.streamrua_graph and model.streamrua_graph.fused),
             vision_graph=model.vision_graph is not None,
             vision_batch=model.vision_batch is not None,
-            prefix=layout,
-            actor_prefix=actor_prefix,
-            model="Fast-RUA-4B-SFT",
+            prefix=model.streamrua_prefix,
+            actor_prefix="reuse" if model.actor_tokens is not None else "off",
+            model=checkpoint,
             architecture=type(model).__name__,
-            weights_sha256=weights["sha256"],
+            weights_sha256=sha256,
             torch=torch.__version__,
             transformers=transformers.__version__,
             device=os.environ["CUDA_VISIBLE_DEVICES"],
             dtype=str(model.dtype),
             hardware=torch.cuda.get_device_name(0),
             load_ms=(time.monotonic() - start) * 1000,
+            **metadata,
         )
     )
     return model, processor, [row[0] for row in ids]
@@ -178,8 +195,9 @@ def decide(model, processor, ids, request, images):
             else "根据上述要求，只输出对应的一个数字。",
         }
     )
+    messages = [{"role": "user", "content": content}]
     text = processor.apply_chat_template(
-        [{"role": "user", "content": content}],
+        messages,
         tokenize=False,
         add_generation_prompt=True,
         enable_thinking=False,
@@ -188,12 +206,24 @@ def decide(model, processor, ids, request, images):
     preprocessor = getattr(model, "vision_batch", None)
     vision = getattr(model, "vision_graph", None)
     with torch.inference_mode():
-        batch = (
-            preprocessor(text, images)
-            if preprocessor is not None
-            else processor(text=[text], images=images, return_tensors="pt")
-        ).to(device)
-        torch.cuda.synchronize()
+        if getattr(model, "streamrua_structured", False):
+            # Qwen4's processor must see message boundaries. Only keep the
+            # rendered string for inspection, never re-tokenize user text.
+            batch = processor.apply_chat_template(
+                messages,
+                tokenize=True,
+                return_dict=True,
+                return_tensors="pt",
+                add_generation_prompt=True,
+                enable_thinking=False,
+            )
+        elif preprocessor is not None:
+            batch = preprocessor(text, images)
+        else:
+            batch = processor(text=[text], images=images, return_tensors="pt")
+        batch = batch.to(device)
+        if device.type == "cuda":
+            torch.cuda.synchronize(device)
         t0 = time.monotonic_ns()
         if request.get("notify"):
             emit(dict(kind="started", seq=request["seq"], forward_start_ns=t0))
@@ -249,8 +279,34 @@ def decide(model, processor, ids, request, images):
     )
 
 
-if __name__ == "__main__":
-    model, processor, ids = load_model()
+def before_motion(request, answer, source, send):
+    """Give an interactive caller a chance to retire stale visual work.
+
+    Neither branch grants the right to move. The parent can report a newer
+    request number here, never a tool, coordinate or replacement token.
+    """
+    seq, version = request["seq"], request["version"]
+    send(dict(kind="before_motion", seq=seq, version=version))
+    status = json.loads(source.readline())
+    current = status.get("requested")
+    if (
+        status.get("seq") != seq
+        or type(current) is not int
+        or current < version
+        or set(status) != {"seq", "requested"}
+    ):
+        raise ValueError("Invalid request version before motion generation")
+    if current == version:
+        return True
+    send(dict(answer, cancelled_by=current))
+    return False
+
+
+def serve(model, processor, ids):
+    if __package__:
+        from .program import compile_text, stream
+    else:
+        from program import compile_text, stream
     source = sys.stdin.buffer
 
     def first_ack(seq):
@@ -269,10 +325,11 @@ if __name__ == "__main__":
         ]
         answer = decide(model, processor, ids, q, images)
         if q.get("warm_program"):
-            from decode import Decoder
-            from program import compile_text
-
             if getattr(model, "arm_decoder", None) is None:
+                if __package__:
+                    from .decode import Decoder
+                else:
+                    from decode import Decoder
                 model.arm_decoder = Decoder(model)
             # Synthetic calibration only. No warm-up reply can reach a world.
             warm_request = dict(
@@ -289,8 +346,12 @@ if __name__ == "__main__":
                 batch, limit=3, fixed_tokens=model.actor_tokens
             )
         if "measurements" in q:
-            from program import stream
-
+            if q.get("check_version") and not before_motion(q, answer, source, emit):
+                continue
             stream(model, processor, q, answer, emit, first_ack)
         else:
             emit(answer)
+
+
+if __name__ == "__main__":
+    serve(*load_model())

@@ -38,10 +38,30 @@ def arm_streams(events):
     return streams
 
 
-def verify_program(req, reply, stream, rows, accepted):
+def verify_cancellation(req, reply, event, commands, stream, accepted):
+    current = reply["cancelled_by"]
+    require(
+        type(current) is int
+        and current == event.get("cancelled_by")
+        and current > req["version"]
+        and current in commands
+        and commands[current]["received_ns"] <= event["returned_ns"]
+        and not accepted
+        and stream is None
+        and "arm_first" not in reply
+        and "program" not in reply,
+        "Invalid cancellation before motion",
+    )
+
+
+def verify_program(req, reply, stream, rows, accepted, event, commands):
     home = {k: v["pos"] for k, v in rows[SETTLE]["objects"].items()}
     scene = measure(rows[req["step"]], req["proposals"], home)
     require(req["measurements"] == scene, "Model measured a different scene")
+    if "cancelled_by" in reply:
+        verify_cancellation(req, reply, event, commands, stream, accepted)
+        return
+    require(event.get("cancelled_by") is None, "Motion cancelled only in log")
     if not motion_goal(req, reply["selected"]):
         require(not stream and not reply.get("program"), "Unexpected movement")
         return
@@ -87,7 +107,7 @@ def verify_program(req, reply, stream, rows, accepted):
         require(reply["arm_first"] == lines[0], "Incorrect first arm action")
 
 
-def inspect_inferences(folder, rows, events):
+def inspect_inferences(folder, rows, events, *, profile=None):
     from .model import MIN_MARGIN, prompt_for
 
     archive = folder / "inference.zip"
@@ -104,9 +124,13 @@ def inspect_inferences(folder, rows, events):
     weight = json.loads(
         (Path(__file__).resolve().parents[1] / "requirements/weights.json").read_text()
     )["model.safetensors"]["sha256"]
+    if profile:
+        require(profile.valid_pool(workers), "Unverified experimental checkpoint")
+        weight = profile.sha256
     for i, w in enumerate(workers["workers"]):
+        binding = profile.binding(cards, i) if profile else cards[i]["uuid"]
         require(
-            w["weights_sha256"] == weight and w["device"] == cards[i]["uuid"],
+            w["weights_sha256"] == weight and w["device"] == binding,
             "Incorrect model or device",
         )
         require(
@@ -153,7 +177,9 @@ def inspect_inferences(folder, rows, events):
             )
             if req["kind"] == "command":
                 if policy == "arm":
-                    verify_program(req, reply, streams.get(seq), rows, seq in hands)
+                    verify_program(
+                        req, reply, streams.get(seq), rows, seq in hands, e, commands
+                    )
                 c = commands[req["version"]]
                 require(
                     c["text"] == req["instruction"] and step >= c["step"],
@@ -163,7 +189,8 @@ def inspect_inferences(folder, rows, events):
                     step == c["step"]
                     or any(
                         t["event"] == "discard"
-                        and t.get("reason") in ("expired", "changed_precondition")
+                        and t.get("reason")
+                        in ("expired", "changed_precondition", "invalid_action")
                         and t["version"] == req["version"]
                         and t["at_ns"] <= req["queued_ns"]
                         for t in events
@@ -197,8 +224,10 @@ def inspect_inferences(folder, rows, events):
                 "Model ran before frame",
             )
             w = e["worker"]
-            require(w == req["worker"] and w < len(cards), "Wrong worker")
-            if len(cards) == 4:
+            require(
+                w == req["worker"] and 0 <= w < len(workers["workers"]), "Wrong worker"
+            )
+            if len(workers["workers"]) == 4:
                 require((w < 2) == (req["kind"] == "observe"), "Wrong lane")
             require(
                 waves.get(w, 0)
@@ -412,12 +441,12 @@ def reexecute(folder, rows, events, frames, full=False):
     )
 
 
-def verify(folder, physics=False, full=False):
+def verify(folder, physics=False, full=False, *, profile=None):
     d = Path(folder)
     rows = records(d / "steps.jsonl")
     events = records(d / "events.jsonl")
-    summary = evaluate(d)
-    inputs = inspect_inferences(d, rows, events)
+    summary = evaluate(d, profile=profile)
+    inputs = inspect_inferences(d, rows, events, profile=profile)
     video = inspect_videos(d, rows)
     replay = reexecute(d, rows, events, inputs, full) if physics else None
     if (d / "summary.json").is_file():

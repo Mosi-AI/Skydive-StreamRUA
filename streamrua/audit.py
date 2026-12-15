@@ -643,7 +643,7 @@ def check_case(case, rows, events, changes, outcome, mode):
     return result, grasps, approach, releases
 
 
-def evaluate(folder):
+def evaluate(folder, *, profile=None):
     p = Path(folder)
     meta = json.loads((p / "metadata.json").read_text())
     rows = records(p / "steps.jsonl")
@@ -762,10 +762,16 @@ def evaluate(folder):
         and all(
             "4090" in w["hardware"]
             and w["dtype"] == "torch.bfloat16"
-            and w["model"] == "Fast-RUA-4B-SFT"
+            and w["model"] == (profile.name if profile else "Fast-RUA-4B-SFT")
             for w in files["workers"]
         )
     )
+    if profile:
+        checks["experiment"] = meta.get(
+            "experimental_model"
+        ) == profile.name and profile.valid_pool(files)
+    elif "experimental_model" in meta:
+        checks["hardware"] = False
     return dict(
         run=p.name,
         case=case,

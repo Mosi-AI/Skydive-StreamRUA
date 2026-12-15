@@ -26,8 +26,13 @@ def main():
     bench = actions.add_parser(
         "compare", help="Paired D10 and D08 trials on the same four GPUs"
     )
-    bench.add_argument("--trials", type=int, default=20)
-    bench.add_argument("--policy", choices=("arm", "tools"), default="arm")
+    bench.add_argument("--trials", type=int, help="Rotation count, default 20")
+    bench.add_argument("--policy", choices=("arm", "tools"), help="Default arm")
+    bench.add_argument(
+        "--resume",
+        type=Path,
+        help="Resume between completed trials using the recorded protocol",
+    )
     bench.add_argument(
         "--wait",
         type=int,
@@ -42,9 +47,20 @@ def main():
     summary.add_argument("path", type=Path)
     args = parser.parse_args()
     if args.action == "compare":
-        from .experiment import experiment
+        from .experiment import experiment, resume_experiment
 
-        experiment(args.trials, args.wait, args.policy)
+        if args.resume is not None:
+            if args.trials is not None or args.policy is not None:
+                parser.error(
+                    "--resume reads the trial count and policy from protocol.json"
+                )
+            resume_experiment(args.resume, args.wait)
+        else:
+            experiment(
+                20 if args.trials is None else args.trials,
+                args.wait,
+                args.policy or "arm",
+            )
         return 0
     if args.action == "run":
         from .experiment import run_one

@@ -162,15 +162,14 @@ def generate(model, processor, q, selected, send):
     """
     import time
 
-    if __package__:
-        from .decode import Decoder
-    else:
-        from decode import Decoder
-
     tok = processor.tokenizer
     text = compile_text(processor, q, selected)
     inputs = tok(text, return_tensors="pt").to(model.device)
     if getattr(model, "arm_decoder", None) is None:
+        if __package__:
+            from .decode import Decoder
+        else:
+            from decode import Decoder
         model.arm_decoder = Decoder(model)
     tokens, calls = [], []
     error = None

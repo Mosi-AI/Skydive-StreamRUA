@@ -1,0 +1,217 @@
+"""Optional model identity and weight layout, without downloading a model."""
+
+from copy import deepcopy
+from types import SimpleNamespace
+
+import pytest
+
+from experiments.models.download import manifest
+from experiments.models.moe import LANG, LAYERS, TABLE, layout, parts, placement
+from experiments.models.identity import Profile
+
+
+def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
+    from tools.check_release import optional_model_inputs
+
+    counts = optional_model_inputs()
+    assert counts["vision"] == counts["same_choice"] == counts["same_raw"] == 49
+    assert counts["completed"] == counts["exact_completed"] == 44
+    assert counts["cancelled"] == counts["matched_cancelled_prefix"] == 1
+    assert counts["recorded_tokens"] == counts["matched_tokens"] == 3689
+    assert counts["layouts"] == dict(
+        trials=12, passed=12, same_trajectory_pairs=6, shared_tokens=1026
+    )
+    assert counts["phrasing"]["4b"]["initial"]["asked"] == 3
+    assert counts["phrasing"]["9b"]["initial"]["asked"] == 5
+    for model in ("4b", "9b"):
+        controls = counts["phrasing"][model]
+        assert not set(controls["resume"]["misses"]).intersection((3, 4, 5))
+        assert controls["held"]["matched"] == controls["held"]["total"] == 16
+
+
+@pytest.mark.parametrize("field", ["instruction", "held", "image", "score", "answer"])
+def test_wording_records_are_bound_to_original_context(field):
+    import json
+    from experiments.models.phrasing import RESULTS, load, summarize
+
+    samples, episodes = load()
+    data = json.loads(RESULTS.read_text())["4b"]
+    reply = data["groups"]["resume"][1]
+    if field == "instruction":
+        reply["query"]["instruction"] += "d"
+    elif field == "held":
+        reply["query"]["held"] = None
+    elif field == "image":
+        reply["rgb_sha256"].reverse()
+    elif field == "score":
+        reply["logits"]["5"] += 1
+    elif field == "answer":
+        reply["selected"] = "5"
+    with pytest.raises(ValueError, match="Wording"):
+        summarize(samples, episodes, "4b", data)
+
+
+@pytest.mark.parametrize("field", ["weights", "logits", "rgb", "state"])
+def test_9b_layout_comparison_rejects_mixed_records(field):
+    from tools.check_release import read, compare_layouts9
+
+    extra = read("layouts9.json")
+    ref = read("layouts.json")
+    row = extra["trials"][0]
+    if field == "weights":
+        extra["weights_sha256"] = ref["weights_sha256"]
+    elif field == "logits":
+        row["prediction"] = ref["trials"][0]["prediction"]
+    elif field == "rgb":
+        for trial in extra["trials"][:2]:
+            trial["rgb_sha256"][0] = "f" * 64
+    elif field == "state":
+        row["lift_mm"] += 1
+    with pytest.raises(ValueError):
+        compare_layouts9(extra)
+
+
+def test_9b_rejects_a_second_copy_of_the_first_attempt():
+    import json
+    from experiments.models.prompt_report import HERE, report
+
+    data = json.loads((HERE / "results/cpu9.json").read_text())["requests"]
+    data[1] = data[0]
+    with pytest.raises(ValueError, match="recorded inputs"):
+        report(data)
+
+
+def test_models_are_pinned_and_distinct():
+    for key, n_files in (("9b", 1), ("35b", 3)):
+        spec = manifest(key)
+        p = Profile(key)
+        assert len(p.weights) == n_files
+        assert len(p.sha256) == 64
+        assert len(spec["revision"]) == len(spec["hf_revision"]) == 40
+        assert all(
+            len(v["sha256"]) == 64 and v["size"] > 0 for v in spec["files"].values()
+        )
+    assert Profile("9b").sha256 != Profile("35b").sha256
+    with pytest.raises(ValueError):
+        Profile("4b")
+
+
+@pytest.mark.parametrize(
+    "key,mode", [("9b", "stream-4"), ("9b", "event-1"), ("35b", "event-1")]
+)
+def test_binding_and_sha_are_mandatory(key, mode):
+    profile = Profile(key)
+    count = profile.count(mode)
+    cards = [
+        {"uuid": f"card{i}", "name": "RTX 4090"} for i in range(profile.shards * count)
+    ]
+    devices = [profile.binding(cards, i) for i in range(count)]
+    assert ",".join(devices).split(",") == [c["uuid"] for c in cards]
+    workers = [
+        dict(
+            device=d,
+            model=profile.name,
+            shard_sha256=profile.weights,
+            weights_sha256=profile.sha256,
+        )
+        for d in devices
+    ]
+    data = dict(cards=cards, workers=workers, weights_sha256=profile.sha256)
+    assert profile.valid_pool(data)
+    for field in ("device", "model", "weights_sha256", "shard_sha256"):
+        bad = deepcopy(data)
+        bad["workers"][0][field] = "unexpected"
+        assert not profile.valid_pool(bad)
+    if len(cards) > 1:
+        cards.reverse()
+        assert not profile.valid_pool(data)
+    with pytest.raises(ValueError):
+        Profile("35b").count("stream-4")
+
+
+def test_partitioning_retains_every_element_and_checks_shapes():
+    assert placement(LAYERS + "1." + TABLE) == "cpu"
+    assert placement(LAYERS + "29.mlp.experts.gate_up_proj") == "cuda:2"
+    assert placement("lm_head.weight") == "cuda:3"
+    name = LAYERS + "0.mlp.experts.gate_up_proj"
+    shape = (2, 6, 3)
+    mapping = list(parts(name, shape))
+    assert [p[1] for p in mapping] == [
+        LANG + LAYERS + f"0.mlp.experts.{i}.{proj}_proj.weight"
+        for i in (0, 1)
+        for proj in ("gate", "up")
+    ]
+    assert [p[0] for p in mapping] == [
+        (i, slice(start, start + 3)) for i in (0, 1) for start in (0, 3)
+    ]
+    headers = {
+        key: dict(shape=part_shape, dtype="BF16") for _, key, part_shape in mapping
+    }
+    model = SimpleNamespace(state_dict=lambda: {name: SimpleNamespace(shape=shape)})
+    assert len(layout(model, headers)) == 1
+    with pytest.raises(ValueError, match="Unconsumed"):
+        layout(model, dict(headers, unknown={}))
+    first = headers[mapping[0][1]]
+    first["dtype"] = "F16"
+    with pytest.raises(ValueError, match="dtype"):
+        layout(model, headers)
+    first["shape"] = (2, 6)
+    with pytest.raises(ValueError, match="shape"):
+        layout(model, headers)
+
+
+def test_ngram_shards_use_numeric_order():
+    pieces = list(parts(LAYERS + "1." + TABLE, (128 * 1250028, 128)))
+    assert len(pieces) == 128
+    for i, (slices, key, shape) in enumerate(pieces):
+        assert key.endswith(f"ngram_embedding.shard_{i}.weight")
+        assert slices == (slice(i * 1250028, (i + 1) * 1250028),)
+        assert shape == (1250028, 128)
+    with pytest.raises(ValueError):
+        list(parts(LAYERS + "1." + TABLE, (1234, 128)))
+
+
+@pytest.mark.parametrize(
+    "corrupt", ["no", "dtype", "shape", "join", "overlap", "order", "size", "count"]
+)
+def test_lookup_shards_are_not_in_numeric_order(corrupt):
+    from experiments.models.moe import row_offsets
+
+    rows, dim = 13, 128
+    shape = (rows * 128, dim)
+    sections = list(parts(LAYERS + "1." + TABLE, shape))
+    pieces = [(index, name) for index, name, _ in sections]
+    width = rows * dim * 2
+    header = {}
+    for n, key in enumerate(sorted(k for _, k in pieces)):
+        start = 7824 + width * n
+        header[key] = dict(
+            shape=[rows, dim], dtype="BF16", data_offsets=[start, start + width]
+        )
+    if corrupt == "no":
+        first, deltas = row_offsets(shape, pieces, header)
+        assert first == 7824
+        assert deltas[10] == (2 - 10) * rows and deltas[100] == (3 - 100) * rows
+        for i, (_, name) in enumerate(pieces):
+            assert (
+                first + (i * rows + deltas[i]) * 2 * dim
+                == header[name]["data_offsets"][0]
+            )
+        return
+    item = header[pieces[63][1]]
+    if corrupt == "dtype":
+        item["dtype"] = "F16"
+    if corrupt == "shape":
+        item["shape"].reverse()
+    if corrupt == "join":
+        item["data_offsets"] = [v + 2 for v in item["data_offsets"]]
+    if corrupt == "overlap":
+        item["data_offsets"] = header[pieces[0][1]]["data_offsets"]
+    if corrupt == "order":
+        pieces.reverse()
+    if corrupt == "size":
+        item["data_offsets"][1] -= 2
+    if corrupt == "count":
+        pieces.pop()
+    with pytest.raises(ValueError):
+        row_offsets(shape, pieces, header)

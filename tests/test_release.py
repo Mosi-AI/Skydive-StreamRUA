@@ -1,0 +1,156 @@
+"""Independent, CPU-only integrity checks. Mutate copies, never source records."""
+
+import csv
+import gzip
+import json
+
+import pytest
+
+from tools import check_release as release
+from tools.check_pairs import check_trace, ranks, schedule
+
+
+def test_missing_turn_consumes_a_rank():
+    assert ranks([1.0] * 18 + [float("inf")] * 2)["p95"] == "inf"
+    assert ranks(range(1, 21)) == dict(n=20, p50=10, p95=19, max=20)
+    assert ranks([])["n"] == 0
+    assert len(set(schedule())) == 160
+
+
+def test_gallery_references_the_recorded_runs():
+    summary = release.evidence()
+    assert summary["traces"] == 19
+    assert summary["inference"] == dict(visual=49, motion=45, tokens=3689)
+    assert summary["runs"]["fail"] >= 2
+
+
+def test_bad_stock_tokens_rejected():
+    d = release.read("decisions.json")
+    c = d["episodes"]["D05"]["commands"][1]
+    c["program"]["tokens"] += 1
+    with pytest.raises(ValueError):
+        release.stock_check(d)
+
+
+@pytest.mark.parametrize(
+    "field", ["rgb", "ids", "text", "clock", "seed", "pose", "lift"]
+)
+def test_layout_records_bind_the_input_pair_to_the_film(field):
+    study = release.read("layouts.json")
+    sample = study["trials"][1]
+    if field == "rgb":
+        sample["rgb_sha256"][2] = sample["rgb_sha256"][1]
+    elif field == "ids":
+        sample["prediction"]["generated_ids"][0] = 34
+    elif field == "text":
+        sample["prediction"]["text"] += "\nC"
+    elif field == "clock":
+        study["media"][sample["trajectory_sha256"]]["starts"][0] = 12
+    elif field == "seed":
+        sample["seed"] += 1
+    elif field == "pose":
+        sample["query"]["measurements"]["cartons"][0]["center"][1] += 1
+    elif field == "lift":
+        sample["held_steps"] = 0
+    with pytest.raises(ValueError):
+        release.layout_check(study, study["weights_sha256"])
+
+
+def test_unreviewed_media_rejected():
+    assert not release.reviewed_binary(release.ROOT / "assets/extra.wav")
+    assert not release.reviewed_binary(release.DOCS / "interview.mp4")
+    assert not release.reviewed_binary(release.DATA / "inputs/screenshot.png")
+    assert release.reviewed_binary(release.DATA / "traces/D05.json.gz")
+
+
+@pytest.mark.parametrize("prefix", ["ghp_", "github_pat_", "hf_", "sk-proj-"])
+def test_unrecognized_credentials_are_not_needed(prefix):
+    assert release.PRIVATE.search(prefix + "a" * 32)
+    assert not release.PRIVATE.search("weights_sha256=" + "a" * 64)
+
+
+@pytest.fixture(scope="module")
+def comparison():
+    data = release.DATA
+    with (data / "trials.csv").open(newline="") as f:
+        trials = list(csv.DictReader(f))
+    sample = json.loads(gzip.decompress((data / "intervals.json.gz").read_bytes()))
+    return {
+        r["run"]: (r, sample["runs"][r["run"]], v)
+        for r, v in zip(trials, release.read("results.json")["timelines"], strict=True)
+    }
+
+
+@pytest.mark.parametrize(
+    "key", ["01-D10-stream-4", "02-D08-stream-1", "01-D10-serial-1"]
+)
+def test_checkpoints_in_clock_record(comparison, key):
+    row, trace, view = comparison[key]
+    window, full = check_trace(row, trace, view)
+    assert max(window) <= max(full)
+
+
+@pytest.mark.parametrize(
+    "field", ["grip", "target", "timestamp", "owner", "old_plan", "chart", "turn"]
+)
+def test_tampering_is_detected(comparison, field):
+    import copy
+
+    row, trace, view = copy.deepcopy(comparison["01-D10-stream-4"])
+    r = trace["controls"][int(row["commit_step"]) - 13]
+    if field == "grip":
+        r[-1] *= -1
+    elif field == "target":
+        r[-2][0] += 0.002
+    elif field == "timestamp":
+        r[0] -= 20_000_000
+    elif field == "owner":
+        r[2] = 1
+    elif field == "old_plan":
+        r[3] = trace["controls"][0][3]
+    elif field == "chart":
+        view["controls"].pop()
+    else:
+        row["turn_step"] = str(int(row["turn_step"]) + 1)
+    with pytest.raises(ValueError):
+        check_trace(row, trace, view)
+
+
+def test_input_perturbations_and_generated_commands():
+    from tools.attribution import measurements, compare
+
+    observations = release.read("probes/attribution.json")["rows"]
+    recordings = release.read("decisions.json")["episodes"]
+    for row in observations[:6]:
+        c = recordings[row["case"]]["commands"][row["version"] - 1]
+        scene, a, b = c["rgb_sha256"]
+        assert row["rgb_sha256"] == [scene, *([b, a] if row["reverse"] else [a, b])]
+        assert row["same_physical_choice"] and row["raw"] == row["selected"]
+        assert int(row["selected"]) == (
+            3 - int(c["selected"]) if row["reverse"] else int(c["selected"])
+        )
+    sample = recordings["D05"]["commands"][1]
+    reference = sample["program"]["text"]
+    for row, (key, scene) in zip(
+        observations[6:], measurements(sample["measurements"]), strict=True
+    ):
+        assert row["variant"] == key
+        assert row["measurements"] == scene
+        assert row["parsed"] and row["same_except_xy"]
+        assert compare(reference, row["text"], scene)["same_except_xy"]
+        assert not compare(reference, row["text"].replace("O", "C"), scene)[
+            "same_except_xy"
+        ]
+        assert not compare(reference, row["text"].replace("98", "97"), scene)[
+            "same_except_xy"
+        ]
+        assert not compare(reference, row["text"] + "\nmove", scene)["parsed"]
+        assert compare(reference, reference, scene)["same_except_xy"] == (
+            key == "recorded"
+        )
+
+
+def test_tables_follow_published_data():
+    from tools.tables import refresh
+
+    refresh()

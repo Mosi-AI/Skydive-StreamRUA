@@ -1,0 +1,141 @@
+# Optional Fast-RUA checkpoints · 选配模型
+
+[Main 4B release](../../README.md) · [中文首页](../../README.zh-CN.md) · [Third-party terms](../../THIRD_PARTY.md)
+
+This is an opt-in adapter for two additional [Fast-RUA checkpoints](https://github.com/roboterax/Fast-RUA#model-checkpoints). Each profile uses the same scene, command grammar and release checks. The reference suite stays pinned to 4B. Model identity, the weight hashes, adapter source hashes and device assignments are saved separately. D10 is reserved for the reference comparison.
+
+选配适配器共用主版本的场景、动作语法与释放检查。参考实验固定 4B。每种模型分别记录身份、权重哈希、适配源码摘要与设备绑定。D10 仅供 4B 正式对照使用。
+
+| Profile | Pinned files | Device layout |
+| --- | --- | --- |
+| Fast-RUA-9B-SFT | [Manifest](9b.json) · 18,819,722,392 weight bytes | One RTX 4090 per copy. One or four copies. 每张卡一个完整副本，可选单卡或四卡。 |
+| Fast-RUA-Qwen4-35B-A3B-SFT | [Manifest](35b.json) · 111,934,455,320 weight bytes | One copy spanning four RTX 4090s. 40,960,917,504 bytes of n-gram embeddings remain on the CPU. 四卡分层放置一个副本，n-gram 表留在主机内存。 |
+
+## Validation status · 验证范围
+
+- **9B** · [All 49 requests](results/cpu9.json) ran with the full checkpoint on CPU in FP32. All 49 visual choices and unconstrained top tokens, 44 complete programs and one recorded prefix matched the 4B run. We compared all 3,689 recorded motion tokens. For D08 v2 the 9B probe continued after the point where 4B was cancelled. Its 70 subsequent tokens have no recorded counterpart. All 45 generated programs parsed. The probe never stepped the simulator.
+- **9B** · [全部 49 次输入](results/cpu9.json) 用完整权重、CPU FP32 运行。视觉选择和未约束首选 token 均与 4B 相同。44 段完整动作与 1 段提前取消的前缀共 3,689 个已录制 token 一致。D08 的第 2 版指令在 4B 上被取消，9B 多生成的 70 个 token 没有对照。45 段动作都通过语法解析。此实验未推进物理环境。
+- **9B** · [Twelve fresh rollouts](../../docs/data/layouts9.json) used six LIBERO seeds, each with the two candidates in both orders. On CPU, 9B produced the full arm program before execution. Milk reached the basket 12/12 times, with no contact with juice. The logits differed from [4B](../../docs/data/layouts.json). All 1,026 motion tokens including EOS, 3,070 simulation steps and the movie hashes matched. The two reports therefore reference the same six films. This test measures physical outcomes on one task. The films use simulation time.
+- **9B** · [独立实跑的 12 个回合](../../docs/data/layouts9.json)覆盖六个 LIBERO 种子，每个种子正反各排一次候选。CPU 先生成完整机械臂程序，再执行。12 次都把牛奶放进篮子，没有碰到橙汁。视觉分数与 [4B](../../docs/data/layouts.json) 不同，1,026 个含 EOS 的动作 token、3,070 个仿真步和视频哈希全部相同，因此两份报告共用六部影片。此项只测一项任务的物理结果，影片按仿真时间播放。
+- **35B** · The separate install, structured processor and shape mapping for all 32,075 source tensors have passed. A small random configuration exercised the three D05 camera inputs and the 690-token motion prompt. The same logits were recovered after motion decoding and 20 incremental tokens matched the library implementation. This tests software integration. Full-checkpoint validation is pending.
+- **35B** · 已验证独立环境、结构化图文输入与 32,075 个源张量的形状映射。随机小模型用 D05 三张图和 690 个 token 的运动提示测试接口。运动解码前后视觉分数相同，增量解码与库实现的 20 个 token 一致。完整权重仍待实测。
+- No closed-loop or latency claims for these profiles are included in the 4B tables. 选配模型的闭环、性能和 4B 结果始终分开。
+
+## Setup · 安装
+
+Begin in the checkout root with the [prerequisites](../../README.md). Choose assigned, idle GPUs. The commands default to the checkout's `.local` directory. To put model files elsewhere, pass the same absolute `--folder` to download and run. A `--metadata` download checks the small files only. Rerunning a full download reuses complete parts. Leave room for both the final weights and the current temporary shard.
+
+从项目根目录开始，先准备好[系统依赖](../../README.zh-CN.md)。设备号仅填写获准使用的空闲卡。默认安装到项目下的 `.local`。如需改动权重路径，在下载与运行时传入相同的绝对 `--folder` 参数。`--metadata` 仅检查小文件。重新下载可复用完整分块，需为最终权重和正在拼接的临时分片预留空间。
+
+### 9B · Qwen3.5
+
+```bash
+export STREAMRUA_GPUS=0,1,2,3
+./run.sh setup
+python3 experiments/models/download.py 9b --download
+python3 experiments/models/download.py 9b
+experiments/models/run.sh 9b D01 D05 D08 --mode event-1
+experiments/models/run.sh 9b live --mode stream-4
+```
+
+Use the model environment for a CPU-only prompt check. FP32 parameters need about 38 GB of host memory. Each test sees the original PNGs and context, with no reference answer in the prompt. `--all` includes the expired version and its retry. The CPU generator runs to completion, even if a recorded reply was cancelled. It never sends an action.
+
+在模型环境中可单独进行 CPU 提示检查，FP32 参数约占 38 GB 主机内存。输入为已录制的 PNG 和上下文，参考答案不进入提示。`--all` 包括过期结果和重试。CPU 推理会生成到结束，即使原录像提前取消了回复。该检查不执行动作。
+
+```bash
+(
+  source tools/env.sh
+  "$STREAMRUA_MODEL_PY" -Bu experiments/models/probe9.py D05/2 D01/2 D04/2 D08/3 D06/2 D03/3
+)
+```
+
+To reproduce the full CPU check, use a new directory for the log and comparison. The inputs are the released observations. The [comparison tool](prompt_report.py) checks the image hashes, scores, parser, recorded prefix and token positions. 在新目录中复现全部 CPU 检查。对照工具逐次核对图像哈希、候选分数、语法、已保存的前缀和 token 位置。
+
+```bash
+(
+  source tools/env.sh
+  mkdir -p runs
+  OUT=$(mktemp -d runs/cpu9-XXXXXX)
+  "$STREAMRUA_MODEL_PY" -Bu experiments/models/probe9.py --all --threads 6 >"$OUT/log"
+  python3 -B experiments/models/prompt_report.py "$OUT/log" "$OUT/comparison.json"
+)
+```
+
+Check the published 9B arm programs with only the simulation environment. To repeat inference as well, install the model environment and the checkpoint first, then run the second command in a fresh directory. 单独核验 9B 机械臂程序只需仿真环境。重新推理需先安装模型环境和权重，再用新目录执行第二条命令。
+
+```bash
+./run.sh layouts --verify docs/data/layouts9.json
+./run.sh layouts --output runs/9b-layouts --model 9b --threads 6
+```
+
+### 35B · Qwen4 MoE
+
+The [separate environment](qwen4-requirements.txt) pins Python 3.11.18, PyTorch 2.9.1+cu128 and Transformers 5.26.0. The 4B and 9B model environment stays unchanged. Review [the processor loader](qwen4.py) and the three upstream Python files before running this profile. Their exact bytes are checked against the manifest. The optional worker executes that code locally and requires a trusted source.
+
+[独立环境](qwen4-requirements.txt) 固定 Python 3.11.18、PyTorch 2.9.1+cu128 和 Transformers 5.26.0。4B、9B 的环境不受影响。使用前请审阅[处理器加载器](qwen4.py)与三个上游 Python 文件。该进程先校验源码的完整哈希，再在本地执行。仅使用可信来源。
+
+```bash
+export STREAMRUA_GPUS=0,1,2,3
+./run.sh setup sim
+experiments/models/setup.sh
+python3 experiments/models/download.py 35b --download --metadata
+python3 experiments/models/download.py 35b --download
+python3 experiments/models/download.py 35b
+(
+  source tools/env.sh
+  "$STREAMRUA_HOME/q4/bin/python" -B experiments/models/check_table.py
+)
+experiments/models/run.sh 35b D01 --mode event-1
+```
+
+[The loader](moe.py) assigns ten decoder layers to each card and keeps the input and vision tower on the first card. It binds the final mixer and output head to the fourth card and checks every tensor's name, shape and dtype. The incremental cache is per request. Select `event-1` or `stream-1` for one replica. `stream-4` would require four such replicas, so that combination is rejected.
+
+[加载器](moe.py) 每卡布置十个解码层，视觉与输入放第一张卡，最终混合层与输出头放第四张卡。它检查每个张量的名称、形状和精度。增量缓存仅在本次请求内使用。`event-1` 和 `stream-1` 中的 1 指一个副本。此模型一个副本已用满四张卡，不支持 `stream-4`。
+
+The 128 embedding shards occur in lexical order in one file. A CPU memory map and a lookup hook translate each logical row into its physical file offset. This avoids a second 40.96 GB allocation. The operating system can still cache that many bytes as pages are read. Use fast local storage and keep the checkpoint unchanged while loaded. The mapped module is for inference only. Saving it without the hook would permute the rows. [Check the table](check_table.py) against 4,096 individual rows including both edges of every shard.
+
+128 个嵌入分片按字符串顺序存放在同一个文件中。CPU 通过内存映射读取，查表前按文件偏移换算行号，省去一份 40.96 GB 的连续副本。操作系统仍可能缓存等量的文件页。建议使用本地高速存储，模型运行期间不要修改权重文件。该映射只用于推理，脱离行号换算直接另存会打乱行序。[查表自检](check_table.py) 对照文件核验 4,096 行，包含每个分片的两端。
+
+## Editing an instruction · 换个说法
+
+The console sends Mandarin text for each suggested action. We checked wording on the original full frame and two close-ups from each request, with its previous instruction, pause state and grasp. Only the wording changes. The two checkpoints ran in CPU FP32. These are choice checks with no control steps.
+
+控制台的建议按钮发送普通话文字。测试保留相应请求的全图、两张特写、前一条任务、暂停与抓持状态，只改用户说法。两份权重都在 CPU 上用 FP32 推理。本项只检查所选动作，不推进仿真。
+
+| Inputs · 输入 | 4B | 9B |
+| --- | ---: | ---: |
+| Initial wording including the earlier buttons · 首轮说法，含旧按钮 | 21 / 24 | 19 / 24 |
+| Three requests to resume on three frames · 三种继续说法各试三帧 | 7 / 9 | 5 / 9 |
+| Return or deliver on eight grasp frames · 持物时放回或送入篮子 | 16 / 16 | 16 / 16 |
+
+All misses led to a question. For example, both models asked for clarification on “我说错了，改成另一盒。” while moving toward the juice. Specify the carton if that happens. For pause recovery, “请解除暂停，恢复之前的任务。” produced the resume choice in all six checks. The follow-ups reuse some initial examples and informed the button text. These small groups cannot estimate general language accuracy.
+
+未命中的情况都转入询问。例如向橙汁移动时输入“我说错了，改成另一盒。”，两种模型都需要澄清。这时可以直接说出物品名称。暂停后输入“请解除暂停，恢复之前的任务。”，两种模型在三个画面里都选择恢复。后两组复用了部分首轮样例，结果用于调整按钮文字，不能据此推算通用语言准确率。
+
+[Inputs and expected options](utterances.json) · [Raw scores and selections](results/phrasing.json) · [Reproduction code](phrasing.py)
+
+Each input lists the recording, request version, new text, accepted option IDs and group label. Either `0` or `6` requests clarification. The model never receives the answer key. The first command audits saved scores. The second uses installed 4B weights for nine fresh forwards. Select `--model 9b` for 9B or omit `--group` to run every group.
+
+每条输入依次列出录像、请求版本、说法、允许的选项编号和标签。`0` 和 `6` 都表示询问。模型看不到预期答案。第一条命令核验已有分数。第二条用已安装的 4B 重跑九次前向。可用 `--model 9b` 换权重，去掉 `--group` 重跑全部组。
+
+```bash
+python3 -B experiments/models/phrasing.py
+(
+  source tools/env.sh
+  mkdir -p runs
+  OUT=$(mktemp -d runs/phrasing-XXXXXX)
+  "$STREAMRUA_MODEL_PY" -Bu experiments/models/phrasing.py --model 4b --group resume --output "$OUT/observations.json"
+)
+```
+
+## Replay · 重放
+
+Set `RUN` to a single printed episode directory. Verification checks the profile, control stream and physical states without loading the checkpoint. Keep the entire experiment directory locally. Use a separate process and a fresh episode for another profile.
+
+把 `RUN` 设为单个回合的输出目录。重放不加载权重，会核对模型身份、动作流与物理状态。完整实验目录保留在本地。更换模型时另起进程和回合。
+
+```bash
+experiments/models/run.sh 9b --verify "$RUN" --all-frames
+```
+
+Replace `9b` with `35b` for a recording from that model. For speech, add `./run.sh setup voice` before the first voice case. 35B 录像使用 `35b` 核验。包含语音的案例还需提前执行 `./run.sh setup voice`。

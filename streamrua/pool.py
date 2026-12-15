@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Worker:
+    timeout = 180
+
     def __init__(self, card):
         env = dict(
             os.environ,
@@ -31,8 +33,13 @@ class Worker:
             MKL_NUM_THREADS="2",
         )
         env.pop("PYTHONPATH", None)
+        self.launch(
+            [env["STREAMRUA_MODEL_PY"], "-Bu", str(ROOT / "streamrua/model.py")], env
+        )
+
+    def launch(self, command, env):
         self.p = subprocess.Popen(
-            [env["STREAMRUA_MODEL_PY"], "-Bu", str(ROOT / "streamrua/model.py")],
+            command,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             env=env,
@@ -43,7 +50,7 @@ class Worker:
         # A single OS read can contain several program lines. Do not wait
         # for another byte when a complete reply is already buffered.
         while b"\n" not in self.buffer:
-            if not select.select([self.p.stdout], [], [], 180)[0]:
+            if not select.select([self.p.stdout], [], [], self.timeout)[0]:
                 raise TimeoutError(f"Fast-RUA timed out waiting for {kind}")
             chunk = os.read(self.p.stdout.fileno(), 65536)
             if not chunk:
@@ -57,12 +64,15 @@ class Worker:
             raise ValueError("Out-of-order reply")
         return reply
 
-    def infer(self, request, images, on_start=None):
+    def infer(self, request, images, on_start=None, *, latest=None):
         q = {
             **request,
             "image_sizes": [im.size for im in images],
             "notify": on_start is not None,
+            "check_version": latest is not None,
         }
+        if latest is not None and "measurements" not in request:
+            raise ValueError("Only arm requests can check the version before decoding")
         self.p.stdin.write((encode(q) + "\n").encode())
         for im in images:
             self.p.stdin.write(im.tobytes())
@@ -72,8 +82,25 @@ class Worker:
             if msg["seq"] != request["seq"]:
                 raise RuntimeError("Start sequence mismatch")
             on_start(msg["forward_start_ns"])
+        cancelled = None
+        if latest is not None:
+            check = self.read("before_motion")
+            if any(check[k] != request[k] for k in ("seq", "version")):
+                raise RuntimeError("Wrong request at motion boundary")
+            current = latest()
+            if type(current) is not int or current < request["version"]:
+                raise ValueError("Request version moved backwards")
+            if current > request["version"]:
+                cancelled = current
+            status = dict(seq=request["seq"], requested=current)
+            self.p.stdin.write((encode(status) + "\n").encode())
+            self.p.stdin.flush()
         result = self.read("decision")
         returned = now()
+        if result.get("cancelled_by") != cancelled or (
+            cancelled is not None and ("arm_first" in result or "program" in result)
+        ):
+            raise RuntimeError("Motion cancellation mismatch")
         if any(result[k] != request[k] for k in ("seq", "version", "instruction")):
             raise RuntimeError("Decision identity mismatch")
         if result["rgb_sha256"] != [pixels_sha(im) for im in images]:
@@ -105,7 +132,9 @@ class Worker:
 
 
 class Replicas:
-    def __init__(self, count, policy="tools"):
+    def __init__(self, count, policy="arm"):
+        if count not in (1, 4):
+            raise ValueError("Use one or four replicas")
         if policy not in ("tools", "arm"):
             raise ValueError("Unknown control policy")
         self.policy = policy
@@ -123,6 +152,9 @@ class Replicas:
             self.close()
             raise
 
+    def binding(self, index):
+        return self.cards[index]["uuid"]
+
     def warm(self, frame):
         im, _ = frame.image.result()
         images = inputs(im, frame.proposals)
@@ -132,7 +164,7 @@ class Replicas:
             meta = w.read("ready")
             if meta["weights_sha256"] != self.sha256:
                 raise RuntimeError("Unexpected checkpoint")
-            if meta["device"] != self.cards[i]["uuid"]:
+            if meta["device"] != self.binding(i):
                 raise RuntimeError("Worker binding")
             q = dict(seq=0, version=0, instruction="有哪些可选的饮料？")
             if self.policy == "arm" and (len(self.workers) == 1 or i >= 2):
@@ -276,6 +308,23 @@ class Dispatch:
                 )
             return
 
+    def forward_allowed(self, job, worker_index):
+        """Skip obsolete work without making a fresh image wait for env.step.
+
+        The version only increases and closed never reverts. A concurrent
+        edit may still make this computation obsolete, just as it can during
+        inference. Only deliver() and handover() may grant control, both
+        under the commit lock and with fresh version checks.
+        """
+        if job.version == self.gate.requested and not self.closed:
+            return True
+        with self.cv:
+            self.log.event("dropped_before_forward", **job.info())
+            if worker_index == 2:
+                self.front_busy = False
+            self.cv.notify_all()
+        return False
+
     def serve(self, i, w):
         try:
             while (j := self.take(i)) is not None:
@@ -312,13 +361,8 @@ class Dispatch:
                     queued_ns=j.queued_ns,
                     assigned_ns=j.assigned_ns,
                 )
-                with self.cv:
-                    if j.version != self.gate.requested or self.closed:
-                        self.log.event("dropped_before_forward", **j.info())
-                        if i == 2:
-                            self.front_busy = False
-                        self.cv.notify_all()
-                        continue
+                if not self.forward_allowed(j, i):
+                    continue
 
                 def start(ts):
                     self.log.event(
@@ -327,7 +371,12 @@ class Dispatch:
                     if j.kind == "command":
                         self.gate.on_start(j.version)
 
-                j.reply, j.returned_ns = w.infer(q, images, start)
+                if self.gate.interactive and "measurements" in q:
+                    j.reply, j.returned_ns = w.infer(
+                        q, images, start, latest=lambda: self.gate.requested
+                    )
+                else:
+                    j.reply, j.returned_ns = w.infer(q, images, start)
                 if "arm_first" in j.reply:
                     j.stream = Stream(j.seq)
                     self.push(j, j.reply["arm_first"])
@@ -341,6 +390,7 @@ class Dispatch:
                     forward_end_ns=j.reply["forward_end_ns"],
                     selected=j.reply["selected"],
                     margin=j.reply["margin"],
+                    cancelled_by=j.reply.get("cancelled_by"),
                 )
                 with self.cv:
                     if i == 2 and j.stream is None:

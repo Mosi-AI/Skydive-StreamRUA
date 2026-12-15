@@ -1,0 +1,588 @@
+// Exercise the local static gallery with a real CPU decoder. No Chromium profile is reused.
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { buffer } from 'node:stream/consumers'
+import { gunzipSync } from 'node:zlib'
+import {launch} from './launch.mjs'
+
+const url = new URL(process.argv[2] || 'http://127.0.0.1:8080/')
+assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname))
+const errors = []
+const browser = await launch()
+try {
+  const page = await browser.newPage({
+    viewport: {width: 1440, height: 920}, locale: 'en-US', colorScheme: 'light',
+  })
+  page.setDefaultTimeout(15000)
+  page.on('pageerror', e => errors.push(e.message))
+  page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()) })
+  await page.route(u => u.origin !== url.origin, route => {
+    errors.push('External request ' + route.request().url())
+    return route.abort('blockedbyclient')
+  })
+  const click = (selector, i = 0) => page.locator(selector).nth(i).click()
+  const noOverflow = async () => {
+    const layout = await page.evaluate(async () => {
+      await document.fonts.ready
+      const root = document.documentElement
+      const controls = [
+        '.navrow', '.stage figcaption', '#tabs', '#dialogue', '.capabilities',
+        '#takeList', '#takeChapters', '.buttons',
+      ]
+      return {
+        context: [innerWidth, root.lang, root.dataset.theme].join(' / '),
+        overflow: root.scrollWidth - innerWidth,
+        clipped: [...document.querySelectorAll(controls.join(','))]
+          .filter(el => el.scrollWidth > el.clientWidth + 1)
+          .map(el => el.id || el.className || el.tagName),
+      }
+    })
+    assert.equal(layout.overflow, 0, layout.context)
+    assert.deepEqual(layout.clipped, [], layout.context)
+  }
+  const settled = () => page.waitForFunction(() => {
+    const v = document.querySelector('#demoVideo')
+    const still = document.querySelector('#still')
+    return v.paused && !v.seeking && v.readyState >= 2 &&
+      !still.hidden && still.dataset.frame === document.querySelector('#scrub').value
+  })
+  const index = () => page.evaluate(() => +document.querySelector('#scrub').value)
+  async function inspectCommand(selector, key) {
+    const version = await page.locator(selector).getAttribute('data-version')
+    await click(selector)
+    const panel = page.locator('#decisions')
+    assert.equal(await panel.getAttribute('data-key'), key)
+    assert.equal(await panel.getAttribute('data-version'), version)
+    const evidence = await panel.evaluate(el => {
+      const ep = window.DECISIONS.episodes[el.dataset.key]
+      const item = ep.commands.find(c => c.version === +el.dataset.version &&
+        c.attempt === +el.dataset.attempt)
+      return {
+        policy:ep.policy, version:item.version, attempt:item.attempt, accepted:item.accepted,
+        raw:item.program?.text, text:el.querySelector('details').textContent,
+        rows:el.querySelectorAll('.dc-lines tbody tr').length,
+        expected:item.program?.lines.length || 0,
+        images:el.querySelectorAll('.dc-frames img').length,
+        inputs:item.rgb_sha256?.length || 0
+      }
+    })
+    assert.equal(evidence.policy,'arm')
+    assert.ok(evidence.accepted)
+    assert.equal(new URL(page.url()).hash,'#action/'+key+'/'+version+'/'+evidence.attempt)
+    assert.equal(evidence.rows,evidence.expected)
+    assert.equal(evidence.images,evidence.inputs)
+    if (evidence.raw) assert.ok(evidence.text.includes(evidence.raw))
+    await panel.locator('.dc-frames img').evaluateAll(images => Promise.all(images.map(im=>im.decode())))
+    return evidence
+  }
+  const stageReady = (id, playing) => page.waitForFunction(([id, playing]) => {
+    const v = document.querySelector('#heroVideo')
+    return v.currentSrc.endsWith('/stage-' + id + '.mp4') && v.readyState >= 2 &&
+      !v.seeking && !document.querySelector('#stage').hidden && document.querySelector('#stageCover').hidden &&
+      (playing ? !v.paused && v.currentTime > 0.06 : v.paused)
+  }, [id, playing])
+
+  // Read back the composited image, so a poster, blank canvas or unmasked atlas fails.
+  const previewPixels = () => page.locator('#stage').evaluate(canvas => {
+    const copy = document.createElement('canvas')
+    copy.width = 80
+    copy.height = 64
+    const ctx = copy.getContext('2d')
+    ctx.drawImage(canvas, 0, 0, copy.width, copy.height)
+    const pixels = ctx.getImageData(0, 0, copy.width, copy.height).data
+    let opaque = 0, clear = 0, signature = 0
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] > 240) opaque++
+      if (pixels[i + 3] < 16) clear++
+      signature = Math.imul(signature ^ pixels[i], 16777619)
+    }
+    return {opaque, clear, signature}
+  })
+
+  async function checkStageFrame(id, frame) {
+    await stageReady(id, false)
+    const state = await page.evaluate(({id, frame}) => {
+      const [ms, step, active, , , speed] = window.EPISODES[id].samples[frame]
+      const [, , x, y] = window.STAGE[id].samples[frame]
+      const point = document.querySelector('#trailEnd')
+      const v = document.querySelector('#heroVideo')
+      return {
+        ms, step, active, speed, x, y,
+        time: v.currentTime * 1000,
+        index: +document.querySelector('#heroScrub').value,
+        path: [+point.getAttribute('cx'), +point.getAttribute('cy')],
+      }
+    }, {id, frame})
+    assert.equal(state.index, frame, id + ' preview sample')
+    assert.ok(Math.abs(state.time - state.ms) < 1, id + ' preview time')
+    assert.deepEqual(state.path, [state.x, state.y], id + ' projected gripper')
+    assert.equal(await page.locator('#stepSpeed').textContent(), state.speed.toFixed(1) + ' mm/s')
+    assert.ok((await page.locator('#heroPhase').textContent()).includes('v' + state.active))
+    return state
+  }
+
+  async function checkPreview(id, slot) {
+    await click('#tabs button', slot)
+    assert.equal(await page.locator('#featureID').textContent(), id)
+    assert.equal(await page.locator('#tabs button[aria-pressed=true] span').textContent(), id)
+    const metadata = await page.evaluate(id => {
+      const stage = window.STAGE[id], episode = window.EPISODES[id]
+      return {
+        sameRun: stage.run === episode.run,
+        sameSteps: stage.frames === episode.samples.length && episode.samples.every(([ms, step], i) =>
+          stage.samples[i][0] === ms && stage.samples[i][1] === step),
+        last: stage.frames - 1,
+        angle: stage.view.azimuth,
+        commands: episode.requests.map(r => ({
+          version: r.version, commit: r.commit,
+          frame: episode.samples.findIndex(row => row[0] >= r.at),
+        })),
+      }
+    }, id)
+    assert.ok(metadata.sameRun && metadata.sameSteps, id + ' camera alignment')
+    assert.equal(await page.locator('#dialogue button').count(), metadata.commands.length)
+    assert.equal(await page.locator('#ticks i').count(), metadata.commands.length - 1)
+    assert.equal(await page.locator('#listen').isVisible(), id === 'D07')
+    if (await page.locator('#heroVideo').evaluate(v => v.paused)) await click('#heroToggle')
+    await stageReady(id, true)
+    assert.ok(await page.evaluate(id => {
+      const stage = window.STAGE[id]
+      const video = document.querySelector('#heroVideo')
+      const canvas = document.querySelector('#stage')
+      return canvas.width === stage.width && canvas.height === stage.height &&
+        video.videoWidth === stage.width * 2 && video.videoHeight === stage.height
+    }, id), id + ' color and coverage planes')
+    if (id === 'D07') {
+      await click('#listen')
+      await page.waitForFunction(() => {
+        const v = document.querySelector('#heroVideo')
+        return !v.muted && v.webkitAudioDecodedByteCount > 0
+      })
+    }
+    await click('#heroToggle')
+    await stageReady(id, false)
+    const first = await previewPixels()
+    assert.ok(first.opaque > 100 && first.clear > 100, id + ' transparent camera image')
+    for (const enabled of [false, true]) {
+      await click('#showPath')
+      assert.equal(await page.locator('#showPath').getAttribute('aria-pressed'), String(enabled))
+      assert.equal(await page.locator('#projection').isVisible(), enabled)
+    }
+    const range = page.locator('#heroScrub')
+    await range.click()
+    const middle = Number(await range.inputValue())
+    assert.ok(Math.abs(middle - metadata.last / 2) < 3, id + ' scrub midpoint')
+    await checkStageFrame(id, middle)
+    assert.notEqual((await previewPixels()).signature, first.signature, id + ' image after seek')
+    await range.press('ArrowRight')
+    await checkStageFrame(id, middle + 1)
+
+    for (const {version, frame} of metadata.commands) {
+      await click('#dialogue button', version - 1)
+      const {active, step} = await checkStageFrame(id, frame)
+      assert.equal(await page.locator('#dialogue [aria-current=true] span').textContent(), 'v' + version)
+      const label = version > active ? 'v' + version + ' pending' : '#' + String(step).padStart(3, '0')
+      assert.equal(await page.locator('#heroCommand').textContent(), label)
+    }
+    if (id === 'D08') {
+      assert.equal(metadata.commands[1].commit, undefined)
+      assert.equal(await page.locator('#dialogue .superseded span').textContent(), 'v2')
+      assert.ok(await page.evaluate(() => window.EPISODES.D08.samples.every(s => s[2] !== 2)))
+    }
+    await noOverflow()
+    await click('#inspect')
+    await settled()
+    assert.equal(new URL(page.url()).hash, '#' + id)
+    assert.equal(await index(), metadata.commands[1].frame, id + ' first revision in agentview')
+    assert.equal(await page.locator('#requests [aria-current=true]').getAttribute('data-version'), '2')
+    assert.equal(await page.locator('#ownership i').last().textContent(), 'v1')
+    console.log(id, 'alternate view, path, playback, requests and inspection OK')
+    return metadata.angle
+  }
+
+  async function download(selector, path) {
+    assert.equal(await page.locator(selector).getAttribute('href'), path)
+    const pending = page.waitForEvent('download')
+    await click(selector)
+    const file = await pending
+    assert.equal(file.suggestedFilename(), path.split('/').at(-1))
+    return buffer(await file.createReadStream())
+  }
+
+  async function checkCaptions(subtitles) {
+    // The native player lets viewers select either track independently of the page language.
+    await page.locator('#take').evaluate(v => {
+      for (const track of v.textTracks) track.mode = track.language === 'en' ? 'showing' : 'hidden'
+    })
+    await page.waitForFunction(() => {
+      const tracks = [...document.querySelectorAll('#take track')]
+      return tracks.length === 2 && tracks.every(track => track.readyState === 2)
+    })
+    for (const lang of ['en', 'zh']) {
+      const cues = await page.locator('#take').evaluate((v, lang) => {
+        for (const track of v.textTracks) track.mode = track.language === lang ? 'showing' : 'hidden'
+        const active = [...v.textTracks].find(track => track.mode === 'showing')
+        return Array.from(active.cues, c => [Math.round(c.startTime * 1000), Math.round(c.endTime * 1000), c.text])
+      }, lang)
+      assert.deepEqual(cues, subtitles.map(c => [c.start_ms, c.end_ms, c[lang]]), lang + ' caption timeline')
+    }
+  }
+
+  async function checkLongTake(key, slot) {
+    await click('#takeList button', slot)
+    assert.equal(new URL(page.url()).hash, '#' + key)
+    const events = 'data/' + key + '.json'
+    assert.equal(await page.locator('#takeEvents').getAttribute('href'), events)
+    const film = await page.evaluate(async path => (await fetch(path)).json(), events)
+    assert.equal(film.case, key)
+    assert.equal(await page.locator('#takeList [aria-pressed=true] b').textContent(), film.title.en)
+    assert.equal(await page.locator('#takeChapters button').count(), film.chapters.length)
+    const mp4 = await download('#takeFile', 'media/' + key + '.mp4')
+    assert.equal(createHash('sha256').update(mp4).digest('hex'), film.sha256)
+    const trace = JSON.parse(gunzipSync(await download('#takeTrace', 'data/traces/' + key + '.json.gz')))
+    assert.equal(trace.run, film.run)
+    const commands = trace.events.filter(e => e.event === 'command')
+    assert.equal(commands.length, film.chapters.length)
+    assert.ok(commands[0].received_ns < 0 && film.chapters[0].start_ms === 0)
+    // Seek before metadata has loaded, then return to the pre-roll request.
+    const order = [...film.chapters.keys()]
+    order.splice(0, 2, 1, 0)
+    for (const i of order) {
+      const chapter = film.chapters[i]
+      const expected = Math.max(0, Math.round(commands[i].received_ns / 1e6))
+      assert.equal(chapter.version, commands[i].version)
+      assert.equal(chapter.start_ms, expected)
+      await click('#takeChapters button', i)
+      await page.waitForFunction(({key, expected}) => {
+        const v = document.querySelector('#take')
+        return v.currentSrc.endsWith('/' + key + '.mp4') && v.paused && !v.seeking &&
+          v.readyState >= 2 && Math.abs(v.currentTime * 1000 - expected) < 1
+      }, {key, expected})
+      const current = page.locator('#takeChapters [aria-current=true]')
+      assert.equal(await current.locator('b').textContent(), chapter.en, key + ' chapter ' + chapter.version)
+      const clock = await current.locator('time').textContent()
+      const [minutes, seconds] = clock.split(':').map(Number)
+      assert.equal(Math.round((minutes * 60 + seconds) * 100), Math.floor(expected / 10))
+      const owner = trace.steps.find(step => step.version === chapter.version)
+      assert.equal(chapter.commit_step, owner?.step ?? null)
+      if (key === 'story' && chapter.version === 3) {
+        assert.equal(owner, undefined)
+        assert.match(await current.getAttribute('class'), /superseded/)
+        assert.equal(await current.locator('small').textContent(), 'Dropped')
+      } else {
+        assert.equal(await current.locator('small').textContent(), '#' + owner.step)
+      }
+    }
+    await checkCaptions(film.subtitles)
+    await page.locator('#take').evaluate(v => v.play())
+    await page.waitForFunction(ms => {
+      const v = document.querySelector('#take')
+      const track = [...v.textTracks].find(t => t.mode === 'showing')
+      return !v.paused && v.currentTime * 1000 > ms + 75 && track.activeCues?.length
+    }, film.chapters.at(-1).start_ms)
+    await page.locator('#take').evaluate(v => v.pause())
+    await noOverflow()
+    console.log(key, 'checked both caption tracks, downloads and', commands.length, 'chapter times')
+  }
+
+  const enter = async (lang) => {
+    await click('#watch')
+    await page.waitForFunction(lang => {
+      const film = document.querySelector('#reel')
+      const track = [...film.textTracks].find(t => t.mode === 'showing')
+      return !film.paused && film.currentTime > 0 && film.readyState >= 2 &&
+        track?.language === lang && track.cues?.length === 14 && track.activeCues?.length
+    }, lang)
+    const starts = await page.evaluate(() => window.EPISODES.D10.chapters.map(c=>c.start_ms/1000))
+    assert.equal(starts.length,3)
+    for (const i of [1, 2, 0]) {
+      const time = starts[i]
+      await click('[data-start]', i)
+      await page.waitForFunction(time => {
+        const v = document.querySelector('#reel')
+        return !v.seeking && v.currentTime >= time - 0.0001 && v.currentTime < time + 1.8
+      }, time)
+    }
+    await page.keyboard.press('Escape')
+    await page.waitForFunction(() => !document.querySelector('#player').open && document.querySelector('#reel').paused)
+  }
+  await page.goto(url.href, {waitUntil: 'domcontentloaded'})
+  await page.waitForFunction(() => document.querySelector('#heroVideo').currentTime > 0.05)
+  await noOverflow()
+  await enter('en')
+  const views = new Set()
+  const features = ['D05', 'D07', 'D08']
+  assert.equal(await page.locator('#tabs button').count(), features.length)
+  for (const [i, id] of features.entries()) views.add(await checkPreview(id, i))
+  assert.equal(views.size, 3, 'distinct camera angles')
+  await inspectCommand('#heroAction','D08')
+  const takes = ['story', 'inspection', 'boomerang']
+  assert.equal(await page.locator('#takeList button').count(), takes.length)
+  for (const [i, key] of takes.entries()) await checkLongTake(key, i)
+  await inspectCommand('#takeAction','boomerang')
+  const longJump = page.locator('.dc-lines td a').last()
+  const longStep = Number((await longJump.getAttribute('href')).split('/').at(-1))
+  await longJump.click()
+  await page.waitForFunction(n => {
+    const f = window.FILMS.boomerang
+    const v = document.querySelector('#take')
+    return v.paused && !v.seeking && Math.abs(v.currentTime*1000-f.pts_ms[n-f.first_step])<1
+  },longStep)
+  const capabilities = await page.locator('.capabilities strong').allTextContents()
+  const topics = [/continuous input/i, /low-latency inference/i, /streaming actions/i, /KV cache/i]
+  assert.equal(capabilities.length, topics.length)
+  for (const [i, topic] of topics.entries()) {
+    assert.match(capabilities[i], topic)
+    await click('.capabilities button', i)
+    assert.equal(await page.locator('#methodList button').nth(i).getAttribute('aria-expanded'), 'true')
+    assert.equal(await page.locator('#methodList p a').count(), 1)
+    const figure = page.locator('#methodFigure')
+    if (i === 0) {
+      const inputs = figure.locator('.cameras img')
+      assert.equal(await inputs.count(), 3)
+      await inputs.evaluateAll(images => Promise.all(images.map(image => image.decode())))
+    }
+    if (i === 1) assert.equal(await figure.locator('.device').count(), 4)
+    if (i === 1) assert.ok(await figure.locator('.device .arm').count() >= 2)
+    if (i === 2) {
+      const c = await page.evaluate(() => window.EPISODES.D01.requests[1])
+      const text = await figure.textContent()
+      for (const step of [c.step, c.commit, c.turn_step]) {
+        assert.ok(text.includes('#' + String(step).padStart(3, '0')))
+      }
+      assert.match(text, /20 Hz/)
+    }
+    if (i === 3) assert.match(await figure.textContent(), /Reused system tokens512/)
+  }
+  for (const i of [0,1,2]) {
+    await click('#motionMetric button', i)
+    await page.locator('#motionSlider').press('Home')
+    await page.locator('#motionSlider').press('ArrowRight')
+    const first = await page.evaluate(() => window.MOTION.start)
+    assert.equal(await page.locator('#motionStep').textContent(), '#'+String(first+1).padStart(3,'0'))
+    assert.equal(await page.locator('#motionValues code').count(), 3)
+    assert.ok(await page.locator('#motionChart polyline').count() === 3)
+  }
+  await click('#lang')
+  assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN')
+  await enter('zh')
+  await click('#theme')
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  await noOverflow()
+  assert.equal(await page.locator('#choices button').count(), 10)
+  for (let i = 0; i < 10; i++) {
+    const id = 'D' + String(i + 1).padStart(2, '0')
+    await click('#choices button', i)
+    await page.waitForFunction(id => {
+      const v = document.querySelector('#demoVideo')
+      return v.currentSrc.endsWith('/' + id + '.mp4') && v.currentTime > 0.06 && !v.paused
+    }, id)
+    if (i === 6) {
+      await click('#volume')
+      assert.ok(await page.locator('#demoVideo').evaluate(v => !v.muted && v.webkitAudioDecodedByteCount > 0))
+    }
+    const inputs = await page.locator('#requests button').count()
+    for (let k = 0; k < inputs; k++) {
+      await click('#requests button', k)
+      await settled()
+      assert.equal(await page.locator('#requests button[aria-current=true]').getAttribute('data-version'), String(k + 1), id)
+    }
+    const frame = await index()
+    await click('#nextFrame')
+    await settled()
+    assert.equal(await index(), frame + 1, id + ' forward')
+    await page.keyboard.press('ArrowLeft')
+    await settled()
+    assert.equal(await index(), frame, id + ' backward')
+    const jumps = await page.locator('#jumps button').count()
+    for (let k = 0; k < jumps; k++) {
+      await click('#jumps button', k)
+      await settled()
+      const [want, got, desiredStamp, clock] = await page.evaluate(([id, k]) => {
+        const n = +document.querySelector('#scrub').value
+        const entry = window.EPISODES[id]
+        const row = entry.grid?.samples[n] || entry.samples[n]
+        const stamp = row[0] - (entry.grid?.alignment_ms[0] || 0)
+        return [Number(document.querySelectorAll('#jumps button')[k].textContent.split('#')[1]),
+          entry.grid ? row[4] : row[1], stamp, document.querySelector('#demoVideo').currentTime * 1000]
+      }, [id, k])
+      assert.equal(got, want, id + ' commit or turn')
+      assert.ok(Math.abs(desiredStamp - clock) < 1, id + ' presentation time')
+    }
+    assert.equal(await page.locator('#trace').getAttribute('href'), 'data/traces/' + id + '.json.gz')
+    const selected = await inspectCommand('#demoAction',id)
+    if (id === 'D05') {
+      const first = page.locator('.dc-lines td a').first()
+      const step = Number((await first.getAttribute('href')).split('/').at(-1))
+      await first.click()
+      await settled()
+      assert.match(await page.locator('#stepLabel').textContent(),new RegExp('^#'+String(step).padStart(3,'0')))
+      await inspectCommand('#demoAction',id)
+    }
+    if(id==='D08' || id==='D09'){
+      if(id==='D09')assert.equal(selected.attempt,2)
+      await click('.dc-versions button',1)
+      assert.equal(await page.locator('.dc-outcome.dc-dropped').count(),1)
+      assert.equal(await page.locator('.dc-lines td a').count(),0)
+      assert.match(await page.locator('.dc-outcome').textContent(),/未接管/)
+      assert.equal(new URL(page.url()).hash,'#action/'+id+'/2/1')
+    }
+    console.log(id, 'decoded, checked', inputs, 'commands and', jumps, 'jump targets')
+  }
+  for (let i = 0; i < 4; i++) {
+    await click('#methodList button', i)
+    assert.equal(await page.locator('#methodList button').nth(i).getAttribute('aria-expanded'), 'true')
+    await click('#setupPicker button', i)
+    assert.match(await page.locator('#commands').textContent(), /\.\/run\.sh/)
+  }
+  for (const [variant,changes] of [['home',3],['other',3],['basket',3],['all',9]]){
+    await click('#probeMotion button[value="'+variant+'"]')
+    assert.equal(await page.locator('#probe .probeDiff').count(),changes*2)
+  }
+  for(const [i,expected] of [[0,[2,1]], [1,[1,2]], [2,[1,2]]]) {
+    await click('#probeVision button',i)
+    const options=page.locator('#probeVision [data-chosen=true]')
+    assert.equal(await options.count(),2)
+    assert.deepEqual(await options.evaluateAll(cells=>cells.map(c=>Number(c.textContent[0]))),expected)
+    assert.equal(await options.first().locator('img').getAttribute('src'),await options.last().locator('img').getAttribute('src'))
+  }
+  const layouts=await page.evaluate(()=>window.LAYOUTS)
+  const layouts9=await page.evaluate(()=>window.LAYOUTS9)
+  assert.equal(layouts.trials.length,12)
+  assert.equal(layouts9.trials.length,12)
+  for(const row of layouts.trials){
+    await click('#layoutSeeds button',row.seed-1)
+    await click('#layoutPair button',Number(row.reverse))
+    const clip=layouts.media[row.trajectory_sha256]
+    const row9=layouts9.trials.find(r=>r.seed===row.seed&&r.reverse===row.reverse)
+    assert.equal(row9.trajectory_sha256,row.trajectory_sha256)
+    const inputs=page.locator('#layoutInputs img')
+    assert.deepEqual(await inputs.evaluateAll(imgs=>imgs.map(img=>img.src.split('/').pop())),
+      row.rgb_sha256.map(x=>x+'.png'))
+    await inputs.evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
+    assert.deepEqual(await inputs.evaluateAll(imgs=>imgs.map(img=>[img.naturalWidth,img.naturalHeight])),
+      [[640,480],[128,192],[128,192]])
+    assert.deepEqual(await page.locator('#layoutScores td:last-child').allTextContents(),
+      [row,row9].map(r=>r.prediction.margin.toFixed(2)))
+    assert.equal(await page.locator('#layoutVideo').getAttribute('src'),'media/'+clip.file)
+    const lines=await page.locator('#layoutLines code').allTextContents()
+    assert.deepEqual(lines,row.prediction.text.trim().split('\n'))
+    const i=lines.indexOf(row.reverse?'O':'C')
+    await page.waitForFunction(()=>document.querySelector('#layoutVideo').readyState>=1)
+    await click('#layoutLines button',i)
+    await page.waitForFunction(([i,step])=>{
+      const v=document.querySelector('#layoutVideo')
+      const selected=document.querySelectorAll('#layoutLines button')[i]
+      return v.paused&&!v.seeking&&v.readyState>=2&&Math.floor(v.currentTime*20)===step&&
+        selected.getAttribute('aria-current')==='true'
+    },[i,clip.starts[i]])
+  }
+  if (await page.evaluate(() => !!window.MEASUREMENTS)) {
+    const complete=await page.evaluate(()=>window.MEASUREMENTS.comparison_checks.all_started)
+    assert.equal(await page.locator('#pairProgress').isVisible(),!complete)
+    assert.equal(await page.locator('#sources .dataLinks a').count(),3)
+    if(!complete) {
+      const n=await page.evaluate(()=>window.MEASUREMENTS.timelines.length)
+      assert.ok((await page.locator('#pairProgress').textContent()).includes(String(n)))
+    }
+    for (const i of [1, 0]) {
+      await click('#benchmarkTabs button', i)
+      const task = i ? 'D08':'D10'
+      const count = await page.evaluate(t => new Set(window.MEASUREMENTS.timelines.filter(r => r.case===t).map(r=>r.trial)).size,task)
+      assert.equal(await page.locator('#pairTrial option').count(),count)
+      for (const trial of [2,1]) {
+        await page.selectOption('#pairTrial',String(trial))
+        assert.ok(page.url().endsWith('#trial/'+task+'/'+trial))
+        const rows = await page.evaluate(([t,n]) => window.MEASUREMENTS.timelines.filter(r => r.case===t && r.trial===n),[task,trial])
+        assert.equal(await page.locator('#pairs .pairSpan').count(),rows.filter(r=>Number.isFinite(r.handover_ms)).length)
+        assert.equal(await page.locator('#pairs .pairSpan i').count(),rows.reduce((n,r)=>n+r.controls.length,0))
+        assert.equal(await page.locator('#pairs .pairFail').count(),rows.filter(r=>!r.success).length)
+        await page.locator('#pairs .pairSpan').first().focus()
+        assert.match(await page.locator('#pairs .pairDetail').textContent(), /serial-1/)
+        await page.locator('#pairs .pairSpan').last().focus()
+        assert.match(await page.locator('#pairs .pairDetail').textContent(), /stream-4/)
+      }
+      for(const j of [2,0,1]){
+        await click('#summaryPick button',j)
+        assert.equal(await page.locator('#experiment tbody tr').count(),4)
+        const expected = await page.evaluate(([i,j])=>{
+          const key = i ? 'returned_ms' : 'turn_ms'
+          const row = window.MEASUREMENTS.measurements[i?'D08':'D10']['stream-4']
+          return row[key][['p50','p95','max'][j]].toFixed(1)
+        },[i,j])
+        assert.equal(await page.locator('#experiment tbody tr:last-child .bar').textContent(),expected)
+      }
+    }
+  }
+  await page.setViewportSize({width: 390, height: 844})
+  await noOverflow()
+  await click('#theme')
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
+  await noOverflow()
+  await click('#mobile')
+  assert.equal(await page.locator('#mobile').getAttribute('aria-expanded'), 'true')
+  await click('#nav a')
+  await page.goto(url.href + '#D05')
+  await page.waitForFunction(() => document.querySelector('#chosenID').textContent.startsWith('D05'))
+  await page.reload({waitUntil: 'domcontentloaded'})
+  await page.waitForFunction(() => document.querySelector('#chosenID').textContent.startsWith('D05'))
+  await noOverflow()
+  await page.goto(url.href+'#action/D09/2/2')
+  await page.reload({waitUntil:'domcontentloaded'})
+  await page.waitForSelector('#decisions[data-key=D09][data-attempt="2"]')
+  assert.equal(await page.locator('.dc-outcome.dc-dropped').count(),0)
+  await click('#lang')
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en')
+  await noOverflow()
+  await click('#theme')
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
+  for (const [width, height] of [[360, 740], [768, 1024], [1280, 800]]) {
+    await page.setViewportSize({width, height})
+    await noOverflow()
+  }
+  await page.goto(url.href+'#step/D05/308')
+  await page.reload({waitUntil:'domcontentloaded'})
+  await settled()
+  assert.match(await page.locator('#stepLabel').textContent(),/^#308/)
+  assert.match(await page.locator('#demoCall').textContent(),/^C /)
+  const guide = await page.locator('#guideLink').getAttribute('href')
+  assert.equal(guide,'guide.html?lang=en')
+  await page.goto(new URL(guide,url).href)
+  assert.equal(await page.locator('html').getAttribute('lang'),'en')
+  for(const lang of ['zh-CN','en']){
+    await click('#switchLang')
+    assert.equal(await page.locator('html').getAttribute('lang'),lang)
+    assert.equal(await page.locator('nav a:visible').count(),7)
+    assert.equal(await page.locator('main section:visible').count(),7)
+    assert.equal(await page.locator('h1 span:visible').count(),1)
+    for(const width of [360,768,1280]){
+      await page.setViewportSize({width,height:800})
+      await noOverflow()
+    }
+    await click('details summary')
+    assert.equal(await page.locator('details[open] p:visible').count(), lang==='en'?0:1)
+  }
+  await page.goto(new URL('runs.html?lang=en',url).href)
+  assert.equal(await page.locator('#all button').count(),48)
+  assert.match(await page.locator('#focus h2').textContent(),/D05/)
+  await page.locator('#outcomes button').nth(3).click()
+  assert.equal(await page.locator('#all button').count(),2)
+  await page.selectOption('#caseFilter','D08')
+  assert.match(await page.locator('#focus .note').textContent(),/89/)
+  await page.locator('#all button').first().click()
+  await page.reload()
+  assert.match(await page.locator('#focus h2').textContent(),/D08/)
+  await click('#switchLang')
+  assert.match(await page.locator('#focus .note').textContent(),/停顿/)
+  await click('#clear')
+  await page.locator('#outcomes button').nth(1).click()
+  assert.equal(await page.locator('#all button').count(),15)
+  for(const width of [320,390,420,768,895,930,1280]){
+    await page.setViewportSize({width,height:844})
+    await noOverflow()
+  }
+  assert.deepEqual(errors, [])
+  console.log('Gallery OK · 3 camera previews, 3 long takes, 10 demos, 4 system panels, both languages and themes')
+} finally {
+  await browser.close()
+}

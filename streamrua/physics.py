@@ -26,13 +26,13 @@ def distance(a, b):
 
 
 class World:
-    def __init__(self, *, stream=False):
+    def __init__(self, *, stream=False, seed=SEED):
         from libero.libero import get_libero_path
         from libero.libero.envs import OffScreenRenderEnv
 
         self.bddl = Path(get_libero_path("bddl_files")) / TASK
-        random.seed(SEED)
-        np.random.seed(SEED)
+        random.seed(seed)
+        np.random.seed(seed)
         self.env = OffScreenRenderEnv(
             bddl_file_name=str(self.bddl),
             camera_names=[CAMERA],
@@ -42,7 +42,7 @@ class World:
             controller="OSC_POSE",
             ignore_done=True,
         )
-        self.env.seed(SEED)
+        self.env.seed(seed)
         self.obs = self.env.reset()
         self.step_count = 0
         self.reward, self.done = 0.0, False

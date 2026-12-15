@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import math
+import queue
 import threading
+from concurrent.futures import Future
 
 from .evidence import now
 from .arm import Arm
@@ -16,13 +18,20 @@ MAX_AGE_NS = 1_500_000_000
 
 
 class Gate:
-    def __init__(self, ledger, mode, live=False, hard=False, policy="tools"):
+    def __init__(
+        self, ledger, mode, live=False, hard=False, policy="arm", *, interactive=False
+    ):
+        if policy not in ("arm", "tools") or mode not in MODES:
+            raise ValueError("Unknown policy or scheduling mode")
         self.log = ledger
         self.mode = mode
         self.live = live
+        self.interactive = interactive
         self.hard = hard
         self.policy = policy
+        self.checkpoint = "Fast-RUA-4B-SFT"
         self.cv = threading.Condition()
+        self.inbox = queue.SimpleQueue()
         self.requested = self.seq = 0
         self.commands = []
         self.motion = self.frame = self.dispatcher = None
@@ -77,14 +86,52 @@ class Gate:
         self.dispatcher.offer(j)
         return j
 
+    def ingress(self, action, *args):
+        """Enqueue before competing with env.step for the commit lock.
+
+        The input thread normally serves its own message. If a late simulation
+        tick wins the lock again, it first handles the already arrived messages.
+        Callbacks only version inputs and queue work. No I/O or model waits here.
+        """
+        result = Future()
+        self.inbox.put((action, args, result))
+        with self.cv:
+            self.drain_inputs()
+        return result.result()
+
+    def drain_inputs(self):
+        # Under cv. Bound this batch even if another producer keeps submitting.
+        for _ in range(self.inbox.qsize()):
+            action, args, result = self.inbox.get_nowait()
+            try:
+                result.set_result(action(*args))
+            except Exception as exc:
+                result.set_exception(exc)
+
     def submit(self, text, source="terminal", expected=None, pause=False):
-        ts = now()
+        return self.ingress(self.accept, now(), text, source, expected, pause)
+
+    def accept(self, ts, text, source, expected=None, pause=False):
         with self.cv:
             m = self.motion
             text = text.strip()
+            # Escape can race the acknowledgement of a correction. Accept
+            # a pause for the still-running plan while a new version is
+            # pending. Never apply a delayed pause to a different active plan.
+            pause_current = (
+                pause
+                and expected is not None
+                and self.active > 0
+                and self.active <= expected < self.requested
+                and not isinstance(self.pending, Intent)
+            )
             if (
                 not self.ready
-                or (expected is not None and expected != self.requested)
+                or (
+                    expected is not None
+                    and expected != self.requested
+                    and not pause_current
+                )
                 or not (1 <= len(text) <= 160)
                 or (not pause and not m.accepting)
                 or (pause and not m.plan)
@@ -126,10 +173,14 @@ class Gate:
             self.cv.notify_all()
             return self.requested
 
-    def begin_audio(self, uid):
+    def begin_audio(self, uid, expected=None):
+        return self.ingress(self._begin_audio, uid, expected)
+
+    def _begin_audio(self, uid, expected=None):
         with self.cv:
             if (
-                uid in self.seen
+                (expected is not None and expected != self.requested)
+                or uid in self.seen
                 or self.spoken
                 or not self.ready
                 or not self.motion.accepting
@@ -145,6 +196,9 @@ class Gate:
             )
 
     def transcript(self, uid, text, final):
+        return self.ingress(self._transcript, uid, text, final)
+
+    def _transcript(self, uid, text, final):
         with self.cv:
             if not self.spoken or uid != self.spoken[0]:
                 self.log.event(
@@ -166,7 +220,7 @@ class Gate:
                 text=text,
             )
             if final and text.strip():
-                return self.submit(text, "asr", expected=version)
+                return self.accept(now(), text, "asr", expected=version)
 
     def observe(self, frame):
         """Only read distinct moving frames. Background jobs cannot replace a plan."""
@@ -296,6 +350,7 @@ class Gate:
 
     def handover(self):
         # Called with the same condition held through control() and world.step().
+        self.drain_inputs()
         candidate = self.pending
         if candidate is None:
             return
@@ -421,6 +476,7 @@ class Gate:
             if m.phase == "complete":
                 self.ready = False
             elif not self.boundary:
+                self.drain_inputs()
                 self.observe(self.frame)
             self.cv.notify_all()
             return result
@@ -428,17 +484,35 @@ class Gate:
     def public(self):
         with self.cv:
             m = self.motion
+            program = None
+            if isinstance(m, Arm) and m.stream is not None:
+                # A submitted revision freezes the old stream. Its late lines
+                # remain in the audit log but may no longer be shown as queued.
+                lines = m.stream.lines[: m.available]
+                sent = self.frame.row.get("arm")
+                program = dict(
+                    seq=m.stream.seq,
+                    lines=[line["text"] for line in lines],
+                    frozen=m.frozen is not None,
+                    complete=bool(lines and lines[-1]["call"]["op"] == "end"),
+                    applied=sent["index"]
+                    if sent and sent["seq"] == m.stream.seq
+                    else None,
+                )
             return dict(
                 ready=self.ready,
                 can_send=self.ready and m.accepting,
                 step=self.step,
                 phase=m.phase if m else "loading",
                 target=m.target if m else None,
+                held=held_object(self.frame.row) if self.frame else None,
                 active=self.active,
                 requested=self.requested,
                 accepted=self.accepted,
                 mode=self.mode,
                 policy=self.policy,
+                checkpoint=self.checkpoint,
+                program=program,
                 subtitle=self.subtitle,
                 commands=[
                     dict(text=c["text"], source=c["source"], version=c["version"])

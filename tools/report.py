@@ -4,16 +4,84 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
+import math
 import sys
 import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from streamrua.audit import CASES, evaluate, gaps, records, stats
+from streamrua.audit import CASES, FIRST, evaluate, gaps, records, stats, xy
 from streamrua.evidence import encode, save
 from streamrua.experiment import MODES, schedule
+from streamrua.physics import MILK, JUICE
+
+
+def clock_record(rows, events, origin):
+    """Keep every control interval and the measurements behind the turn test.
+
+    The last server input is time zero. No host clock, process IDs, signal
+    identifiers or private transcripts enter the portable comparison.
+    """
+    controls = []
+    for r in rows[FIRST:]:
+        arm = r.get("arm") or {}
+        controls.append(
+            [
+                r["begin_ns"] - origin,
+                r["end_ns"] - origin,
+                r["version"],
+                arm.get("seq"),
+                arm.get("index"),
+                r["phase"],
+                r["pending"],
+                math.hypot(*r["velocity"]),
+                math.dist(r["eef"], r["waypoint"]),
+                xy(r, JUICE),
+                xy(r, MILK),
+                r["waypoint"],
+                r["grip"],
+            ]
+        )
+    return dict(
+        controls=controls,
+        calls=[
+            [
+                e["seq"],
+                e["version"],
+                e["index"],
+                e["text"],
+                e["decoded_ns"] - origin,
+                e["at_ns"] - origin,
+            ]
+            for e in events
+            if e["event"] == "arm_call"
+        ],
+        handovers=[
+            [e["step"] + 1, e["version"], e["seq"], e["validation_ns"] - origin]
+            for e in events
+            if e["event"] == "handover"
+        ],
+        commands=[
+            [e["version"], e["step"], e["received_ns"] - origin]
+            for e in events
+            if e["event"] == "command"
+        ],
+        returns=[
+            [
+                e["version"],
+                e["seq"],
+                e["input_step"],
+                e["forward_start_ns"] - origin,
+                e["forward_end_ns"] - origin,
+                e["returned_ns"] - origin,
+            ]
+            for e in events
+            if e["event"] == "worker_return" and e["kind"] == "command"
+        ],
+    )
 
 
 def prefix_key(directory, summary):
@@ -39,7 +107,7 @@ def prefix_key(directory, summary):
     return hashlib.sha256(encode(payload).encode()).hexdigest()
 
 
-def details(d, protocol):
+def details(d, protocol, traces=None, samples=None):
     summary = evaluate(d)
     meta = json.loads((d / "metadata.json").read_text())
     models = json.loads((d / "replicas.json").read_text())
@@ -113,6 +181,7 @@ def details(d, protocol):
             w["dtype"],
             w["weights_sha256"],
             w.get("delta_graph", False),
+            w.get("fused_delta", False),
             w.get("prefix", "off"),
             w.get("actor_prefix", "off"),
             w.get("vision_graph", False),
@@ -136,11 +205,10 @@ def details(d, protocol):
             ]
         ).encode()
     ).hexdigest()
-    wall_gaps = gaps(rows[13:])
+    wall_gaps = gaps(rows[FIRST:])
+    events = records(d / "events.jsonl")
     commands = [
-        e
-        for e in records(d / "events.jsonl")
-        if e["event"] == "worker_return" and e["kind"] == "command"
+        e for e in events if e["event"] == "worker_return" and e["kind"] == "command"
     ]
     v2 = next(x for x in commands if x["version"] == 2)
     overlap_ms = (
@@ -188,6 +256,11 @@ def details(d, protocol):
         else None,
         digest_ms=models.get("weight_check_ms") if summary["cold"] else None,
         backend="delta-graph" if identity[0][5] else "eager",
+        fused_delta=identity[0][6],
+        visual_prefix=identity[0][7],
+        motion_prefix=identity[0][8],
+        vision_graph=identity[0][9],
+        vision_batch=identity[0][10],
         torch=identity[0][1],
         transformers=identity[0][2],
         weight_sha256=identity[0][4],
@@ -212,6 +285,16 @@ def details(d, protocol):
         extra_old_m=last["extra_old_m"],
         steps_in_forward=len(last["steps_in_forward"]),
         v2_v3_overlap_ms=overlap_ms,
+        v2_v3_inference_overlap_ms=(
+            max(
+                0,
+                min(v2["returned_ns"], last["returned_ns"])
+                - max(v2["forward_start_ns"], last["forward_start_ns"]),
+            )
+            / 1e6
+            if case == "D08"
+            else None
+        ),
         window_gap_max_ms=max(window),
         full_gap_max_ms=max(wall_gaps),
         window_max_jerk=last["window"]["max_jerk"],
@@ -219,6 +302,22 @@ def details(d, protocol):
         window_max_speed=last["window"]["max_speed"],
         window_max_angle=last["window"]["max_turn_deg"],
     )
+    if traces is not None:
+        # Relative-time trace of actual env.step starts. Never substitute a
+        # scheduled period for a measured gap in the gallery.
+        origin = last["received_ns"]
+        end = (
+            last["turn_ns"]
+            if case == "D10" and last["turn_step"]
+            else last["commit_ns"]
+        )
+        traces[d.name] = [
+            [round((r["begin_ns"] - origin) / 1e6, 4), r["step"], r["version"]]
+            for r in rows
+            if origin <= r["begin_ns"] <= end
+        ]
+    if samples is not None:
+        samples[d.name] = clock_record(rows, events, last["received_ns"])
     return result, window, wall_gaps
 
 
@@ -227,16 +326,18 @@ def report(root, out):
     ledger = records(root / "trials.jsonl")
     output = []
     intervals = {}
+    traces = {}
+    samples = {}
     starts = [s for s in ledger if "start" in s]
     slots = [(s["trial"], s["mode"], s["case"]) for s in starts]
-    complete = slots == list(schedule(20)) and len(starts) == len(
-        {s.get("finish") for s in ledger if "finish" in s}
-    )
+    complete = slots == list(schedule(20)) and [s["start"] for s in starts] == [
+        s["finish"] for s in ledger if "finish" in s
+    ]
     for s in starts:
         name = s["start"]
         row = dict(run=name, trial=s["trial"], case=s["case"], mode=s["mode"])
         try:
-            data, window, full = details(root / name, proto)
+            data, window, full = details(root / name, proto, traces, samples)
             row.update(data)
             intervals[name] = (window, full)
         except Exception as exc:
@@ -313,6 +414,7 @@ def report(root, out):
                 "handover_ms",
                 "extra_old_m",
                 "v2_v3_overlap_ms",
+                "v2_v3_inference_overlap_ms",
                 "review_hz",
                 "model_hz",
                 "control_hz",
@@ -362,21 +464,68 @@ def report(root, out):
         gap_max=meets(t["control_gap_ms"]["max"], target["stream4_control_gap_max_ms"]),
     )
     out.mkdir(parents=True, exist_ok=True)
-    save(
-        out / "results.json",
-        dict(
-            source_sha256=proto["sha256"],
-            policy=proto.get("policy", "tools"),
-            hardware=[c["name"] for c in proto["cards"]],
-            driver=proto["cards"][0]["driver"],
-            git_revision=proto.get("git_revision"),
-            experiment=root.name,
-            measurements=tables,
-            comparison_checks=checks,
-        ),
+    viewer_keys = (
+        "trial",
+        "case",
+        "mode",
+        "success",
+        "native",
+        "matched",
+        "last_matched",
+        "errors",
+        "last_request_step",
+        "commit_step",
+        "turn_step",
+        "forward_start_ms",
+        "forward_end_ms",
+        "returned_ms",
+        "handover_ms",
+        "turn_ms",
+        "window_gap_max_ms",
+        "v2_v3_inference_overlap_ms",
     )
+    viewer = [
+        dict(
+            **{key: r.get(key) for key in viewer_keys},
+            controls=traces.get(r["run"], []),
+        )
+        for r in output
+    ]
+    clocks = dict(
+        format="streamrua.clocks.v1",
+        origin="Last server request, nanoseconds. Distances in metres.",
+        first_step=FIRST,
+        columns=dict(
+            controls="begin_ns end_ns owner seq line phase pending speed_m_s remaining_m juice_xy_m milk_xy_m waypoint_m grip".split(),
+            calls="seq version line text decoded_ns available_ns".split(),
+            handovers="step version seq validated_ns".split(),
+            commands="version step received_ns".split(),
+            returns="version seq step forward_start_ns forward_end_ns returned_ns".split(),
+        ),
+        runs=samples,
+    )
+    blob = gzip.compress(encode(clocks).encode("utf8"), compresslevel=6, mtime=0)
+    with (out / "intervals.json.gz").open("xb") as f:
+        f.write(blob)
+    results = dict(
+        source_sha256=proto["sha256"],
+        policy=proto.get("policy", "tools"),
+        hardware=[c["name"] for c in proto["cards"]],
+        driver=proto["cards"][0]["driver"],
+        git_revision=proto.get("git_revision"),
+        experiment=root.name,
+        measurements=tables,
+        comparison_checks=checks,
+        intervals_sha256=hashlib.sha256(blob).hexdigest(),
+        timelines=viewer,
+    )
+    save(out / "results.json", results)
+    with (out / "results.js").open("x", encoding="utf8") as f:
+        f.write("window.MEASUREMENTS=" + encode(results) + ";\n")
     with (out / "trials.csv").open("x", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, list(dict.fromkeys(k for x in output for k in x)))
+        writer = csv.DictWriter(
+            f, list(dict.fromkeys(k for x in output for k in x)), lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(output)
     for case in tables:

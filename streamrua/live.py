@@ -18,9 +18,15 @@ from .evidence import encode, now
 
 def terminal(gate):
     for line in sys.stdin:
-        text = line.strip() or (
-            "把橙汁放进篮子里。" if gate.requested == 0 else "继续刚才的任务。"
-        )
+        text = line.strip()
+        if not text:
+            state = gate.public()
+            if not state["requested"]:
+                text = "把橙汁放进篮子里。"
+            elif state["phase"] == "paused":
+                text = "请解除暂停，恢复之前的任务。"
+            else:
+                text = "继续刚才的任务。"
         try:
             v = gate.submit(text, "terminal", pause=text == "/pause")
             print("Submitted", v, text, flush=True)
@@ -129,9 +135,10 @@ class Server:
                 if not self.trusted() or self.headers.get("X-StreamRUA") != app.key:
                     return self.reply({}, 403)
                 try:
-                    if self.headers.get("Transfer-Encoding") or len(
-                        self.headers.get_all("Content-Length", [])
-                    ) != 1:
+                    if (
+                        self.headers.get("Transfer-Encoding")
+                        or len(self.headers.get_all("Content-Length", [])) != 1
+                    ):
                         raise ValueError("Expected one Content-Length")
                     size = int(self.headers["Content-Length"])
                     if not 0 <= size <= 36000:
@@ -144,7 +151,9 @@ class Server:
                         text = j.get("text")
                         if not isinstance(text, str):
                             raise ValueError("Text required")
-                        text.encode("utf-8")  # Reject unpaired surrogates before dispatch.
+                        text.encode(
+                            "utf-8"
+                        )  # Reject unpaired surrogates before dispatch.
                         if type(j.get("version")) is not int or j["version"] < 0:
                             raise ValueError("Invalid version")
                         if j.get("control") not in (None, "text", "pause"):
@@ -162,8 +171,13 @@ class Server:
                         "/voice/cancel",
                     ):
                         uid = self.headers["X-Utterance"]
+                        if len(self.headers.get_all("X-Utterance", [])) != 1 or not uid:
+                            raise ValueError("Missing or duplicate utterance ID")
                         if self.path == "/voice/start":
-                            voice.start(uid)
+                            versions = self.headers.get_all("X-Request-Version", [])
+                            if len(versions) != 1 or not versions[0].isdecimal():
+                                raise ValueError("Expected one request version")
+                            voice.start(uid, expected=int(versions[0]))
                         elif self.path == "/voice/cancel":
                             voice.cancel(uid)
                         else:

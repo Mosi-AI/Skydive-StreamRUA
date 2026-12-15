@@ -5,6 +5,8 @@ change the final recurrent state. A workspace never retains decisions. Its
 state input is overwritten on every invocation, including a zero on misses.
 """
 
+import os
+
 
 class _Workspace:
     def __init__(self, original, inputs, capacity, recurrent):
@@ -63,8 +65,15 @@ class _Workspace:
 class DeltaGraph:
     """One instance per model, used serially by its single worker."""
 
-    def __init__(self, original):
+    def __init__(self, original, *, fused=False):
         self.original = original
+        self.fused = None
+        if fused:
+            if __package__:
+                from .delta import Fused
+            else:
+                from delta import Fused
+            self.fused = Fused()
         self.workspaces = {}
         self.calls = 0
 
@@ -86,7 +95,28 @@ class DeltaGraph:
         capacity = next(n for n in limits if n >= length)
         k = (query.device, capacity, recurrent)
         if k not in self.workspaces:
-            self.workspaces[k] = _Workspace(self.original, tensors, capacity, recurrent)
+            workspace = _Workspace(
+                self.fused or self.original, tensors, capacity, recurrent
+            )
+            if self.fused is not None:
+                # Check the first real padded input and the recurrent state of
+                # each new shape. A changed reduction order must fail loudly.
+                import torch
+
+                workspace(tensors, state, ret)
+                reference, carry = self.original(
+                    *workspace.buffers,
+                    initial_state=workspace.state,
+                    output_final_state=recurrent,
+                    use_qk_l2norm_in_kernel=True,
+                )
+                if not torch.equal(reference, workspace.out) or (
+                    recurrent and not torch.equal(carry, workspace.final)
+                ):
+                    raise RuntimeError(
+                        "Fused DeltaNet differs from reference. Set STREAMRUA_FUSED_DELTA=off"
+                    )
+            self.workspaces[k] = workspace
         self.calls += 1
         return self.workspaces[k](tensors, state, ret)
 
@@ -98,7 +128,10 @@ def install(model):
         or layers[0].chunk_gated_delta_rule.__name__ != "torch_chunk_gated_delta_rule"
     ):
         raise RuntimeError("Expected Transformers torch_chunk_gated_delta_rule")
-    graph = DeltaGraph(layers[0].chunk_gated_delta_rule)
+    mode = os.environ.get("STREAMRUA_FUSED_DELTA", "off")
+    if mode not in ("on", "off"):
+        raise ValueError("STREAMRUA_FUSED_DELTA must be on or off")
+    graph = DeltaGraph(layers[0].chunk_gated_delta_rule, fused=mode == "on")
     for layer in layers:
         if layer.chunk_gated_delta_rule != graph.original:
             raise ValueError("Unexpected mixed attention backends")

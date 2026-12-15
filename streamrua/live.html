@@ -29,7 +29,22 @@ header,.dock,#display,.help{position:absolute;z-index:2}header{top:22px;left:26p
 #caption button{padding:4px;color:var(--dim);background:none}
 #caption svg{width:15px;height:15px}
 .status{display:flex;align-items:center;gap:9px;margin:9px 7px 0;color:var(--dim);font-size:12px;line-height:20px}
-#model{flex:1}#state{color:#ffb68c;font-weight:500}.light #state{color:#a2351a}
+#model{min-width:0;flex:1;overflow-wrap:anywhere}#state{color:#ffb68c;font-weight:500}.light #state{color:#a2351a}
+#model{background:transparent;padding:0;justify-content:flex-start;text-align:left;border-radius:4px}
+#model:enabled:after{content:"↗";color:#ffb68c}.light #model:enabled:after{color:#a2351a}
+#model:disabled{opacity:1}
+#wire{position:absolute;z-index:3;right:26px;top:78px;width:235px;color:var(--ink);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line),0 6px 30px #060a1326;border-radius:18px;padding:13px}
+#wire .row{justify-content:space-between;font-size:13px;font-weight:650}
+#wire .row button{width:26px;height:26px;padding:5px}
+#wire small{display:block;color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums;line-height:1.5}
+#wireList{max-height:clamp(48px,calc(100dvh - 515px),370px);overflow:auto;list-style:none;margin:9px 0;padding:0;overscroll-behavior:contain;font:12.5px/1.8 ui-monospace,monospace}
+#wireList li{padding:1px 6px;border-radius:5px}
+#wireList li:before{content:attr(data-index);color:var(--dim);margin-right:12px;font-size:11px}
+#wireList [aria-current]{background:#1c735f;color:#fff}#wireList [aria-current]:before{content:"▶ ";color:#fff}
+#wireList .empty{font:12px/1.5 system-ui,sans-serif;color:var(--dim);padding:9px 0}
+#wireList .empty:before{content:none}
+@media(max-width:810px){#wire{right:14px;top:125px;width:min(228px,calc(100vw - 28px))}}
+@media(max-height:530px){#wire{top:12px;right:14px;max-height:calc(100dvh - 24px);overflow:auto}}
 .action{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .action button,#reveal{color:white;background:#122420d9;border:1px solid #fff2;box-shadow:0 2px 6px #1112;font-weight:500;font-size:13px;padding:7px 14px}
 .action button:hover{background:#963823}
@@ -44,6 +59,27 @@ dialog input{accent-color:var(--accent);height:18px;width:18px}select{background
 @media(max-width:810px){.help{top:76px;right:14px;bottom:auto}header{left:16px;right:16px;top:16px}#display{top:76px;left:14px}.brand{font-size:17px}.clock{font-size:11px;padding:7px 11px}.row{gap:4px}.row input{font-size:16px}.row .logo{display:none}.box{padding:10px}.status{font-size:11px;gap:6px}.action{gap:4px}.action button{padding:6px 11px}}
 @media(max-aspect-ratio:4/3){#lens{mask-image:none}}
 @media(max-aspect-ratio:4/5){main{justify-content:flex-start;padding-top:clamp(112px,19dvh,228px)}.dock{bottom:clamp(26px,10dvh,116px)}#lens{mask-image:linear-gradient(transparent,#000 7%,#000 94%,transparent)}}
+@media(max-width:540px){
+ header{top:12px;left:12px;right:12px;gap:6px}
+ .brand{white-space:nowrap;gap:6px;font-size:clamp(13px,4vw,16px);letter-spacing:-.3px}
+ header .logo{height:27px;width:27px;border-radius:8px}header .logo svg{width:22px;height:22px}
+ .clock{gap:6px;padding:6px 9px;line-height:1.25}.clock .dot{flex:none;width:6px;height:6px}
+ #counter{padding-left:6px}#phase{max-width:9em}
+ .help{top:62px;right:12px}.help button{padding:7px}
+ #wire{top:64px;left:12px;right:12px;width:auto;border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:1fr auto;align-items:center}
+ #wire .row{display:contents}#wireTitle{font-size:12px;font-weight:650;grid-area:1/1}
+ #wire .row button{grid-area:1/2;margin:-3px}
+ #wireHead{grid-area:3/1/4/3}#wireStatus{grid-area:3/1/4/3;text-align:right}
+ #wire small{font-size:10px}#wire #wireLegend{display:none}
+ #wireList{display:flex;gap:6px;white-space:nowrap;grid-area:2/1/3/3;margin:5px 0;scrollbar-width:thin;max-height:none}
+ #wireList li{border:1px solid var(--line)}#wireList li:before{margin-right:8px}
+ #wireList .empty{padding:4px;border:none}
+ main:has(#wire:not([hidden])){padding-top:max(163px,23dvh);justify-content:flex-start}
+ main:has(#wire:not([hidden])) #lens{height:min(max(100dvh - 404px,105px),75vw);width:auto}
+ main:has(#wire:not([hidden])) :is(#display,.help){display:none}
+}
+@media(max-width:540px) and (max-height:700px){.dock{bottom:14px;gap:7px}#caption{margin-top:3px;padding-top:5px;font-size:13px}.status{margin-top:4px}}
+@media(max-width:365px){.clock{font-size:10px}#wireStatus{max-width:52%;justify-self:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
 <svg id="icons" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="mark" viewBox="0 0 40 40"><g fill="none" stroke="#fff9ed" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
@@ -64,6 +100,13 @@ dialog input{accent-color:var(--accent);height:18px;width:18px}select{background
 <header><div class="brand"><span class="logo"><svg><use href="#mark"/></svg></span>Skydive StreamRUA</div>
 <div class="glass clock"><i class="dot"></i><span id="phase">LIBERO</span><span id="counter">#000</span></div></header>
 <div id="display" hidden></div>
+<aside id="wire" aria-labelledby="wireTitle" hidden>
+  <div class="row"><span id="wireTitle"></span><button id="wireClose"><svg><use href="#cross"/></svg></button></div>
+  <small id="wireHead"></small>
+  <ol id="wireList"></ol>
+  <small id="wireStatus"></small>
+  <small id="wireLegend"></small>
+</aside>
 <div class="dock">
 <button id="reveal" hidden><svg><use href="#send"/></svg><span>Skydive StreamRUA</span></button>
 <div class="action" id="actions"></div>
@@ -73,11 +116,11 @@ dialog input{accent-color:var(--accent);height:18px;width:18px}select{background
 <input id="instruction" placeholder="Give the arm a task…" maxlength="160" aria-label="Instruction" spellcheck="false">
 <button type="button" id="config"><svg><use href="#settings"/></svg></button>
 <button type="button" id="stop"><svg><use href="#pause"/></svg></button>
-<button type="button" id="mic" hidden><svg><use href="#voice"/></svg></button>
+<button type="button" id="mic" hidden aria-pressed="false" style="touch-action:none"><svg><use href="#voice"/></svg></button>
 <button type="submit" id="submit" class="primary"><svg><use href="#send"/></svg></button>
 </form>
 <div id="caption" hidden><span class="msg" id="response" aria-live="polite"></span><button id="dismiss" aria-label="Dismiss"><svg><use href="#cross"/></svg></button></div>
-<div class="status"><i class="dot"></i><span id="model">Fast-RUA-4B-SFT</span><code id="armCall" hidden></code><span id="state"></span></div>
+<div class="status"><i class="dot"></i><button id="model" type="button" aria-controls="wire" aria-expanded="false">Fast-RUA</button><code id="armCall" hidden></code><span id="state"></span></div>
 </section></div>
 <div class="help"><button id="collapse" class="glass"><svg><use href="#hide"/></svg></button><button id="fullscreen" class="glass"><svg><use href="#expand"/></svg></button></div>
 </main>
@@ -86,6 +129,7 @@ dialog input{accent-color:var(--accent);height:18px;width:18px}select{background
 <label>Language / 语言<select id="language"><option value="en">English</option><option value="zh">简体中文</option></select></label>
 <label><span id="theme"></span><input type="checkbox" id="light"></label>
 <label><span id="diagnostic"></span><input type="checkbox" id="telemetry"></label>
+<label id="noiseOption" hidden><span id="noiseLabel"></span><input type="checkbox" id="suppressNoise"></label>
 <label><span id="toggle"></span><kbd>Ctrl + Space</kbd></label>
 <label><span id="pauseLabel"></span><kbd>Esc</kbd></label>
 <p id="privacy"></p>
@@ -94,7 +138,8 @@ dialog input{accent-color:var(--accent);height:18px;width:18px}select{background
 'use strict';
 const $=id=>document.getElementById(id);
 const key='SESSION_TOKEN',ctx=$('lens').getContext('2d',{alpha:false});
-const metrics=window.metrics={frames:[],actions:[],sync:[],faults:[]};
+const metrics=window.metrics={frames:[],actions:[],sync:[],faults:[],utterances:[],merged:0};
+let queued=null, pausing=false;
 let zh=(localStorage.lang||navigator.language).startsWith('zh'), state={},last={},collapsed=false,busy=false,done=false,muted='',err='',recording=null;
 const tr=(en,cn)=>zh?cn:en;
 const title=(id,en,cn)=>{$(id).title=tr(en,cn);$(id).setAttribute('aria-label',tr(en,cn))};
@@ -104,12 +149,18 @@ const phases={settle:['Ready','准备就绪'],approach:['Reaching','接近'],cle
 return tr(...(phases[phase]||['Preparing','准备中']))}
 function language(){
  document.documentElement.lang=zh?'zh-CN':'en';$('language').value=zh?'zh':'en';
- $('instruction').placeholder=tr('Ask the arm to do something…','告诉机械臂下一步做什么…');
+ $('instruction').setAttribute('aria-label',tr('Instruction for the arm','机械臂指令'));
+ $('instruction').placeholder=innerWidth<540?tr('Instruction…','输入指令…'):tr('Ask the arm to do something…','告诉机械臂下一步做什么…');
  title('stop','Pause (Esc)','暂停（Esc）');title('submit','Send (Enter)','发送（回车）');
  title('mic','Hold to talk','按住说话');title('config','Settings','设置');title('collapse','Hide controls (Ctrl + Space)','收起命令条（Ctrl + 空格）');title('fullscreen','Full screen','全屏');
  $('title').textContent=tr('Preferences','偏好设置');$('theme').textContent=tr('Light controls','浅色命令条');
  $('diagnostic').textContent=tr('Show step details','显示步数与版本');$('toggle').textContent=tr('Toggle command bar','切换命令条');
  $('pauseLabel').textContent=tr('Pause motion','暂停运动');
+ $('noiseLabel').textContent=tr('Browser noise suppression','浏览器环境降噪');
+ title('model','View Fast-RUA commands','查看 Fast-RUA 逐行指令');
+ title('wireClose','Close commands','收起指令');
+ $('wireTitle').textContent=tr('Fast-RUA commands','Fast-RUA 逐行指令');
+ $('wireLegend').textContent=tr('XYZ in mm · C close · O open · E end','XYZ 毫米 · C 闭爪 · O 开爪 · E 结束');
  $('scope').textContent=tr('One simulated table. Choose a carton, pause, change your mind or return a held item. Use Mandarin for the tested commands.','单桌面仿真。可以改拿另一盒、暂停、继续，或把已抓起的饮料放回原处。');
  $('privacy').textContent=tr('Voice is opt-in. Only the local server receives audio. Waveforms are discarded. Transcripts and typed commands stay in the run log.','按住说话才启用麦克风。音频仅传给本地服务，原始音频不会保存。文字和转写会随运行记录保留。');
  render();
@@ -119,27 +170,81 @@ $('collapse').onclick=$('reveal').onclick=toggle;
 $('config').onclick=()=>$('prefs').showModal();$('close').onclick=()=>$('prefs').close();
 $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 $('language').onchange=()=>{localStorage.lang=$('language').value;zh=localStorage.lang==='zh';language()};
-for(const id of ['light','telemetry']){
+for(const id of ['light','telemetry','suppressNoise']){
  const update=()=>{localStorage[id]=$(id).checked?'yes':'no';document.body.classList.toggle('light',$('light').checked);$('display').hidden=!$('telemetry').checked};
  $(id).checked=localStorage[id]==='yes';$(id).onchange=update;update();
 }
 $('dismiss').onclick=()=>{err='';muted=$('response').textContent;$('caption').hidden=true};
+function showProgram(open){
+ $('wire').hidden=!open;
+ $('model').setAttribute('aria-expanded',String(open));
+ if(open)renderProgram()
+}
+$('model').onclick=()=>showProgram($('wire').hidden);
+$('wireClose').onclick=()=>{showProgram(false);if(!collapsed)$('model').focus()};
+function renderProgram(){
+ if($('wire').hidden)return;
+ const p=state.program,list=$('wireList');
+ $('wireHead').textContent=tr('Control','控制步')+' #'+(state.step||0)+' · v'+(state.active||0)+'    '+tr('Video','画面')+' #'+(last.step||0);
+ $('wireStatus').textContent=!p?'':state.requested>state.active?
+  tr('Waiting for v','等待 v')+state.requested+tr(' · earlier plan only',' · 沿用旧计划'):
+  p.frozen?tr('Motion on hold','保持当前位姿'):
+  p.complete?tr('Generation complete','生成完毕'):tr('Receiving commands…','正在接收指令…');
+ const stamp=[p?.seq,p?.lines.length,p?.applied,zh,innerWidth].join('/');
+ if(list.dataset.stamp===stamp)return;
+ list.dataset.stamp=stamp;
+ list.replaceChildren();
+ if(!p){
+  const li=document.createElement('li');li.className='empty';
+  li.textContent=tr('No arm command has taken control yet.','还没有接管机械臂的指令。');list.append(li);return
+ }
+ for(const [i,line] of p.lines.entries()){
+  const li=document.createElement('li');li.dataset.index=String(i+1).padStart(2,'0');
+  li.textContent=line;
+  if(i===p.applied)li.setAttribute('aria-current','step');
+  list.append(li)
+ }
+ const current=list.querySelector('[aria-current]');
+ if(current){
+   list.scrollTop=current.offsetTop-list.offsetTop-list.clientHeight/2+current.offsetHeight/2;
+   list.scrollLeft=current.offsetLeft-list.offsetLeft-list.clientWidth/2+current.offsetWidth/2
+ }
+}
 function offer(){
  let actions=state.requested?[['Milk','改拿牛奶','换成牛奶。'],['Orange juice','改拿橙汁','改拿橙汁，放进篮子。']]:[['Pick orange juice','拿橙汁','把橙汁放进篮子里。'],['Pick milk','拿牛奶','把牛奶放进篮子里。']];
- if(state.phase==='paused')actions.unshift(['Resume','继续','继续刚才的任务。']);
- else if(last.held)actions=[['Put it back','放回原位','把手里这盒放回原位。'],last.held==='milk_1'?['Swap for juice','换成橙汁','把牛奶放回去，改拿橙汁放进篮子。']:['Swap for milk','换成牛奶','把橙汁放回原处，改把牛奶放进篮子。']];
+ if(state.phase==='paused')actions.unshift(['Resume','继续','请解除暂停，恢复之前的任务。']);
+ else if(state.held){
+  // Use the current verified grasp for suggestions. The buffered video
+  // can still show the previous carton. Every chip submits ordinary text.
+  const milk=state.held==='milk_1';
+  const returning=state.accepted?.tool==='return_held'||
+    (state.accepted?.tool==='return_then_pick'&&state.accepted.target!==state.held);
+  const back=['Put it back','放回原位','不要放篮子了，把手里这盒放回原位。'];
+  const basket=milk?['Keep milk','牛奶入篮','还是把手里的牛奶放进篮子。']:['Keep juice','橙汁入篮','还是把手里的橙汁放进篮子。'];
+  const swap=milk?['Swap for juice','换成橙汁','把牛奶放回去，改拿橙汁放进篮子。']:['Swap for milk','换成牛奶','把橙汁放回原处，改把牛奶放进篮子。'];
+  actions=state.requested>state.active||state.phase==='clarifying'?[back,swap,basket]:[returning?basket:back,swap];
+ }
  const id=JSON.stringify([actions,zh,state.can_send]);
  if($('actions').dataset.key!==id){
   $('actions').dataset.key=id;$('actions').replaceChildren();
-  if(state.can_send)for(const [en,cn,text] of actions){const b=document.createElement('button');b.textContent=tr(en,cn);b.onclick=()=>send(text);$('actions').append(b)}
+  if(state.can_send)for(const [en,cn,text] of actions){
+   const b=document.createElement('button');
+   b.textContent=tr(en,cn);b.title=text;b.setAttribute('aria-description',text);
+   b.onclick=()=>send(text);$('actions').append(b)
+  }
  }
 }
 function render(){
  const pending=state.requested>state.active, finished=state.phase==='complete', paused=state.phase==='paused';
+ const opening=recording&&!recording.released&&!recording.timing.firstSample;
  const reading=recording||state.recording;
- const status=err?tr('Check input','请检查输入'):reading?tr('Listening…','正在聆听…'):state.result==='failed'?tr('Stopped','已停止'):finished?tr('Finished','已结束'):!state.ready?tr('Starting…','启动中…'):pending?tr('Choosing…','正在判断…'):state.phase==='clarifying'?tr('Choose a carton','请选择饮料'):paused?tr('Paused','已暂停'):!state.active?tr('Ready','就绪'):tr('Running','执行中');
- $('state').textContent=status;
- $('model').textContent='Fast-RUA-4B-SFT'+(state.mode?' · '+state.mode:'');
+ const status=err?tr('Check input','请检查输入'):reading?tr('Listening…','正在聆听…'):state.result==='failed'?tr('Stopped','已停止'):finished?tr('Finished','已结束'):!state.ready?tr('Starting…','启动中…'):pausing?tr('Pausing…','正在暂停…'):queued?tr('Sending…','正在发送…'):pending?tr('Considering v','正在处理 v')+state.requested+'…':state.phase==='clarifying'?tr('Choose a carton','请选择饮料'):paused?tr('Paused','已暂停'):!state.active?tr('Ready','就绪'):tr('Running','执行中');
+ $('state').textContent=opening?tr('Opening mic…','开启麦克风…'):
+  !err&&reading&&(!recording||recording.released)?tr('Transcribing…','正在定稿…'):status;
+ $('model').textContent=(state.checkpoint||'Fast-RUA')+(state.mode?' · '+state.mode:'');
+ $('model').disabled=state.policy==='tools';
+ if($('model').disabled)showProgram(false);
+ renderProgram();
  document.body.style.setProperty('--dot',err?'#ff847f':state.ready?'var(--ok)':'#bcc9dd');
  const call=last.arm?.call
  $('armCall').hidden=!call
@@ -150,14 +255,17 @@ function render(){
  $('counter').textContent='#'+String(last.step||0).padStart(3,'0');
  $('phase').textContent=(done||finished&&last.step===state.step?status:phaseText(last.phase))+(last.target&&last.phase!=='clarifying'?' · '+noun(last.target):'');
  $('display').textContent='LIBERO  /  MuJoCo\n'+tr('Requested','请求')+'   v'+(state.requested||0)+'\n'+tr('Executing','执行')+'   v'+(state.active||0)+'\n'+tr('Review','复核帧')+'   '+(state.observing>0?'#'+state.observing:'—')+'\n'+tr('Grasp','夹持')+'   '+(noun(last.held)||'—');
- $('stop').disabled=!state.ready||!state.active||paused;
- $('submit').disabled=busy||!state.can_send;$('mic').hidden=!state.voice;
- $('mic').disabled=!state.can_send&&!recording;
- let message=state.commands?.at(-1)?.text||'';
+ $('stop').disabled=pausing||!state.ready||!state.active||paused;
+ $('submit').disabled=pausing||!state.can_send;$('mic').hidden=!state.voice;
+ $('noiseOption').hidden=!state.voice;
+ $('mic').disabled=(!state.can_send||pausing||state.recording)&&!recording;
+ $('mic').setAttribute('aria-pressed',String(!!recording&&!recording.released));
+ let message=queued?.text||state.commands?.at(-1)?.text||'';
  if(state.phase==='clarifying'&&!pending)message=tr('I can pick milk or orange juice. Which one?','可以选择牛奶或橙汁。想拿哪一盒？');
  if(state.phase==='paused'&&!pending)message=tr('Paused. I’ll keep my grip.','已暂停，保留当前夹持。');
- if(reading)message=state.subtitle||tr('Release to send · Mandarin','松开发送 · 普通话');
- if(pending&&state.active&&state.target)message=message+'   ·   '+tr('Still moving toward ','仍在执行 ')+noun(state.target);
+ if(reading)message=opening?tr('Allow microphone access and keep holding','请允许麦克风权限并继续按住'):
+  state.subtitle||(recording&&!recording.released?tr('Release to send · Mandarin','松开发送 · 普通话'):tr('Transcribing…','正在定稿…'));
+ if(pending&&state.active&&state.target&&!paused&&!reading)message=message+'   ·   '+tr('Still executing v','仍在执行 v')+state.active+' · '+noun(state.target);
  if(err)message=err;
  $('response').textContent=message;$('caption').hidden=!message||muted===message;
  offer();
@@ -167,20 +275,41 @@ async function post(path,body,headers={}){
  if(!r.ok)throw Error((await r.json()).error||'Request failed');
  return r.json()
 }
-async function send(text,pause=false){
- const at=performance.now();
- if(!pause&&(!text.trim()||busy||!state.can_send))return;
+async function send(text,pause=false,typed=false,at=performance.now()){
+ if(pausing)return;
+ if(!pause&&(!text.trim()||!state.can_send))return;
+ if(recording)finishTalk(true,recording);
  if(pause&&(!state.active||state.phase==='paused'))return;
- busy=true;err='';muted='';render();
+ // Only an unacknowledged HTTP post can hold a second submission here.
+ // Never wait for inference. Keep the newest edit and let Escape go first.
+ if(!pause&&busy){
+   if(queued)metrics.merged++;
+   queued={text,typed,at};render();return;
+ }
+ if(pause){
+   queued=null;pausing=true;
+ }else busy=true;
+ err='';muted='';render();
+ const base=state.requested;
  try{
-  const r=await post('/command',JSON.stringify({text,version:state.requested,control:pause?'pause':'text'}));
+  const r=await post('/command',JSON.stringify({text,version:base,control:pause?'pause':'text'}));
   metrics.actions.push({at,ack:performance.now(),version:r.version,text});
-  if(!pause)$('instruction').value='';
-  state.requested=r.version;
- }catch(e){err=e.message}
- finally{busy=false;render()}
+  if(typed&&$('instruction').value===text)$('instruction').value='';
+  state.requested=Math.max(state.requested,r.version);
+ }catch(e){
+   if(pause||!pausing&&state.requested<=base)err=e.message;
+   queued=null;
+ }finally{
+   if(pause)pausing=false;else busy=false;
+   const next=queued;
+   if(!pause&&next){
+     queued=null;
+     send(next.text,false,next.typed,next.at);
+   }
+   render();
+ }
 }
-$('form').onsubmit=e=>{e.preventDefault();send($('instruction').value)};
+$('form').onsubmit=e=>{e.preventDefault();send($('instruction').value,false,true)};
 $('stop').onclick=()=>send('Pause',true);
 window.addEventListener('keydown',e=>{
  if(e.isComposing||$('prefs').open)return;
@@ -191,6 +320,10 @@ async function poll(){
  try{
   const at=performance.now(),r=await (await fetch('/state',{cache:'no-store'})).json(),after=performance.now();
   metrics.sync.push({at,after,server:r.clock_ns/1e6});
+  const mic=metrics.utterances.at(-1);
+  if(mic?.end&&!mic.cancelled&&!mic.finalSeen&&r.commands?.at(-1)?.source==='asr'&&r.requested>mic.base){
+    mic.finalSeen=after;mic.version=r.requested;
+  }
   if(!state.requested||r.requested>=state.requested)state=r;
   render();
   if(r.result){done=true;render();return}
@@ -225,17 +358,24 @@ async function camera(){
  }
 }
 async function talk(e){
- if(recording||!state.voice)return;
- e.preventDefault();$('mic').setPointerCapture(e.pointerId);
- const rec={id:crypto.randomUUID(),i:0,queue:Promise.resolve(),released:false};
+ if(recording||!state.voice||!state.can_send||pausing||state.recording)return;
+ e.preventDefault();
+ if(e.pointerId!=null)$('mic').setPointerCapture(e.pointerId);
+ const timing={start:performance.now(),base:state.requested};
+ metrics.utterances.push(timing);
+ const rec={id:crypto.randomUUID(),pointer:e.pointerId,i:0,queue:Promise.resolve(),released:false,timing};
  recording=rec;err='';$('mic').classList.add('hot');render();
  try{
   const hdr={'X-Utterance':rec.id};
-  rec.start=post('/voice/start','',hdr);
-  await rec.start;
+  rec.start=post('/voice/start','',{...hdr,'X-Request-Version':String(timing.base)});
+  const noiseSuppression=$('suppressNoise').checked;
+  const permission=navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression}}).then(stream=>{
+    if(rec.released){stream.getTracks().forEach(t=>t.stop());return}
+    rec.stream=stream;timing.permission=performance.now();
+    timing.suppression=stream.getAudioTracks()[0]?.getSettings?.().noiseSuppression;
+  });
+  await Promise.all([rec.start,permission]);
   if(rec.released)return;
-  rec.stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true}});
-  if(rec.released){rec.stream.getTracks().forEach(t=>t.stop());return}
   rec.ctx=new AudioContext({sampleRate:16000});
   if(rec.ctx.sampleRate!==16000)throw Error('Need 16 kHz audio support');
   const code='class PCM extends AudioWorkletProcessor{process(inputs){const ch=inputs[0][0];if(ch){const a=new Int16Array(ch.length);for(let i=0;i<a.length;i++)a[i]=Math.max(-32768,Math.min(32767,ch[i]*32768));this.port.postMessage(a,[a.buffer])}return true}}registerProcessor("pcm",PCM)';
@@ -243,36 +383,52 @@ async function talk(e){
   try{await rec.ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
   if(rec.released)return;
   const node=new AudioWorkletNode(rec.ctx,'pcm');
-  rec.send=b=>{rec.queue=rec.queue.then(()=>post('/voice/pcm',b,{'X-Chunk':String(rec.i++),...hdr}));rec.queue.catch(()=>finishTalk(true))};
+  rec.send=b=>{rec.queue=rec.queue.then(()=>post('/voice/pcm',b,{'X-Chunk':String(rec.i++),...hdr}));rec.queue.catch(()=>finishTalk(true,rec))};
   rec.buf=[];
   node.port.onmessage=msg=>{
     if(rec.released)return;
+    if(!timing.firstSample){timing.firstSample=performance.now();render()}
     rec.buf.push(msg.data);
     if(rec.buf.length>=12){rec.send(new Blob(rec.buf));rec.buf=[]}
   };
   rec.ctx.createMediaStreamSource(rec.stream).connect(node);node.connect(rec.ctx.destination);
   await rec.ctx.resume();
- }catch(e){err=tr('Microphone unavailable. You can still type.','麦克风不可用，可继续输入文字。');await finishTalk(true)}
+ }catch(e){
+  if(rec.released||rec!==recording)return;
+  err=tr('Microphone unavailable. You can still type.','麦克风不可用，可继续输入文字。');
+  await finishTalk(true,rec)
+ }
 }
-async function finishTalk(cancel=false){
- const rec=recording;if(!rec||rec.released)return;
- rec.released=true;
+async function finishTalk(cancel=false,rec=recording){
+ if(!rec||rec!==recording||rec.released)return;
+ if(!cancel&&!rec.timing.firstSample){
+  cancel=true;err=tr('Hold until the microphone is listening.','请按住到麦克风开始聆听。');
+ }
+ rec.released=true;rec.timing.end=performance.now();rec.timing.cancelled=cancel;
  rec.stream?.getTracks().forEach(t=>t.stop());rec.ctx?.close().catch(()=>{});
- $('mic').classList.remove('hot');
+ $('mic').classList.remove('hot');render();
  try{
   await rec.start;
   if(!cancel&&rec.send){
    if(rec.buf.length)rec.send(new Blob(rec.buf));
-   rec.send(new Blob());await rec.queue;
+   rec.send(new Blob());await rec.queue;rec.timing.ack=performance.now();
   }else await post('/voice/cancel','',{'X-Utterance':rec.id});
  }catch(e){
    err=e.message;await post('/voice/cancel','',{'X-Utterance':rec.id}).catch(()=>{});
  }finally{recording=null;render()}
 }
 $('mic').onpointerdown=talk;
-$('mic').onpointerup=()=>finishTalk();
-$('mic').onpointercancel=()=>finishTalk(true);
+$('mic').onpointerup=e=>{if(recording?.pointer===e.pointerId)finishTalk()};
+$('mic').onpointercancel=$('mic').onlostpointercapture=e=>{if(recording?.pointer===e.pointerId)finishTalk(true)};
+$('mic').onkeydown=e=>{
+ if(!e.ctrlKey&&!e.repeat&&(e.key===' '||e.key==='Enter'))talk(e);
+};
+$('mic').onkeyup=e=>{
+ if(recording?.pointer==null&&(e.key===' '||e.key==='Enter'))finishTalk();
+};
+$('mic').onblur=()=>{if(recording?.pointer==null)finishTalk(true)};
 window.addEventListener('blur',()=>finishTalk(true));
+matchMedia('(max-width: 540px)').addEventListener('change',language);
 language();poll();camera().catch(e=>{if(!done)metrics.faults.push(e.message)});
 </script>
 </html>
