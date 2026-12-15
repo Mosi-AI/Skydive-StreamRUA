@@ -6,6 +6,7 @@ import math
 import threading
 
 from .evidence import now
+from .arm import Arm
 from .motion import Intent, Motion, decode, held_object
 from .physics import CARTONS
 from .pool import Dispatch, Job
@@ -15,11 +16,12 @@ MAX_AGE_NS = 1_500_000_000
 
 
 class Gate:
-    def __init__(self, ledger, mode, live=False, hard=False):
+    def __init__(self, ledger, mode, live=False, hard=False, policy="tools"):
         self.log = ledger
         self.mode = mode
         self.live = live
         self.hard = hard
+        self.policy = policy
         self.cv = threading.Condition()
         self.requested = self.seq = 0
         self.commands = []
@@ -44,7 +46,8 @@ class Gate:
     def start(self, frame, replicas):
         with self.cv:
             self.frame = frame
-            self.motion = Motion(frame.row, self.live, self.hard)
+            driver = Arm if self.policy == "arm" else Motion
+            self.motion = driver(frame.row, self.live, self.hard)
             self.dispatcher = Dispatch(self, replicas)
             self.ready = True
             self.cv.notify_all()
@@ -98,6 +101,8 @@ class Gate:
                 )
             self.pending = None
             self.dispatcher.cancel_pending()
+            if self.policy == "arm":
+                m.supersede()
             self.requested += 1
             self.review = False
             self.subtitle = ""
@@ -303,14 +308,31 @@ class Gate:
             if intent is None:
                 return
             seq = candidate.seq
-            if previous:
-                lag = (candidate.returned_ns - self.commands[-1]["received_ns"]) / 1e9
-                self.tail.append(lag)
         else:
             intent = candidate
-        checked = now()
         m = self.motion
-        meta = m.apply(intent, self.frame.row, self.requested)
+        if self.policy == "arm":
+            stream = candidate.stream if isinstance(candidate, Job) else None
+            try:
+                meta = m.apply(intent, self.frame.row, self.requested, stream)
+            except ValueError as exc:
+                # Arm.apply validates on a draft. Keep the old trajectory
+                # intact, and allow a fresh prediction from a moving world.
+                # Repeating a deterministic prediction on a frozen frame
+                # would otherwise loop until the episode timeout.
+                if not isinstance(candidate, Job) or not previous or m.hold:
+                    raise
+                self.log.event(
+                    "invalid_action", **candidate.info(), step=self.step, error=str(exc)
+                )
+                self.retry(candidate, "invalid_action")
+                return
+        else:
+            meta = m.apply(intent, self.frame.row, self.requested)
+        checked = now()
+        if previous and seq is not None:
+            lag = (candidate.returned_ns - self.commands[-1]["received_ns"]) / 1e9
+            self.tail.append(lag)
         if intent.tool not in ("pause", "ask", "resume"):
             self.task_text = self.commands[-1]["text"]
         if intent.tool == "ask":
@@ -380,6 +402,8 @@ class Gate:
                 pending=pending,
                 recording=self.spoken is not None,
             )
+            if self.policy == "arm":
+                packet["arm"] = m.source()
             packet["begin_ns"] = now()
             world.step(values)
             packet["end_ns"] = now()
@@ -414,6 +438,7 @@ class Gate:
                 requested=self.requested,
                 accepted=self.accepted,
                 mode=self.mode,
+                policy=self.policy,
                 subtitle=self.subtitle,
                 commands=[
                     dict(text=c["text"], source=c["source"], version=c["version"])

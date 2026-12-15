@@ -280,6 +280,17 @@ class Motion:
         self.enter(row)
         return join.meta if join else None
 
+    def reversible_extension(self, segment):
+        if segment.name == "approach" and len(self.plan) > 1:
+            return distance(self.plan[1].xyz, segment.xyz) - 0.035
+        if segment.name in ("carry", "lift"):
+            return sum(
+                distance(a.xyz, b.xyz)
+                for a, b in zip(self.plan, self.plan[1:])
+                if a.body == segment.body and a.name in ("lift", "carry")
+            )
+        return 0.0
+
     def control(self, world, row, pending, tail_s):
         self.guard = None
         if self.hold:
@@ -293,15 +304,7 @@ class Motion:
         speed = float(np.linalg.norm(row["velocity"]))
         brake = speed**2 / (2 * 1.5) + speed * DT
         remaining = float(np.linalg.norm(delta))
-        budget = remaining
-        if s.name == "approach":
-            budget += distance(self.plan[1].xyz, s.xyz) - 0.035
-        if s.name in ("carry", "lift"):
-            budget += sum(
-                distance(a.xyz, b.xyz)
-                for a, b in zip(self.plan, self.plan[1:])
-                if a.body == s.body and a.name in ("lift", "carry")
-            )
+        budget = remaining + self.reversible_extension(s)
         limit = s.limit
         if pending and s.name in ("grip", "release") and self.age == 0:
             self.guard = "irreversible_" + s.name

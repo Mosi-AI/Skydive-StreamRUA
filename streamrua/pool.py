@@ -16,6 +16,8 @@ from .devices import allocate
 from .evidence import Frame, encode, inputs, now, pixels_sha
 from .motion import held_object
 from .integrity import verify_weights
+from .arm import Stream
+from .program import measure
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,15 +37,23 @@ class Worker:
             stdout=subprocess.PIPE,
             env=env,
         )
+        self.buffer = bytearray()
 
     def read(self, kind):
-        if not select.select([self.p.stdout], [], [], 180)[0]:
-            raise TimeoutError(f"Fast-RUA timed out waiting for {kind}")
-        line = self.p.stdout.readline()
-        if not line:
-            raise RuntimeError("Fast-RUA worker exited unexpectedly")
+        # A single OS read can contain several program lines. Do not wait
+        # for another byte when a complete reply is already buffered.
+        while b"\n" not in self.buffer:
+            if not select.select([self.p.stdout], [], [], 180)[0]:
+                raise TimeoutError(f"Fast-RUA timed out waiting for {kind}")
+            chunk = os.read(self.p.stdout.fileno(), 65536)
+            if not chunk:
+                raise RuntimeError("Fast-RUA worker exited unexpectedly")
+            self.buffer.extend(chunk)
+            if len(self.buffer) > 2**20:
+                raise ValueError("Oversized inference reply")
+        line, _, self.buffer = self.buffer.partition(b"\n")
         reply = json.loads(line)
-        if reply["kind"] != kind:
+        if reply["kind"] not in ((kind,) if isinstance(kind, str) else kind):
             raise ValueError("Out-of-order reply")
         return reply
 
@@ -70,6 +80,12 @@ class Worker:
             raise RuntimeError("Model input mismatch")
         return result, returned
 
+    def ack(self, seq, superseded):
+        self.p.stdin.write(
+            (encode(dict(ack=seq, superseded=superseded)) + "\n").encode()
+        )
+        self.p.stdin.flush()
+
     def close(self):
         try:
             self.p.stdin.close()
@@ -89,7 +105,10 @@ class Worker:
 
 
 class Replicas:
-    def __init__(self, count):
+    def __init__(self, count, policy="tools"):
+        if policy not in ("tools", "arm"):
+            raise ValueError("Unknown control policy")
+        self.policy = policy
         self.start_ns = now()
         self.sha256 = verify_weights(os.environ["STREAMRUA_WEIGHTS"])
         self.check_ms = (now() - self.start_ns) / 1e6
@@ -116,6 +135,8 @@ class Replicas:
             if meta["device"] != self.cards[i]["uuid"]:
                 raise RuntimeError("Worker binding")
             q = dict(seq=0, version=0, instruction="有哪些可选的饮料？")
+            if self.policy == "arm" and (len(self.workers) == 1 or i >= 2):
+                q["warm_program"] = True
             calls = []
             for _ in range(2):
                 result, stamp = w.infer(q, images)
@@ -146,6 +167,7 @@ class Job:
     received_ns: int = 0
     worker: int = -1
     reply: dict | None = None
+    stream: Stream | None = None
 
     @property
     def step(self):
@@ -217,6 +239,43 @@ class Dispatch:
 
     front_busy = False
 
+    def push(self, job, fields):
+        with self.cv:
+            job.stream.push(fields)
+            self.log.event(
+                "arm_call",
+                **job.info(),
+                **fields,
+                step=self.gate.step,
+                active=self.gate.active,
+                requested=self.gate.requested,
+            )
+
+    def drain(self, worker, job):
+        while True:
+            msg = worker.read(("arm_call", "arm_end"))
+            if msg["seq"] != job.seq:
+                raise ValueError("Mixed program streams")
+            if msg["kind"] == "arm_call":
+                self.push(job, msg["fields"])
+                continue
+            program = msg["program"]
+            if program["lines"] != job.stream.lines:
+                raise ValueError("Stream and completed program disagree")
+            with self.cv:
+                job.reply["program"] = program
+                job.stream.error = program["error"]
+                self.log.event(
+                    "arm_end",
+                    **job.info(),
+                    step=self.gate.step,
+                    backend=program["backend"],
+                    error=program["error"],
+                    tokens=len(program["ids"]),
+                    superseded=program["stop_reason"] == "superseded",
+                )
+            return
+
     def serve(self, i, w):
         try:
             while (j := self.take(i)) is not None:
@@ -237,6 +296,10 @@ class Dispatch:
                     grip_check=j.kind == "observe" and bool(held),
                     paused=j.paused,
                 )
+                if self.gate.policy == "arm" and j.kind == "command":
+                    q["measurements"] = measure(
+                        frame.row, frame.proposals, self.gate.motion.base
+                    )
                 req = dict(
                     **q,
                     kind=j.kind,
@@ -265,6 +328,9 @@ class Dispatch:
                         self.gate.on_start(j.version)
 
                 j.reply, j.returned_ns = w.infer(q, images, start)
+                if "arm_first" in j.reply:
+                    j.stream = Stream(j.seq)
+                    self.push(j, j.reply["arm_first"])
                 self.log.event(
                     "worker_return",
                     **j.info(),
@@ -277,13 +343,21 @@ class Dispatch:
                     margin=j.reply["margin"],
                 )
                 with self.cv:
-                    if i == 2:
+                    if i == 2 and j.stream is None:
                         self.front_busy = False
                     if self.closed:
                         self.log.event("discard", **j.info(), reason="closing")
                     else:
                         self.gate.receive(j)
+                    outdated = j.version < self.gate.requested
                     self.cv.notify_all()
+                if j.stream is not None:
+                    w.ack(j.seq, outdated)
+                    self.drain(w, j)
+                    if i == 2:
+                        with self.cv:
+                            self.front_busy = False
+                            self.cv.notify_all()
                 self.log.tasks.append(
                     self.log.disk.submit(self.log.archive, j.seq, images, req, j.reply)
                 )

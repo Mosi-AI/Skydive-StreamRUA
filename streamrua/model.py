@@ -1,4 +1,4 @@
-"""Isolated, one-device visual tool decoder. No simulation or event script access."""
+"""One Fast-RUA replica for visual decisions and streamed arm programs."""
 
 import hashlib
 import json
@@ -42,16 +42,47 @@ def load_model():
         local_files_only=True,
         attn_implementation="sdpa",
     ).eval()
-    # Only the Gated DeltaNet recurrence is captured. All visual and text inputs
-    # are recomputed. A standard eager path remains available for comparison.
+    # Keep the vision and language accelerators independently switchable.
     graph = None
-    if os.environ.get("STREAMRUA_EAGER") != "1":
+    eager = os.environ.get("STREAMRUA_EAGER") == "1"
+    model.vision_graph = model.vision_batch = None
+    for option in ("STREAMRUA_VISION_GRAPH", "STREAMRUA_VISION_BATCH"):
+        if os.environ.get(option, "on") not in ("on", "off"):
+            raise ValueError(f"{option} must be on or off")
+    if not eager:
         if __package__:
             from .graph import install
         else:
             from graph import install
         graph = install(model)
+        if os.environ.get("STREAMRUA_VISION_GRAPH", "on") == "on":
+            if __package__:
+                from .vision_graph import VisionGraph
+            else:
+                from vision_graph import VisionGraph
+            model.vision_graph = VisionGraph(model).install()
+        if os.environ.get("STREAMRUA_VISION_BATCH", "on") == "on":
+            if __package__:
+                from .vision_batch import VisionBatch
+            else:
+                from vision_batch import VisionBatch
+            model.vision_batch = VisionBatch(processor)
     model.streamrua_graph = graph
+    layout = os.environ.get("STREAMRUA_PREFIX", "off")
+    if layout not in ("off", "full", "reuse"):
+        raise ValueError("STREAMRUA_PREFIX must be off, full or reuse")
+    model.streamrua_prefix = layout
+    actor_prefix = os.environ.get("STREAMRUA_ACTOR_PREFIX", "reuse")
+    if actor_prefix not in ("off", "reuse"):
+        raise ValueError("STREAMRUA_ACTOR_PREFIX must be off or reuse")
+    model.actor_tokens = None
+    if actor_prefix == "reuse":
+        if __package__:
+            from .actor_cache import system_tokens
+        else:
+            from actor_cache import system_tokens
+        model.actor_tokens = system_tokens(processor.tokenizer)
+    model.text_snapshot = None
     ids = [processor.tokenizer.encode(t, add_special_tokens=False) for t in TOKENS]
     if not all(len(row) == 1 for row in ids):
         raise ValueError("Expected one token per choice")
@@ -59,6 +90,10 @@ def load_model():
         dict(
             kind="ready",
             delta_graph=bool(graph),
+            vision_graph=model.vision_graph is not None,
+            vision_batch=model.vision_batch is not None,
+            prefix=layout,
+            actor_prefix=actor_prefix,
             model="Fast-RUA-4B-SFT",
             architecture=type(model).__name__,
             weights_sha256=weights["sha256"],
@@ -129,12 +164,20 @@ def decide(model, processor, ids, request, images):
     start = time.monotonic_ns()
     hashes = [hashlib.sha256(img.tobytes()).hexdigest() for img in images]
     prompt, tools = prompt_for(request)
-    content = []
+    layout = getattr(model, "streamrua_prefix", "off")
+    content = [] if layout == "off" else [{"type": "text", "text": prompt + "\n"}]
     for label, img in zip(["场景全图", "候选1", "候选2"], images, strict=True):
         content.extend(
             [{"type": "text", "text": label}, {"type": "image", "image": img}]
         )
-    content.append({"type": "text", "text": prompt})
+    content.append(
+        {
+            "type": "text",
+            "text": prompt
+            if layout == "off"
+            else "根据上述要求，只输出对应的一个数字。",
+        }
+    )
     text = processor.apply_chat_template(
         [{"role": "user", "content": content}],
         tokenize=False,
@@ -142,13 +185,33 @@ def decide(model, processor, ids, request, images):
         enable_thinking=False,
     )
     device = model.device
+    preprocessor = getattr(model, "vision_batch", None)
+    vision = getattr(model, "vision_graph", None)
     with torch.inference_mode():
-        batch = processor(text=[text], images=images, return_tensors="pt").to(device)
+        batch = (
+            preprocessor(text, images)
+            if preprocessor is not None
+            else processor(text=[text], images=images, return_tensors="pt")
+        ).to(device)
         torch.cuda.synchronize()
         t0 = time.monotonic_ns()
         if request.get("notify"):
             emit(dict(kind="started", seq=request["seq"], forward_start_ns=t0))
-        scores = model(**batch, logits_to_keep=1, use_cache=False).logits[0, -1].float()
+        reuse = None
+        if layout == "reuse":
+            if model.text_snapshot is None:
+                if __package__:
+                    from .prefix import PrefixCache
+                else:
+                    from prefix import PrefixCache
+                model.text_snapshot = PrefixCache(model)
+            if request["seq"] <= getattr(model, "snapshot_seq", -1):
+                model.text_snapshot.reset()
+            model.snapshot_seq = request["seq"]
+            values, reuse = model.text_snapshot.forward(batch, request["version"])
+        else:
+            values = model(**batch, logits_to_keep=1, use_cache=False).logits
+        scores = values[0, -1].float()
         constrained = scores[ids].tolist()
         t1 = time.monotonic_ns()
         raw = int(scores.argmax().item())
@@ -157,7 +220,12 @@ def decide(model, processor, ids, request, images):
     margin = logits[ranked[0]] - logits[ranked[1]]
     return dict(
         kind="decision",
+        prefix=layout,
+        cache=reuse,
         graph_calls=model.streamrua_graph.calls if model.streamrua_graph else 0,
+        vision_graph_calls=vision.calls if vision else 0,
+        vision_graph_bypassed=vision.bypassed if vision else 0,
+        vision_graph_failure=vision.failure if vision else None,
         seq=request["seq"],
         version=request["version"],
         forward_start_ns=t0,
@@ -184,10 +252,45 @@ def decide(model, processor, ids, request, images):
 if __name__ == "__main__":
     model, processor, ids = load_model()
     source = sys.stdin.buffer
+
+    def first_ack(seq):
+        # Only an already superseded and never accepted first waypoint may
+        # stop the remainder of that program. No replacement tokens enter here.
+        ack = json.loads(source.readline())
+        if ack.get("ack") != seq or type(ack.get("superseded")) is not bool:
+            raise ValueError("Unexpected acknowledgement for waypoint")
+        return ack["superseded"]
+
     while line := source.readline():
         q = json.loads(line)
         images = [
             Image.frombytes("RGB", (w, h), source.read(3 * w * h))
             for w, h in q["image_sizes"]
         ]
-        emit(decide(model, processor, ids, q, images))
+        answer = decide(model, processor, ids, q, images)
+        if q.get("warm_program"):
+            from decode import Decoder
+            from program import compile_text
+
+            if getattr(model, "arm_decoder", None) is None:
+                model.arm_decoder = Decoder(model)
+            # Synthetic calibration only. No warm-up reply can reach a world.
+            warm_request = dict(
+                held=2,
+                measurements=dict(
+                    ee=[20, -30, 250],
+                    cartons=[{"center": [-60, -40, 75]}, {"home": [90, -40, 75]}],
+                    basket=[0, 120, 100],
+                ),
+            )
+            text = compile_text(processor, warm_request, "1")
+            batch = processor.tokenizer(text, return_tensors="pt").to(model.device)
+            answer["arm_warmup"] = model.arm_decoder.generate(
+                batch, limit=3, fixed_tokens=model.actor_tokens
+            )
+        if "measurements" in q:
+            from program import stream
+
+            stream(model, processor, q, answer, emit, first_ack)
+        else:
+            emit(answer)

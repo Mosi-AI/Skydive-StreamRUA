@@ -2,49 +2,55 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StreamRUA · Live</title>
+<title>Skydive StreamRUA · Live</title>
 <style>
-:root{color-scheme:dark;--panel:#171c26f7;--ink:#f2f6ff;--dim:#9daec8;--soft:#ffffff0e;--line:#ffffff21;--blue:#4388ff;--shade:#090d16;--ok:#53e3ab;--dot:#b8c3d0}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC",sans-serif;background:#11151a;color:var(--ink);overflow:hidden}button,input,select{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border:0;cursor:pointer;border-radius:100px;padding:9px}button:hover{filter:brightness(1.2);background-color:#7185ab38}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #68b1ff;outline-offset:3px}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg#icons{position:absolute;width:0;height:0;overflow:hidden}
+#armCall{color:#ffb68c;font:600 12px/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums}.light #armCall{color:#a2351a}
+@media(max-width:540px){.status{flex-wrap:wrap}#armCall{order:3;width:100%}}
+:root{color-scheme:dark;--panel:#1b2926fa;--ink:#fffdf7;--dim:#b6c5bf;--soft:#ffffff0e;--line:#ffffff21;--accent:#c4452b;--shade:#090d16;--ok:#6de5c0;--dot:#b8c3d0}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC",sans-serif;background:#11151a;color:var(--ink);overflow:hidden}button,input,select{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border:0;cursor:pointer;border-radius:100px;padding:9px}button:hover{filter:brightness(1.2);background-color:#7185ab38}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #ffae81;outline-offset:3px}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg#icons{position:absolute;width:0;height:0;overflow:hidden}
 main{position:relative;width:100vw;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#756e65,#353332 80%,#252526)}
 #lens{display:block;height:min(100dvh,75vw);width:min(133.333dvh,100vw);mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);background:#191e23}
 main:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#060a1338,transparent 26%,transparent 69%,#080e1c66)}
 header,.dock,#display,.help{position:absolute;z-index:2}header{top:22px;left:26px;right:26px;display:flex;justify-content:space-between;align-items:center;gap:15px;color:white}
-.logo{width:34px;flex:none;height:34px;background:linear-gradient(144deg,#67dcff,#258cff 45%,#4247ef);display:grid;place-items:center;border-radius:10px;color:white;box-shadow:0 2px 10px #163d7830}
+.logo{width:34px;flex:none;height:34px;background:#bd432b;display:grid;place-items:center;border-radius:10px;color:white;box-shadow:0 2px 10px #163d7830}
 .logo svg{width:26px;height:26px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:670;font-size:19px;letter-spacing:-.55px;text-shadow:0 1px 5px #0005}
 .glass{background:#141923bc;box-shadow:inset 0 0 0 1px #eee2}
 .clock{display:flex;gap:9px;align-items:center;font-size:12px;border-radius:28px;padding:8px 14px;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot)}
 #counter{padding-left:10px;border-left:1px solid #ccc5;color:#d4dceb;font-family:ui-monospace,monospace}
-#display{top:83px;left:26px;white-space:pre-line;color:#d6e8ff;background:#101826cb;border-radius:16px;padding:14px 18px;font:12px/1.8 ui-monospace,monospace}
+#display{top:83px;left:26px;white-space:pre-line;color:#fffcf2;background:#132320dc;border-radius:16px;padding:14px 18px;font:12px/1.8 ui-monospace,monospace}
 .dock{bottom:clamp(17px,4vh,48px);left:50%;transform:translateX(-50%);width:min(618px,calc(100% - 28px));display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
-.light{color-scheme:light;--panel:#f9fbfffa;--ink:#18243a;--dim:#566880;--soft:#506fa012;--line:#19213926}
+.light{color-scheme:light;--panel:#fffdf8fb;--ink:#2b2924;--dim:#4b625a;--soft:#506fa012;--line:#19213926}
 .box,dialog{background:var(--panel);color:var(--ink);border-radius:26px;width:100%;padding:12px 14px;box-shadow:0 16px 42px #030a1e3b,0 2px 10px #02071924,inset 0 0 0 1px var(--line)}
-.row{display:flex;align-items:center;gap:8px}.row input{flex:1;min-width:0;background:none;border:0;padding:9px 5px;font-size:17px;caret-color:#509aff}@media(max-width:420px){.row input{font-size:14px!important}.row button{width:32px;height:32px}.row button svg{width:17px;height:17px;flex:none}}input::placeholder{color:var(--dim);opacity:1}input:focus-visible{outline:0}.row:focus-within input{box-shadow:inset 0 -1px 0 #6aa5ff88}.primary{background:linear-gradient(145deg,#4a9fff,#215ef0);color:white;box-shadow:inset 0 0 0 1px #fff2,0 2px 8px #1357db3d}.row button{width:38px;height:38px;flex:none}.row .logo{margin-left:3px}#mic{touch-action:none;user-select:none;-webkit-user-select:none}
+.row{display:flex;align-items:center;gap:8px}.row input{flex:1;min-width:0;background:none;border:0;padding:9px 5px;font-size:17px;caret-color:#f38251}@media(max-width:420px){.row input{font-size:14px!important}.row button{width:32px;height:32px}.row button svg{width:17px;height:17px;flex:none}}input::placeholder{color:var(--dim);opacity:1}input:focus-visible{outline:0}.row:focus-within input{box-shadow:inset 0 -1px 0 #ffc5a988}.primary{background:var(--accent);color:white;box-shadow:inset 0 0 0 1px #fff2,0 2px 8px #472e153d}.row button{width:38px;height:38px;flex:none}.row .logo{margin-left:3px}#mic{touch-action:none;user-select:none;-webkit-user-select:none}
 #caption{display:flex;align-items:center;gap:8px;margin:7px 6px 0;padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:500}
 #caption .msg{overflow-wrap:anywhere;flex:1;max-height:68px;overflow:auto}
 #caption button{padding:4px;color:var(--dim);background:none}
 #caption svg{width:15px;height:15px}
 .status{display:flex;align-items:center;gap:9px;margin:9px 7px 0;color:var(--dim);font-size:12px;line-height:20px}
-#model{flex:1}#state{color:#79b0ff;font-weight:500}.light #state{color:#1e64c4}
+#model{flex:1}#state{color:#ffb68c;font-weight:500}.light #state{color:#a2351a}
 .action{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.action button,#reveal{color:white;background:#111722cd;border:1px solid #fff2;box-shadow:0 2px 6px #1112;font-weight:500;font-size:13px;padding:7px 14px}
-.action button:hover{background:#1448ae}
+.action button,#reveal{color:white;background:#122420d9;border:1px solid #fff2;box-shadow:0 2px 6px #1112;font-weight:500;font-size:13px;padding:7px 14px}
+.action button:hover{background:#963823}
 #mic.hot{background:#db405a;color:white}.help{right:22px;bottom:20px;display:flex;gap:8px;color:#fff}
 kbd{font:12px/1.3 ui-monospace,monospace;color:var(--dim);padding:3px 6px;border-radius:6px;border:1px solid var(--line)}
 dialog{border:none;max-width:min(445px,92vw);padding:24px}
 dialog::backdrop{background:#04081773}
 h2{font-size:21px;margin:0;flex:1;letter-spacing:-.5px}p{color:var(--dim);font-size:14px}
 dialog label{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:13px 0}
-dialog input{accent-color:var(--blue);height:18px;width:18px}select{background:var(--panel);padding:6px;border-radius:8px;border:1px solid var(--line)}
+dialog input{accent-color:var(--accent);height:18px;width:18px}select{background:var(--panel);padding:6px;border-radius:8px;border:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(max-width:810px){.help{top:76px;right:14px;bottom:auto}header{left:16px;right:16px;top:16px}#display{top:76px;left:14px}.brand{font-size:17px}.clock{font-size:11px;padding:7px 11px}.row{gap:4px}.row input{font-size:16px}.row .logo{display:none}.box{padding:10px}.status{font-size:11px;gap:6px}.action{gap:4px}.action button{padding:6px 11px}}
 @media(max-aspect-ratio:4/3){#lens{mask-image:none}}
 @media(max-aspect-ratio:4/5){main{justify-content:flex-start;padding-top:clamp(112px,19dvh,228px)}.dock{bottom:clamp(26px,10dvh,116px)}#lens{mask-image:linear-gradient(transparent,#000 7%,#000 94%,transparent)}}
 </style>
 <svg id="icons" xmlns="http://www.w3.org/2000/svg"><defs>
-<symbol id="mark" viewBox="0 0 32 32"><path fill="none" d="M5 21 13 8l7 12 6-10m-15 14 4-7m4 9h5l4-7" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="mark" viewBox="0 0 40 40"><g fill="none" stroke="#fff9ed" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M8 31h13m-7-1-4-12L24 9l6 10m-5 7 1-6 7-1 2 5"/>
+    <circle cx="10" cy="18" r="3.7" fill="#bd432b"/>
+    <circle cx="24" cy="9.5" r="3" fill="#bd432b"/>
+  </g></symbol>
 <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
 <symbol id="send" viewBox="0 0 24 24"><path d="M12 20V4M4 12l8-8 8 8"/></symbol>
 <symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12m8 0V6" stroke-width="4"/></symbol>
@@ -55,11 +61,11 @@ dialog input{accent-color:var(--blue);height:18px;width:18px}select{background:v
 </defs></svg>
 <main>
 <canvas id="lens" width="640" height="480" aria-label="MuJoCo agentview"></canvas>
-<header><div class="brand"><span class="logo"><svg><use href="#mark"/></svg></span>StreamRUA</div>
+<header><div class="brand"><span class="logo"><svg><use href="#mark"/></svg></span>Skydive StreamRUA</div>
 <div class="glass clock"><i class="dot"></i><span id="phase">LIBERO</span><span id="counter">#000</span></div></header>
 <div id="display" hidden></div>
 <div class="dock">
-<button id="reveal" hidden><svg><use href="#send"/></svg><span>StreamRUA</span></button>
+<button id="reveal" hidden><svg><use href="#send"/></svg><span>Skydive StreamRUA</span></button>
 <div class="action" id="actions"></div>
 <section class="box" id="bar">
 <form class="row" id="form" autocomplete="off">
@@ -71,7 +77,7 @@ dialog input{accent-color:var(--blue);height:18px;width:18px}select{background:v
 <button type="submit" id="submit" class="primary"><svg><use href="#send"/></svg></button>
 </form>
 <div id="caption" hidden><span class="msg" id="response" aria-live="polite"></span><button id="dismiss" aria-label="Dismiss"><svg><use href="#cross"/></svg></button></div>
-<div class="status"><i class="dot"></i><span id="model">Fast-RUA-4B-SFT</span><span id="state"></span></div>
+<div class="status"><i class="dot"></i><span id="model">Fast-RUA-4B-SFT</span><code id="armCall" hidden></code><span id="state"></span></div>
 </section></div>
 <div class="help"><button id="collapse" class="glass"><svg><use href="#hide"/></svg></button><button id="fullscreen" class="glass"><svg><use href="#expand"/></svg></button></div>
 </main>
@@ -135,6 +141,12 @@ function render(){
  $('state').textContent=status;
  $('model').textContent='Fast-RUA-4B-SFT'+(state.mode?' · '+state.mode:'');
  document.body.style.setProperty('--dot',err?'#ff847f':state.ready?'var(--ok)':'#bcc9dd');
+ const call=last.arm?.call
+ $('armCall').hidden=!call
+ if(call){
+   const line=call.op==='goto'?'G '+call.xyz_mm.join(' ')+' mm':call.op==='close'?tr('C · Close','C · 闭爪'):tr('O · Open','O · 开爪')
+   $('armCall').textContent='v'+last.active+'  '+line
+ }
  $('counter').textContent='#'+String(last.step||0).padStart(3,'0');
  $('phase').textContent=(done||finished&&last.step===state.step?status:phaseText(last.phase))+(last.target&&last.phase!=='clarifying'?' · '+noun(last.target):'');
  $('display').textContent='LIBERO  /  MuJoCo\n'+tr('Requested','请求')+'   v'+(state.requested||0)+'\n'+tr('Executing','执行')+'   v'+(state.active||0)+'\n'+tr('Review','复核帧')+'   '+(state.observing>0?'#'+state.observing:'—')+'\n'+tr('Grasp','夹持')+'   '+(noun(last.held)||'—');

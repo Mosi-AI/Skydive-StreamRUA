@@ -47,9 +47,16 @@ class Server:
             def trusted(self):
                 # Only loopback Host and same-origin writes, including SSH forwards.
                 host = self.headers.get("Host", "")
+                if (
+                    len(self.headers.get_all("Host", [])) != 1
+                    or len(self.headers.get_all("Origin", [])) > 1
+                    or any(c in host for c in "@/?#")
+                    or host.endswith(":")
+                ):
+                    return False
                 try:
                     parsed = urlparse("http://" + host)
-                    if parsed.username or parsed.password or parsed.path:
+                    if parsed.port == 0:
                         return False
                     if (
                         parsed.hostname != "localhost"
@@ -59,7 +66,7 @@ class Server:
                 except (TypeError, ValueError):
                     return False
                 origin = self.headers.get("Origin")
-                return not origin or origin in {"http://" + host, "https://" + host}
+                return origin is None or origin in {"http://" + host, "https://" + host}
 
             def reply(self, payload, status=200, mime="application/json"):
                 data = (
@@ -71,8 +78,11 @@ class Server:
                 self.send_header("X-Content-Type-Options", "nosniff")
                 self.send_header("X-Frame-Options", "DENY")
                 self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(data)
+                try:
+                    self.end_headers()
+                    self.wfile.write(data)
+                except (BrokenPipeError, ConnectionResetError):
+                    self.close_connection = True
 
             def do_GET(self):
                 if not self.trusted():
@@ -101,7 +111,7 @@ class Server:
                         while True:
                             with app.cv:
                                 app.cv.wait_for(
-                                    lambda: (
+                                    lambda last=last: (
                                         app.closed
                                         or (app.frame and app.frame[0] != last)
                                     )
@@ -119,15 +129,26 @@ class Server:
                 if not self.trusted() or self.headers.get("X-StreamRUA") != app.key:
                     return self.reply({}, 403)
                 try:
+                    if self.headers.get("Transfer-Encoding") or len(
+                        self.headers.get_all("Content-Length", [])
+                    ) != 1:
+                        raise ValueError("Expected one Content-Length")
                     size = int(self.headers["Content-Length"])
                     if not 0 <= size <= 36000:
                         raise ValueError("Invalid length")
                     data = self.rfile.read(size)
+                    if len(data) != size:
+                        raise ValueError("Incomplete request")
                     if self.path == "/command":
                         j = json.loads(data)
                         text = j.get("text")
                         if not isinstance(text, str):
                             raise ValueError("Text required")
+                        text.encode("utf-8")  # Reject unpaired surrogates before dispatch.
+                        if type(j.get("version")) is not int or j["version"] < 0:
+                            raise ValueError("Invalid version")
+                        if j.get("control") not in (None, "text", "pause"):
+                            raise ValueError("Unknown control")
                         v = gate.submit(
                             text,
                             "web",
@@ -166,6 +187,7 @@ class Server:
                 phase=row["phase"],
                 target=row["target"],
                 requested=row["requested"],
+                arm=row.get("arm"),
                 held=next((o for o, c in row["contacts"].items() if c["grasp"]), None),
                 native=row["libero_success"],
                 length=len(jpeg),

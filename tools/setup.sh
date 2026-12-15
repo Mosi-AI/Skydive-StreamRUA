@@ -9,9 +9,14 @@ mkdir -p "$home"
 export UV_CACHE_DIR="${UV_CACHE_DIR:-$home/uv}" UV_PYTHON_INSTALL_DIR="$home/python"
 export UV_HTTP_TIMEOUT=300 UV_CONCURRENT_DOWNLOADS=3
 env_install() {
-    local dest="$home/$1"
+    local dest="$home/$1" python="${STREAMRUA_PYTHON:-}"
     if [[ ! -x "$dest/bin/python" ]]; then
-        uv venv --python "${STREAMRUA_PYTHON:-3.10}" "$dest"
+        if [[ -z "$python" ]]; then
+            # evdev builds a small native extension. Managed Python includes Python.h.
+            uv python install --no-bin 3.10.22
+            python=$(uv python find --managed-python 3.10.22)
+        fi
+        uv venv --python "$python" "$dest"
     fi
     "$dest/bin/python" -c 'import sys; assert sys.version_info[:2]==(3,10)'
     uv pip install --python "$dest/bin/python" --index-url "${STREAMRUA_PYPI:-https://pypi.org/simple}" -r "requirements/$1.txt"

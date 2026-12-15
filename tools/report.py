@@ -33,9 +33,10 @@ def prefix_key(directory, summary):
     ]
     with zipfile.ZipFile(directory / "inference.zip") as z:
         decision = json.loads(z.read(f"{start['seq']:05}/output.json"))
-    return hashlib.sha256(
-        encode([prefix, decision["rgb_sha256"], decision["prompt"]]).encode()
-    ).hexdigest()
+    payload = [prefix, decision["rgb_sha256"], decision["prompt"]]
+    if "program" in decision:
+        payload.append(decision["program"]["prompt"])
+    return hashlib.sha256(encode(payload).encode()).hexdigest()
 
 
 def details(d, protocol):
@@ -63,6 +64,9 @@ def details(d, protocol):
         raise ValueError("Source digest mismatch")
     if meta["speed"] != "auto" or meta["hz"] != 20 or meta["seed"] != 0:
         raise ValueError("Different scenario")
+    policy = meta.get("policy", "tools")
+    if policy != protocol.get("policy", "tools"):
+        raise ValueError("Different control policy")
     key = prefix_key(d, summary)
     # Measure the whole burst in D08, including the revision that is discarded.
     window = gaps(
@@ -74,6 +78,33 @@ def details(d, protocol):
             for n in archive.namelist()
             if n.endswith("/output.json")
         ]
+        final = json.loads(archive.read(f"{last['seq']:05}/output.json"))
+    program_stats = {}
+    if policy == "arm":
+        code = final["program"]
+        first = code["lines"][0]
+        if (
+            code["error"]
+            or first["call"]["op"] != "goto"
+            or not (
+                last["forward_end_ns"]
+                <= code["start_ns"]
+                <= code["t_ns"][0]
+                <= first["decoded_ns"]
+                <= last["returned_ns"]
+                <= last["commit_ns"]
+            )
+        ):
+            raise ValueError("Invalid generated action or clock order")
+        program_stats = dict(
+            arm_backend=code["backend"],
+            arm_first_token_ms=(code["t_ns"][0] - code["start_ns"]) / 1e6,
+            arm_first_call_ms=(first["decoded_ns"] - code["start_ns"]) / 1e6,
+            arm_full_ms=(code["end_ns"] - code["start_ns"]) / 1e6,
+            arm_toks=len(code["ids"]),
+            arm_calls=len(code["lines"]),
+            arm_overlap_ms=max(0, code["end_ns"] - last["commit_ns"]) / 1e6,
+        )
     identity = [
         (
             w["model"],
@@ -82,6 +113,10 @@ def details(d, protocol):
             w["dtype"],
             w["weights_sha256"],
             w.get("delta_graph", False),
+            w.get("prefix", "off"),
+            w.get("actor_prefix", "off"),
+            w.get("vision_graph", False),
+            w.get("vision_batch", False),
         )
         for w in models["workers"]
     ]
@@ -92,6 +127,8 @@ def details(d, protocol):
             [
                 key,
                 identity[0],
+                policy,
+                program_stats.get("arm_backend"),
                 meta["camera"],
                 meta["width"],
                 meta["height"],
@@ -119,6 +156,8 @@ def details(d, protocol):
         else None
     )
     result = dict(
+        policy=policy,
+        **program_stats,
         success=summary["case_pass"],
         native=summary["final_libero_success"],
         untriggered=summary["untriggered"],
@@ -148,7 +187,7 @@ def details(d, protocol):
         if summary["cold"]
         else None,
         digest_ms=models.get("weight_check_ms") if summary["cold"] else None,
-        backend="delta-graph" if identity[0][-1] else "eager",
+        backend="delta-graph" if identity[0][5] else "eager",
         torch=identity[0][1],
         transformers=identity[0][2],
         weight_sha256=identity[0][4],
@@ -262,6 +301,12 @@ def report(root, out):
             for key in (
                 "queue_ms",
                 "forward_ms",
+                "arm_first_token_ms",
+                "arm_first_call_ms",
+                "arm_full_ms",
+                "arm_toks",
+                "arm_calls",
+                "arm_overlap_ms",
                 "snapshot_ms",
                 "returned_ms",
                 "ready_to_commit_ms",
@@ -321,6 +366,7 @@ def report(root, out):
         out / "results.json",
         dict(
             source_sha256=proto["sha256"],
+            policy=proto.get("policy", "tools"),
             hardware=[c["name"] for c in proto["cards"]],
             driver=proto["cards"][0]["driver"],
             git_revision=proto.get("git_revision"),

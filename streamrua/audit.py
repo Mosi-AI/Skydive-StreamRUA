@@ -11,14 +11,15 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from .physics import CARTONS, HZ, JUICE, MILK, SETTLE
-from .scenarios import CASES, PLAN, stimuli
+from .scenarios import CASES, LONG_TAKES, PLAN, stimuli
+from .story import checks as story_checks
 
 E = PLAN["evidence"]
 FIRST = SETTLE + 1
 
 
 def records(path):
-    return [json.loads(l) for l in path.read_text().splitlines()]
+    return [json.loads(line) for line in path.read_text().splitlines()]
 
 
 def quantile(values, p):
@@ -267,6 +268,79 @@ def timeline(rows, events):
     return changes
 
 
+def arm_ownership(rows, events):
+    """Independently bind each servo step to the exact accepted program line."""
+    from .program import parse
+
+    errors, lines = [], {}
+    commands = {e["version"]: e["at_ns"] for e in events if e["event"] == "command"}
+    hands = {e["step"] + 1: e for e in events if e["event"] == "handover"}
+    for e in events:
+        if e["event"] != "arm_call":
+            continue
+        key = e["seq"], e["index"]
+        try:
+            valid = (
+                key not in lines
+                and e["kind"] == "command"
+                and parse(e["text"]).data() == e["call"]
+                and e["decoded_ns"] <= e["at_ns"]
+            )
+        except ValueError:
+            valid = False
+        if not valid:
+            errors.append([e["step"], "invalid_arm_call"])
+        lines[key] = e
+
+    program = waypoint = None
+    running = False
+    index, grip = -1, -1
+    for r in rows[FIRST:]:
+        k = r["step"]
+        if k in hands:
+            h = hands[k]
+            tool = h["intent"]["tool"]
+            running = tool not in ("ask", "pause")
+            if running and tool != "resume":
+                program, index, waypoint = h, -1, None
+        source = r.get("arm")
+        if r["phase"] in ("paused", "clarifying", "boundary"):
+            if source or grip != r["grip"] or grip != r["action"][-1]:
+                errors.append([k, "hold_changed_grip_or_source"])
+            continue
+        if not running or not program or not source or source["seq"] != program["seq"]:
+            errors.append([k, "obsolete_or_missing_program"])
+            continue
+        n = source["index"]
+        line = lines.get((source["seq"], n))
+        if (
+            not line
+            or n < 0
+            or n not in (index, index + 1)
+            or line["version"] != program["version"]
+            or line["call"] != source["call"]
+            or line["at_ns"] > r["begin_ns"]
+            or (not n and line["at_ns"] > program["validation_ns"])
+            or (
+                r["requested"] > r["version"]
+                and line["at_ns"] > commands.get(r["version"] + 1, -1)
+            )
+        ):
+            errors.append([k, "unavailable_arm_call"])
+            continue
+        index = n
+        call = line["call"]
+        if call["op"] == "goto":
+            waypoint = [x / 1000 for x in call["xyz_mm"]]
+        elif call["op"] in ("close", "open"):
+            grip = 1 if call["op"] == "close" else -1
+        else:
+            errors.append([k, "motion_from_end"])
+        if waypoint != r["waypoint"] or grip != r["grip"] or grip != r["action"][-1]:
+            errors.append([k, "modified_arm_call"])
+    return errors
+
+
 def ownership(rows, events):
     errors = []
     approved = {x["step"] + 1: x for x in events if x["event"] == "handover"}
@@ -315,12 +389,18 @@ def ownership(rows, events):
             and rows[k - 1]["phase"] != r["phase"]
         ):
             errors.append([k, "irreversible"])
+    if any("arm" in r for r in rows) or any(e["event"] == "arm_call" for e in events):
+        errors.extend(arm_ownership(rows, events))
     return errors
 
 
 def check_case(case, rows, events, changes, outcome, mode):
     name = "D01" if case in ("D10", "D01-late", "cut") else case
-    expect = CASES.get(name, {}).get("expect", {})
+    expect = (
+        LONG_TAKES[name]["expect"]
+        if name in LONG_TAKES
+        else CASES.get(name, {}).get("expect", {})
+    )
     result = {}
     cmd = [e for e in events if e["event"] == "command"]
     active = [h["version"] for h in events if h["event"] == "handover"]
@@ -554,6 +634,12 @@ def check_case(case, rows, events, changes, outcome, mode):
             and xy(rows[interval[0]["step"] - 1], JUICE) - xy(interval[-1], JUICE)
             >= 0.03
         )
+    if name == "story":
+        result.update(story_checks(rows, events, changes, releases))
+    elif name in LONG_TAKES:
+        from .bonus import checks as bonus_checks
+
+        result.update(bonus_checks(name, rows, events, changes, releases))
     return result, grasps, approach, releases
 
 
@@ -645,7 +731,7 @@ def evaluate(folder):
         if r["phase"] not in ("paused", "clarifying", "grip", "release")
     ]
     voice = None
-    if case == "D07":
+    if case in ("D07", "story"):
         times = {x["event"]: x for x in e if x["event"].startswith("voice_")}
         if "voice_final" in times and len(changes) > 1:
             end, final = times["voice_end"], times["voice_final"]

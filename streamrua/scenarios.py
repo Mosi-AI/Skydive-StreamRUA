@@ -6,18 +6,21 @@ import threading
 from pathlib import Path
 
 from .motion import held_object
+from .story import STORY
+from .bonus import BONUS
 from .physics import distance
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = json.loads((ROOT / "cases.json").read_text())
 CASES = {c["id"]: c for c in PLAN["cases"]}
+LONG_TAKES = {"story": STORY, **BONUS}
 
 
 def stimuli(name):
     key = "D01" if name in ("D10", "D01-late", "cut", "straight") else name
     if key == "live":
         return [], {}, True
-    case = CASES[key]
+    case = LONG_TAKES[key] if key in LONG_TAKES else CASES[key]
     events = copy.deepcopy(case["events"])
     if name == "D01-late":
         events[1].update(case["variant"]["replace_second_trigger"])
@@ -122,7 +125,16 @@ class Script:
             e = self.events[self.index]
             m = self.g.motion
             phase = m.phase
-            if phase != e["when"] or e.get("version", m.owner) != m.owner:
+            if (
+                e.get("version", m.owner) != m.owner
+                or e.get("target", m.target) != m.target
+            ):
+                return
+            if e["when"] == "joining":
+                if m.join and m.join.i == e["cycles"]:
+                    self.emit()
+                return
+            if phase != e["when"]:
                 return
             r = self.g.frame.row
             if phase in ("approach", "carry"):

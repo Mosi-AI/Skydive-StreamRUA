@@ -1,11 +1,11 @@
-"""StreamRUA command line. Runs and comparison directories are append-only."""
+"""Skydive StreamRUA command line. Runs and comparison directories are append-only."""
 
 import argparse
 import json
 from pathlib import Path
 
 from .runtime import MODES
-from .scenarios import CASES
+from .scenarios import CASES, LONG_TAKES
 
 
 def main():
@@ -14,11 +14,12 @@ def main():
     run = actions.add_parser("run", help="Run one real simulation episode")
     run.add_argument(
         "case",
-        choices=[*CASES, "D01-late", "straight", "cut", "live"],
+        choices=[*CASES, "D01-late", "straight", "cut", *LONG_TAKES, "live"],
         default="D01",
         nargs="?",
     )
     run.add_argument("--mode", choices=MODES, default="stream-4")
+    run.add_argument("--policy", choices=("arm", "tools"), default="arm")
     run.add_argument("--port", type=int, default=8765)
     run.add_argument("--voice", action="store_true")
     run.add_argument("--timeout", type=int, default=120)
@@ -26,6 +27,13 @@ def main():
         "compare", help="Paired D10 and D08 trials on the same four GPUs"
     )
     bench.add_argument("--trials", type=int, default=20)
+    bench.add_argument("--policy", choices=("arm", "tools"), default="arm")
+    bench.add_argument(
+        "--wait",
+        type=int,
+        default=36000,
+        help="Max seconds to wait between device allocations",
+    )
     replay = actions.add_parser("verify")
     replay.add_argument("path", type=Path)
     replay.add_argument("--physics", action="store_true")
@@ -36,7 +44,7 @@ def main():
     if args.action == "compare":
         from .experiment import experiment
 
-        experiment(args.trials)
+        experiment(args.trials, args.wait, args.policy)
         return 0
     if args.action == "run":
         from .experiment import run_one
@@ -47,6 +55,7 @@ def main():
             port=args.port if args.case == "live" else None,
             voice_enabled=args.voice,
             timeout=args.timeout,
+            policy=args.policy,
         )
         print(d / "realtime.mp4", flush=True)
         return 0 if result["case_pass"] else 1

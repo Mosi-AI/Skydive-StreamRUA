@@ -92,9 +92,11 @@ def revision():
         return None
 
 
-def experiment(trials=20, wait_s=600):
-    if trials < 1:
-        raise ValueError("At least one trial")
+def experiment(trials=20, wait_s=36000, policy="arm"):
+    if trials < 1 or wait_s < 0 or policy not in ("arm", "tools"):
+        raise ValueError(
+            "Expected positive trials, nonnegative wait and a known policy"
+        )
     root = new_run("comparison")
     print("Comparison", root, flush=True)
     digest = archive(root)
@@ -103,6 +105,7 @@ def experiment(trials=20, wait_s=600):
         root / "protocol.json",
         dict(
             trials=trials,
+            policy=policy,
             git_revision=revision(),
             official=trials == CASES["D10"]["trials_per_mode"],
             order=[order(i + 1) for i in range(trials)],
@@ -138,7 +141,7 @@ def experiment(trials=20, wait_s=600):
                         deadline = time.monotonic() + wait_s
                         while True:
                             try:
-                                workers = Replicas(len(chosen))
+                                workers = Replicas(len(chosen), policy)
                                 break
                             except RuntimeError as exc:
                                 if (

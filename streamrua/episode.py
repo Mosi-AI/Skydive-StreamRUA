@@ -100,10 +100,14 @@ def episode(
     timeout=90,
     voice_enabled=False,
     trial=None,
+    policy=None,
 ):
     ledger = Ledger(folder)
     events, fault, live = stimuli(case)
-    gate = Gate(ledger, mode, live, case == "cut")
+    policy = policy or getattr(replicas, "policy", "arm")
+    if policy != getattr(replicas, "policy", policy):
+        raise ValueError("Worker pool does not match the control policy")
+    gate = Gate(ledger, mode, live, case == "cut", policy)
     receiver = Receiver(gate, fault)
     own = replicas is None
     world = rec = voice = server = None
@@ -124,7 +128,14 @@ def episode(
         width=640,
         height=480,
         offsamples=0,
-        method="Fast-RUA-4B-SFT tool selection; truth-assisted crops and OSC_POSE",
+        method=(
+            "Fast-RUA-4B-SFT visual decision and generated Cartesian and gripper calls, "
+            "truth-assisted measurements and OSC_POSE"
+            if policy == "arm"
+            else "Fast-RUA-4B-SFT tool selection, truth-assisted crops and OSC_POSE"
+        ),
+        policy=policy,
+        arm_protocol=2 if policy == "arm" else None,
         source=fingerprint(),
         stimuli=len(events),
         start_ns=start,
@@ -143,10 +154,10 @@ def episode(
         )
         save(folder / "metadata.json", meta)
         if own:
-            replicas = Replicas(4 if mode == "stream-4" else 1)
+            replicas = Replicas(4 if mode == "stream-4" else 1, policy)
         world = World(stream=True)
         shutil.copyfile(world.bddl, folder / "task.bddl")
-        if voice_enabled or case == "D07":
+        if voice_enabled or any("audio_fixture" in e for e in events):
             from .voice import Voice
 
             voice = Voice(gate)

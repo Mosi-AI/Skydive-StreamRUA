@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import http.client
 import json
 import os
 import time
@@ -30,32 +31,49 @@ def fetch(path, expected):
         end = min(size, start + PART) - 1
         if dest.exists() and dest.stat().st_size == end - start + 1:
             return dest
-        for attempt in range(6):
-            origin = ("www.modelscope.cn", "modelscope.cn")[attempt % 2]
-            rev = REVISION if attempt < 2 else "master"
+        completed = bytearray()
+        failure = 0
+        while start + len(completed) <= end:
+            offset = start + len(completed)
+            limit = min(end, offset + (8 << 20) - 1) if failure else end
+            split = size > PART or bool(completed) or limit < end
+            origin = ("www.modelscope.cn", "modelscope.cn")[failure % 2]
+            rev = REVISION if failure < 2 else "master"
             url = f"https://{origin}/models/{CHECKPOINT}/resolve/{rev}/{path.name}"
+            expected_bytes = limit - offset + 1
             try:
                 req = urllib.request.Request(
                     url,
-                    headers={"Range": f"bytes={start}-{end}"} if size > PART else {},
+                    headers={"Range": f"bytes={offset}-{limit}"} if split else {},
                 )
                 with urllib.request.urlopen(req, timeout=90) as reply:
-                    if size > PART and (
+                    if split and (
                         reply.status != 206
-                        or not reply.headers.get("Content-Range", "").startswith(
-                            f"bytes {start}-{end}/"
-                        )
+                        or reply.headers.get("Content-Range")
+                        != f"bytes {offset}-{limit}/{size}"
                     ):
-                        raise OSError("Expected byte range")
-                    data = reply.read(end - start + 2)
-                if len(data) != end - start + 1:
-                    raise OSError("Short response")
-                dest.write_bytes(data)
-                return dest
-            except OSError:
-                if attempt == 5:
-                    raise
-                time.sleep(attempt + 1)
+                        raise OSError("Server did not honor the byte range")
+                    data = reply.read(expected_bytes + 1)
+                if not data or len(data) > expected_bytes:
+                    raise OSError("Unexpected response length")
+                # If a transfer ends early, resume at the next unreceived byte.
+                completed.extend(data)
+                if len(data) != expected_bytes:
+                    raise OSError("Partial response")
+            except (OSError, http.client.HTTPException) as exc:
+                failure += 1
+                if failure >= 12:
+                    raise RuntimeError(
+                        f"Failed at {path.name} part {i}. Re-run to resume."
+                    ) from exc
+                if failure >= 2:
+                    print(
+                        f"Retry {path.name} part {i} ({type(exc).__name__}, {failure})",
+                        flush=True,
+                    )
+                time.sleep(min(10, failure))
+        dest.write_bytes(completed)
+        return dest
 
     count = (size + PART - 1) // PART
     tmp = path.with_name(path.name + ".partial")
@@ -67,7 +85,13 @@ def fetch(path, expected):
             if len(parts) % 16 == 0:
                 print(path.name, len(parts), count, flush=True)
     if not matches(tmp, expected):
-        raise ValueError(f"SHA-256 failed: {path.name}. Inspect partial files.")
+        # Equal sizes cannot distinguish corrupted pieces. Preserve the bad
+        # assembly for diagnosis and force the next attempt to refetch them.
+        bad = path.with_name(f"{path.name}.failed-{time.time_ns()}.partial")
+        tmp.rename(bad)
+        for piece in parts:
+            piece.unlink()
+        raise ValueError(f"SHA-256 failed: {path.name}. Inspect {bad} and retry.")
     os.replace(tmp, path)
     for piece in parts:
         piece.unlink()

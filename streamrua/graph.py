@@ -1,28 +1,38 @@
-"""One reusable CUDA graph for the stock, causal Gated DeltaNet prefill.
+"""Fixed-size CUDA workspaces for the pinned Transformers DeltaNet recurrence.
 
-Only the pinned Transformers implementation is captured. Graph inputs are overwritten
-on every call. No keys, values, or model decisions are reused across frames.
+Tail positions have zero decay exponent and zero update weight. They cannot
+change the final recurrent state. A workspace never retains decisions. Its
+state input is overwritten on every invocation, including a zero on misses.
 """
 
 
-class DeltaGraph:
-    capacity = 640
-
-    def __init__(self, original):
-        self.original = original
-        self.graph = None
-        self.calls = 0
-
-    def capture(self, inputs):
+class _Workspace:
+    def __init__(self, original, inputs, capacity, recurrent):
         import torch
 
-        device = inputs[0].device
         self.buffers = [
-            t.new_zeros((t.shape[0], self.capacity, *t.shape[2:])) for t in inputs
+            t.new_zeros((t.shape[0], capacity, *t.shape[2:])) for t in inputs
         ]
+        device = inputs[0].device
+        self.state = None
+        if recurrent:
+            q, _, v, _, _ = inputs
+            self.state = torch.zeros(
+                q.shape[0],
+                q.shape[2],
+                q.shape[3],
+                v.shape[3],
+                dtype=torch.float32,
+                device=device,
+            )
 
         def run():
-            return self.original(*self.buffers, use_qk_l2norm_in_kernel=True)[0]
+            return original(
+                *self.buffers,
+                use_qk_l2norm_in_kernel=True,
+                initial_state=self.state,
+                output_final_state=recurrent,
+            )
 
         stream = torch.cuda.Stream(device=device)
         stream.wait_stream(torch.cuda.current_stream())
@@ -32,27 +42,53 @@ class DeltaGraph:
         torch.cuda.current_stream().wait_stream(stream)
         self.graph = torch.cuda.CUDAGraph()
         with torch.cuda.graph(self.graph, stream=stream), torch.device(device):
-            self.out = run()
+            self.out, self.final = run()
+
+    def __call__(self, tensors, state, return_state):
+        length = tensors[0].shape[1]
+        for dest, src in zip(self.buffers, tensors, strict=True):
+            dest[:, :length].copy_(src)
+            dest[:, length:].zero_()
+        if self.state is not None:
+            if state is None:
+                self.state.zero_()
+            else:
+                self.state.copy_(state)
+        self.graph.replay()
+        return self.out[
+            :, :length
+        ].clone(), self.final.clone() if return_state else None
+
+
+class DeltaGraph:
+    """One instance per model, used serially by its single worker."""
+
+    def __init__(self, original):
+        self.original = original
+        self.workspaces = {}
+        self.calls = 0
 
     def __call__(self, query, key, value, g, beta, **options):
         tensors = (query, key, value, g, beta)
         length = query.shape[1]
+        state = options.get("initial_state")
+        ret = bool(options.get("output_final_state"))
+        recurrent = state is not None or ret
         if (
-            length > self.capacity
+            length > 1024
             or query.shape[0] != 1
-            or options.get("initial_state") is not None
-            or options.get("output_final_state")
+            or query.device.type != "cuda"
             or not options.get("use_qk_l2norm_in_kernel")
+            or options.get("chunk_size", 64) != 64
         ):
             return self.original(*tensors, **options)
-        if self.graph is None:
-            self.capture(tensors)
-        for dest, src in zip(self.buffers, tensors, strict=True):
-            dest[:, :length].copy_(src)
-            dest[:, length:].zero_()
-        self.graph.replay()
+        limits = (128, 192, 512, 640, 1024) if recurrent else (640, 1024)
+        capacity = next(n for n in limits if n >= length)
+        k = (query.device, capacity, recurrent)
+        if k not in self.workspaces:
+            self.workspaces[k] = _Workspace(self.original, tensors, capacity, recurrent)
         self.calls += 1
-        return self.out[:, :length].clone(), None
+        return self.workspaces[k](tensors, state, ret)
 
 
 def install(model):

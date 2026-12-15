@@ -16,6 +16,8 @@ from .audit import FIRST, evaluate, records
 from .evidence import inputs, pixels_sha
 from .motion import Intent, Motion, decode, held_object, kinematics
 from .physics import CARTONS, SETTLE, TASK, World
+from .arm import Arm, Stream
+from .program import measure, motion_goal, parse, prompt
 
 
 def require(test, reason):
@@ -23,10 +25,74 @@ def require(test, reason):
         raise ValueError(reason)
 
 
+def arm_streams(events):
+    """Build replay buffers only from received calls, never from the task label."""
+    streams = {}
+    for event in events:
+        if event["event"] != "arm_call":
+            continue
+        seq = event["seq"]
+        stream = streams.setdefault(seq, Stream(seq))
+        require(event["decoded_ns"] <= event["at_ns"], "Future arm token")
+        stream.push(event)
+    return streams
+
+
+def verify_program(req, reply, stream, rows, accepted):
+    home = {k: v["pos"] for k, v in rows[SETTLE]["objects"].items()}
+    scene = measure(rows[req["step"]], req["proposals"], home)
+    require(req["measurements"] == scene, "Model measured a different scene")
+    if not motion_goal(req, reply["selected"]):
+        require(not stream and not reply.get("program"), "Unexpected movement")
+        return
+    code = reply["program"]
+    require(
+        all(x["content"] in code["prompt"] for x in prompt(req, reply["selected"])),
+        "Different motion prompt",
+    )
+    times = code["t_ns"]
+    require(
+        len(times) == len(code["ids"]) > 0
+        and times == sorted(times)
+        and reply["forward_end_ns"] <= code["start_ns"] <= times[0]
+        and times[-1] <= code["end_ns"],
+        "Invalid decoder clock",
+    )
+    lines = code["lines"]
+    require(len(lines) == (len(stream.lines) if stream else 0), "Lost program line")
+    raw = [line.strip() for line in code["text"].splitlines() if line.strip()]
+    if code["stop_reason"] == "superseded":
+        require(
+            not accepted and len(lines) == 1 and lines[0]["call"]["op"] == "goto",
+            "Cancelled an eligible arm action",
+        )
+    if accepted:
+        require(
+            not code["error"]
+            and lines
+            and len(lines) == len(raw)
+            and lines[-1]["call"]["op"] == "end",
+            "Accepted program is incomplete",
+        )
+    for i, item in enumerate(lines):
+        require(
+            raw[i] == item["text"]
+            and parse(raw[i]).data() == item["call"]
+            and 0 < item["token_end"] <= len(times)
+            and item["decoded_ns"] == times[item["token_end"] - 1]
+            and all(stream.lines[i][k] == value for k, value in item.items()),
+            "Recorded arm call differs from generation",
+        )
+    if lines:
+        require(reply["arm_first"] == lines[0], "Incorrect first arm action")
+
+
 def inspect_inferences(folder, rows, events):
     from .model import MIN_MARGIN, prompt_for
 
     archive = folder / "inference.zip"
+    streams = arm_streams(events)
+    policy = json.loads((folder / "metadata.json").read_text()).get("policy", "tools")
     z = zipfile.ZipFile(archive) if archive.exists() else None
 
     def read(seq, name):
@@ -86,6 +152,8 @@ def inspect_inferences(folder, rows, events):
                 "Wrong text",
             )
             if req["kind"] == "command":
+                if policy == "arm":
+                    verify_program(req, reply, streams.get(seq), rows, seq in hands)
                 c = commands[req["version"]]
                 require(
                     c["text"] == req["instruction"] and step >= c["step"],
@@ -139,7 +207,7 @@ def inspect_inferences(folder, rows, events):
                 <= e["returned_ns"],
                 "Concurrent worker reuse",
             )
-            waves[w] = reply["forward_end_ns"]
+            waves[w] = reply.get("program", {}).get("end_ns", reply["forward_end_ns"])
             require(
                 req["queued_ns"] <= req["assigned_ns"] <= reply["forward_start_ns"],
                 "Queue ordering",
@@ -185,6 +253,7 @@ def inspect_inferences(folder, rows, events):
         if z:
             z.close()
     require(set(hands) <= seen, "Missing decision")
+    require(set(streams) <= seen, "Unattributed arm instruction")
     return frames
 
 
@@ -226,6 +295,16 @@ def inspect_videos(folder, rows):
 def reexecute(folder, rows, events, frames, full=False):
     meta = json.loads((folder / "metadata.json").read_text())
     require(meta["scene"] == TASK and meta["seed"] == 0, "Wrong scene")
+    generated = meta.get("policy") == "arm"
+    streams = {}
+    require(generated or not arm_streams(events), "Unexpected model program")
+    # Only expose calls already at the control process when that tick began.
+    # This also prevents a replay from borrowing a future descent for braking.
+    pending = iter(
+        event for event in events if event["event"] in ("command", "arm_call")
+    )
+    event = next(pending, None)
+    protocol = meta.get("arm_protocol", 1)
     world = World(stream=True)
     hands = {x["step"] + 1: x for x in events if x["event"] == "handover"}
     count = 0
@@ -238,10 +317,23 @@ def reexecute(folder, rows, events, frames, full=False):
         )
         for i, r in enumerate(rows):
             if i > SETTLE:
+                while generated and event and event["at_ns"] <= r["begin_ns"]:
+                    if event["event"] == "arm_call":
+                        seq = event["seq"]
+                        require(
+                            event["decoded_ns"] <= event["at_ns"], "Future arm token"
+                        )
+                        streams.setdefault(seq, Stream(seq)).push(event)
+                    elif protocol >= 2:
+                        motion.supersede()
+                    event = next(pending, None)
                 if i in hands:
                     h = hands[i]
                     meta_join = motion.apply(
-                        Intent(**h["intent"]), previous, h["version"]
+                        Intent(**h["intent"]),
+                        previous,
+                        h["version"],
+                        **({"stream": streams.get(h["seq"])} if generated else {}),
                     )
                     require(meta_join == h["join"], f"Join mismatch at {i}")
                     require(h["held"] == held_object(previous), f"Grip mismatch at {i}")
@@ -262,6 +354,20 @@ def reexecute(folder, rows, events, frames, full=False):
                     r["pending"],
                     (r.get("reserve") or {}).get("tail_s", 0.7),
                 )
+                if generated:
+                    source = motion.source()
+                    require(source == r["arm"], f"Wrong program source at {i}")
+                    if source:
+                        call = streams[source["seq"]].lines[source["index"]]
+                        require(
+                            call["at_ns"] <= r["begin_ns"],
+                            f"Unreceived arm call at {i}",
+                        )
+                        require(
+                            list(motion.plan[0].xyz) == r["waypoint"]
+                            and motion.grip == r["grip"],
+                            f"Wrong generated position or grip at {i}",
+                        )
                 require(
                     r["version"] == motion.owner
                     and r["phase"] == motion.phase
@@ -281,7 +387,13 @@ def reexecute(folder, rows, events, frames, full=False):
             for key, value in state.items():
                 require(r[key] == value, f"Simulation mismatch {i} {key}")
             if i == SETTLE:
-                motion = Motion(state, meta["speed"] == "live", meta["case"] == "cut")
+                driver = Arm if generated else Motion
+                motion = driver(
+                    state,
+                    meta["speed"] == "live",
+                    meta["case"] == "cut",
+                    **({"protocol": protocol} if generated else {}),
+                )
             elif i > SETTLE:
                 motion.advance(state)
             if i in frames:
