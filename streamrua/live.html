@@ -229,10 +229,11 @@ function offer(){
   const swap=milk?['Swap for juice','换成橙汁','把牛奶放回去，改拿橙汁放进篮子。']:['Swap for milk','换成牛奶','把橙汁放回原处，改把牛奶放进篮子。'];
   actions=state.requested>state.active||state.phase==='clarifying'?[back,swap,basket]:[returning?basket:back,swap];
  }
- const id=JSON.stringify([actions,zh,state.can_send]);
+ const enabled=state.can_send&&!pausing;
+ const id=JSON.stringify([actions,zh,enabled]);
  if($('actions').dataset.key!==id){
   $('actions').dataset.key=id;$('actions').replaceChildren();
-  if(state.can_send)for(const [en,cn,text] of actions){
+  if(enabled)for(const [en,cn,text] of actions){
    const b=document.createElement('button');
    b.textContent=tr(en,cn);b.title=text;b.setAttribute('aria-description',text);
    b.onclick=()=>send(text);$('actions').append(b)
@@ -275,9 +276,10 @@ function showTiming(){
 function render(){
  const pending=state.requested>state.active, finished=state.phase==='complete', paused=state.phase==='paused';
  const opening=recording&&!recording.released&&!recording.timing.firstSample;
- const reading=recording||state.recording;
- const status=err?tr('Check input','请检查输入'):reading?tr('Listening…','正在聆听…'):state.result==='failed'?tr('Stopped','已停止'):finished?tr('Finished','已结束'):!state.ready?tr('Starting…','启动中…'):pausing?tr('Pausing…','正在暂停…'):queued?tr('Sending…','正在发送…'):pending?tr('Considering v','正在处理 v')+state.requested+'…':state.phase==='clarifying'?tr('Choose a carton','请选择饮料'):paused?tr('Paused','已暂停'):!state.active?tr('Ready','就绪'):tr('Running','执行中');
- $('state').textContent=opening?tr('Opening mic…','开启麦克风…'):
+ const stopping=pausing||state.pausing;
+ const reading=!stopping&&(recording||state.recording);
+ const status=err?tr('Check input','请检查输入'):reading?tr('Listening…','正在聆听…'):state.result==='failed'?tr('Stopped','已停止'):finished?tr('Finished','已结束'):!state.ready?tr('Starting…','启动中…'):stopping?tr('Pausing…','正在暂停…'):queued?tr('Sending…','正在发送…'):pending?tr('Considering v','正在处理 v')+state.requested+'…':state.phase==='clarifying'?tr('Choose a carton','请选择饮料'):paused?tr('Paused','已暂停'):!state.active?tr('Ready','就绪'):tr('Running','执行中');
+ $('state').textContent=opening&&!stopping?tr('Opening mic…','开启麦克风…'):
   !err&&reading&&(!recording||recording.released)?tr('Transcribing…','正在定稿…'):status;
  $('model').textContent=(state.checkpoint||'Fast-RUA')+(state.mode?' · '+state.mode:'');
  $('model').disabled=state.policy==='tools';
@@ -296,10 +298,10 @@ function render(){
   $('versions').textContent='LIBERO  /  MuJoCo\n'+tr('Requested','请求')+'   v'+(state.requested||0)+'\n'+tr('Executing','执行')+'   v'+(state.active||0)+'\n'+tr('Review','复核帧')+'   '+(state.observing>0?'#'+state.observing:'—')+'\n'+tr('Grasp','夹持')+'   '+(noun(last.held)||'—');
   showTiming();
  }
- $('stop').disabled=pausing||!state.ready||!state.active||paused;
- $('submit').disabled=pausing||!state.can_send;$('mic').hidden=!state.voice;
+ $('stop').disabled=stopping||!state.ready||!state.active||paused;
+ $('submit').disabled=stopping||!state.can_send;$('mic').hidden=!state.voice;
  $('noiseOption').hidden=!state.voice;
- $('mic').disabled=(!state.can_send||pausing||state.recording)&&!recording;
+ $('mic').disabled=(!state.can_send||stopping||state.recording)&&!recording;
  $('mic').setAttribute('aria-pressed',String(!!recording&&!recording.released));
  let message=queued?.text||state.commands?.at(-1)?.text||'';
  if(state.phase==='clarifying'&&!pending)message=tr('I can pick milk or orange juice. Which one?','可以选择牛奶或橙汁。想拿哪一盒？');
@@ -317,7 +319,7 @@ async function post(path,body,headers={}){
  return r.json()
 }
 async function send(text,pause=false,typed=false,at=performance.now()){
- if(pausing)return;
+ if(pausing||state.pausing)return;
  if(!pause&&(!text.trim()||!state.can_send))return;
  if(recording)finishTalk(true,recording);
  if(pause&&(!state.active||state.phase==='paused'))return;
@@ -337,6 +339,10 @@ async function send(text,pause=false,typed=false,at=performance.now()){
   metrics.actions.push({at,ack:performance.now(),version:r.version,text});
   if(typed&&$('instruction').value===text)$('instruction').value='';
   state.requested=Math.max(state.requested,r.version);
+  // An HTTP acknowledgement can precede the actual control tick.
+  if(pause&&state.active<r.version&&state.requested===r.version){
+    state.pausing=true;state.can_send=false;
+  }
  }catch(e){
    if(pause||!pausing&&state.requested<=base)err=e.message;
    queued=null;

@@ -69,6 +69,12 @@ class Gate:
     def active(self):
         return self.motion.owner if self.motion else 0
 
+    @property
+    def pausing(self):
+        # An explicit pause has priority until the next physics commit, even
+        # when a second client has already received its version number.
+        return isinstance(self.pending, Intent) and self.pending.tool == "pause"
+
     def enqueue(self, kind, frame):
         self.seq += 1
         command = kind == "command"
@@ -123,10 +129,10 @@ class Gate:
                 and expected is not None
                 and self.active > 0
                 and self.active <= expected < self.requested
-                and not isinstance(self.pending, Intent)
             )
             if (
                 not self.ready
+                or self.pausing
                 or (
                     expected is not None
                     and expected != self.requested
@@ -183,6 +189,7 @@ class Gate:
                 or uid in self.seen
                 or self.spoken
                 or not self.ready
+                or self.pausing
                 or not self.motion.accepting
                 or not uid
                 or len(uid) > 80
@@ -501,7 +508,8 @@ class Gate:
                 )
             return dict(
                 ready=self.ready,
-                can_send=self.ready and m.accepting,
+                pausing=self.pausing,
+                can_send=self.ready and not self.pausing and m.accepting,
                 step=self.step,
                 phase=m.phase if m else "loading",
                 target=m.target if m else None,

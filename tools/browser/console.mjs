@@ -52,6 +52,7 @@ await page.route('**/*',async route=>{
     submitted.push(body)
     const version=++state.requested
     state.commands.push({...body,version})
+    if(body.control==='pause')Object.assign(state,{pausing:true,can_send:false})
     if(version===2)await firstAck
     if(version===4)await pauseRace
     return route.fulfill({json:{version}})
@@ -124,6 +125,14 @@ try{
   await page.waitForFunction(()=>window.metrics.actions.length===4)
   assert.equal(submitted.at(-1).control,'pause')
   assert.equal(await page.evaluate(()=>state.requested),5)
+  await page.waitForFunction(()=>state.pausing)
+  assert.equal(await page.textContent('#state'),'正在暂停…')
+  assert.ok(await page.isDisabled('#stop'))
+  assert.ok(await page.isDisabled('#submit'))
+  await page.keyboard.press('Escape')
+  await page.evaluate(()=>document.getElementById('form').requestSubmit())
+  assert.equal(await page.evaluate(()=>pausing||busy),false)
+  assert.equal(submitted.length,4)
   assert.equal(await page.inputValue('#instruction'),'选橙汁')
   for(const width of [320,390,540,620,768,1280]){
     await page.setViewportSize({width,height:800})
@@ -136,9 +145,10 @@ try{
   await page.click('#wireClose')
   assert.equal(await page.getAttribute('#model','aria-expanded'),'false')
   assert.equal(await page.locator('#noiseOption').evaluate(el=>el.hidden),true)
-  state.voice=true
+  Object.assign(state,{active:5,phase:'paused',pausing:false,can_send:true,voice:true})
   const mic=page.locator('#mic')
   await mic.waitFor({state:'visible'})
+  assert.ok(await page.isEnabled('#submit'))
   const press=async()=>{
     await mic.hover()
     await page.mouse.down()

@@ -381,6 +381,24 @@ def test_pause_arriving_before_a_web_ack_preserves_priority(gate, decision):
         gate.submit("Pause", "web", expected=1, pause=True)
 
 
+@pytest.mark.parametrize("late", [False, True])
+def test_pause_supersedes_the_entire_utterance_across_the_commit(gate, late):
+    gate.begin_audio("before", 1)
+    gate.transcript("before", "换成", False)
+    assert gate.submit("Pause", "web", expected=1, pause=True) == 2
+    if late:
+        gate.handover()
+    assert gate.transcript("before", "换成牛奶", True) is None
+    assert gate.log.data[-1]["reason"] == "superseded"
+    assert not gate.subtitle and not gate.dispatcher.offers
+    if not late:
+        gate.handover()
+    assert gate.active == gate.requested == 2
+    gate.begin_audio("after", 2)
+    assert gate.transcript("after", "请解除暂停，恢复之前的任务。", True) == 3
+    assert gate.dispatcher.offers[-1].paused
+
+
 def test_delayed_text_cannot_bypass_version_checks(gate):
     gate.submit("选牛奶", "web", expected=1)
     for version, pause in ((1, False), (3, True), (0, True)):

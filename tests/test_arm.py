@@ -18,6 +18,33 @@ def feed(commands, seq=9):
     return stream
 
 
+@pytest.mark.parametrize("source", ["web", "terminal", "duplicate_pause", "voice"])
+def test_pause_cannot_be_replaced_before_the_next_control_tick(gate, record, source):
+    gate.policy = "arm"
+    gate.motion = Arm(record["steps"][12])
+    gate.motion.apply(
+        Intent("pick_place", JUICE, "basket"), gate.frame.row, 1, feed(["G 150 30 237"])
+    )
+    assert gate.submit("Pause", "web", expected=1, pause=True) == 2
+    with pytest.raises(ValueError):
+        if source == "voice":
+            gate.begin_audio("next", expected=2)
+        elif source == "duplicate_pause":
+            gate.submit("Pause", "web", expected=2, pause=True)
+        else:
+            gate.submit("改拿牛奶", source, expected=2 if source == "web" else None)
+    assert gate.requested == 2 and gate.active == 1
+    before = gate.public()
+    assert before["pausing"] and not before["can_send"]
+    assert not gate.dispatcher.offers
+    gate.handover()
+    after = gate.public()
+    assert after["phase"] == "paused" and after["active"] == 2
+    assert after["can_send"] and not after["pausing"]
+    assert gate.submit("改拿牛奶", "web", expected=2) == 3
+    assert len(gate.dispatcher.offers) == 1
+
+
 def test_live_program_is_a_snapshot_of_the_active_stream(gate, record):
     assert gate.public()["program"] is None
     gate.policy = "arm"

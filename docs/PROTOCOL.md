@@ -176,6 +176,10 @@ The suggestion bar reads the latest two-pad contact and grasp state from `/state
 
 建议栏从 `/state` 读取最新的双指接触与抓持状态。放回途中可以再次要求把手里这盒送去篮子。建议按钮只发送文字，只有明确暂停会绕过模型。[测试过的说法](../experiments/models/utterances.json)
 
+Escape and `/pause` take priority over an uncommitted edit. From acknowledgement until the next control step applies the pause, `pausing` is true. The server rejects new text, another pause and new recordings during that interval. Your unsent text stays in the browser. Once the arm holds its pose, you can resume or give a different instruction. A transcript that started before the pause cannot resume motion.
+
+Esc 和 `/pause` 优先于尚未执行的改口。服务端收到暂停后，到下一控制步真正暂停前，`pausing` 为真。这段时间内，服务端拒绝新文字、重复暂停和新录音，浏览器保留尚未发送的草稿。机械臂保持姿态后，可以继续或另给指令。暂停之前开始的录音即使迟到，也不能恢复运动。
+
 | Path | Data · 内容 |
 | --- | --- |
 | `GET /state` | Latest requested and active versions, control step, accepted program and latest observation. 当前请求版本、执行版本、控制步、已接管程序与最近复核。 |
