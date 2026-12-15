@@ -53,8 +53,8 @@ function armCall(step){
   if(call)return call+'  mm'
   return phase(step)
 }
-function readProgram(key,revision,attempt){
-  const hash=window.openDecision(key,revision,tr('en','zh'),attempt)
+function readProgram(key,revision,attempt,step){
+  const hash=window.openDecision(key,revision,tr('en','zh'),attempt,step)
   if(!hash)return
   if(location.hash!==hash)history.pushState(null,'',hash)
   $('decisions').scrollIntoView({behavior:'instant',block:'start'})
@@ -202,6 +202,7 @@ function heroPaint(ms){
   $('heroCommand').textContent=c.version>s[2]?'v'+c.version+tr(' pending',' 待确认'):'#'+String(s[1]).padStart(3,'0')
   $('heroCall').textContent=armCall(s)
   $('heroAction').dataset.version=s[2]
+  $('heroAction').dataset.step=s[1]
   $('heroPhase').textContent=tr('Active','执行中')+'  v'+s[2]+'  ·  '+phase(s)
   $('stepSpeed').textContent=s[5].toFixed(1)+' mm/s'
   const duration=hero.duration*1000||samples.at(-1)[0]+50
@@ -290,7 +291,8 @@ function paintTake(ms){
   const {chapters,commands,pts_ms,first_step}=filmInfo()
   const call=commands.findLast(c=>pts_ms[c.step-first_step]<=ms+.02)||commands[0]
   const hold=call.kind==='hold'
-  $('takeAction').dataset.version=call.source_version||call.version
+  $('takeAction').dataset.version=call.version
+  $('takeAction').dataset.step=first_step+Math.max(0,pts_ms.findLastIndex(t=>t<=ms+.02))
   $('takeAction').querySelector('b').textContent=hold?tr('Control','显式控制'):'Fast-RUA'
   $('takeCall').textContent='v'+(call.source_version||call.version)+' · '+call.text+(call.text.startsWith('G ')?' mm':'')
   const current=chapters.findLast(c=>c.start_ms<=ms+.02)||chapters[0]
@@ -369,7 +371,7 @@ watchClock(take,paintTake)
 $('takeAction').onclick=e=>{
   e.preventDefault()
   take.pause()
-  readProgram(longKey,+$('takeAction').dataset.version)
+  readProgram(longKey,+$('takeAction').dataset.version,undefined,+$('takeAction').dataset.step)
 }
 take.onloadedmetadata=()=>{if(waitingFor)jumpChapter(waitingFor)}
 take.onplay=()=>{demo.pause();hero.pause()}
@@ -408,6 +410,8 @@ function paint(ms){
   $('ownership').innerHTML='<span>'+tr('Request','请求')+' <i>v'+req.version+'</i></span><span>'+tr('Active','执行')+' <i>v'+s[2]+'</i></span>'
   $('demoCall').textContent=armCall(s)
   $('demoAction').dataset.version=s[2]
+  $('demoAction').dataset.step=s[1]
+  $('demoAction').querySelector('b').textContent=s[10]?'Fast-RUA':tr('Control','控制器')
   $('speed').textContent=s[5].toFixed(1)+' mm/s'
   $('plotCursor').setAttribute('transform','translate('+Math.min(279,elapsed/pts.at(-1)[0]*280)+' 0)')
   $('requests').querySelectorAll('button').forEach(b=>{
@@ -528,7 +532,7 @@ document.querySelector('.theater').addEventListener('keydown',e=>{
 })
 function route(){
   const key=location.hash.slice(1)
-  const evidence=key.match(/^action\/([a-zA-Z0-9-]+)\/(\d+)\/(\d+)$/)
+  const evidence=key.match(/^action\/([a-zA-Z0-9-]+)\/(\d+)\/(\d+)(?:\/(\d+))?$/)
   const step=key.match(/^step\/([a-zA-Z0-9-]+)\/(\d+)$/)
   const display=key.match(/^display\/([A-Za-z0-9_-]+)$/)
   if(display&&window.PRESENTATION?.some(r=>r.run===display[1])){
@@ -543,7 +547,7 @@ function route(){
     window.renderPairs(pair[1],zh,Number(pair[2]))
     $('pairs').scrollIntoView({behavior:'instant'})
   }else if(evidence){
-    readProgram(evidence[1],+evidence[2],+evidence[3])
+    readProgram(evidence[1],+evidence[2],+evidence[3],Number(evidence[4]))
   }else if(step){
     showStep(step[1],+step[2])
   }else if(Object.hasOwn(episodes,key)){
@@ -590,12 +594,14 @@ for(const name of ['heroAction','demoAction']){
   $(name).onclick=event=>{
     event.preventDefault()
     if(name==='heroAction'){manualPause=true;hero.pause()}else demo.pause()
-    readProgram(name==='heroAction'?featured[slot]:id,+$(name).dataset.version)
+    readProgram(name==='heroAction'?featured[slot]:id,+$(name).dataset.version,undefined,+$(name).dataset.step)
   }
 }
 document.querySelector('.credits a').onclick=e=>{
   e.preventDefault()
-  readProgram(featured[slot],+$('heroAction').dataset.version)
+  manualPause=true
+  hero.pause()
+  readProgram(featured[slot],+$('heroAction').dataset.version,undefined,+$('heroAction').dataset.step)
 }
 $('watchCover').onclick=()=>$('watch').click()
 let tilesInitialized=false

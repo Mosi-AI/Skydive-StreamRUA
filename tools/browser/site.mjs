@@ -68,7 +68,13 @@ try {
     })
     assert.equal(evidence.policy,'arm')
     assert.ok(evidence.accepted)
-    assert.equal(new URL(page.url()).hash,'#action/'+key+'/'+version+'/'+evidence.attempt)
+    const sample=panel.locator('.dc-sample')
+    await page.waitForFunction(()=>document.querySelector('.dc-sample')?.getAttribute('aria-busy')==='false')
+    assert.equal(await sample.getAttribute('data-error'),null,key+' verified controls')
+    const step=await sample.getAttribute('data-step')
+    assert.equal(new URL(page.url()).hash,'#action/'+key+'/'+version+'/'+evidence.attempt+'/'+step)
+    assert.ok(await sample.locator('.dc-observation code').count()===3)
+    if(evidence.raw)assert.equal(await panel.locator('.dc-selected').count(),1)
     assert.equal(evidence.rows,evidence.expected)
     assert.equal(evidence.images,evidence.inputs)
     if (evidence.raw) assert.ok(evidence.text.includes(evidence.raw))
@@ -590,6 +596,53 @@ try {
   await settled()
   assert.match(await page.locator('#stepLabel').textContent(),/^#308/)
   assert.match(await page.locator('#demoCall').textContent(),/^C /)
+  // Submitted controls and measured contact changes have different clocks.
+  for(const [key,version,step,model,measured] of [
+    ['D05',2,187,'O · Open','Both pads on juice'],
+    ['D05',2,192,'O · Open','Other contact with juice'],
+    ['D05',2,201,'G 150 30 300 mm','No gripper contact'],
+    ['D03',2,56,'Paused','No gripper contact'],
+    ['D03',3,95,'G -125 -239 100 mm','No gripper contact'],
+  ]){
+    await page.goto(url.href+'#action/'+key+'/'+version+'/1/'+step)
+    await page.waitForFunction(n=>document.querySelector('.dc-sample')?.dataset.step===String(n),step)
+    const box=page.locator('.dc-sample')
+    assert.equal(await box.locator('code').first().textContent(),model)
+    assert.equal(await box.locator('.dc-observation span').last().textContent(),measured)
+    assert.equal(await box.locator('.dc-seek a').getAttribute('href'),'#step/'+key+'/'+step)
+    if(version===3)assert.match(await box.locator('small').first().textContent(),/source v1/)
+    await box.scrollIntoViewIfNeeded()
+    await page.waitForFunction(n=>document.querySelector('.dc-still canvas')?.dataset.frame===String(n-13),step)
+    await noOverflow()
+  }
+  await page.locator('.dc-seek input').press('ArrowRight')
+  assert.equal(new URL(page.url()).hash,'#action/D03/3/1/96')
+  await page.reload({waitUntil:'domcontentloaded'})
+  await page.waitForSelector('.dc-sample[data-step="96"]')
+  await click('.dc-precision')
+  const submitted=page.locator('.dc-observation code').nth(1)
+  const confirmPrecision=async()=>{
+    assert.equal(await page.locator('.dc-precision').getAttribute('aria-pressed'),'true')
+    const exact=JSON.parse(await submitted.getAttribute('title'))
+    assert.equal(exact.length,7)
+    assert.deepEqual((await submitted.textContent()).split(/\s+/).map(Number),exact)
+  }
+  await confirmPrecision()
+  await click('.dc-seek button',0)
+  assert.equal(new URL(page.url()).hash,'#action/D03/3/1/95')
+  await confirmPrecision()
+  await page.goto(url.href+'#action/D05/2/1/139')
+  await page.waitForSelector('.dc-sample[data-error="step"]')
+  assert.equal(await submitted.count(),0)
+  const damaged='**/traces/D05.json.gz'
+  await page.route(damaged,route=>route.fulfill({status:200,body:'truncated'}))
+  await page.goto(url.href+'#action/D05/2/1/187')
+  await page.reload({waitUntil:'domcontentloaded'})
+  await page.waitForSelector('.dc-sample[data-error="digest"]')
+  assert.equal(await submitted.count(),0)
+  await page.unroute(damaged)
+  await page.goto(url.href+'#action/D05/2/1/192')
+  await page.waitForSelector('.dc-sample[data-step="192"]')
   const guide = await page.locator('#guideLink').getAttribute('href')
   assert.equal(guide,'guide.html?lang=en')
   await page.goto(new URL(guide,url).href)

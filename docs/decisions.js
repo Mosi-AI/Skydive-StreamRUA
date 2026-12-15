@@ -31,9 +31,9 @@
   }
   const esc = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
-  let key = 'D05', version = 2, attempt = 1
+  let key = 'D05', version = 2, attempt = 1, controlStep = null
 
-  window.openDecision = (episode, request, lang, number) => {
+  window.openDecision = (episode, request, lang, number, step) => {
     const commands = window.DECISIONS?.episodes?.[episode]?.commands
     if (!Array.isArray(commands)) return
     const chosen = number ? commands.find(x => x.version === request && x.attempt === number)
@@ -42,8 +42,9 @@
     key = episode
     version = request
     attempt = chosen.attempt
+    controlStep = chosen.accepted && Number.isSafeInteger(step) ? step : null
     window.renderDecisions(lang)
-    return '#action/'+key+'/'+version+'/'+attempt
+    return '#action/'+key+'/'+version+'/'+attempt+(controlStep===null?'':'/'+controlStep)
   }
 
   window.renderDecisions = lang => {
@@ -206,7 +207,7 @@
           <th>${t('Generated line','生成指令')}</th><th>${t('Ready','生成')}</th>
           <th>${t('Received','收到')}</th><th>${t('First step','首次执行')}</th>
         </tr></thead><tbody>${program.lines.map(line => `
-          <tr class="dc-${esc(line.disposition)}">
+          <tr class="dc-${esc(line.disposition)}" data-line="${line.index}">
             <th scope="row"><span>${String(line.index+1).padStart(2,'0')}</span>${esc(line.text)}</th>
             <td>${displayMs(line.decoded_ms)}</td><td>${displayMs(line.received_ms)}</td>
             <td>${firstStep(line)}</td>
@@ -247,6 +248,7 @@
         <code>${t('Policy','策略')} <b>${esc(policy)}</b> · ${esc(episode.mode)}</code>
         ${canReplay ? `<a href="#${esc(replay)}">${t('Replay ↗','查看录像 ↗')}</a>` : ''}
       </div>
+      ${cmd.accepted ? '<div class="dc-sample"></div>' : ''}
       <div class="dc-body">
         <div class="dc-input">
           <div class="dc-meta"><span>${arm && model ? '01 · ' : ''}${source} · v${version}</span>
@@ -274,7 +276,12 @@
         </div>
       </details>`
 
+    window.showControl(host,key,cmd,lang,controlStep,(step,save)=>{
+      controlStep=step
+      if(save)history.replaceState(null,'','#action/'+key+'/'+version+'/'+attempt+'/'+step)
+    })
     host.querySelector('select').onchange = e => {
+      controlStep=null
       key = e.target.value
       version = 2
       attempt = 1
@@ -284,6 +291,7 @@
     }
     host.querySelectorAll('.dc-versions button').forEach((button, i) => {
       button.onclick = () => {
+        controlStep=null
         version = commands[i].version
         attempt = commands[i].attempt
         window.renderDecisions(lang)

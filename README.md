@@ -22,6 +22,7 @@ Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally withou
 
 - Click the second request to pause at the correction. Switch between **Studio** and **Model view** at the same step. Studio renders the verified physics from a different angle with new lighting. Model view plays the recorded `agentview` camera. Each model call also gets two close-ups.
 - [Follow the swap](http://127.0.0.1:8080/?lang=en#action/D05/2/1) from the three input images through the exact prompts and decoded lines. Jump to [opening the fingers](http://127.0.0.1:8080/?lang=en#step/D05/187) or [the next grasp](http://127.0.0.1:8080/?lang=en#step/D05/308).
+- [Inspect the controls at step 187](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187). Move the slider with the arrow keys to compare Fast-RUA’s line, the seven values passed to `env.step` and the measured gripper position. The first open command reaches the gripper while both pads still touch the juice.
 - [Inspect one trial](http://127.0.0.1:8080/?lang=en#trial/D10/1) to compare four schedules. Each control mark uses a measured step start. [D08 trial 2](http://127.0.0.1:8080/?lang=en#trial/D08/2) includes a failed timing check.
 - [Browse the ledger](http://127.0.0.1:8080/runs.html?lang=en) to see the failed attempts and the exact runs used for the videos.
 

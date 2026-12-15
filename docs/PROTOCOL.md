@@ -18,6 +18,20 @@ A complete line can be received long before execution. The controller tracks the
 
 收到一行完整指令后，控制器要按顺序执行。前两个点到位，且通过位置和支撑检查后，才能开爪。第 187 步的指令来源是第 29 次推理中索引为 2 的一行。目标坐标仍为 [0.150, 0.030, 0.098] 米，夹爪指令变为 −1。这一步处理的是手中的橙汁，最终要拿的是牛奶。
 
+Open the [step inspector](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187) with `./run.sh preview`. The first six values are normalized position and rotation inputs to robosuite’s OSC_POSE controller. The seventh operates the gripper. Select **Full precision** to read the recorded vector. Positions in the last column are measured after that step. The thumbnail shows the resulting camera frame. The three images below it are the earlier observation used by Fast-RUA.
+
+运行 `./run.sh preview` 后打开[逐步核查](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/187)。前六个数值是 robosuite 的 OSC_POSE 控制器接收的归一化平移与旋转输入，第七个数值控制夹爪。点**完整精度**可查看记录的原值。末端位置和缩略图取自执行后，下方三张模型输入图取自推理前。
+
+| Applied step · 执行步 | Model · 模型 | Measured after the step · 执行后实测 |
+| --- | --- | --- |
+| [187–191](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/187) | `O` | Both finger pads touch the juice carton · 双指垫仍接触橙汁盒 |
+| [192–200](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/192) | `O` | Some gripper contact remains · 夹爪仍有接触，已不满足双指垫抓持条件 |
+| [201](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/201) | `G 150 30 300` | No gripper contact with either carton · 夹爪已与两盒饮料分离 |
+
+Across the 19 recordings, 6,648 of 6,887 post-settling controls trace back to a generated motion line. The remaining 203 pause and 36 clarification steps hold the pose. After [resume](http://127.0.0.1:8080/?lang=en#action/D03/3/1/95), the active request is v3 and the saved motion still comes from v1. The inspector checks each compressed trace against its SHA-256 before showing controls.
+
+19 段记录在初始静置后共有 6,887 个控制步，其中 6,648 步可以追溯到模型生成的具体一行。另有 203 步显式暂停和 36 步澄清，由控制器保持位姿。[恢复时](http://127.0.0.1:8080/?lang=zh#action/D03/3/1/95)执行版本为 v3，沿用的动作来自 v1。网页会先核对压缩轨迹的 SHA-256，再展示控制量。
+
 Run from the repository root with Python 3.10 or later. The following query reads the actual recorded control sources. 从仓库根目录用 Python 3.10 以上版本读取每一行首次应用的步数。
 
 ```bash
