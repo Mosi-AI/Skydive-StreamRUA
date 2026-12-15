@@ -109,6 +109,12 @@ def measure(sample):
     frames = sample["frames"]
     test = sample["test"]
     require(test in {"text", "voice", "pause", "burst"}, "Unknown browser test")
+    display_ms = sample.get("display_ms")
+    if display_ms is not None:
+        require(
+            type(display_ms) is int and display_ms in (175, 210),
+            "Unknown display buffer",
+        )
     require(
         len(rows) > FIRST and FIRST < sample["commit"] < len(rows),
         "Missing control data",
@@ -307,6 +313,7 @@ def measure(sample):
     return dict(
         run=sample["run"],
         browser=sample["browser"],
+        **({"display_ms": display_ms} if display_ms is not None else {}),
         viewport=sample["viewport"],
         test=test,
         text_window_pass=bool(smooth and delay),
@@ -400,6 +407,7 @@ def presentation(folder):
             dict(
                 run=s["run"],
                 browser=s["browser"],
+                display_ms=s.get("display_ms"),
                 test=s["test"],
                 passed=r["speech_window_pass" if voice else "text_window_pass"],
                 commit=s["commit"],

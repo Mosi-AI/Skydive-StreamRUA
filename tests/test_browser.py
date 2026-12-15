@@ -336,3 +336,48 @@ def test_browser_release_audit_requires_independent_voice(arm_capture, tmp_path)
     path.write_text(json.dumps(obj))
     with pytest.raises(ValueError, match="timing mismatch"):
         audit_browser(tmp_path)
+
+
+@pytest.mark.parametrize("delay", [175, 210])
+def test_camera_buffer_is_reported_separately_from_latency(clocks, delay):
+    original = measure(clocks)
+    clocks["display_ms"] = delay
+    assert measure(clocks) == dict(original, display_ms=delay)
+    clocks["display_ms"] = False
+    with pytest.raises(ValueError, match="display buffer"):
+        measure(clocks)
+
+
+@pytest.mark.parametrize(
+    "change", ["clock", "order", "trace", "step", "version", "nan", "drop"]
+)
+def test_replayed_controls_have_separate_clocks_and_preserve_gaps(change):
+    import gzip
+    import json
+    from tools.display_probe import ROOT, summarize
+
+    data = ROOT / "docs/data/probes/display.json.gz"
+    rows = json.loads(gzip.decompress(data.read_bytes()))[:2]
+    report = summarize(rows, ["D01"])
+    assert report[210]["expected"] == report[175]["expected"] == 284
+    if change == "clock":
+        rows[0]["begin_ms"][1] = 0
+    elif change == "order":
+        rows.reverse()
+    elif change == "trace":
+        rows[0]["trace"] = "0" * 64
+    elif change == "step":
+        rows[0]["present_ms"][1][0] = rows[0]["present_ms"][0][0]
+    elif change == "version":
+        rows[0]["chromium"] = "modified"
+    elif change == "nan":
+        rows[0]["present_ms"][10][1] = float("nan")
+    elif change == "drop":
+        del rows[0]["present_ms"][1:6]
+        missing = summarize(rows, ["D01"])
+        assert missing[210]["missing"] == report[210]["missing"] + 5
+        assert missing[210]["over_100"] > 0
+        assert missing[175] == report[175]
+        return
+    with pytest.raises(ValueError):
+        summarize(rows, ["D01"])

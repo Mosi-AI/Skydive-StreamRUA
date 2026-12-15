@@ -20,6 +20,7 @@ from .physics import HEIGHT, HZ, SETTLE, WIDTH
 
 RENDERERS = 3
 DISPLAY_MS = 210
+DISPLAY_CHOICES = (175, DISPLAY_MS)
 now = time.monotonic_ns
 
 
@@ -177,9 +178,10 @@ class Movie:
 class Recorder:
     """Workers render detached scenes. Only ordered consumers ever wait for a frame."""
 
-    def __init__(self, world, ledger, display=None):
+    def __init__(self, world, ledger, display=None, *, display_ms=DISPLAY_MS):
         self.ledger = ledger
         self.display = display
+        self.display_ms = display_ms
         self.jobs = queue.SimpleQueue()
         self.free = queue.SimpleQueue()
         self.threads = []
@@ -253,7 +255,7 @@ class Recorder:
         image.save(out, format="JPEG", quality=92)
         row = frame.row
         if row["step"] > SETTLE:
-            due = row["begin_ns"] + DISPLAY_MS * 1_000_000
+            due = row["begin_ns"] + self.display_ms * 1_000_000
             if self.last is not None:
                 due = max(self.last + 42_000_000, min(due, self.last + 58_000_000))
             time.sleep(max(0, (due - now()) / 1e9))

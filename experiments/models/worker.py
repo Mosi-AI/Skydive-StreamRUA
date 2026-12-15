@@ -41,10 +41,15 @@ def start(key, folder):
         if transformers.__version__ != "5.26.0":
             raise RuntimeError("Use the separate Qwen4 inference environment")
         from .qwen4 import processor_at
-        from .moe import load
+        from .moe import load, system_tokens
 
         processor = processor_at(folder)
         model = load(folder)
+        reuse = os.environ.get("STREAMRUA_ACTOR_PREFIX", "off")
+        if reuse not in ("off", "reuse"):
+            raise ValueError("STREAMRUA_ACTOR_PREFIX must be off or reuse")
+        if reuse == "reuse":
+            model.actor_tokens = system_tokens(processor.tokenizer)
     return announce(
         model,
         processor,

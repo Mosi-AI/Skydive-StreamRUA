@@ -123,6 +123,7 @@
     add(t('Median frame age, estimated','画面年龄中位数，估计'),ms(current.age_ms))
     grid.append(chart,stats)
     const notes=[t('Orange marks the new program. Presentation uses the animation-frame callback after drawing.','橙色表示新程序。用绘制后的下一次动画帧回调估计呈现时间。')]
+    if(current.display_ms)notes.push(t('Display buffer ','显示缓冲 ')+ms(current.display_ms)+t('.','。'))
     if(voice && current.speech.audio_ms){
       notes.push(t('The virtual microphone played synthetic speech.','虚拟麦克风播放合成语音。'))
       if('fixture_transcript_exact' in current.speech)notes.push(current.speech.fixture_transcript_exact

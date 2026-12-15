@@ -122,6 +122,7 @@ def reviewed_binary(path):
         ROOT / "assets/zh-correction-01.wav",
         DOCS / "fonts/DM-Sans.ttf",
         DATA / "intervals.json.gz",
+        DATA / "probes/display.json.gz",
     }
 
 
@@ -696,8 +697,12 @@ def late_frames(example):
 def evidence():
     from tools.transfer import REPEATS, summarize
     from tools.preempt import verify as preempt_check
+    from tools.display_probe import CASES, summarize as display_check
 
     data = read("decisions.json")
+    display = json.loads(
+        gzip.decompress((DATA / "probes/display.json.gz").read_bytes())
+    )
     late = read("probes/late.json")
     late_frames(late["trials"][0])
     layouts = read("layouts.json")
@@ -750,6 +755,7 @@ def evidence():
     )
     return dict(
         traces=trace_check(data),
+        camera_replay=display_check(display, CASES),
         preemption=preempt_check(read("probes/preempt.json")),
         images=len(data["images"]),
         inference=stock_check(data),

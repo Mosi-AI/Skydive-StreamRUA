@@ -9,6 +9,7 @@ a private file mapping and sends those vectors to the first GPU.
 from __future__ import annotations
 
 from contextlib import ExitStack
+from copy import deepcopy
 import json
 from pathlib import Path
 from time import monotonic_ns
@@ -270,23 +271,99 @@ class Route:
         return args, {**kwargs, **self.kwargs}
 
 
+def system_tokens(tokenizer):
+    """Only the two immutable system turns in the pinned Qwen4 template."""
+    from streamrua.program import SYSTEM
+
+    text = (
+        "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n"
+        f"<|im_start|>system\n{SYSTEM.strip()}<|im_end|>\n"
+    )
+    tokens = tuple(tokenizer.encode(text, add_special_tokens=False))
+    start, end = tokenizer.convert_tokens_to_ids(["<|im_start|>", "<|im_end|>"])
+    if (
+        tokens[0] != start
+        or tokens[-2] != end
+        or tokens.count(start) != 2
+        or tokens.count(end) != 2
+    ):
+        raise ValueError("Unexpected Qwen4 system template")
+    return tokens
+
+
 class Decoder:
     """Use the upstream incremental cache and expose each generated token."""
 
     def __init__(self, model):
         self.model = model
+        self.system = None
+        self.snapshot = None
+
+    def prefill(self, batch, fixed_tokens):
+        """Branch a text-only cache with KV, compressed, PLE and DeltaNet states."""
+        self.model.model.rope_deltas = None
+        opts = dict(use_cache=True, logits_to_keep=1)
+        if fixed_tokens is None:
+            return self.model(**batch, **opts), None
+        if not isinstance(fixed_tokens, tuple) or not fixed_tokens:
+            raise ValueError("Expected the fixed Qwen4 system tokens")
+        ids = batch["input_ids"]
+        fixed = len(fixed_tokens)
+        # Resume on an exact DeltaNet chunk boundary. Evaluate the trailing
+        # system tokens and all of the new measurements on every request.
+        length = (fixed // 64) * 64
+        if (
+            not length
+            or set(batch) - {"input_ids", "attention_mask"}
+            or tuple(ids[0, : fixed + 1].tolist()) != (*fixed_tokens, fixed_tokens[0])
+        ):
+            self.system = self.snapshot = None
+            return self.model(**batch, **opts), dict(
+                reason="mismatch", hit=False, reused_tokens=0
+            )
+        hit = self.system == fixed_tokens
+        if not hit:
+            result = self.model(input_ids=ids[:, :length].contiguous().clone(), **opts)
+            if int(result.cache.get_seq_length()) != length:
+                raise RuntimeError("Wrong Qwen4 prefix length")
+            self.snapshot = result.cache
+            self.system = fixed_tokens
+        # The upstream cache mutates several recurrent and convolution states
+        # in place. Keep a private copy for each decode, including cancellations.
+        branch = deepcopy(self.snapshot)
+        result = self.model(
+            input_ids=ids[:, length:],
+            attention_mask=batch.get("attention_mask"),
+            cache=branch,
+            **opts,
+        )
+        return result, dict(
+            reason="hit" if hit else "cold",
+            hit=hit,
+            prefix_tokens=length,
+            fixed_tokens=fixed,
+            reused_tokens=length if hit else 0,
+            suffix_tokens=ids.shape[1] - length,
+        )
 
     def generate(
         self, batch, limit=180, stop_ids=(), on_token=None, *, fixed_tokens=None
     ):
         import torch
 
-        if fixed_tokens is not None or limit < 1 or batch["input_ids"].shape[0] != 1:
-            raise ValueError("Expected an uncached, unpadded single prompt")
+        prompt = batch["input_ids"]
+        mask = batch.get("attention_mask")
+        if (
+            limit < 1
+            or prompt.ndim != 2
+            or prompt.shape[0] != 1
+            or not prompt.shape[1]
+            or (mask is not None and (mask.shape != prompt.shape or not mask.all()))
+        ):
+            raise ValueError("Expected an unpadded single prompt")
         ids, times = [], []
         with torch.inference_mode():
-            self.model.model.rope_deltas = None
-            out = self.model(**batch, use_cache=True, logits_to_keep=1)
+            out, usage = self.prefill(batch, fixed_tokens)
             reason = "limit"
             for _ in range(limit):
                 tok = int(out.logits[0, -1].argmax().item())
@@ -312,7 +389,7 @@ class Decoder:
             t_ns=times,
             backend="qwen4_dynamic",
             fallback=None,
-            cache=None,
+            cache=usage,
             prompt_tokens=batch["input_ids"].shape[1],
             capacity=None,
             stop_reason=reason,

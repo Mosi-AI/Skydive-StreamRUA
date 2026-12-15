@@ -92,13 +92,17 @@ python3 experiments/models/download.py 35b
 experiments/models/run.sh 35b D01 --mode event-1
 ```
 
-[The loader](moe.py) assigns ten decoder layers to each card and keeps the input and vision tower on the first card. It binds the final mixer and output head to the fourth card and checks every tensor's name, shape and dtype. The incremental cache is per request. Select `event-1` or `stream-1` for one replica. `stream-4` would require four such replicas, so that combination is rejected.
+[The loader](moe.py) assigns ten decoder layers to each card and keeps the input and vision tower on the first card. It binds the final mixer and output head to the fourth card and checks every tensor's name, shape and dtype. Each request owns a private incremental cache. Select `event-1` or `stream-1` for one replica. `stream-4` would require four such replicas, so that combination is rejected.
 
-[加载器](moe.py) 每卡布置十个解码层，视觉与输入放第一张卡，最终混合层与输出头放第四张卡。它检查每个张量的名称、形状和精度。增量缓存仅在本次请求内使用。`event-1` 和 `stream-1` 中的 1 指一个副本。此模型一个副本已用满四张卡，不支持 `stream-4`。
+[加载器](moe.py) 每卡布置十个解码层，视觉与输入放第一张卡，最终混合层与输出头放第四张卡。它检查每个张量的名称、形状和精度。每个请求持有独立的增量缓存。`event-1` 和 `stream-1` 中的 1 指一个副本。此模型一个副本已用满四张卡，不支持 `stream-4`。
 
 The 128 embedding shards occur in lexical order in one file. A CPU memory map and a lookup hook translate each logical row into its physical file offset. This avoids a second 40.96 GB allocation. The operating system can still cache that many bytes as pages are read. Use fast local storage and keep the checkpoint unchanged while loaded. The mapped module is for inference only. Saving it without the hook would permute the rows. [Check the table](check_table.py) against 4,096 individual rows including both edges of every shard.
 
 128 个嵌入分片按字符串顺序存放在同一个文件中。CPU 通过内存映射读取，查表前按文件偏移换算行号，省去一份 40.96 GB 的连续副本。操作系统仍可能缓存等量的文件页。建议使用本地高速存储，模型运行期间不要修改权重文件。该映射只用于推理，脱离行号换算直接另存会打乱行序。[查表自检](check_table.py) 对照文件核验 4,096 行，包含每个分片的两端。
+
+An experimental text cache is available with `STREAMRUA_ACTOR_PREFIX=reuse`. The default is off for 35B. The worker checks all 585 fixed tokens and the following role boundary, keeps the first 576 tokens in complete DeltaNet chunks and copies the immutable snapshot for each request. The snapshot contains attention, compression, convolution, recurrence and n-gram state. The trailing nine tokens, current measurements and goal are evaluated every time. No visual features carry over. [The paired CPU check](check_prefix.py) fixes the target to the original 4B choice and generates two fresh 35B motion programs for each request. It times the first token and the first parsed command separately. The first pair builds the cache. The next eight alternate the order of the two runs.
+
+35B 可选 `STREAMRUA_ACTOR_PREFIX=reuse` 实验性文字缓存，默认关闭。进程先核对全部 585 个固定 token 和下一段角色边界，再按完整的 DeltaNet 分块保留前 576 个 token。快照包含注意力、压缩、卷积、循环和 n-gram 状态，每个请求独立复制。最后九个 token、当前测量值和目标全部重新计算。图像特征不跨请求复用。[CPU 配对测试](check_prefix.py)把目标固定为录制时 4B 的选择，用 35B 各自重新生成两份机械臂程序，分别统计首个 token 和首条完整指令的时间。首组建立缓存，后八组交替运行顺序。
 
 ### Checking the 35B inputs on CPU · 在 CPU 上检查 35B 输入
 
@@ -111,6 +115,8 @@ Qwen4 处理器将同一段用户内容放入自身的非思考模式模板。�
   set -e
   source tools/env.sh
   OUT=$(mktemp -d "$STREAMRUA_HOME/probe-35b-XXXXXX")
+  "$STREAMRUA_HOME/q4/bin/python" -Bu experiments/models/check_prefix.py --output "$OUT/prefix.json"
+  python3 -B experiments/models/check_prefix.py --verify "$OUT/prefix.json"
   "$STREAMRUA_HOME/q4/bin/python" -Bu experiments/models/probe9.py --model 35b --all --threads 6 >"$OUT/log"
   python3 -B experiments/models/prompt_report.py --model 35b "$OUT/log" "$OUT/comparison.json"
   "$STREAMRUA_HOME/q4/bin/python" -Bu experiments/models/phrasing.py --model 35b --output "$OUT/wording.json"

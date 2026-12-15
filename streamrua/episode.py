@@ -10,7 +10,7 @@ import traceback
 from pathlib import Path
 
 from .arm import ARM_PROTOCOL
-from .evidence import Ledger, Recorder, now, save
+from .evidence import DISPLAY_MS, Ledger, Recorder, now, save
 from .physics import HZ, SEED, SETTLE, TASK, World
 from .pool import Replicas
 from .runtime import Gate, observe_state
@@ -100,6 +100,7 @@ def episode(
     port=None,
     timeout=90,
     voice_enabled=False,
+    display_ms=DISPLAY_MS,
     trial=None,
     policy=None,
 ):
@@ -129,6 +130,7 @@ def episode(
         settle=SETTLE,
         speed="live" if live else "auto",
         camera="agentview",
+        display_ms=display_ms if port is not None else None,
         width=640,
         height=480,
         offsamples=0,
@@ -171,7 +173,9 @@ def episode(
             from .live import Server
 
             server = Server(gate, port, voice)
-        rec = Recorder(world, ledger, server.publish if server else None)
+        rec = Recorder(
+            world, ledger, server.publish if server else None, display_ms=display_ms
+        )
         frame = reset(world, rec, ledger)
         cold = not replicas.meta
         if cold:

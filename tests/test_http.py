@@ -33,6 +33,27 @@ def console(gate):
         yield app
 
 
+def test_console_idle_reset_only(console, monkeypatch):
+    from http.server import BaseHTTPRequestHandler
+
+    handler = console.http.RequestHandlerClass
+    client = handler.__new__(handler)
+
+    def reset_on_read(self):
+        raise ConnectionResetError
+
+    def reset_in_request(self):
+        self.raw_requestline = b"POST /command HTTP/1.1\r\n"
+        raise ConnectionResetError
+
+    monkeypatch.setattr(BaseHTTPRequestHandler, "handle_one_request", reset_on_read)
+    client.handle_one_request()
+    assert client.close_connection
+    monkeypatch.setattr(BaseHTTPRequestHandler, "handle_one_request", reset_in_request)
+    with pytest.raises(ConnectionResetError):
+        client.handle_one_request()
+
+
 def test_console_only_accepts_loopback_and_same_origin(console, gate):
     for host in ("localhost:9000", "127.0.0.1:9000", "[::1]:9000"):
         headers = {"Host": host, "Origin": f"http://{host}"}
@@ -219,6 +240,44 @@ def test_frame_stream_preserves_owner_and_pending_version(console, gate):
                     i + 1,
                 )
                 assert response.read(frame["length"]) == payload
+
+
+def test_camera_subscriptions_survive_delayed_readers(console, gate):
+    def post(step):
+        console.publish(
+            dict(gate.frame.row, step=step, version=1, requested=2), bytes([step])
+        )
+
+    def read(reply):
+        (length,) = struct.unpack("!I", reply.read(4))
+        row = json.loads(reply.read(length))
+        assert reply.read(row["length"]) == bytes([row["step"]])
+        return row["step"]
+
+    def connect():
+        return closing(HTTPConnection(*console.http.server_address, timeout=5))
+
+    for step in range(10, 20):
+        post(step)
+    with connect() as a, connect() as b:
+        a.request("GET", "/frames")
+        with a.getresponse() as first:
+            assert read(first) == 19
+            with console.cv:
+                for step in range(20, 25):
+                    post(step)
+            b.request("GET", "/frames")
+            with b.getresponse() as second:
+                assert read(second) == 24
+                assert [read(first) for _ in range(5)] == list(range(20, 25))
+                with console.cv:
+                    for step in range(25, 36):
+                        post(step)
+                # An overrun is visible in the step numbers. Neither client
+                # may block publishing or cause an unbounded image backlog.
+                assert len(console.frames) == 8
+                for response in (first, second):
+                    assert [read(response) for _ in range(8)] == list(range(28, 36))
 
 
 @pytest.fixture

@@ -9,6 +9,7 @@ import struct
 import sys
 import threading
 import time
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -39,13 +40,24 @@ class Server:
         self.g = gate
         self.voice = voice
         self.cv = threading.Condition()
-        self.frame = None
+        self.frames = deque(maxlen=8)
         self.closed = False
         self.key = secrets.token_urlsafe(24)
         app = self
 
         class Handler(BaseHTTPRequestHandler):
             protocol_version = "HTTP/1.1"
+
+            def handle_one_request(self):
+                # A tab can discard an idle keep-alive connection with a TCP
+                # reset while the server is waiting for its next request line.
+                self.raw_requestline = None
+                try:
+                    super().handle_one_request()
+                except ConnectionResetError:
+                    if self.raw_requestline is not None:
+                        raise
+                    self.close_connection = True
 
             def log_message(self, *args):
                 pass
@@ -106,25 +118,31 @@ class Server:
                         dict(**gate.public(), voice=bool(voice), clock_ns=now())
                     )
                 if self.path == "/frames":
+                    # A new viewer starts at the current image. Give each
+                    # connected viewer its own cursor so a short scheduling
+                    # delay cannot silently overwrite a published step.
+                    with app.cv:
+                        last = app.frames[-1][0] - 1 if app.frames else -1
                     self.send_response(200)
                     self.send_header("Content-Type", "application/octet-stream")
                     self.send_header("Cache-Control", "no-store")
                     self.send_header("Connection", "close")
                     self.end_headers()
                     self.close_connection = True
-                    last = -1
                     try:
                         while True:
                             with app.cv:
                                 app.cv.wait_for(
                                     lambda last=last: (
                                         app.closed
-                                        or (app.frame and app.frame[0] != last)
+                                        or (app.frames and app.frames[-1][0] > last)
                                     )
                                 )
                                 if app.closed:
                                     return
-                                last, packet = app.frame
+                                last, packet = next(
+                                    pair for pair in app.frames if pair[0] > last
+                                )
                             self.wfile.write(packet)
                     except (BrokenPipeError, ConnectionResetError):
                         return
@@ -208,12 +226,14 @@ class Server:
             )
         ).encode()
         with self.cv:
-            self.frame = (row["step"], struct.pack("!I", len(header)) + header + jpeg)
+            self.frames.append(
+                (row["step"], struct.pack("!I", len(header)) + header + jpeg)
+            )
             self.cv.notify_all()
             return now()
 
     def close(self):
-        if self.frame:
+        if self.frames:
             time.sleep(1.5)
         with self.cv:
             self.closed = True

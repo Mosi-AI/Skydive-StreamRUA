@@ -122,6 +122,7 @@ def report(folder, metrics, portable=None):
         viewport=data["viewport"],
         test=data["test"],
         policy=meta.get("policy", "tools"),
+        display_ms=meta.get("display_ms"),
         driver_complete=data.get("driverComplete", False),
         runtime=hashlib.sha256(encode(meta["source"]).encode()).hexdigest(),
         mode=session["mode"],

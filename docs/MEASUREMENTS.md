@@ -86,9 +86,30 @@ D09 delays one real response by an extra second. Steps 34–53 ran completely in
 
 D07 plays [a 4,141.06 ms synthetic utterance](../assets/zh-correction-01.wav) through a local streaming ASR process in 42 chunks. Partials change only captions. The confirmed transcript is “还是橙汁不对改拿牛奶放进篮子”. The recording measured 156.66 ms from audio end to final, 634.57 ms from final to physical turn and 791.22 ms from audio end to turn. Playback start to turn was 4,936.02 ms. Four of 62 related preparation attempts matched the selected text. This fixture demonstrates the path, with no estimate of speech recognition accuracy or real microphone quality.
 
-The live browser test uses a separate real simulation over loopback. It requires every step from the last pre-edit sample through turn + 5 in order, with no missing callbacks and maximum gap ≤ 100 ms in image load, canvas draw and subsequent animation-frame callbacks. That callback is a presentation proxy. The browser measures key to frame on its own clock. Age is an estimate calibrated by the minimum round-trip midpoint. The display uses a 210 ms buffer. Raw server and client clocks are never subtracted directly. [Browser driver](../tools/browser/live.mjs) · [Report code](../tools/browser-report.py)
+The live browser test uses a separate real simulation over loopback. It requires every step from the last pre-edit sample through turn + 5 in order, with no missing callbacks and maximum gap ≤ 100 ms in image load, canvas draw and subsequent animation-frame callbacks. That callback is a presentation proxy. The browser measures key to frame on its own clock. Age is an estimate calibrated by the minimum round-trip midpoint. The default display buffer is 210 ms. Raw server and client clocks are never subtracted directly. [Browser driver](../tools/browser/live.mjs) · [Report code](../tools/browser-report.py)
 
 In a separate local Chromium diagnostic we changed only the browser noise suppression setting and played the D07 file through a virtual microphone four times per setting. With suppression on, all four transcripts substituted “箭子” for “篮子”. With suppression off, all four matched. On 16 other synthetic utterances with varied speeds and silence, each setting matched 11 exactly. The console requests suppression off by default and offers an opt-in setting. This diagnostic sent no arm commands and tested neither a physical microphone nor environmental noise.
+
+## Live camera delay
+
+This CPU diagnostic replays the saved seven-axis commands in MuJoCo at 20 Hz. The [driver](../tools/display_probe.py) compares each state and source RGB hash against the recording. [Chromium](../tools/browser/display.mjs) receives JPEGs through the live console. Frame age runs from control step start to the first animation callback after drawing. All times below are in milliseconds. The experiment covers D01, D05, D07 and D01-late, starting at step 13. Each uses a fresh browser and simulator. Buffer order alternates by episode.
+
+| Target buffer | Received | Age p50 | Age p95 | Callback gap p95 | Longest gap | Gaps over 100 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 210 | 1,591 / 1,591 | 248.14 | 257.15 | 66.90 | 91.10 | 0 |
+| 175 | 1,591 / 1,591 | 207.06 | 222.83 | 66.80 | 90.80 | 0 |
+
+The paired run used eight lightly loaded physical CPU cores on one socket. In an earlier run with unrestricted scheduling, gaps above 100 ms increased from 7 to 13 at the shorter buffer. Leave the default at 210 on a busy host. Rendering, JPEG transfer and browser scheduling all affect the measured delay. These numbers describe fixed-control playback. There is no fresh inference, speech recognition or live handover in this test.
+
+Recompute the table from [relative frame times](data/probes/display.json.gz) with Python 3.10+. For a new run, install the simulator and the locked browser packages with Node 24. Choose a new output directory. Omit `--short` for all four pairs.
+
+```bash
+python3 -B tools/display_probe.py --verify docs/data/probes/display.json.gz
+
+./run.sh setup sim
+npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
+./run.sh display_probe --short --output runs/camera-pair
+```
 
 ## Same instruction, fresh starts
 

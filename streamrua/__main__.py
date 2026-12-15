@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .runtime import MODES
+from .evidence import DISPLAY_CHOICES, DISPLAY_MS
 from .scenarios import CASES, LONG_TAKES
 
 
@@ -22,6 +23,13 @@ def main():
     run.add_argument("--policy", choices=("arm", "tools"), default="arm")
     run.add_argument("--port", type=int, default=8765)
     run.add_argument("--voice", action="store_true")
+    run.add_argument(
+        "--display-ms",
+        type=int,
+        choices=DISPLAY_CHOICES,
+        default=DISPLAY_MS,
+        help="Live camera buffer from step start in ms (default 210)",
+    )
     run.add_argument("--timeout", type=int, default=120)
     bench = actions.add_parser(
         "compare", help="Paired D10 and D08 trials on the same four GPUs"
@@ -70,6 +78,7 @@ def main():
             args.mode,
             port=args.port if args.case == "live" else None,
             voice_enabled=args.voice,
+            display_ms=args.display_ms,
             timeout=args.timeout,
             policy=args.policy,
         )

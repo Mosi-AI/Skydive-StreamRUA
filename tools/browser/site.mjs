@@ -626,11 +626,39 @@ try {
     const exact=JSON.parse(await submitted.getAttribute('title'))
     assert.equal(exact.length,7)
     assert.deepEqual((await submitted.textContent()).split(/\s+/).map(Number),exact)
+    assert.equal(await page.locator('.dc-kinematics samp:visible').count(),3)
   }
   await confirmPrecision()
   await click('.dc-seek button',0)
   assert.equal(new URL(page.url()).hash,'#action/D03/3/1/95')
   await confirmPrecision()
+  // D08 drops v2. D09 accepts the second attempt. Advancing one step
+  // must open the actual controller, including backwards across the join.
+  for(const [key,n,version,attempt] of [['D01',56,2,1],['D05',140,2,1],['D08',42,3,1],['D09',63,2,2]]){
+    const before='#action/'+key+'/1/1/'+(n-1)
+    const after='#action/'+key+'/'+version+'/'+attempt+'/'+n
+    await page.goto(url.href+before)
+    const previous='.dc-sample[data-step="'+(n-1)+'"]'
+    const next='.dc-sample[data-step="'+n+'"]'
+    await page.waitForSelector(previous+' .dc-pending')
+    if(key==='D01')assert.match(await page.locator('.dc-kinematics samp').first().textContent(),/^107\.87 /)
+    await page.locator('.dc-seek input').press('ArrowRight')
+    await page.waitForSelector(next)
+    if(key==='D01')assert.match(await page.locator('.dc-kinematics samp').first().textContent(),/^102\.23 /)
+    assert.equal(new URL(page.url()).hash,after)
+    assert.ok(await page.locator('.dc-seek input').evaluate(el=>el===document.activeElement))
+    assert.equal(await page.locator('.dc-pending').count(),0)
+    await confirmPrecision()
+    await page.keyboard.press('ArrowLeft')
+    await page.waitForSelector(previous)
+    assert.equal(new URL(page.url()).hash,before)
+    await click('.dc-seek button',1)
+    await page.waitForSelector(next)
+    assert.equal(new URL(page.url()).hash,after)
+    await click('.dc-seek button',0)
+    await page.waitForSelector(previous)
+    await noOverflow()
+  }
   await page.goto(url.href+'#action/D05/2/1/139')
   await page.waitForSelector('.dc-sample[data-error="step"]')
   assert.equal(await submitted.count(),0)

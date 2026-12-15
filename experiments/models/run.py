@@ -13,7 +13,7 @@ import traceback
 from streamrua.audit import evaluate, print_summary
 from streamrua.devices import allocate
 from streamrua.episode import episode
-from streamrua.evidence import now, save
+from streamrua.evidence import DISPLAY_CHOICES, DISPLAY_MS, now, save
 from streamrua.experiment import archive, new_run
 from streamrua.pool import ROOT, Replicas, Worker
 from streamrua.replay import verify
@@ -77,6 +77,9 @@ def main():
     p.add_argument("--python", type=Path)
     p.add_argument("--timeout", type=int, default=180)
     p.add_argument("--port", type=int, default=8765)
+    p.add_argument(
+        "--display-ms", type=int, choices=DISPLAY_CHOICES, default=DISPLAY_MS
+    )
     p.add_argument("--voice", action="store_true")
     p.add_argument("--verify", type=Path)
     p.add_argument("--all-frames", action="store_true")
@@ -148,6 +151,7 @@ def main():
                     timeout=args.timeout,
                     port=args.port if case == "live" else None,
                     voice_enabled=args.voice,
+                    display_ms=args.display_ms,
                 )
                 summary = evaluate(out, profile=profile)
                 save(out / "summary.json", summary)

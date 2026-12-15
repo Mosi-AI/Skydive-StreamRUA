@@ -3,6 +3,7 @@
 // movie clock or the current request, as the source of an applied waypoint.
 ;(() => {
   const recent = new Map()
+  let stepFocus=null, fullPrecision=false
   async function read(key, expected) {
     const reply = await fetch('data/traces/' + key + '.json.gz')
     if (!reply.ok) throw Error('trace')
@@ -77,6 +78,8 @@
 
   window.showControl = async (host,key,cmd,lang,requestedStep,update) => {
     clearPreview()
+    const restore=stepFocus
+    stepFocus=null
     if(!cmd.accepted)return
     const box = host.querySelector('.dc-sample')
     const episode = window.DECISIONS.episodes[key]
@@ -117,21 +120,47 @@
       const [position,back,range,forward,owner,video]=seek.children
       const [model,servo,actual]=box.querySelector('.dc-observation').children
       const vector=(a,digits)=>a.map(x=>x.toFixed(digits)).join('  ')
+      const motion=document.createElement('div')
+      motion.className='dc-kinematics'
+      motion.id='controlKinematics'
+      const measures=[
+        ['velocity',t('Velocity','速度'),'mm/s',1000,2],
+        ['acceleration',t('Acceleration','加速度'),'m/s²',1,3],
+        ['jerk',t('Jerk','加加速度'),'m/s³',1,3],
+      ]
+      const outputs=measures.map(([,label,unit])=>{
+        const field=document.createElement('div')
+        const title=document.createElement('small')
+        title.textContent=label+' · XYZ · '+unit
+        const value=document.createElement('samp')
+        field.append(title,value)
+        motion.append(field)
+        return value
+      })
+      box.append(motion)
       const precision=document.createElement('button')
       precision.type='button'
       precision.className='dc-precision'
       precision.textContent=t('Full precision','完整精度')
-      precision.setAttribute('aria-pressed','false')
+      precision.setAttribute('aria-pressed',String(fullPrecision))
+      precision.setAttribute('aria-controls',motion.id)
       servo.children[0].append('OSC_POSE · env.step',precision)
       const input=servo.querySelector('code')
       const drawVector=row=>{
         const detailed=precision.getAttribute('aria-pressed')==='true'
+        motion.hidden=!detailed
+        if(detailed)measures.forEach(([field,,,factor,digits],i)=>{
+          const values=row[field].map(v=>v*factor)
+          outputs[i].textContent=vector(values,digits)
+          outputs[i].title=JSON.stringify(values)
+        })
         input.title=JSON.stringify(row.action)
         input.textContent=detailed ? row.action.join('  ') :
           vector(row.action.slice(0,6),4)+(row.action[6]>0?'  +1':'  −1')
       }
       precision.onclick=()=>{
-        precision.setAttribute('aria-pressed',precision.getAttribute('aria-pressed')!=='true')
+        fullPrecision=!fullPrecision
+        precision.setAttribute('aria-pressed',String(fullPrecision))
         drawVector(rows[+range.value])
       }
       const write=(el,title,value,note)=>{
@@ -141,6 +170,18 @@
       }
       const search=host.querySelectorAll('.dc-lines tbody tr')
       const frameAt=camera(box,key,lang)
+      // Cross the boundary via the actual adjacent control owner. The next
+      // request in the transcript may have expired or never been committed.
+      const adjacent=n=>episode.commands.find(c=>c.accepted && c.version===rows[n]?.version)
+      const previous=adjacent(start-1), next=adjacent(end+1)
+      function move(n,focus) {
+        if (n>=start && n<=end) return show(n,true)
+        const destination=n===start-1?previous:n===end+1?next:null
+        if(!destination)return
+        stepFocus=focus
+        const hash=window.openDecision(key,destination.version,lang,destination.attempt,n)
+        if(hash)history.replaceState(null,'',hash)
+      }
       back.setAttribute('aria-label',t('Previous control','上一个控制步'))
       forward.setAttribute('aria-label',t('Next control','下一个控制步'))
       range.setAttribute('aria-label',t('Applied control step','实际控制步'))
@@ -154,9 +195,12 @@
         box.dataset.step=n
         position.textContent=stamp
         range.value=n
-        back.disabled=n===start
-        forward.disabled=n===end
+        back.disabled=n===start && !previous
+        forward.disabled=n===end && !next
+        back.title=n===start&&previous?t('Last step of v','最后一步 · v')+previous.version:back.getAttribute('aria-label')
+        forward.title=n===end&&next?t('First step of v','交接第一步 · v')+next.version:forward.getAttribute('aria-label')
         owner.textContent=t('Requested v','请求 v')+row.requested+t(' · Active v',' · 执行 v')+row.version
+        owner.classList.toggle('dc-pending',row.requested!==row.version)
         video.hidden=!playable(key,n)
         video.href='#step/'+key+'/'+n
         if (arm) {
@@ -182,15 +226,24 @@
           vector(row.eef.map(x=>1000*x),2)+' mm',pads)
         for (const tr of search) tr.classList.toggle('dc-selected',!!arm && +tr.dataset.line===arm.index)
         frameAt(n)
-        range.setAttribute('aria-valuetext',stamp+' · '+model.children[1].textContent)
+        range.setAttribute('aria-valuetext',stamp+' · '+owner.textContent+' · '+model.children[1].textContent)
         update(n,save)
       }
       range.oninput=()=>show(+range.value,false)
       range.onchange=()=>show(+range.value,true)
-      back.onclick=()=>show(+range.value-1,true)
-      forward.onclick=()=>show(+range.value+1,true)
+      back.onclick=()=>move(+range.value-1,'back')
+      forward.onclick=()=>move(+range.value+1,'forward')
+      range.onkeydown=e=>{
+        const n=+range.value
+        if(e.key==='ArrowLeft' && n===start && previous){
+          e.preventDefault();move(n-1,'range')
+        }else if(e.key==='ArrowRight' && n===end && next){
+          e.preventDefault();move(n+1,'range')
+        }
+      }
       show(initial,false)
       box.setAttribute('aria-busy','false')
+      if(restore)({back,range,forward})[restore].focus({preventScroll:true})
     } catch(err) {
       if (!box.isConnected) return
       box.dataset.error=err.message

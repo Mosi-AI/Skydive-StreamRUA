@@ -22,7 +22,7 @@ Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally withou
 
 - Click the second request to pause at the correction. Switch between **Studio** and **Model view** at the same step. Studio renders the verified physics from a different angle with new lighting. Model view plays the recorded `agentview` camera. Each model call also gets two close-ups.
 - [Follow the swap](http://127.0.0.1:8080/?lang=en#action/D05/2/1) from the three input images through the exact prompts and decoded lines. Jump to [opening the fingers](http://127.0.0.1:8080/?lang=en#step/D05/187) or [the next grasp](http://127.0.0.1:8080/?lang=en#step/D05/308).
-- [Inspect the controls at step 187](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187). Move the slider with the arrow keys to compare Fast-RUA’s line, the seven values passed to `env.step` and the measured gripper position. The first open command reaches the gripper while both pads still touch the juice.
+- [Step through a turn](http://127.0.0.1:8080/?lang=en#action/D01/1/1/55). Select **Full precision**, focus the slider and press →. At step 56 the target changes, while the gripper still moves forward. [Inspect a release](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187) to compare the model’s line, the seven inputs to `env.step` and the measured contacts.
 - [Inspect one trial](http://127.0.0.1:8080/?lang=en#trial/D10/1) to compare four schedules. Each control mark uses a measured step start. [D08 trial 2](http://127.0.0.1:8080/?lang=en#trial/D08/2) includes a failed timing check.
 - [Browse the ledger](http://127.0.0.1:8080/runs.html?lang=en) to see the failed attempts and the exact runs used for the videos.
 
@@ -157,6 +157,8 @@ Click the checkpoint name in the console to follow [individual calls and their s
 To change your mind during a return, choose **Keep milk** or **Keep juice** while the gripper still holds that carton. Hover over a suggestion to read the Mandarin text it sends. Fast-RUA interprets that text just like a typed edit. If asked to clarify, name the carton. [See the wording tests and misses](experiments/models/README.md#editing-an-instruction--换个说法).
 
 Use Escape in the browser or `/pause` in the terminal. Send `请解除暂停，恢复之前的任务。` to resume. The server binds to loopback. A session ends after one episode. Set `--timeout 240` for more time. The default deadline is 120 s after warmup.
+
+The live camera targets a 210 ms buffer from each step start. For a quicker view on a lightly loaded CPU, try `./run.sh live --mode stream-4 --display-ms 175`. [Compare both buffers](docs/MEASUREMENTS.md#live-camera-delay) on your machine without a GPU. This setting affects the display only.
 
 - `./run.sh setup` installs both simulation and model environments. Add speech separately. Set `STREAMRUA_HOME` before installation to relocate the default `.local/`.
 - The [model manifest](requirements/weights.json) fixes a 10,350,019,328-byte weight file and processor assets. Rerun the downloader to resume. With an existing checkpoint, set `STREAMRUA_WEIGHTS` to its directory and run `./run.sh weights`. Allow extra disk for partial downloads, models and raw videos.

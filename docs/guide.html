@@ -36,10 +36,12 @@
     <pre><code>./run.sh preview
 # http://127.0.0.1:8080/</code></pre>
     <div class="sequence">
-      <a href="index.html#action/D05/2/1"><code>#140　G 150 30 286</code><span lang="en">First action</span><span lang="zh-CN">首个动作接管</span></a>
-      <a href="index.html#step/D05/187"><code>#187　O</code><span lang="en">Release juice</span><span lang="zh-CN">放开橙汁</span></a>
-      <a href="index.html#step/D05/308"><code>#308　C</code><span lang="en">Grasp milk</span><span lang="zh-CN">抓取牛奶</span></a>
+      <a href="index.html#action/D05/2/1/140"><code>#140　G 150 30 286</code><span lang="en">Handover</span><span lang="zh-CN">首个动作接管</span></a>
+      <a href="index.html#action/D05/2/1/187"><code>#187　O</code><span lang="en">Start opening</span><span lang="zh-CN">开始松爪</span></a>
+      <a href="index.html#action/D05/2/1/308"><code>#308　C</code><span lang="en">Start closing</span><span lang="zh-CN">开始闭爪</span></a>
     </div>
+    <p lang="en">At <a href="index.html#action/D05/1/1/139">step 139</a>, v2 has been requested and v1 still controls the gripper. Focus the slider and press → once to see the first v2 control. Try the same at <a href="index.html#action/D08/1/1/41">D08 step 41</a>. The gripper goes straight to v3.</p>
+    <p lang="zh-CN">在<a href="index.html#action/D05/1/1/139">第 139 步</a>，请求已变为 v2，夹爪仍由 v1 控制。选中滑块，按一次 → 就能看见 v2 的第一次提交。再看 <a href="index.html#action/D08/1/1/41">D08 第 41 步</a>，下一步直接切换到 v3。</p>
     <p lang="en">In this one simulated scene, Fast-RUA chooses the task from a restricted menu and then generates the arm's XYZ waypoints in millimetres and its gripper commands. The simulator supplies the crops and measurements. The controller checks each line and sends seven values to MuJoCo at 20 Hz. A preview runs entirely from saved data.</p>
     <p lang="zh-CN">这个演示只有一张仿真桌。Fast-RUA 从受限选项中选择任务，再生成毫米级 XYZ 路点和夹爪命令。仿真器提供裁剪和测量值。控制器逐行校验，每秒向 MuJoCo 提交 20 次七维控制量。预览只读取已保存的数据。</p>
   </section>

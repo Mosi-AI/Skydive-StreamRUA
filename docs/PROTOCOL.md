@@ -2,6 +2,24 @@
 
 [Home](../README.md) · [中文首页](../README.zh-CN.md) · [D05 input and output](http://127.0.0.1:8080/?lang=zh#action/D05/2/1) · [Replay record](data/traces/D05.json.gz)
 
+## What changes at handover? · 接管的那一步发生了什么？
+
+Run `./run.sh preview` and open [D01 at step 55](http://127.0.0.1:8080/?lang=en#action/D01/1/1/55). Turn on **Full precision**, focus the slider and press →. The inspector follows the version that actually controlled the next step. It skips a stale reply in [D08](http://127.0.0.1:8080/?lang=en#action/D08/1/1/41) and follows the second attempt in [D09](http://127.0.0.1:8080/?lang=en#action/D09/1/1/62).
+
+运行 `./run.sh preview`，打开 [D01 第 55 步](http://127.0.0.1:8080/?lang=zh#action/D01/1/1/55)，点**完整精度**，选中滑块后按 →。网页按实际控制步跨版本前进。[D08](http://127.0.0.1:8080/?lang=zh#action/D08/1/1/41) 会跳过已过时的 v2，[D09](http://127.0.0.1:8080/?lang=zh#action/D09/1/1/62) 会打开 v2 的第二次推理。
+
+| D01 | Requested · 请求 | Active · 执行 | Fast-RUA · mm | Measured X velocity · 实测 X 速度 (mm/s) | Speed · 合速度 (mm/s) |
+| --- | --- | --- | --- | ---: | ---: |
+| 55 | v2 | v1 | `G 150 30 237` | +107.87 | 108.6 |
+| 56 | v2 | v2 | `G -125 -239 237` | +102.23 | 102.8 |
+| 57 | v2 | v2 | `G -125 -239 237` | +74.83 | 76.2 |
+| 58 | v2 | v2 | `G -125 -239 237` | +23.94 | 64.3 |
+| 59 | v2 | v2 | `G -125 -239 237` | −24.05 | 109.1 |
+
+The waypoint changes at step 56. The gripper keeps its forward velocity while turning. X velocity changes sign at step 59 as lateral motion builds. The official turn metric uses distances to **both** cartons. In [D05](http://127.0.0.1:8080/?lang=en#action/D05/1/1/139), two distinct programs initially agree on the same lift point. The source changes from inference 1 to 29. The new program then sets the juice down.
+
+第 56 步更换路点时，夹爪仍保持向前的速度。随后侧向运动增大，第 59 步 X 速度变号。正式转向指标同时检查到两盒饮料的距离。[D05](http://127.0.0.1:8080/?lang=zh#action/D05/1/1/139) 则有不同表现。两个程序此时指向同一个抬升点，来源从第 1 次推理切换至第 29 次，随后新程序把橙汁放回桌上。
+
 ## Why does the gripper open at step 187? · 为什么第 187 步才开爪？
 
 In D05, the correction arrives after step 130 while the Panda is lifting the juice. The same Fast-RUA weights select milk and generate a replacement program. The first complete waypoint reaches the controller at step 139. The old version has executed nine more steps. Version 2 starts with step 140. The model is still generating the rest of the program.
@@ -125,6 +143,10 @@ The [CPU diagnostic](data/probes/preempt.json) uses the full FP32 checkpoint, re
 Open [the loopback console](http://127.0.0.1:8765/) after `./run.sh live` reports ready. Click the checkpoint name to see the admitted program. Its highlighted row follows the latest completed control. The command at the bottom follows the video frame, which has a display buffer. The two step numbers can differ. The interface is local to one simulation episode.
 
 运行 `./run.sh live`，等准备就绪后打开[本机控制台](http://127.0.0.1:8765/)。点模型名展开当前程序。高亮行对应最近完成的控制步，底栏指令对应已显示的视频帧。显示缓冲会让两个步号存在差异。服务仅供本机单次仿真使用。
+
+Each viewer joins at the latest published frame. The server retains eight packets and advances each reader independently. A reader that falls behind that window sees a step gap. Count the gap even if the next image looks smooth. The publisher targets step start + 210 ms by default or + 175 ms with `--display-ms 175`. It bounds the next send target to 42–58 ms from the last send. A late render can still miss that target. Neither the arm nor the model waits for the browser.
+
+浏览器从最新已发布帧接入。服务端保留八帧，每个连接独立读取。若连接落后超过这个窗口，步号会跳变，验收时照实计为缺帧。默认发送目标为控制步开始后 210 毫秒，`--display-ms 175` 可改为 175 毫秒。相邻两次发送的目标间隔限制在 42–58 毫秒，渲染超时仍可能错过。控制与模型都无需等待网页。
 
 The suggestion bar reads the latest two-pad contact and grasp state from `/state`. For instance, during a return it offers a new request to deliver the held carton. These are text shortcuts. Only an explicit pause bypasses the model. See the [wording trials](../experiments/models/utterances.json).
 
