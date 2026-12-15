@@ -124,6 +124,8 @@ def reviewed_binary(path):
         DOCS / "fonts/SkydiveHan.ttf",
         DATA / "intervals.json.gz",
         DATA / "probes/display.json.gz",
+        DATA / "probes/display-135-1.json.gz",
+        DATA / "probes/display-135-2.json.gz",
     }
 
 
@@ -723,12 +725,22 @@ def late_frames(example):
 def evidence():
     from tools.transfer import REPEATS, summarize
     from tools.preempt import verify as preempt_check
-    from tools.display_probe import CASES, summarize as display_check
+    from tools.display_probe import CASES, SHORT_BUFFERS, summarize as display_check
     from tools.origin import verify as origins
 
     data = read("decisions.json")
     display = json.loads(
         gzip.decompress((DATA / "probes/display.json.gz").read_bytes())
+    )
+    faster = [
+        json.loads(
+            gzip.decompress((DATA / f"probes/display-135-{n}.json.gz").read_bytes())
+        )
+        for n in (1, 2)
+    ]
+    require(
+        all(a["present_ms"] != b["present_ms"] for a, b in zip(*faster, strict=True)),
+        "Duplicate camera replay",
     )
     late = read("probes/late.json")
     late_frames(late["trials"][0])
@@ -784,6 +796,9 @@ def evidence():
         traces=trace_check(data),
         control_sources=origins(),
         camera_replay=display_check(display, CASES),
+        low_latency_replays=[
+            display_check(run, CASES, SHORT_BUFFERS) for run in faster
+        ],
         preemption=preempt_check(read("probes/preempt.json")),
         images=len(data["images"]),
         inference=stock_check(data),
@@ -856,6 +871,8 @@ def optional_model_inputs():
     require(probe == report(probe["requests"]), "9B request summary")
     layouts = read("layouts9.json")
     require(embedded("layouts9.js", "LAYOUTS9") == layouts, "9B layout viewer")
+    layouts35 = read("layouts35.json")
+    require(embedded("layouts35.js", "LAYOUTS35") == layouts35, "35B layout viewer")
     study = json.loads((folder / "late9.json").read_text(encoding="utf8"))
     profile = Profile("9b")
     late = late_check(study, profile.sha256, profile.name)
@@ -869,6 +886,7 @@ def optional_model_inputs():
     return dict(
         probe["counts"],
         layouts=compare_layouts(layouts, "9b"),
+        layouts35=compare_layouts(layouts35, "35b"),
         table35=check_table35(table),
         phrasing=check_wording(),
         late9=late,

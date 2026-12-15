@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .runtime import MODES
-from .evidence import DISPLAY_CHOICES, DISPLAY_MS
+from .display import DISPLAY_CHOICES, DISPLAY_MS
 from .scenarios import CASES, LONG_TAKES
 
 

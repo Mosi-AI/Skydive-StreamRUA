@@ -86,9 +86,10 @@ export STREAMRUA_GPUS=0,1,2,3
     <p lang="zh-CN">第一条命令无需模型即可复核<a href="./?lang=zh#layouts">已有试验</a>。第二条使用本地权重，在 CPU 上重新生成并执行动作。建议至少留出 24 GB 可用主存。影片按物理仿真时间播放。</p>
     <pre><code>./run.sh layouts --verify docs/data/layouts.json
 ./run.sh layouts --output runs/new-layouts</code></pre>
-    <p lang="en">The 9B experiment uses the same physical scene and two input orders per seed. Check its recorded commands and RGB inputs with the simulation environment alone.</p>
-    <p lang="zh-CN">9B 实验沿用同一场景和每个种子的两种输入顺序。只安装仿真环境即可核验已录制的动作和输入图像。</p>
-    <pre><code>./run.sh layouts --verify docs/data/layouts9.json</code></pre>
+    <p lang="en">The 9B and 35B experiments use the same physical scene and two input orders per seed. Check their recorded commands and RGB inputs with the simulation environment alone.</p>
+    <p lang="zh-CN">9B 和 35B 实验沿用同一场景和每个种子的两种输入顺序。只安装仿真环境即可核验已录制的动作和输入图像。</p>
+    <pre><code>./run.sh layouts --verify docs/data/layouts9.json
+./run.sh layouts --verify docs/data/layouts35.json</code></pre>
   </section>
   <section id="live">
     <div class="tag">04　/　127.0.0.1</div>

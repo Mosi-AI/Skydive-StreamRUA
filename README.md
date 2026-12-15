@@ -24,6 +24,7 @@ Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally withou
 - [Follow the swap](http://127.0.0.1:8080/?lang=en#action/D05/2/1) from the three input images through the exact prompts and decoded lines. Jump to [opening the fingers](http://127.0.0.1:8080/?lang=en#step/D05/187) or [the next grasp](http://127.0.0.1:8080/?lang=en#step/D05/308).
 - [Step through a turn](http://127.0.0.1:8080/?lang=en#action/D01/1/1/55). Select **Full precision**, focus the slider and press →. At step 56 the target changes, while the gripper still moves forward. [Inspect a release](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187) to compare the model’s line, the seven inputs to `env.step` and the measured contacts.
 - [Compare two crop orders](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6). The highlighted crop and the basket have measured XY coordinates. Check those numbers against lines 1 and 6 of the model output.
+- [Compare 4B, 9B and 35B](experiments/models/README.md) in 12 fresh CPU simulations per model. Each model wrote its own program. All three placed the milk in the basket on all 12 attempts.
 - [Inspect one trial](http://127.0.0.1:8080/?lang=en#trial/D10/1) to compare four schedules. Each control mark uses a measured step start. [D08 trial 2](http://127.0.0.1:8080/?lang=en#trial/D08/2) includes a failed timing check.
 - [Browse the ledger](http://127.0.0.1:8080/runs.html?lang=en) to see the failed attempts and the exact runs used for the videos.
 
@@ -165,7 +166,7 @@ Use Escape in the browser or `/pause` in the terminal. Send `请解除暂停，�
 
 In **Settings → Show versions and display delay**, the console estimates frame age and shows how long it took from sending text or releasing the microphone to seeing the first frame of that version. The [timing details](docs/PROTOCOL.md#local-browser--本机浏览器) explain how the browser and server clocks relate.
 
-The live camera targets a 210 ms buffer from each step start. For a quicker view on a lightly loaded CPU, try `./run.sh live --mode stream-4 --display-ms 175`. [Compare both buffers](docs/MEASUREMENTS.md#live-camera-delay) on your machine without a GPU. This setting affects the display only.
+The live camera targets a 210 ms buffer from each step start. For a quicker view on a lightly loaded CPU, try `./run.sh live --mode stream-4 --display-ms 175`. The optional 135 ms buffer brought median frame age down to 166–169 ms in two CPU playback tests. The longest frame gap was 99.8 ms. [Check both settings on your host](docs/MEASUREMENTS.md#live-camera-delay) before choosing the shorter buffer. This setting affects the display only.
 
 - `./run.sh setup` installs both simulation and model environments. Add speech separately. Set `STREAMRUA_HOME` before installation to relocate the default `.local/`.
 - The [model manifest](requirements/weights.json) fixes a 10,350,019,328-byte weight file and processor assets. Rerun the downloader to resume. With an existing checkpoint, set `STREAMRUA_WEIGHTS` to its directory and run `./run.sh weights`. Allow extra disk for partial downloads, models and raw videos.

@@ -10,6 +10,7 @@ import math
 import re
 from pathlib import Path
 
+from streamrua.display import DISPLAY_CHOICES
 from streamrua.program import parse, prefix_checkpoint
 from tools.check_pairs import DESIGN, FIRST, ranks, require
 
@@ -112,7 +113,7 @@ def measure(sample):
     display_ms = sample.get("display_ms")
     if display_ms is not None:
         require(
-            type(display_ms) is int and display_ms in (175, 210),
+            type(display_ms) is int and display_ms in DISPLAY_CHOICES,
             "Unknown display buffer",
         )
     require(

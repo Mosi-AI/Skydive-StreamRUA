@@ -13,7 +13,8 @@ import traceback
 from streamrua.audit import evaluate, print_summary
 from streamrua.devices import allocate
 from streamrua.episode import episode
-from streamrua.evidence import DISPLAY_CHOICES, DISPLAY_MS, now, save
+from streamrua.display import DISPLAY_CHOICES, DISPLAY_MS
+from streamrua.evidence import now, save
 from streamrua.experiment import archive, new_run
 from streamrua.pool import ROOT, Replicas, Worker
 from streamrua.replay import verify

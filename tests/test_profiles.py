@@ -22,6 +22,7 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
         trials=12, passed=12, same_trajectory_pairs=6, shared_tokens=1026
     )
     assert counts["late9"] == dict(starts=8, passed=7, untriggered=1, requests=15)
+    assert counts["layouts35"] == counts["layouts"]
     assert counts["phrasing"]["4b"]["initial"]["asked"] == 3
     assert counts["phrasing"]["9b"]["initial"]["asked"] == 5
     for model in ("4b", "9b"):
@@ -85,11 +86,14 @@ def test_wording_records_are_bound_to_original_context(field):
         summarize(samples, episodes, "4b", data)
 
 
-@pytest.mark.parametrize("field", ["weights", "logits", "rgb", "state"])
-def test_9b_layout_comparison_rejects_mixed_records(field):
+@pytest.mark.parametrize(
+    "field", ["weights", "logits", "rgb", "state", "prompt", "motion", "raw", "dtype"]
+)
+@pytest.mark.parametrize("model", ["9b", "35b"])
+def test_layout_comparison_rejects_mixed_records(field, model):
     from tools.check_release import read, compare_layouts
 
-    extra = read("layouts9.json")
+    extra = read("layouts" + model[:-1] + ".json")
     ref = read("layouts.json")
     row = extra["trials"][0]
     if field == "weights":
@@ -101,8 +105,16 @@ def test_9b_layout_comparison_rejects_mixed_records(field):
             trial["rgb_sha256"][0] = "f" * 64
     elif field == "state":
         row["lift_mm"] += 1
+    elif field == "prompt":
+        row["prediction"]["prompt_sha256"] = "e" * 64
+    elif field == "motion":
+        row["prediction"]["motion_prompt_sha256"] = "c" * 64
+    elif field == "raw":
+        row["prediction"]["raw_top_text"] = "9"
+    elif field == "dtype":
+        extra["dtype"] = "torch.float16"
     with pytest.raises(ValueError):
-        compare_layouts(extra, "9b")
+        compare_layouts(extra, model)
 
 
 def test_9b_rejects_a_second_copy_of_the_first_attempt():

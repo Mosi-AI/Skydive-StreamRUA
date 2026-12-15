@@ -17,7 +17,7 @@
     const t=(en,cn)=>zh?cn:en
     const seeds=byId('layoutSeeds'),lines=byId('layoutLines')
     const pair=byId('layoutPair')
-    const models=[['4B',data],['9B',window.LAYOUTS9]]
+    const models=[['4B',data],['9B',window.LAYOUTS9],['35B',window.LAYOUTS35]]
     byId('layoutTotal').textContent=t('Successful placements','抓放成功')+'   '+models.map(([model,study])=>
       model+'  '+study.trials.filter(r=>r.passed).length+' / '+study.trials.length).join('   ·   ')
     video=byId('layoutVideo')
@@ -78,7 +78,13 @@
         }
         return a
       }))
-      const choice=id=>id==='0'?t('Ask','询问'):t('Crop ','特写 ')+id
+      const choice=id=>({
+        '0':t('Clarify','请确认'),
+        '1':t('Crop 1','特写 1'),
+        '2':t('Crop 2','特写 2'),
+        '4':t('Pause','暂停'),
+        '6':t('List drinks','列出饮料')
+      })[id]
       byId('layoutScores').replaceChildren(...models.map(([model,study])=>{
         const trial=study.trials.find(r=>r.seed===key&&r.reverse===rev)
         const {selected,logits,margin}=trial.prediction

@@ -500,6 +500,9 @@ try {
   }
   const layouts=await page.evaluate(()=>window.LAYOUTS)
   const layouts9=await page.evaluate(()=>window.LAYOUTS9)
+  const layouts35=await page.evaluate(()=>window.LAYOUTS35)
+  assert.equal(layouts35.model,'Fast-RUA-Qwen4-35B-A3B-SFT')
+  assert.equal(layouts35.trials.length,12)
   assert.equal(layouts.trials.length,12)
   assert.equal(layouts9.trials.length,12)
   for(const row of layouts.trials){
@@ -507,7 +510,14 @@ try {
     await click('#layoutPair button',Number(row.reverse))
     const clip=layouts.media[row.trajectory_sha256]
     const row9=layouts9.trials.find(r=>r.seed===row.seed&&r.reverse===row.reverse)
-    assert.equal(row9.trajectory_sha256,row.trajectory_sha256)
+    const row35=layouts35.trials.find(r=>r.seed===row.seed&&r.reverse===row.reverse)
+    for(const record of [row9,row35]){
+      assert.equal(record.trajectory_sha256,row.trajectory_sha256)
+      assert.deepEqual(record.prediction.generated_ids,row.prediction.generated_ids)
+    }
+    const runners=await page.locator('#layoutScores td:nth-child(3)').allTextContents()
+    assert.match(runners[1],/^(Clarify|请确认)$/)
+    assert.match(runners[2],/^(List drinks|列出饮料)$/)
     const inputs=page.locator('#layoutInputs img')
     assert.deepEqual(await inputs.evaluateAll(imgs=>imgs.map(img=>img.src.split('/').pop())),
       row.rgb_sha256.map(x=>x+'.png'))
@@ -520,7 +530,7 @@ try {
     const selected=await page.locator('#layoutInputs .layoutChosen code').innerText()
     assert.equal(selected,row.prediction.text.split(' ').slice(1,3).join(', '))
     assert.deepEqual(await page.locator('#layoutScores td:last-child').allTextContents(),
-      [row,row9].map(r=>r.prediction.margin.toFixed(2)))
+      [row,row9,row35].map(r=>r.prediction.margin.toFixed(2)))
     assert.equal(await page.locator('#layoutVideo').getAttribute('src'),'media/'+clip.file)
     const lines=await page.locator('#layoutLines code').allTextContents()
     assert.deepEqual(lines,row.prediction.text.trim().split('\n'))

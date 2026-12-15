@@ -19,6 +19,7 @@
 <script src="attribution.js" defer></script>
 <script src="data/layouts.js" defer></script>
 <script src="data/layouts9.js" defer></script>
+<script src="data/layouts35.js" defer></script>
 <script src="layouts.js" defer></script>
 <script src="data/viewer.js" defer></script>
 <script src="data/films.js" defer></script>
@@ -246,9 +247,9 @@
 <section class="wrap" id="layouts" aria-labelledby="layoutTitle">
   <div class="titleline">
     <h3 id="layoutTitle" data-zh="同一句话，六个不同的摆位">One instruction, six starting positions</h3>
-    <span class="layoutLinks"><a class="blueLink" href="data/layouts.json">4B ↗</a><a class="blueLink" href="data/layouts9.json">9B ↗</a></span>
+    <span class="layoutLinks"><a class="blueLink" href="data/layouts.json">4B ↗</a><a class="blueLink" href="data/layouts9.json">9B ↗</a><a class="blueLink" href="data/layouts35.json">35B ↗</a></span>
   </div>
-  <p data-zh="“把牛奶放进篮子里。” 让 LIBERO 改变牛奶和篮子的位置，橙汁保持原位。4B、9B 各跑两遍，第二遍交换两张特写和相应坐标的顺序。每次都由模型先选目标，再依据仿真坐标写出整段动作，最后在 MuJoCo 里执行。">“Put the milk in the basket.” LIBERO moves the milk and basket between seeds. The juice stays in place. We ran 4B and 9B twice each per seed, swapping the two crops and their coordinates on the second run. Each model chose a target and wrote the complete program using simulator coordinates before MuJoCo executed it.</p>
+  <p data-zh="“把牛奶放进篮子里。” 让 LIBERO 改变牛奶和篮子的位置，橙汁保持原位。4B、9B 和 35B 各跑两遍，第二遍交换两张特写和相应坐标的顺序。每次都由模型先选目标，再依据仿真坐标写出整段动作，最后在 MuJoCo 里执行。">“Put the milk in the basket.” LIBERO moves the milk and basket between seeds. The juice stays in place. We ran 4B, 9B and 35B twice each per seed, swapping the two crops and their coordinates on the second run. Each model chose a target and wrote the complete program using simulator coordinates before MuJoCo executed it.</p>
   <div class="layoutToolbar">
     <div class="picks" id="layoutSeeds" role="group" aria-labelledby="layoutTitle"></div>
     <strong id="layoutTotal"></strong>
@@ -259,7 +260,7 @@
       <figcaption><span data-zh="仿真时间 · 每步 50 ms · 不计 CPU 推理时间">Simulation time · 50 ms per step · CPU inference excluded</span><b id="layoutStep"></b></figcaption>
     </figure>
     <div class="layoutMonitor">
-      <div class="layoutTop"><b data-zh="4B 与 9B 的输出 · 毫米">4B &amp; 9B output · mm</b><span data-zh="点一行看执行位置">Select a line to seek</span></div>
+      <div class="layoutTop"><b data-zh="三个模型的输出 · 毫米">Shared output · mm</b><span data-zh="点一行看执行位置">Select a line to seek</span></div>
       <div id="layoutLines"></div>
       <div id="layoutPair" role="group" aria-labelledby="layoutTitle"></div>
       <div id="layoutResult" role="status"></div>
@@ -283,7 +284,7 @@
       <small data-zh="若前两名分差低于 1.5，系统会请用户确认。不同模型的分差不能直接比较。">A gap below 1.5 triggers a question. Each model has its own score scale.</small>
     </div>
   </div>
-  <p class="layoutNote" data-zh="两次独立实验的视觉分数不同。两种模型生成的 1,026 个动作 token（含结束标记）、3,070 个物理步及录像哈希完全一致，所以上面共用六段录像。此处不计入四卡延迟结果。">The models scored the visual choices differently. All 1,026 motion tokens including end markers, 3,070 simulation steps and video hashes matched across models, so both experiments share these six films. The four-GPU timing results exclude this test.</p>
+  <p class="layoutNote" data-zh="三个模型在 CPU 上独立推理，视觉分数各有不同。每个模型的 1,026 个动作 token（含结束标记）、3,070 个物理步及录像哈希完全一致，所以上面共用六段录像。此处不计入四卡延迟结果。">The three models ran independently on CPU and scored the visual choices differently. All 1,026 motion tokens including end markers, 3,070 simulation steps and video hashes matched across models, so all three experiments share these six films. The four-GPU timing results exclude this test.</p>
 </section>
 <div class="wrap">
 <section class="section" id="results">

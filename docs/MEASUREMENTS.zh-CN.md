@@ -101,14 +101,26 @@ D07 将[时长 4,141.06 毫秒的合成语音](../assets/zh-correction-01.wav) �
 
 本组固定在同一个 CPU 插槽的八个轻负载物理核上。此前未固定 CPU 的一次实验中，缩短缓冲后，超过 100 毫秒的呈现间隔从 7 次增加到 13 次。主机繁忙时建议保留默认的 210 毫秒。实际延迟还包含渲染、JPEG 传输和浏览器调度。本项只测既有控制量的重放，没有新推理、语音转写或现场交接。
 
+换用另一组 8 个轻负载物理核，将 175 毫秒与 135 毫秒配对实测两轮。每行均显示 1,591 / 1,591 帧，回合内相邻间隔共 1,587 个。缩短缓冲后，[第一轮](data/probes/display-135-1.json.gz)画面年龄中位数减少 45.07 毫秒，[第二轮](data/probes/display-135-2.json.gz)减少 41.74 毫秒。有一次间隔达到 99.8 毫秒。渲染或浏览器调度稍有延误就可能超过 100 毫秒。建议新机器先用默认档验证，选择较短档可用 `./run.sh live --display-ms 135`。
+
+| 复测 | 缓冲 | 画面年龄 p50 / p95 / 最大 | 呈现间隔 p50 / p95 / 最大 | 超过 100 的次数 |
+| --- | ---: | ---: | ---: | ---: |
+| A | 175 | 211.33 / 220.49 / 253.34 | 50.0 / 67.1 / 84.2 | 0 |
+| A | 135 | 166.26 / 177.39 / 206.04 | 50.0 / 66.9 / 99.8 | 0 |
+| B | 175 | 211.18 / 221.34 / 253.86 | 50.0 / 66.9 / 83.2 | 0 |
+| B | 135 | 169.44 / 175.94 / 206.04 | 50.0 / 67.0 / 88.2 | 0 |
+
 使用 Python 3.10 以上版本即可从[逐帧相对时间](data/probes/display.json.gz)复算表格。重新测试时请安装仿真环境，用 Node 24 安装锁定的浏览器依赖，并选择新的输出目录。去掉 `--short` 可跑全四组。
 
 ```bash
 python3 -B tools/display_probe.py --verify docs/data/probes/display.json.gz
+python3 -B tools/display_probe.py --low-latency --verify docs/data/probes/display-135-1.json.gz
+python3 -B tools/display_probe.py --low-latency --verify docs/data/probes/display-135-2.json.gz
 
 ./run.sh setup sim
 npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
 ./run.sh display_probe --short --output runs/camera-pair
+./run.sh display_probe --short --low-latency --output runs/camera-shorter
 ```
 
 ## 相同指令与新摆位
@@ -118,6 +130,8 @@ npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
 12 次均满足双指抬升、无接触稳定入篮、橙汁未触碰和 LIBERO 牛奶入篮谓词。抬升峰值为 188.32 至 189.17 毫米。同一种子两次运行的逐步控制、物理状态与视频字节都相同，因此每对只存一份 MP4。[数据](data/layouts.json) 保留两次的输入哈希、模型选择、得分、1,026 个输出 token（含结束符）和动作原文。重放从模型原文重新计算 3,070 个物理步，含每回合的静置步。这个实验只改变同一场景中小范围的初始摆位，不测交接时延。
 
 用 [Fast-RUA-9B-SFT](data/layouts9.json) 在独立进程中重做 12 次，任务结果、动作 token、控制量和影片哈希都与 4B 相同。对相同的输入，4B 视觉打分中每次排在第二位的都是另一盒饮料，9B 每次的第二位都是询问。不同模型的分差不能直接比较。[演示页](http://127.0.0.1:8080/?lang=zh#layouts)按真实顺序展示输入、所选编号和前两名的分差。13 张去重后的 PNG 包括六张全图、六张牛奶特写和一张固定的橙汁特写。
+
+[Fast-RUA-Qwen4-35B-A3B-SFT](data/layouts35.json) 在 CPU 上用 BF16 独立运行 12 次。得分第二的选项始终是列出两种饮料。首选、1,026 个动作 token、3,070 个物理步以及六段视频文件均与另外两个模型一致。视觉与动作提示词使用 Qwen4 对话模板，分别核对哈希。运行 `./run.sh layouts --verify docs/data/layouts35.json` 即可复核仿真，无需权重。
 
 第一条命令只需仿真环境。第二条用准备好的权重和独立模型环境重新推理，建议至少 24 GB 可用主存。全程不使用 GPU。第三条将新记录导出为网页所用格式。可用 `./run.sh layouts --verify docs/data/layouts9.json` 核验 9B。重新推理用的独立权重见[选配模型说明](../experiments/models/README.md)。
 

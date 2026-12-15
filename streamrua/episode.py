@@ -10,7 +10,8 @@ import traceback
 from pathlib import Path
 
 from .arm import ARM_PROTOCOL
-from .evidence import DISPLAY_MS, Ledger, Recorder, now, save
+from .display import DISPLAY_MS
+from .evidence import Ledger, Recorder, now, save
 from .physics import HZ, SEED, SETTLE, TASK, World
 from .pool import Replicas
 from .runtime import Gate, observe_state

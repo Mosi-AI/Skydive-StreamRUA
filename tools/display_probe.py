@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 CASES = ("D01", "D05", "D07", "D01-late")
 BUFFERS = (210, 175)
+SHORT_BUFFERS = (175, 135)
 
 
 class Viewer:
@@ -142,11 +143,13 @@ def trial(folder, label, delay, browser):
     )
 
 
-def summarize(rows, cases):
+def summarize(rows, cases, buffers=BUFFERS):
+    if buffers not in (BUFFERS, SHORT_BUFFERS):
+        raise ValueError("Unknown camera comparison")
     order = [
         (label, ms)
         for i, label in enumerate(cases)
-        for ms in (BUFFERS if i % 2 == 0 else BUFFERS[::-1])
+        for ms in (buffers if i % 2 == 0 else buffers[::-1])
     ]
     if [(r["label"], r["display_ms"]) for r in rows] != order:
         raise ValueError("Unexpected test order")
@@ -163,7 +166,7 @@ def summarize(rows, cases):
     if len({item["chromium"] for item in rows}) != 1:
         raise ValueError("Mixed Chromium versions")
     result = {}
-    for ms in BUFFERS:
+    for ms in buffers:
         ages, gaps, expected = [], [], 0
         for item in rows:
             if item["display_ms"] != ms:
@@ -211,6 +214,9 @@ def summarize(rows, cases):
             missing=expected - len(ages),
             age_p50_ms=quantile(ages, 0.5),
             age_p95_ms=quantile(ages, 0.95),
+            age_max_ms=quantile(ages, 1),
+            gap_count=len(gaps),
+            gap_p50_ms=quantile(gaps, 0.5),
             gap_p95_ms=quantile(gaps, 0.95),
             gap_max_ms=quantile(gaps, 1),
             over_100=sum(v > 100 for v in gaps),
@@ -225,7 +231,13 @@ if __name__ == "__main__":
     action.add_argument("--verify", type=Path)
     parser.add_argument("--browser", type=Path, default=ROOT / "tools/browser")
     parser.add_argument("--short", action="store_true", help="Only run D01 twice")
+    parser.add_argument(
+        "--low-latency",
+        action="store_true",
+        help="Compare 175 and 135 ms instead of 210 and 175 ms",
+    )
     args = parser.parse_args()
+    buffers = SHORT_BUFFERS if args.low_latency else BUFFERS
     cases = CASES[:1] if args.short else CASES
     if args.verify:
         rows = json.loads(gzip.decompress(args.verify.read_bytes()))
@@ -234,7 +246,7 @@ if __name__ == "__main__":
         args.output.mkdir(parents=True)
         rows = []
         for i, label in enumerate(cases):
-            for ms in BUFFERS if i % 2 == 0 else BUFFERS[::-1]:
+            for ms in buffers if i % 2 == 0 else buffers[::-1]:
                 print(label, ms, flush=True)
                 rows.append(
                     trial(args.output / f"{label}-{ms}", label, ms, args.browser)
@@ -246,4 +258,4 @@ if __name__ == "__main__":
                     mtime=0,
                 )
             )
-    print(json.dumps(summarize(rows, cases), indent=2))
+    print(json.dumps(summarize(rows, cases, buffers), indent=2))

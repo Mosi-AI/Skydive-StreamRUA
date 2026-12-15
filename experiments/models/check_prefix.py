@@ -148,6 +148,7 @@ def summary(data):
                     f"p{p}": times[math.ceil(len(times) * p / 100) - 1]
                     for p in (50, 95)
                 }
+                values[metric].update(n=len(times), max=times[-1])
         return values
 
     return dict(

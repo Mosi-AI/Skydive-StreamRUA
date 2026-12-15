@@ -42,6 +42,7 @@ jobs:
         run: |
           ./run.sh layouts --verify docs/data/layouts.json
           ./run.sh layouts --verify docs/data/layouts9.json
+          ./run.sh layouts --verify docs/data/layouts35.json
       - name: Retest edits near the end of the lift and carry
         run: |
           ./run.sh late --verify docs/data/probes/late.json

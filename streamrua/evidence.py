@@ -16,11 +16,10 @@ from fractions import Fraction
 import numpy as np
 from PIL import Image, PngImagePlugin  # noqa: F401 - import the encoder before the first tick
 
+from .display import DISPLAY_MS, publication_ns
 from .physics import HEIGHT, HZ, SETTLE, WIDTH
 
 RENDERERS = 3
-DISPLAY_MS = 210
-DISPLAY_CHOICES = (175, DISPLAY_MS)
 now = time.monotonic_ns
 
 
@@ -255,9 +254,7 @@ class Recorder:
         image.save(out, format="JPEG", quality=92)
         row = frame.row
         if row["step"] > SETTLE:
-            due = row["begin_ns"] + self.display_ms * 1_000_000
-            if self.last is not None:
-                due = max(self.last + 42_000_000, min(due, self.last + 58_000_000))
+            due = publication_ns(row["begin_ns"], self.last, self.display_ms)
             time.sleep(max(0, (due - now()) / 1e9))
             self.last = now()
         return self.display(row, out.getvalue())

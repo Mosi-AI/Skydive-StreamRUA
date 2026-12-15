@@ -338,7 +338,7 @@ def test_browser_release_audit_requires_independent_voice(arm_capture, tmp_path)
         audit_browser(tmp_path)
 
 
-@pytest.mark.parametrize("delay", [175, 210])
+@pytest.mark.parametrize("delay", [135, 175, 210])
 def test_camera_buffer_is_reported_separately_from_latency(clocks, delay):
     original = measure(clocks)
     clocks["display_ms"] = delay
@@ -346,6 +346,42 @@ def test_camera_buffer_is_reported_separately_from_latency(clocks, delay):
     clocks["display_ms"] = False
     with pytest.raises(ValueError, match="display buffer"):
         measure(clocks)
+
+
+def test_publication_pacing_tracks_target_without_skipping_frames():
+    from streamrua.display import DISPLAY_CHOICES, publication_ns
+
+    ms = 1_000_000
+    for delay in DISPLAY_CHOICES:
+        target = (1000 + delay) * ms
+        assert publication_ns(1000 * ms, None, delay) == target
+        assert publication_ns(1000 * ms, target - 50 * ms, delay) == target
+        assert publication_ns(1000 * ms, target - 100 * ms, delay) == target - 42 * ms
+        assert publication_ns(1000 * ms, target, delay) == target + 42 * ms
+    for delay in (0, False, 135.0, 999):
+        with pytest.raises(ValueError, match="display buffer"):
+            publication_ns(0, None, delay)
+
+
+def test_shorter_buffer_probe_keeps_both_paired_runs():
+    import gzip
+    import json
+    from tools.display_probe import CASES, ROOT, SHORT_BUFFERS, summarize
+
+    results = []
+    for n in (1, 2):
+        path = ROOT / f"docs/data/probes/display-135-{n}.json.gz"
+        rows = json.loads(gzip.decompress(path.read_bytes()))
+        with pytest.raises(ValueError, match="test order"):
+            summarize(rows, CASES)
+        results.append(summarize(rows, CASES, SHORT_BUFFERS))
+    for res in results:
+        for delay in SHORT_BUFFERS:
+            assert res[delay]["missing"] == res[delay]["over_100"] == 0
+            assert res[delay]["gap_count"] == 1587
+            assert res[delay]["frames"] == res[delay]["expected"] == 1591
+        assert res[135]["age_p50_ms"] < res[175]["age_p50_ms"]
+    assert [trial[135]["gap_max_ms"] for trial in results] == [99.8, 88.2]
 
 
 @pytest.mark.parametrize(

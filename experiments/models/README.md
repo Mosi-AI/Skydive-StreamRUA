@@ -21,6 +21,8 @@ This is an opt-in adapter for two additional [Fast-RUA checkpoints](https://gith
 - **9B** · [持物晚改口](results/late9.json)在 CPU 上用当步画面重新推理 15 次。每次视觉分数都与 4B 有差异，选择和 1,212 个动作 token 一致。八次启动共 2,954 步的轨迹哈希均相同。七次改口触发并完成，另一次橙汁抬升跨过 8 毫米触发区。[离线测试](../../docs/PROTOCOL.md)在生成后将新动作暂存十个仿真步。
 - **35B** · The separate install and mapping of 32,075 input tensors passed. We verified each of the three BF16 files against the [manifest](35b.json) and checked [4,096 table rows](results/table35.json) against direct slices of the pinned checkpoint. The check covers the first and last rows of each of the 128 shards. The timing in this file covers only mapping and hook setup.
 - **35B** · 独立安装和 32,075 个源张量的映射核验通过。三个 BF16 权重文件逐一通过[清单](35b.json)哈希校验。[查表核验](results/table35.json)逐元素比对了 4,096 行和原始权重切片，包含 128 个分片各自的首尾。该文件中的计时仅涵盖内存映射和查表钩子的设置。
+- **35B** · [Twelve fresh rollouts](../../docs/data/layouts35.json) on CPU with BF16 reached the basket in both crop orders for each of the six seeds. The visual scores differed from 4B in all twelve runs. The 1,026 generated motion tokens and the 3,070 physical steps matched. The [viewer](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6) shows one movie for identical trajectories. The simulation started executing after the complete command text arrived.
+- **35B** · [12 个独立回合](../../docs/data/layouts35.json)使用 CPU 和 BF16，在六种摆位的两种特写顺序下均将牛奶送入篮中。每次的视觉分数均与 4B 不同，1,026 个动作 token 与 3,070 个物理步一致。[网页](http://127.0.0.1:8080/?lang=zh#layout/2/reversed/6)将轨迹完全一致的录像合并展示。此处先生成完整动作，再进入物理执行。
 - No closed-loop or latency claims for these profiles are included in the 4B tables. 选配模型的闭环、性能和 4B 结果始终分开。
 
 ## Setup · 安装
@@ -122,6 +124,7 @@ Qwen4 处理器将同一段用户内容放入自身的非思考模式模板。�
   "$STREAMRUA_HOME/q4/bin/python" -Bu experiments/models/phrasing.py --model 35b --output "$OUT/wording.json"
 )
 ./run.sh layouts --model 35b --threads 6 --output runs/35b-layouts
+./run.sh layouts --verify docs/data/layouts35.json
 ./run.sh late --model 35b --threads 6 --output runs/35b-late
 ```
 

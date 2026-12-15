@@ -101,14 +101,26 @@ This CPU diagnostic replays the saved seven-axis commands in MuJoCo at 20 Hz. Th
 
 The paired run used eight lightly loaded physical CPU cores on one socket. In an earlier run with unrestricted scheduling, gaps above 100 ms increased from 7 to 13 at the shorter buffer. Leave the default at 210 on a busy host. Rendering, JPEG transfer and browser scheduling all affect the measured delay. These numbers describe fixed-control playback. There is no fresh inference, speech recognition or live handover in this test.
 
+We repeated the CPU test twice using 175 and 135 ms on a different set of eight lightly loaded cores. Each row covers 1,591 of 1,591 frames and 1,587 within-episode gaps. The shorter buffer reduced median frame age by 45.07 ms in [run A](data/probes/display-135-1.json.gz) and 41.74 ms in [run B](data/probes/display-135-2.json.gz). One gap reached 99.8 ms. A late render or a busy browser can push the gap over 100 ms. Start with the default on an unfamiliar machine. To select the shorter buffer use `./run.sh live --display-ms 135`.
+
+| Probe | Buffer | Frame age p50 / p95 / max | Callback gap p50 / p95 / max | Gaps over 100 |
+| --- | ---: | ---: | ---: | ---: |
+| A | 175 | 211.33 / 220.49 / 253.34 | 50.0 / 67.1 / 84.2 | 0 |
+| A | 135 | 166.26 / 177.39 / 206.04 | 50.0 / 66.9 / 99.8 | 0 |
+| B | 175 | 211.18 / 221.34 / 253.86 | 50.0 / 66.9 / 83.2 | 0 |
+| B | 135 | 169.44 / 175.94 / 206.04 | 50.0 / 67.0 / 88.2 | 0 |
+
 Recompute the table from [relative frame times](data/probes/display.json.gz) with Python 3.10+. For a new run, install the simulator and the locked browser packages with Node 24. Choose a new output directory. Omit `--short` for all four pairs.
 
 ```bash
 python3 -B tools/display_probe.py --verify docs/data/probes/display.json.gz
+python3 -B tools/display_probe.py --low-latency --verify docs/data/probes/display-135-1.json.gz
+python3 -B tools/display_probe.py --low-latency --verify docs/data/probes/display-135-2.json.gz
 
 ./run.sh setup sim
 npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
 ./run.sh display_probe --short --output runs/camera-pair
+./run.sh display_probe --short --low-latency --output runs/camera-shorter
 ```
 
 ## Same instruction, fresh starts
@@ -118,6 +130,8 @@ The [layout experiment](../tools/layouts.py) keeps the same BDDL task and 12 set
 All 12 trials achieved two-finger lift and stable release in the basket, left the juice untouched and satisfied the native milk predicate. Peak lifts ranged from 188.32 to 189.17 mm. Per-step controls, simulation states and encoded video bytes match within each pair, so each pair shares one MP4. The [records](data/layouts.json) retain both input hashes, choices, scores, all 1,026 generated tokens including EOS, and decoded commands. Replay rebuilds 3,070 physics steps including settling from the original commands. This checks small position changes in one scene. It provides no evidence about interactive latency.
 
 We repeated all 12 trials using [Fast-RUA-9B-SFT](data/layouts9.json) in a separate process. These runs reproduced the same physical outcomes, motion tokens, controls and video hashes. With the same inputs, the runner-up in 4B's visual scores was the other carton each time. For 9B it was the option to ask. Different models have different score scales. The [gallery](http://127.0.0.1:8080/?lang=en#layouts) shows each input at its actual crop order, the selected option and the top-two gap. The 13 distinct PNGs comprise six scenes, six milk crops and one unchanged juice crop.
+
+[Fast-RUA-Qwen4-35B-A3B-SFT](data/layouts35.json) used BF16 on CPU. In all 12 independent runs, the next-highest choice was to list the drinks. Its winning choice, all 1,026 motion tokens, all 3,070 simulated steps and all six video files matched the other two models. The visual and motion prompts follow Qwen4’s chat template and have separate hashes. Run `./run.sh layouts --verify docs/data/layouts35.json` to check the simulations without model weights.
 
 The first command requires only the simulation environment. The second reruns inference with the installed weights and model environment. Allow at least 24 GB of available host RAM. No GPU is used. The third exports the new records in the gallery format. To check 9B, run `./run.sh layouts --verify docs/data/layouts9.json`. The [model guide](../experiments/models/README.md) covers the separate weights.
 

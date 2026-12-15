@@ -168,9 +168,9 @@ Enable **Show versions and display delay** in Preferences to see two different t
 
 在偏好设置中勾选**显示版本与画面延迟**，可查看两种时间。画面年龄从服务端控制步开始算到该张画面绘制后的第一次动画帧回调，使用已测最短往返时间估算时钟偏差。第二项完全使用当前标签页的时钟，从提交文字或松开麦克风算到第一次看到该执行版本的帧回调。收到回执不会产生这条计时。被淘汰且未出现在画面里的请求也没有这条计时。界面标出实际出现的版本，物理转向可能还需几步。
 
-Each viewer joins at the latest published frame. The server retains eight packets and advances each reader independently. A reader that falls behind that window sees a step gap. Count the gap even if the next image looks smooth. The publisher targets step start + 210 ms by default or + 175 ms with `--display-ms 175`. It bounds the next send target to 42–58 ms from the last send. A late render can still miss that target. Neither the arm nor the model waits for the browser.
+Each viewer joins at the latest published frame. The server retains eight packets and advances each reader independently. A reader that falls behind that window sees a step gap. Count the gap even if the next image looks smooth. The publisher targets step start + 210 ms by default. Select `--display-ms 175` or `--display-ms 135` for a shorter buffer. It bounds the next send target to 42–58 ms from the last send. A late render can still miss that target. Neither the arm nor the model waits for the browser.
 
-浏览器从最新已发布帧接入。服务端保留八帧，每个连接独立读取。若连接落后超过这个窗口，步号会跳变，验收时照实计为缺帧。默认发送目标为控制步开始后 210 毫秒，`--display-ms 175` 可改为 175 毫秒。相邻两次发送的目标间隔限制在 42–58 毫秒，渲染超时仍可能错过。控制与模型都无需等待网页。
+浏览器从最新已发布帧接入。服务端保留八帧，每个连接独立读取。若连接落后超过这个窗口，步号会跳变，验收时照实计为缺帧。默认发送目标为控制步开始后 210 毫秒，`--display-ms` 也可选 175 或 135 毫秒。相邻两次发送的目标间隔限制在 42–58 毫秒，渲染超时仍可能错过。控制与模型都无需等待网页。
 
 The suggestion bar reads the latest two-pad contact and grasp state from `/state`. For instance, during a return it offers a new request to deliver the held carton. These are text shortcuts. Only an explicit pause bypasses the model. See the [wording trials](../experiments/models/utterances.json).
 
