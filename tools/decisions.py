@@ -30,11 +30,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from streamrua.audit import ownership, records
 from streamrua.evidence import encode, inputs, pixels_sha
-from streamrua.model import MIN_MARGIN, TOKENS, prompt_for
+from streamrua.model import MIN_MARGIN, TOKENS
 from streamrua.motion import Intent, decode, held_object
 from streamrua.physics import CARTONS, HEIGHT, SETTLE, WIDTH
 from streamrua.program import measure, motion_goal
-from streamrua.program import prompt as motion_prompt
+from tools import prompts
 from streamrua.replay import arm_streams, inspect_inferences, require
 from streamrua.scenarios import stimuli
 from tools.traces import REPLAYS, TRACE_DIR, collect, load
@@ -247,14 +247,9 @@ def command_rows(trace):
 
 def scores(row, reply):
     """Reconstruct the complete pinned chat template. Never export extra reply fields."""
-    prompt, tools = prompt_for(row)
-    prefix = "<|im_start|>user\n" + "".join(
-        label + "<|vision_start|><|image_pad|><|vision_end|>"
-        for label in ("场景全图", "候选1", "候选2")
-    )
-    suffix = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+    prompt, tools = prompts.visual(row)
     require(
-        reply["prompt"] == prefix + prompt + suffix and reply["tools"] == tools,
+        reply["prompt"] == prompt and reply["tools"] == tools,
         "Prompt or tool mismatch",
     )
     logits = reply["logits"]
@@ -482,13 +477,7 @@ def arm_program(trace, row, reply, streams, used):
     lines = streams[seq].lines
     first, last = lines[0], lines[-1]
     worker, end = events["worker_return"], events["arm_end"]
-    prompt = (
-        "".join(
-            f"<|im_start|>{turn['role']}\n{turn['content']}<|im_end|>\n"
-            for turn in motion_prompt(row, row["selected"])
-        )
-        + "<|im_start|>assistant\n<think>\n\n</think>\n\n"
-    )
+    prompt = prompts.motion(row, row["selected"])
     require(code["prompt"] == prompt, "Unapproved arm prompt")
     text = code["text"]
     require(

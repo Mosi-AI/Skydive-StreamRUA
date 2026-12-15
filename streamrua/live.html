@@ -4,10 +4,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Skydive StreamRUA · Live</title>
 <style>
-#armCall{color:#ffb68c;font:600 12px/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums}.light #armCall{color:#a2351a}
+@font-face{font-family:"Skydive Han";src:url(/fonts/SkydiveHan.ttf) format("truetype");font-display:swap;unicode-range:U+3000-9FFF,U+FF01-FFEF}
+#armCall{color:#ffb68c;font:600 12px/1.3 ui-monospace,"Skydive Han",monospace;font-variant-numeric:tabular-nums}.light #armCall{color:#a2351a}
 @media(max-width:540px){.status{flex-wrap:wrap}#armCall{order:3;width:100%}}
 :root{color-scheme:dark;--panel:#1b2926fa;--ink:#fffdf7;--dim:#b6c5bf;--soft:#ffffff0e;--line:#ffffff21;--accent:#c4452b;--shade:#090d16;--ok:#6de5c0;--dot:#b8c3d0}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC",sans-serif;background:#11151a;color:var(--ink);overflow:hidden}button,input,select{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border:0;cursor:pointer;border-radius:100px;padding:9px}button:hover{filter:brightness(1.2);background-color:#7185ab38}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #ffae81;outline-offset:3px}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg#icons{position:absolute;width:0;height:0;overflow:hidden}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","Skydive Han",sans-serif;background:#11151a;color:var(--ink);overflow:hidden}button,input,select{font:inherit;color:inherit}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);border:0;cursor:pointer;border-radius:100px;padding:9px}button:hover{filter:brightness(1.2);background-color:#7185ab38}button:disabled{opacity:.46;cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #ffae81;outline-offset:3px}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg#icons{position:absolute;width:0;height:0;overflow:hidden}
 main{position:relative;width:100vw;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#756e65,#353332 80%,#252526)}
 #lens{display:block;height:min(100dvh,75vw);width:min(133.333dvh,100vw);mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);background:#191e23}
 main:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#060a1338,transparent 26%,transparent 69%,#080e1c66)}
@@ -18,8 +19,8 @@ header,.dock,#display,.help{position:absolute;z-index:2}header{top:22px;left:26p
 .glass{background:#141923bc;box-shadow:inset 0 0 0 1px #eee2}
 .clock{display:flex;gap:9px;align-items:center;font-size:12px;border-radius:28px;padding:8px 14px;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--dot)}
-#counter{padding-left:10px;border-left:1px solid #ccc5;color:#d4dceb;font-family:ui-monospace,monospace}
-#display{top:83px;left:26px;white-space:pre-line;color:#fffcf2;background:#132320dc;border-radius:16px;padding:14px 18px;font:12px/1.8 ui-monospace,monospace}
+#counter{padding-left:10px;border-left:1px solid #ccc5;color:#d4dceb;font-family:ui-monospace,"Skydive Han",monospace}
+#display{top:83px;left:26px;white-space:pre-line;color:#fffcf2;background:#132320dc;border-radius:16px;padding:14px 18px;font:12px/1.8 ui-monospace,"Skydive Han",monospace}
 .dock{bottom:clamp(17px,4vh,48px);left:50%;transform:translateX(-50%);width:min(618px,calc(100% - 28px));display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px}
 .light{color-scheme:light;--panel:#fffdf8fb;--ink:#2b2924;--dim:#4b625a;--soft:#506fa012;--line:#19213926}
 .box,dialog{background:var(--panel);color:var(--ink);border-radius:26px;width:100%;padding:12px 14px;box-shadow:0 16px 42px #030a1e3b,0 2px 10px #02071924,inset 0 0 0 1px var(--line)}
@@ -37,7 +38,7 @@ header,.dock,#display,.help{position:absolute;z-index:2}header{top:22px;left:26p
 #wire .row{justify-content:space-between;font-size:13px;font-weight:650}
 #wire .row button{width:26px;height:26px;padding:5px}
 #wire small{display:block;color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums;line-height:1.5}
-#wireList{max-height:clamp(48px,calc(100dvh - 515px),370px);overflow:auto;list-style:none;margin:9px 0;padding:0;overscroll-behavior:contain;font:12.5px/1.8 ui-monospace,monospace}
+#wireList{max-height:clamp(48px,calc(100dvh - 515px),370px);overflow:auto;list-style:none;margin:9px 0;padding:0;overscroll-behavior:contain;font:12.5px/1.8 ui-monospace,"Skydive Han",monospace}
 #wireList li{padding:1px 6px;border-radius:5px}
 #wireList li:before{content:attr(data-index);color:var(--dim);margin-right:12px;font-size:11px}
 #wireList [aria-current]{background:#1c735f;color:#fff}#wireList [aria-current]:before{content:"▶ ";color:#fff}
@@ -49,7 +50,7 @@ header,.dock,#display,.help{position:absolute;z-index:2}header{top:22px;left:26p
 .action button,#reveal{color:white;background:#122420d9;border:1px solid #fff2;box-shadow:0 2px 6px #1112;font-weight:500;font-size:13px;padding:7px 14px}
 .action button:hover{background:#963823}
 #mic.hot{background:#db405a;color:white}.help{right:22px;bottom:20px;display:flex;gap:8px;color:#fff}
-kbd{font:12px/1.3 ui-monospace,monospace;color:var(--dim);padding:3px 6px;border-radius:6px;border:1px solid var(--line)}
+kbd{font:12px/1.3 ui-monospace,"Skydive Han",monospace;color:var(--dim);padding:3px 6px;border-radius:6px;border:1px solid var(--line)}
 dialog{border:none;max-width:min(445px,92vw);padding:24px}
 dialog::backdrop{background:#04081773}
 h2{font-size:21px;margin:0;flex:1;letter-spacing:-.5px}p{color:var(--dim);font-size:14px}
@@ -99,7 +100,7 @@ dialog input{accent-color:var(--accent);height:18px;width:18px}select{background
 <canvas id="lens" width="640" height="480" aria-label="MuJoCo agentview"></canvas>
 <header><div class="brand"><span class="logo"><svg><use href="#mark"/></svg></span>Skydive StreamRUA</div>
 <div class="glass clock"><i class="dot"></i><span id="phase">LIBERO</span><span id="counter">#000</span></div></header>
-<div id="display" hidden></div>
+<div id="display" hidden><span id="versions"></span><span id="latency"></span></div>
 <aside id="wire" aria-labelledby="wireTitle" hidden>
   <div class="row"><span id="wireTitle"></span><button id="wireClose"><svg><use href="#cross"/></svg></button></div>
   <small id="wireHead"></small>
@@ -139,6 +140,8 @@ dialog input{accent-color:var(--accent);height:18px;width:18px}select{background
 const $=id=>document.getElementById(id);
 const key='SESSION_TOKEN',ctx=$('lens').getContext('2d',{alpha:false});
 const metrics=window.metrics={frames:[],actions:[],sync:[],faults:[],utterances:[],merged:0};
+const firstShown=new Map();
+let latestShown=null,bestClock=null;
 let queued=null, pausing=false;
 let zh=(localStorage.lang||navigator.language).startsWith('zh'), state={},last={},collapsed=false,busy=false,done=false,muted='',err='',recording=null;
 const tr=(en,cn)=>zh?cn:en;
@@ -154,7 +157,9 @@ function language(){
  title('stop','Pause (Esc)','暂停（Esc）');title('submit','Send (Enter)','发送（回车）');
  title('mic','Hold to talk','按住说话');title('config','Settings','设置');title('collapse','Hide controls (Ctrl + Space)','收起命令条（Ctrl + 空格）');title('fullscreen','Full screen','全屏');
  $('title').textContent=tr('Preferences','偏好设置');$('theme').textContent=tr('Light controls','浅色命令条');
- $('diagnostic').textContent=tr('Show step details','显示步数与版本');$('toggle').textContent=tr('Toggle command bar','切换命令条');
+ $('diagnostic').textContent=tr('Show versions and display delay','显示版本与画面延迟');$('toggle').textContent=tr('Toggle command bar','切换命令条');
+ $('display').title=tr('Timing ends at the first animation callback after drawing. Frame age uses the shortest clock round trip.',
+   '以绘制后的第一次动画帧回调计时。画面年龄使用最短往返样本校准。');
  $('pauseLabel').textContent=tr('Pause motion','暂停运动');
  $('noiseLabel').textContent=tr('Browser noise suppression','浏览器环境降噪');
  title('model','View Fast-RUA commands','查看 Fast-RUA 逐行指令');
@@ -172,7 +177,7 @@ $('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen()
 $('language').onchange=()=>{localStorage.lang=$('language').value;zh=localStorage.lang==='zh';language()};
 for(const id of ['light','telemetry','suppressNoise']){
  const update=()=>{localStorage[id]=$(id).checked?'yes':'no';document.body.classList.toggle('light',$('light').checked);$('display').hidden=!$('telemetry').checked};
- $(id).checked=localStorage[id]==='yes';$(id).onchange=update;update();
+ $(id).checked=localStorage[id]==='yes';$(id).onchange=()=>{update();render()};update();
 }
 $('dismiss').onclick=()=>{err='';muted=$('response').textContent;$('caption').hidden=true};
 function showProgram(open){
@@ -234,6 +239,39 @@ function offer(){
   }
  }
 }
+// Measure feedback on this tab's own clock. Never use a requested or
+// acknowledged version as evidence that a frame was actually presented.
+function feedbackMs(frame,first,clock,actions,utterances){
+ const result={};
+ if(!frame?.active||!Number.isFinite(frame.present))return result;
+ if(clock){
+  const offset=clock.server-(clock.at+clock.after)/2;
+  const age=frame.present+offset-frame.begin_ns/1e6;
+  if(Number.isFinite(age)&&age>=0)result.age=Math.round(age);
+ }
+ if(!first||first.active!==frame.active||!Number.isFinite(first.present))return result;
+ const sent=actions.findLast(a=>a.version===first.active);
+ const spoken=utterances.findLast(a=>a.version===first.active&&!a.cancelled);
+ const start=sent?.at??spoken?.end;
+ if(Number.isFinite(start)&&start<=first.seen&&first.seen<=first.present){
+  result.version=first.active;
+  result.source=sent?'submit':'release';
+  result.elapsed=Math.round(first.present-start);
+ }
+ return result;
+}
+function showTiming(){
+ if($('display').hidden)return;
+ const row=latestShown;
+ const timing=feedbackMs(row,firstShown.get(row?.active),bestClock,metrics.actions,metrics.utterances);
+ let text='';
+ if(timing.age!=null)text+='\n'+tr('Frame age','画面年龄')+' ≈ '+timing.age+' ms';
+ if(timing.elapsed!=null){
+  const start=timing.source==='submit'?tr('Send','发送'):tr('Release','松开');
+  text+='\n'+start+' → v'+timing.version+tr(' frame',' 画面')+'  '+timing.elapsed+' ms';
+ }
+ $('latency').textContent=text;
+}
 function render(){
  const pending=state.requested>state.active, finished=state.phase==='complete', paused=state.phase==='paused';
  const opening=recording&&!recording.released&&!recording.timing.firstSample;
@@ -254,7 +292,10 @@ function render(){
  }
  $('counter').textContent='#'+String(last.step||0).padStart(3,'0');
  $('phase').textContent=(done||finished&&last.step===state.step?status:phaseText(last.phase))+(last.target&&last.phase!=='clarifying'?' · '+noun(last.target):'');
- $('display').textContent='LIBERO  /  MuJoCo\n'+tr('Requested','请求')+'   v'+(state.requested||0)+'\n'+tr('Executing','执行')+'   v'+(state.active||0)+'\n'+tr('Review','复核帧')+'   '+(state.observing>0?'#'+state.observing:'—')+'\n'+tr('Grasp','夹持')+'   '+(noun(last.held)||'—');
+ if(!$('display').hidden){
+  $('versions').textContent='LIBERO  /  MuJoCo\n'+tr('Requested','请求')+'   v'+(state.requested||0)+'\n'+tr('Executing','执行')+'   v'+(state.active||0)+'\n'+tr('Review','复核帧')+'   '+(state.observing>0?'#'+state.observing:'—')+'\n'+tr('Grasp','夹持')+'   '+(noun(last.held)||'—');
+  showTiming();
+ }
  $('stop').disabled=pausing||!state.ready||!state.active||paused;
  $('submit').disabled=pausing||!state.can_send;$('mic').hidden=!state.voice;
  $('noiseOption').hidden=!state.voice;
@@ -320,6 +361,7 @@ async function poll(){
  try{
   const at=performance.now(),r=await (await fetch('/state',{cache:'no-store'})).json(),after=performance.now();
   metrics.sync.push({at,after,server:r.clock_ns/1e6});
+  if(!bestClock||after-at<bestClock.after-bestClock.at)bestClock=metrics.sync.at(-1);
   const mic=metrics.utterances.at(-1);
   if(mic?.end&&!mic.cancelled&&!mic.finalSeen&&r.commands?.at(-1)?.source==='asr'&&r.requested>mic.base){
     mic.finalSeen=after;mic.version=r.requested;
@@ -351,7 +393,12 @@ async function camera(){
      ctx.drawImage(bitmap,0,0);bitmap.close();
      const draw=performance.now();last=f;render();
      const row={...f,seen,load,draw};metrics.frames.push(row);
-     requestAnimationFrame(()=>{row.present=performance.now()});
+     requestAnimationFrame(()=>{
+       row.present=performance.now();
+       if(row.active&&!firstShown.has(row.active))firstShown.set(row.active,row);
+       latestShown=row;
+       showTiming();
+     });
      resolve();
    }));
   }

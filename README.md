@@ -160,6 +160,8 @@ To change your mind during a return, choose **Keep milk** or **Keep juice** whil
 
 Use Escape in the browser or `/pause` in the terminal. Send `请解除暂停，恢复之前的任务。` to resume. The server binds to loopback. A session ends after one episode. Set `--timeout 240` for more time. The default deadline is 120 s after warmup.
 
+In **Settings → Show versions and display delay**, the console estimates frame age and shows how long it took from sending text or releasing the microphone to seeing the first frame of that version. The [timing details](docs/PROTOCOL.md#local-browser--本机浏览器) explain how the browser and server clocks relate.
+
 The live camera targets a 210 ms buffer from each step start. For a quicker view on a lightly loaded CPU, try `./run.sh live --mode stream-4 --display-ms 175`. [Compare both buffers](docs/MEASUREMENTS.md#live-camera-delay) on your machine without a GPU. This setting affects the display only.
 
 - `./run.sh setup` installs both simulation and model environments. Add speech separately. Set `STREAMRUA_HOME` before installation to relocate the default `.local/`.

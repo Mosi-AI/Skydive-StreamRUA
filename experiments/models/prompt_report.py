@@ -17,23 +17,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from streamrua.program import motion_goal, parse
 from tools.check_pairs import require
+from tools.prompts import rendered_prompt
 from experiments.models.identity import Profile
 
 DATA = ROOT / "docs/data"
 HERE = Path(__file__).resolve().parent
-
-
-def rendered_prompt(original, profile):
-    """Check the same user content inside the checkpoint's non-thinking template."""
-    if profile == "9b":
-        return original
-    suffix = "<think>\n\n</think>\n\n"
-    require(profile == "35b" and original.endswith(suffix), "Unexpected chat template")
-    return (
-        "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n"
-        + original.removesuffix(suffix)
-        + "<think></think>"
-    )
 
 
 def report(requests, profile="9b"):

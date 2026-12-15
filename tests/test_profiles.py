@@ -249,3 +249,26 @@ def test_lookup_shards_are_not_in_numeric_order(corrupt):
         pieces.pop()
     with pytest.raises(ValueError):
         row_offsets(shape, pieces, header)
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "model",
+        "weights_sha256",
+        "rows",
+        "shards",
+        "bytes",
+        "fixture_rows",
+        "sampled_sha256",
+    ],
+)
+def test_qwen4_table_samples_bind_all_shards(field):
+    import json
+    from tools.check_release import check_table35, ROOT
+
+    probe = json.loads((ROOT / "experiments/models/results/table35.json").read_text())
+    assert check_table35(probe) == 4096
+    probe[field] = 0
+    with pytest.raises(ValueError, match="Qwen4 table"):
+        check_table35(probe)

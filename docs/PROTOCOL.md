@@ -164,6 +164,10 @@ Open [the loopback console](http://127.0.0.1:8765/) after `./run.sh live` report
 
 运行 `./run.sh live`，等准备就绪后打开[本机控制台](http://127.0.0.1:8765/)。点模型名展开当前程序。高亮行对应最近完成的控制步，底栏指令对应已显示的视频帧。显示缓冲会让两个步号存在差异。服务仅供本机单次仿真使用。
 
+Enable **Show versions and display delay** in Preferences to see two different times. The age estimate runs from the start of a server control step to the first animation callback after its image was drawn. The shortest observed round trip estimates the clock offset. The second time runs entirely on this tab's clock. It starts on text submission or microphone release and ends with the first such callback carrying that active version. A receipt alone cannot generate a reading. A revision that never controlled a frame gets none. Each number is labeled with the version that actually appeared. The physical turn may be several steps later.
+
+在偏好设置中勾选**显示版本与画面延迟**，可查看两种时间。画面年龄从服务端控制步开始算到该张画面绘制后的第一次动画帧回调，使用已测最短往返时间估算时钟偏差。第二项完全使用当前标签页的时钟，从提交文字或松开麦克风算到第一次看到该执行版本的帧回调。收到回执不会产生这条计时。被淘汰且未出现在画面里的请求也没有这条计时。界面标出实际出现的版本，物理转向可能还需几步。
+
 Each viewer joins at the latest published frame. The server retains eight packets and advances each reader independently. A reader that falls behind that window sees a step gap. Count the gap even if the next image looks smooth. The publisher targets step start + 210 ms by default or + 175 ms with `--display-ms 175`. It bounds the next send target to 42–58 ms from the last send. A late render can still miss that target. Neither the arm nor the model waits for the browser.
 
 浏览器从最新已发布帧接入。服务端保留八帧，每个连接独立读取。若连接落后超过这个窗口，步号会跳变，验收时照实计为缺帧。默认发送目标为控制步开始后 210 毫秒，`--display-ms 175` 可改为 175 毫秒。相邻两次发送的目标间隔限制在 42–58 毫秒，渲染超时仍可能错过。控制与模型都无需等待网页。

@@ -39,6 +39,7 @@ await page.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url())
   if(url.origin!=='http://127.0.0.1:8765')return route.abort()
   if(url.pathname==='/')return route.fulfill({body:pageHTML,contentType:'text/html; charset=utf-8'})
+  if(url.pathname==='/fonts/SkydiveHan.ttf')return route.fulfill({path:resolve(folder,'docs/fonts/SkydiveHan.ttf'),contentType:'font/ttf'})
   if(url.pathname==='/state')return route.fulfill({json:{...state,clock_ns:1000}})
   if(url.pathname==='/frames')return route.fulfill({body:Buffer.alloc(0)})
   if(url.pathname.startsWith('/voice/')){
@@ -63,7 +64,34 @@ const text=async value=>{
 }
 try{
   await page.goto('http://127.0.0.1:8765/')
+  assert.equal(await page.evaluate(async()=> (await document.fonts.load('15px "Skydive Han"','牛奶')).length),1)
   await page.waitForFunction(()=>!document.getElementById('submit').disabled)
+  const measured=await page.evaluate(()=>{
+    const current={active:3,requested:5,begin_ns:5000e6,seen:5110,present:5120}
+    const first={active:3,requested:3,seen:4700,present:4720}
+    const clock={at:4000,after:4002,server:4101}
+    const edits=[{version:3,at:4100},{version:4,at:4350},{version:5,at:4900}]
+    const spoken=[{version:3,end:4010,cancelled:false},{version:3,end:4500,cancelled:true}]
+    return [
+      feedbackMs(current,first,clock,edits,[]),
+      feedbackMs(current,first,null,[],spoken),
+      feedbackMs(current,{...first,active:4},clock,edits,spoken),
+      feedbackMs(current,first,clock,[{version:3,at:4810}],[]),
+      feedbackMs(current,first,clock,[],spoken.slice(1)),
+      feedbackMs({...current,present:undefined},first,clock,edits,[]),
+    ]
+  })
+  assert.deepEqual(measured,[
+    {version:3,source:'submit',elapsed:620,age:220},
+    {version:3,source:'release',elapsed:710},
+    {age:220},{age:220},{age:220},{},
+  ])
+  await page.click('#config')
+  await page.check('#telemetry')
+  await page.click('#close')
+  assert.ok(await page.isVisible('#display'))
+  assert.match(await page.textContent('#versions'),/v1/)
+  assert.equal(await page.textContent('#latency'),'')
   assert.match(await page.textContent('#model'),/35B/)
   await page.click('#model')
   assert.match(await page.textContent('#wireList'),/还没有接管机械臂的指令/)

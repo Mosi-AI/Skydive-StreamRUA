@@ -81,7 +81,7 @@
       return name ? id + ' · ' + name : id
     }
     const source = pause ? t('Explicit control', '显式控制')
-      : cmd.source === 'asr' ? t('Synthetic speech · ASR', '合成语音转写') : t('Scripted text', '脚本指令')
+      : cmd.source === 'asr' ? t('Synthetic speech · ASR', '合成语音转写') : t('Scripted user text', '预设用户文字')
     function request(c) {
       if (c.kind === 'control') return t('Pause.', '暂停。')
       return zh ? c.instruction : requests[c.instruction] || c.instruction

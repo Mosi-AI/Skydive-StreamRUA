@@ -1,10 +1,11 @@
 @font-face{font-family:DM Sans;src:url(fonts/DM-Sans.ttf) format("truetype");font-weight:100 1000;font-display:swap}
+@font-face{font-family:"Skydive Han";src:url(fonts/SkydiveHan.ttf) format("truetype");font-display:swap;unicode-range:U+3000-9FFF,U+FF01-FFEF}
 :root{
   color-scheme:light;--bg:#f9f8f5;--ink:#232422;--body:#4d504d;--muted:#666864;--line:#d8d8d1;
   --shade:#efeee9;--accent:#b63f26;--soft:#f4e5df;--shadow:#3e362121;--secondary:#23625d;
   --paper:#f0efe9;--grid:#38382812;--canvas:#fffefa;--bright:#e85a3c;
-  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--ease:cubic-bezier(.21,.7,.28,1);
-  font-family:"DM Sans","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono","Skydive Han",monospace;--ease:cubic-bezier(.21,.7,.28,1);
+  font-family:"DM Sans","Noto Sans CJK SC","PingFang SC","Microsoft YaHei","Skydive Han",sans-serif
 }
 :root[data-theme="dark"]{
   color-scheme:dark;--bg:#171a19;--ink:#f5f4eb;--body:#c5c7be;--muted:#a6aca4;--line:#3e413e;

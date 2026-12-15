@@ -121,6 +121,7 @@ def reviewed_binary(path):
     return path in {
         ROOT / "assets/zh-correction-01.wav",
         DOCS / "fonts/DM-Sans.ttf",
+        DOCS / "fonts/SkydiveHan.ttf",
         DATA / "intervals.json.gz",
         DATA / "probes/display.json.gz",
     }
@@ -206,6 +207,13 @@ def media_check():
         sha(DOCS / "fonts/DM-Sans.ttf")
         == "8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d",
         "Font",
+    )
+    require(
+        sha(DOCS / "fonts/SkydiveHan.ttf")
+        == "640b05c5c40e713c18b4e453d6e847c62639cec52140362eb7040de163434c5a"
+        and sha(DOCS / "fonts/notosanssc-OFL.txt")
+        == "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+        "Han fallback and license",
     )
     checks = read("film.json")["checks"]
     for label, entry in checks.items():
@@ -437,17 +445,46 @@ def ledger_check():
     return ledger["totals"]
 
 
-def check_prediction(pred):
+def check_prediction(pred, query, model):
+    import math
+    from streamrua.program import motion_goal
     from tools.origin import decode, EOS
+    from tools.prompts import motion, visual
 
+    profile = {
+        "Fast-RUA-4B-SFT": "4b",
+        "Fast-RUA-9B-SFT": "9b",
+        "Fast-RUA-Qwen4-35B-A3B-SFT": "35b",
+    }[model]
+    text, choices = visual(query, profile)
     logits = pred["logits"]
+    require(
+        hashlib.sha256(text.encode()).hexdigest() == pred["prompt_sha256"]
+        and set(logits) == set(choices)
+        and all(math.isfinite(score) for score in logits.values()),
+        "Visual prompt or choices",
+    )
     first, second = sorted(logits, key=logits.get, reverse=True)[:2]
     gap = logits[first] - logits[second]
     require(
         pred["margin"] == gap and pred["selected"] == (first if gap >= 1.5 else "0"),
         "Visual selection",
     )
-    if "text" in pred:
+    moves = bool(motion_goal(query, pred["selected"]))
+    require(
+        all(
+            (key in pred) == moves
+            for key in ("text", "generated_ids", "motion_prompt_sha256")
+        ),
+        "Motion fields",
+    )
+    if moves:
+        expected = motion(query, pred["selected"], profile)
+        require(
+            hashlib.sha256(expected.encode()).hexdigest()
+            == pred["motion_prompt_sha256"],
+            "Motion prompt",
+        )
         ids = pred["generated_ids"]
         require(
             ids and ids[-1] == EOS and decode(ids) == pred["text"],
@@ -455,7 +492,7 @@ def check_prediction(pred):
         )
 
 
-def layout_check(study, weights):
+def layout_check(study, weights, model="Fast-RUA-4B-SFT", dtype="torch.float32"):
     """Check every paired input and the recorded model text before CPU replay."""
     from tools.layouts import INSTRUCTION, TRIALS
     from streamrua.program import parse
@@ -463,7 +500,8 @@ def layout_check(study, weights):
     require(
         study["weights_sha256"] == weights
         and study["device"] == "cpu"
-        and study["dtype"] == "torch.float32",
+        and study["model"] == model
+        and study["dtype"] == dtype,
         "Layout model",
     )
     media = study["media"]
@@ -507,7 +545,7 @@ def layout_check(study, weights):
             matched += r["trajectory_sha256"] == previous["trajectory_sha256"]
         else:
             previous = r
-        check_prediction(pred)
+        check_prediction(pred, q, model)
         film = media[r["trajectory_sha256"]]
         require(
             sha_by_name[film["file"]] == film["sha256"]
@@ -588,7 +626,7 @@ def late_check(study, weights, model="Fast-RUA-4B-SFT", dtype="torch.float32"):
                 ),
                 "Wrong late-edit query",
             )
-            check_prediction(pred)
+            check_prediction(pred, q, model)
             if "text" in pred:
                 calls = [
                     parse(line) for line in pred["text"].splitlines() if line.strip()
@@ -762,7 +800,7 @@ def compare_layouts9(study):
     profile = Profile("9b")
     reference = read("layouts.json")
     require(study["model"] == profile.name, "9B layout model")
-    stats = layout_check(study, profile.sha256)
+    stats = layout_check(study, profile.sha256, profile.name)
     require(study["media"] == reference["media"], "9B layout films")
     n = 0
     for trial, ref in zip(study["trials"], reference["trials"], strict=True):
@@ -785,12 +823,34 @@ def compare_layouts9(study):
     return dict(stats, shared_tokens=n)
 
 
+def check_table35(probe):
+    """Bind the 128 physical row shards to the pinned Qwen4 checkpoint."""
+    from experiments.models.identity import Profile
+
+    profile = Profile("35b")
+    require(
+        probe["model"] == profile.name
+        and probe["weights_sha256"] == profile.sha256
+        and probe["torch"] == "2.9.1+cu128"
+        and probe["shards"] == 128
+        and probe["dimension"] == 128
+        and probe["rows"] == 1250028 * probe["shards"]
+        and probe["bytes"] == 2 * probe["rows"] * probe["dimension"]
+        and probe["fixture_rows"] == 32 * probe["shards"]
+        and probe["sampled_sha256"]
+        == "b0e9d1a21f9ec4dc2319e5e4e29704c6ec4e9ac2c52e92f77d79bbd91482219e",
+        "Qwen4 table lookup",
+    )
+    return probe["fixture_rows"]
+
+
 def optional_model_inputs():
     from experiments.models.identity import Profile
     from experiments.models.prompt_report import report
     from experiments.models.phrasing import audit as check_wording
 
     folder = ROOT / "experiments/models/results"
+    table = json.loads((folder / "table35.json").read_text(encoding="utf-8"))
     probe = json.loads((folder / "cpu9.json").read_text(encoding="utf-8"))
     require(probe == report(probe["requests"]), "9B request summary")
     layouts = read("layouts9.json")
@@ -816,6 +876,7 @@ def optional_model_inputs():
     return dict(
         probe["counts"],
         layouts=compare_layouts9(layouts),
+        table35=check_table35(table),
         phrasing=check_wording(),
         late9=late,
     )

@@ -7,3 +7,5 @@
 *.ttf binary
 # WebVTT cues include a terminating blank line. Preserve their recorded hash.
 *.vtt text eol=lf whitespace=-blank-at-eof
+# Retain the upstream OFL file byte-for-byte, including the space on line 21.
+docs/fonts/notosanssc-OFL.txt whitespace=-blank-at-eol

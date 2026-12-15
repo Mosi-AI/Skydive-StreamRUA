@@ -1,0 +1,12 @@
+{
+  "model": "Fast-RUA-Qwen4-35B-A3B-SFT",
+  "weights_sha256": "dbdb5673f57af5faad80a7ce4f110aed18eaf14e418930b8bbbf75b1e4632e71",
+  "torch": "2.9.1+cu128",
+  "shards": 128,
+  "rows": 160003584,
+  "dimension": 128,
+  "fixture_rows": 4096,
+  "bytes": 40960917504,
+  "setup_ms": 42.720488,
+  "sampled_sha256": "b0e9d1a21f9ec4dc2319e5e4e29704c6ec4e9ac2c52e92f77d79bbd91482219e"
+}

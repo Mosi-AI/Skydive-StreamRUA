@@ -113,6 +113,12 @@ class Server:
                         .replace("SESSION_TOKEN", app.key)
                     )
                     return self.reply(content.encode(), mime="text/html; charset=utf-8")
+                if self.path == "/fonts/SkydiveHan.ttf":
+                    font = (
+                        Path(__file__).resolve().parents[1]
+                        / "docs/fonts/SkydiveHan.ttf"
+                    )
+                    return self.reply(font.read_bytes(), mime="font/ttf")
                 if self.path == "/state":
                     return self.reply(
                         dict(**gate.public(), voice=bool(voice), clock_ns=now())

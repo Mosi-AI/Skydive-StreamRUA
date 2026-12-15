@@ -8,7 +8,6 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKENS = "1234560"
@@ -322,6 +321,7 @@ def serve(model, processor, ids):
 
 
 def _serve(model, processor, ids, hash_pool):
+    from PIL import Image
     from functools import partial
 
     if __package__:

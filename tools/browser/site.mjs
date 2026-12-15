@@ -398,6 +398,7 @@ try {
   await click('#lang')
   assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN')
   await enter('zh')
+  assert.equal(await page.evaluate(async()=> (await document.fonts.load('15px "Skydive Han"','牛奶')).length),1)
   await click('#theme')
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark')
   await noOverflow()

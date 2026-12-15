@@ -33,6 +33,14 @@ def console(gate):
         yield app
 
 
+def test_offline_console_font(console):
+    status, headers, body = request(console.http, "/fonts/SkydiveHan.ttf")
+    assert status == 200 and headers["Content-Type"] == "font/ttf"
+    assert body[:4] == b"\x00\x01\x00\x00"
+    assert request(console.http, "/fonts/../cases.json")[0] == 404
+    assert request(console.http, "/fonts/DM-Sans.ttf")[0] == 404
+
+
 def test_console_idle_reset_only(console, monkeypatch):
     from http.server import BaseHTTPRequestHandler
 
