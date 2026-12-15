@@ -10,6 +10,37 @@ from tools import check_release as release
 from tools.check_pairs import check_trace, ranks, schedule
 
 
+@pytest.mark.parametrize(
+    "pairs,voice", [(False, False), (True, False), (False, True), (True, True)]
+)
+def test_release_reports_both_required_gates(monkeypatch, pairs, voice):
+    def gate(passed, name):
+        def check(folder, *, strict):
+            if strict and not passed:
+                raise ValueError(name)
+            return dict(validated=True)
+
+        return check
+
+    monkeypatch.setattr(release, "audit", gate(pairs, "schedule"))
+    monkeypatch.setattr(release, "audit_browser", gate(voice, "presentation"))
+    report = release.acceptance()
+    assert report["comparisons"]["validated"] and report["browser"]["validated"]
+    assert report["acceptance"]["passed"] is (pairs and voice)
+    problems = report["acceptance"]["problems"]
+    assert ("browser" in problems) is not voice
+    assert ("comparisons" in problems) is not pairs
+
+
+def test_malformed_release_record_always_fails(monkeypatch):
+    def invalid(folder, *, strict):
+        raise ValueError("wrong timestamps")
+
+    monkeypatch.setattr(release, "audit", invalid)
+    with pytest.raises(ValueError, match="wrong timestamps"):
+        release.acceptance()
+
+
 def test_missing_turn_consumes_a_rank():
     assert ranks([1.0] * 18 + [float("inf")] * 2)["p95"] == "inf"
     assert ranks(range(1, 21)) == dict(n=20, p50=10, p95=19, max=20)

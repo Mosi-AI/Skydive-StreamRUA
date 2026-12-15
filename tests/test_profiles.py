@@ -87,7 +87,7 @@ def test_wording_records_are_bound_to_original_context(field):
 
 @pytest.mark.parametrize("field", ["weights", "logits", "rgb", "state"])
 def test_9b_layout_comparison_rejects_mixed_records(field):
-    from tools.check_release import read, compare_layouts9
+    from tools.check_release import read, compare_layouts
 
     extra = read("layouts9.json")
     ref = read("layouts.json")
@@ -102,7 +102,7 @@ def test_9b_layout_comparison_rejects_mixed_records(field):
     elif field == "state":
         row["lift_mm"] += 1
     with pytest.raises(ValueError):
-        compare_layouts9(extra)
+        compare_layouts(extra, "9b")
 
 
 def test_9b_rejects_a_second_copy_of_the_first_attempt():

@@ -514,6 +514,11 @@ try {
     await inputs.evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())))
     assert.deepEqual(await inputs.evaluateAll(imgs=>imgs.map(img=>[img.naturalWidth,img.naturalHeight])),
       [[640,480],[128,192],[128,192]])
+    const {basket,cartons}=row.query.measurements
+    assert.deepEqual(await page.locator('#layoutInputs code').allTextContents(),
+      [basket,...cartons.map(c=>c.center)].map(v=>v.slice(0,2).join(', ')))
+    const selected=await page.locator('#layoutInputs .layoutChosen code').innerText()
+    assert.equal(selected,row.prediction.text.split(' ').slice(1,3).join(', '))
     assert.deepEqual(await page.locator('#layoutScores td:last-child').allTextContents(),
       [row,row9].map(r=>r.prediction.margin.toFixed(2)))
     assert.equal(await page.locator('#layoutVideo').getAttribute('src'),'media/'+clip.file)
@@ -522,6 +527,7 @@ try {
     const i=lines.indexOf(row.reverse?'O':'C')
     await page.waitForFunction(()=>document.querySelector('#layoutVideo').readyState>=1)
     await click('#layoutLines button',i)
+    assert.ok(page.url().endsWith('#layout/'+row.seed+'/'+(row.reverse?'reversed':'normal')+'/'+(i+1)))
     await page.waitForFunction(([i,step])=>{
       const v=document.querySelector('#layoutVideo')
       const selected=document.querySelectorAll('#layoutLines button')[i]
@@ -529,6 +535,13 @@ try {
         selected.getAttribute('aria-current')==='true'
     },[i,clip.starts[i]])
   }
+  await page.evaluate(()=>{location.hash='#layout/2/reversed/6'})
+  await page.waitForFunction(step=>{
+    const v=document.querySelector('#layoutVideo')
+    return document.querySelector('#layoutSeeds button[aria-pressed=true]')?.value==='2' &&
+      document.querySelector('#layoutPair button:nth-child(2)')?.getAttribute('aria-pressed')==='true' &&
+      !v.seeking&&v.readyState>=2&&Math.floor(v.currentTime*20)===step
+  },layouts.media[layouts.trials.find(r=>r.seed===2&&r.reverse).trajectory_sha256].starts[5])
   if (await page.evaluate(() => !!window.MEASUREMENTS)) {
     const complete=await page.evaluate(()=>window.MEASUREMENTS.comparison_checks.all_started)
     assert.equal(await page.locator('#pairProgress').isVisible(),!complete)

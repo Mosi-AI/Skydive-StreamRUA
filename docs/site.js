@@ -532,6 +532,12 @@ document.querySelector('.theater').addEventListener('keydown',e=>{
 })
 function route(){
   const key=location.hash.slice(1)
+  const layout=key.match(/^layout\/([1-6])\/(normal|reversed)(?:\/([1-8]))?$/)
+  if(layout&&window.openLayout){
+    window.openLayout(+layout[1],layout[2]==='reversed',+layout[3]||0)
+    $('layouts').scrollIntoView({behavior:'instant'})
+    return
+  }
   const evidence=key.match(/^action\/([a-zA-Z0-9-]+)\/(\d+)\/(\d+)(?:\/(\d+))?$/)
   const step=key.match(/^step\/([a-zA-Z0-9-]+)\/(\d+)$/)
   const display=key.match(/^display\/([A-Za-z0-9_-]+)$/)

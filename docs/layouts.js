@@ -2,7 +2,7 @@
 ;(()=>{
   'use strict'
   const byId=id=>document.getElementById(id)
-  let seed=1,reverse=false,connected=false,active,video,paint
+  let seed=1,reverse=false,connected=false,active,video,paint,whenReady
   const button=(text,onClick,selected)=>{
     const el=document.createElement('button')
     el.type='button'
@@ -39,12 +39,27 @@
       }
       watchClock(video,paint)
     }
-    const show=(key,rev)=>{
+    const remember=(line=0)=>{
+      const target='#layout/'+seed+'/'+(reverse?'reversed':'normal')+(line?'/'+line:'')
+      if(location.hash!==target)history.replaceState(null,'',target)
+    }
+    const seek=(clip,index)=>{
+      video.pause()
+      const go=()=>{if(clip===active)video.currentTime=(clip.starts[index]+.4)/clip.hz}
+      if(whenReady)video.removeEventListener('loadedmetadata',whenReady)
+      if(video.readyState>=1)go()
+      else video.addEventListener('loadedmetadata',whenReady=go,{once:true})
+    }
+    const change=(key,rev)=>{show(key,rev);remember()}
+    const show=(key,rev,line=0)=>{
+      if(whenReady)video.removeEventListener('loadedmetadata',whenReady)
       seed=key;reverse=rev
       const rows=data.trials.filter(r=>r.seed===key)
       const row=rows.find(r=>r.reverse===rev)
       const prediction=row.prediction
       const inputs=byId('layoutInputs')
+      const {cartons,basket}=row.query.measurements
+      const xy=values=>values.slice(0,2).join(', ')
       inputs.replaceChildren(...row.rgb_sha256.map((digest,i)=>{
         const label=i?t('Crop ','特写 ')+i:t('Full frame','全图')
         const a=document.createElement('a'),img=document.createElement('img')
@@ -52,7 +67,15 @@
         a.target='_blank';a.rel='noopener'
         img.src=a.href;img.loading='lazy';img.alt=''
         img.width=i?128:640;img.height=i?192:480
-        a.append(img,label)
+        const coord=document.createElement('code')
+        coord.textContent=xy(i?cartons[i-1].center:basket)
+        const subject=i?label:t('Basket','篮子')
+        img.alt=label
+        a.append(img,subject,coord)
+        if(String(i)===prediction.selected){
+          a.className='layoutChosen'
+          a.setAttribute('aria-label',t('Chosen ','已选')+subject+' · '+coord.textContent+' mm')
+        }
         return a
       }))
       const choice=id=>id==='0'?t('Ask','询问'):t('Crop ','特写 ')+id
@@ -80,7 +103,7 @@
       for(const b of seeds.children)b.setAttribute('aria-pressed',String(Number(b.value)===key))
       pair.replaceChildren(...rows.map(r=>{
         const order=r.reverse?t('Reversed','交换顺序'):t('Original','原始顺序')
-        return button(order+' → '+r.prediction.selected,()=>show(key,r.reverse),r.reverse===rev)
+        return button(order+' → '+r.prediction.selected,()=>change(key,r.reverse),r.reverse===rev)
       }))
       const labels={
         approach:t('Approach','接近'),descend:t('Descend','下降'),grip:t('Close','闭爪'),
@@ -91,8 +114,8 @@
       for(const [i,line] of (prediction.text||'').trim().split('\n').entries()){
         const start=clip.starts[i]
         const el=start==null?document.createElement('div'):button('',()=>{
-          video.pause()
-          video.currentTime=(start+.4)/clip.hz
+          seek(clip,i)
+          remember(i+1)
         })
         if(start==null)el.className='layoutEnd'
         const idx=document.createElement('span'),code=document.createElement('code')
@@ -110,13 +133,15 @@
         :t('The two trajectories differ.','两次的运动轨迹不同。')
       byId('layoutResult').textContent=facts.join(' · ')+t('. ','。')+result
       paint(video.currentTime*1000)
+      if(line&&line<=clip.starts.length)seek(clip,line-1)
     }
     seeds.replaceChildren()
     for(const k of new Set(data.trials.map(r=>r.seed))){
-      const b=button(t('Seed ','种子 ')+k,()=>show(k,reverse),k===seed)
+      const b=button(t('Seed ','种子 ')+k,()=>change(k,reverse),k===seed)
       b.value=k
       seeds.append(b)
     }
+    window.openLayout=show
     show(seed,reverse)
   }
 })()

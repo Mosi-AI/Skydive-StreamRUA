@@ -23,6 +23,7 @@ Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally withou
 - Click the second request to pause at the correction. Switch between **Studio** and **Model view** at the same step. Studio renders the verified physics from a different angle with new lighting. Model view plays the recorded `agentview` camera. Each model call also gets two close-ups.
 - [Follow the swap](http://127.0.0.1:8080/?lang=en#action/D05/2/1) from the three input images through the exact prompts and decoded lines. Jump to [opening the fingers](http://127.0.0.1:8080/?lang=en#step/D05/187) or [the next grasp](http://127.0.0.1:8080/?lang=en#step/D05/308).
 - [Step through a turn](http://127.0.0.1:8080/?lang=en#action/D01/1/1/55). Select **Full precision**, focus the slider and press →. At step 56 the target changes, while the gripper still moves forward. [Inspect a release](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187) to compare the model’s line, the seven inputs to `env.step` and the measured contacts.
+- [Compare two crop orders](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6). The highlighted crop and the basket have measured XY coordinates. Check those numbers against lines 1 and 6 of the model output.
 - [Inspect one trial](http://127.0.0.1:8080/?lang=en#trial/D10/1) to compare four schedules. Each control mark uses a measured step start. [D08 trial 2](http://127.0.0.1:8080/?lang=en#trial/D08/2) includes a failed timing check.
 - [Browse the ledger](http://127.0.0.1:8080/runs.html?lang=en) to see the failed attempts and the exact runs used for the videos.
 
@@ -130,6 +131,8 @@ export PATH="$HOME/.local/bin:$PATH"
 ./run.sh decisions --verify docs/data --case D05 --version 2 --step 130
 python3 tools/check_release.py
 ```
+
+The final command checks the complete four-GPU comparison and live text and voice measurements. It reports every missing qualification in `acceptance.problems` and exits nonzero if either check fails.
 
 Replay rebuilds the physical simulation from the saved controls. It checks state and observation hashes, with every camera frame checked under `--all-frames`. Rendering can depend on the CPU and graphics stack. Keep failed checks and diagnose any difference with `doctor`. The [19 trace labels](docs/data/traces/manifest.json) include the late change `D01-late`, the uninterrupted `straight` run and the abrupt switch `cut`.
 

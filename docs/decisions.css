@@ -282,6 +282,11 @@
 #layoutInputs a{font-size:14px;color:var(--body);text-align:center}
 #layoutInputs img{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:7px}
 #layoutInputs a:hover{color:var(--accent)}
+#layoutInputs a{min-width:0}
+#layoutInputs code{display:block;font:13px/1.5 var(--mono);white-space:nowrap;letter-spacing:-.04em}
+#layoutInputs .layoutChosen{color:var(--secondary);font-weight:650}
+#layoutInputs .layoutChosen img{outline:3px solid var(--secondary);outline-offset:2px}
+@media(max-width:470px){#layoutInputs{grid-template-columns:1.6fr 1fr 1fr}#layoutInputs code{font-size:12px}}
 .layoutScores :is(th,td){padding:8px 4px}
 .layoutScores tbody tr:last-child{color:inherit;font-weight:inherit}
 .layoutScores tbody td:nth-child(2){color:var(--secondary);font-weight:650}

@@ -793,33 +793,34 @@ def evidence():
     )
 
 
-def compare_layouts9(study):
-    """Bind the extra 9B trials to the published 4B inputs and shared films."""
+def paired_predictions(record, reference):
+    """Compare outputs after check_prediction has verified each native template."""
+    actual, base = record["prediction"], reference["prediction"]
+    if actual["logits"] == base["logits"]:
+        return False
+    # The Qwen4 chat template has an extra system turn. Its SHA values were
+    # checked independently. Keep every other field, including the raw top token.
+    per_model = {"prompt_sha256", "motion_prompt_sha256", "logits", "margin"}
+    aligned = {k: base.get(k) if k in per_model else v for k, v in actual.items()}
+    return dict(record, prediction=aligned) == reference
+
+
+def compare_layouts(study, key):
+    """Bind independent CPU trials to the published 4B inputs and shared films."""
     from experiments.models.identity import Profile
 
-    profile = Profile("9b")
+    profile = Profile(key)
     reference = read("layouts.json")
-    require(study["model"] == profile.name, "9B layout model")
-    stats = layout_check(study, profile.sha256, profile.name)
-    require(study["media"] == reference["media"], "9B layout films")
+    dtype = "torch.bfloat16" if key == "35b" else "torch.float32"
+    stats = layout_check(study, profile.sha256, profile.name, dtype)
+    require(study["media"] == reference["media"], f"{key} layout films")
     n = 0
     for trial, ref in zip(study["trials"], reference["trials"], strict=True):
-        # These two profiles share the tokenizer. Compare the two evidence
-        # records exactly, apart from the independently measured visual scores.
-        prediction = trial["prediction"]
-        baseline = ref["prediction"]
         require(
-            prediction["logits"] != baseline["logits"]
-            and dict(
-                trial,
-                prediction=dict(
-                    prediction, logits=baseline["logits"], margin=baseline["margin"]
-                ),
-            )
-            == ref,
-            "9B recorded layout inputs, calls or outcomes",
+            paired_predictions(trial, ref),
+            f"{key} recorded layout inputs, calls or outcomes",
         )
-        n += len(prediction["generated_ids"])
+        n += len(trial["prediction"]["generated_ids"])
     return dict(stats, shared_tokens=n)
 
 
@@ -864,22 +865,31 @@ def optional_model_inputs():
             "9B late-edit trajectory or outcome",
         )
         for q, orig in zip(t["requests"], ref["requests"], strict=True):
-            p, base = q["prediction"], orig["prediction"]
-            require(
-                p["logits"] != base["logits"]
-                and dict(
-                    q, prediction=dict(p, logits=base["logits"], margin=base["margin"])
-                )
-                == orig,
-                "9B late-edit inputs or commands",
-            )
+            require(paired_predictions(q, orig), "9B late-edit inputs or commands")
     return dict(
         probe["counts"],
-        layouts=compare_layouts9(layouts),
+        layouts=compare_layouts(layouts, "9b"),
         table35=check_table35(table),
         phrasing=check_wording(),
         late9=late,
     )
+
+
+def acceptance():
+    """Run both independent gates and report every unmet condition in one pass."""
+    checks, problems = {}, {}
+    for key, audit_fn, folder in (
+        ("comparisons", audit, DATA),
+        ("browser", audit_browser, DATA / "browser"),
+    ):
+        try:
+            checks[key] = audit_fn(folder, strict=True)
+        except ValueError as exc:
+            # An incomplete run can still report its measurements. A malformed
+            # record must fail here too. A failed strict check always blocks CI.
+            problems[key] = str(exc)
+            checks[key] = audit_fn(folder, strict=False)
+    return dict(**checks, acceptance={"passed": not problems, "problems": problems})
 
 
 def main():
@@ -899,10 +909,11 @@ def main():
         media=media_check(),
         **evidence(),
         additional_cpu_probes=optional_model_inputs(),
-        comparisons=audit(DATA),
-        browser=audit_browser(DATA / "browser"),
+        **acceptance(),
     )
     print(json.dumps(result, indent=2))
+    if not result["acceptance"]["passed"]:
+        sys.exit("Candidate verification failed. See acceptance.problems above.")
 
 
 if __name__ == "__main__":
