@@ -1,6 +1,7 @@
 {
   "version": 1,
   "defaults": {
+    "policy": "skills",
     "scene": "robodojo", "backend": "isaac", "provider": "hf",
     "device": "cpu", "seed": 0, "trigger_mm": 10, "timeout": 360,
     "budget": 200, "review": true

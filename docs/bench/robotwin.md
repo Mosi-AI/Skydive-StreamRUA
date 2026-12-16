@@ -1,5 +1,7 @@
 # RoboTwin 2.0 interrupted block lift
 
+**Model-authored actions are now the default.** Use the installation instructions here with the [v0.3 commands and protocol](actions.md). Sections describing labels, scripted motion or target-dependent controllers are historical `--policy skills` baselines. The current numeric adapter is [source](../../streamrua/actions/robotwin.py).
+
 `streamrua.bench.robotwin` runs the native RoboTwin
 [stack_blocks_two scene](https://github.com/RoboTwin-Platform/RoboTwin/blob/11702113eb0ef07d57222e2de88770d020b925c5/envs/stack_blocks_two.py)
 on SAPIEN 3.0.0b1 and CPU PhysX. The instruction selects one of two 5 cm
@@ -9,7 +11,7 @@ single-block score**. The official task evaluates stacking.
 
 ## CPU installation and tests
 
-Run from `v01` in Bash. On a new installation use the following command
+Run from the repository root in Bash. On a new installation use the following command
 once, outside any experiment using the same environment.
 
 ```bash

@@ -1,5 +1,7 @@
 # StreamRUA Bench 证据回放 · Offline evidence viewer
 
+v0.3 直接运行 `./run.sh bench view "$episode" --single-file new.html` 可查看已验证的数值动作回合。交互式输入不会导出。下文涉及标签和分阶段技能的例子属于旧版。三场实测的[同步回放](showcase/StreamRUA-Sync.html?raw=1)可直接下载。
+
 用 [bench_view.py](../../tools/bench_view.py) 对照仿真录像、模型输入、规划输出和实际动作。查看器默认用中文，右上角可切换到 English。只需 Python 3.10+ 标准库和能播放录制视频的浏览器。回放时无需模型、仿真器、GPU 或网络服务。
 
 ## 本机预览

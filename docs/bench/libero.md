@@ -1,5 +1,7 @@
 # LIBERO two-carton adapter
 
+**Model-authored actions are now the default.** Use the installation instructions here with the [v0.3 commands and protocol](actions.md). Sections describing labels, scripted motion or target-dependent controllers are historical `--policy skills` baselines. The current numeric adapter is [source](../../streamrua/actions/libero.py).
+
 `streamrua.bench.libero` runs the native LIBERO-Object scene
 `libero_object/pick_up_the_milk_and_place_it_in_the_basket.bddl` in
 `OffScreenRenderEnv` with robosuite 1.4.1, MuJoCo 3.2.7 and a Panda arm.

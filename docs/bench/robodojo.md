@@ -1,5 +1,7 @@
 # RoboDojo General Pickup on CPU MuJoCo
 
+**Model-authored actions are now the default.** Use the installation instructions here with the [v0.3 commands and protocol](actions.md). Sections describing labels, scripted motion or target-dependent controllers are historical `--policy skills` baselines. The current numeric adapter is [source](../../streamrua/actions/dojo_port.py).
+
 This adapter ports **one** [Fast-RUA evaluation layout](https://github.com/roboterax/Fast-RUA/blob/51f1db0f397e14f58b8ea71bb647a7cfe8ed28bd/src/fast_rua/envs/robodojo/configs/pickup_align_all.json)
 to MuJoCo 3.2.7. The [official layout](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/blob/7289160159f99f9a65d3dc56921b053e14676326/Assets/Eval_Layout/RoboDojo/arx_x5/0/general_pickup_3.json)
 is `general_pickup`, `arx_x5`, set 0, layout 3. Its original target is a toy car.

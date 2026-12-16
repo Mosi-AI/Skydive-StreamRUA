@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "defaults": {
+    "policy": "actions", "scene": "libero", "action_format": "rua", "rua_frame": "arm",
+    "model": "4b", "provider": "chat", "seed": 0, "trigger_mm": 8, "timeout": 150
+  },
+  "runs": [
+    {"cases": ["switch", "reverse", "straight", "rapid", "recall"]},
+    {"seed": 2, "cases": ["switch"]}
+  ]
+}

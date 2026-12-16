@@ -788,8 +788,62 @@
         "start_ms": 2790.625,
         "duration_ms": 4141.062
       }
+    },
+    "bench-libero-en": {
+      "frames": 375,
+      "last_pts_ms": 20812,
+      "size": [
+        640,
+        778
+      ],
+      "audio": null
+    },
+    "bench-libero-zh": {
+      "frames": 375,
+      "last_pts_ms": 20812,
+      "size": [
+        640,
+        778
+      ],
+      "audio": null
+    },
+    "bench-robotwin-en": {
+      "frames": 119,
+      "last_pts_ms": 16085,
+      "size": [
+        640,
+        778
+      ],
+      "audio": null
+    },
+    "bench-robotwin-zh": {
+      "frames": 119,
+      "last_pts_ms": 16085,
+      "size": [
+        640,
+        778
+      ],
+      "audio": null
+    },
+    "bench-robodojo-en": {
+      "frames": 197,
+      "last_pts_ms": 67696,
+      "size": [
+        640,
+        778
+      ],
+      "audio": null
+    },
+    "bench-robodojo-zh": {
+      "frames": 197,
+      "last_pts_ms": 67696,
+      "size": [
+        640,
+        778
+      ],
+      "audio": null
     }
   },
-  "frames": 36224,
+  "frames": 37606,
   "audio_tracks": 9
 }

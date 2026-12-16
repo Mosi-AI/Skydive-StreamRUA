@@ -1,18 +1,98 @@
 # Skydive StreamRUA
 
-**[StreamRUA Bench · v0.2](docs/bench/README.md)** 让机械臂在运动中听懂改口。先让它接近绿色方块，半途改成红色，它会从当前位姿转向，重新看图，再把红色方块抓起来。支持 LIBERO、RoboTwin 2.0 和 RoboDojo，可换用 GPT-6.3 Astra、Fast-RUA 或通用视觉模型。
+**机械臂已经伸向橙汁，现在改口要牛奶。** 看它何时转向，再逐行核对模型发出的动作。
 
-[五场实测单文件回放](docs/bench/showcase/StreamRUA.html) · [结果与局限](docs/bench/results.md) · [本地模型](docs/bench/hf.md) · [原生 RoboDojo](docs/bench/native.md) · [English](README.md)
+[English](README.md) · [v0.3 开发分支](https://github.com/yuhongwei22/StreamRUA/tree/feat/streamrua-v03-model-actions) · [运行演示](#运行演示) · [模型部署与 API](#模型部署与-api)
 
-下载 HTML 后用浏览器打开即可看三种原生环境、单独的 RoboDojo MuJoCo 移植版和 Fast-RUA-4B 实测。重新跑仿真需要对应的环境和模型权限。模型在限定的动作模板中看图选目标，脚本负责轨迹和关节控制。所有改口任务单独计分。
+<p align="center">
+<a href="docs/media/bench-libero-zh.mp4?raw=1"><img width="232" alt="LIBERO · 橙汁改牛奶" src="docs/media/bench-libero-zh.webp"></a>
+<a href="docs/media/bench-robotwin-zh.mp4?raw=1"><img width="232" alt="RoboTwin · 绿色改红色方块" src="docs/media/bench-robotwin-zh.webp"></a>
+<a href="docs/media/bench-robodojo-zh.mp4?raw=1"><img width="232" alt="RoboDojo · 洗发水瓶改玩具车" src="docs/media/bench-robodojo-zh.webp"></a>
+</p>
 
-```bash
-./run.sh bench setup robotwin
-./run.sh bench run robotwin --model astra --case switch --trigger-mm 12 --staged
-./run.sh bench live robotwin --model astra --port 0 --staged
+<p align="center"><a href="docs/bench/showcase/StreamRUA-Sync.html?raw=1"><b>下载三路同步互动回放</b></a> &nbsp;·&nbsp; <a href="docs/bench/showcase/actions-evidence.json">逐行查看模型原文与控制步</a></p>
+
+下载 HTML 后直接用浏览器打开。三路录像以改口为零点，点选任意动作就能查相机输入、模型原文和实际执行区间。上方动图压缩到 12 秒，点击画面可看保留推理等待的实速录像。
+
+| 环境与模型 | 首段 | 首动作 | 接管 | 转向 | 结果 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| LIBERO · 4B | 0.57 | 2.12 | **2.15** | 2.51 | 牛奶入篮，松爪后稳定 29 步 |
+| RoboTwin · Astra | 4.05 | 4.25 | **4.27** | 4.39 | 红方块抬高 11.52 厘米，夹持 15 步 |
+| RoboDojo · Astra | 5.65 | 5.82 | **6.08** | 6.77 | 玩具车抬高 10.12 厘米，原生成功 |
+
+每行选自一次实跑。收到预设改口文本后，分别计时到首段输出、首条完整动作、实际接管和确认转向，单位为秒。三次接管时，旧动作都还没走完。转向需要连续两步向新目标靠近，且运动方向偏向新目标。[计时、失败与对照实验](docs/bench/actions.md#evidence) · [全部 24 条已执行动作](docs/bench/showcase/actions-evidence.json)
+
+## 模型究竟做了什么
+
+模型看到没有字母标记的相机画面、标定后的 RGB-D 测量值、机械臂反馈和用户指令。它决定抓哪里、手腕怎么转、什么时候闭爪、抬多高、搬到哪儿、什么时候释放。下面是 **Fast-RUA-4B-SFT 改抓牛奶后的一段原始输出**。
+
+```python
+robot.goto((0.476,-0.238,0.105), speed=0.10)
+robot.gripper('close')
+robot.goto((0.476,-0.238,0.300), speed=0.15)
+robot.goto((0.601,0.262,0.300), speed=0.15)
+robot.goto((0.601,0.262,0.120), speed=0.10)
+robot.gripper('open')
 ```
 
-## 早期四副本 LIBERO 演示
+在 RoboTwin 和 RoboDojo 上，Astra 每次给出六个数。例如 `MOVE -167.5 -37.2 24 19.3 0 10` 是它给红方块下的闭爪指令。前三项是毫米坐标，后面依次为偏航角、夹爪开度百分比和控制步数。
+
+- **边生成边执行。** 一行完整动作通过校验就可以开始执行。模型用 `OBSERVE` 请求新画面。上方 LIBERO 录像中，10 条动作里有 7 条在对应回复结束前已经执行。
+- **运动中连续改口。** 新指令会取消过期推理，清空未执行的旧动作。当前张爪接近可以继续，替代动作准备好再接管。进入后续操作后锁定本次抓取。
+- **每一步都能追溯。** 运行时解析 [Fast-RUA](https://github.com/roboterax/Fast-RUA) 的有限工具调用或数值动作，完成坐标变换、参考轨迹限速和仿真驱动。不会执行模型任意生成的 Python，也不会从物体名称、A/B 标签或真值推导抓取动作、补抓或纠错。物体真值用于评分和复核。
+
+## 模型和环境实测
+
+| 执行路径 | 已验证的范围 |
+| --- | --- |
+| LIBERO-Object · MuJoCo · Panda | Fast-RUA 4B 在固定对照组中通过 **6/6**，覆盖正向、反向、无改口、连续改口、改回最初目标和第二个布局。六次都通过新仿真复跑。其中反向试验等到旧动作走完才接管。 |
+| RoboTwin 2.0 · SAPIEN / PhysX | GPT-6.3 Astra 在原生双块场景中抓起指定方块。这里单独测改口后的单块抬升，官方任务要求堆叠。 |
+| RoboDojo · Isaac Sim 5.1 | GPT-6.3 Astra 控制 X5，运行 `general_pickup` 的 0/3 布局。展示回合保留原始玩具车奖励，达到成功条件后第 195 步终止。 |
+| RoboDojo · 独立 MuJoCo 移植 | Astra 把玩具车抬高 15.11 厘米，使用移植版自己的物理和评分。 |
+
+以上是自定义改口实验，不能换算成官方榜单分数。原生 Isaac 这段运动对应 **7.8 秒仿真时间、66.5 秒实际耗时**。
+
+本地服务接入六套 [Fast-RUA 权重](docs/bench/hf.md)（`4b`、`9b`、`27b-sft`、`27b-rl`、`27b-real`、`35b`）和五套 Qwen、InternVL、SmolVLM 通用视觉模型。权重可加载、动作能解析、物理任务能完成分开统计。9B 初次选错目标，改用视觉提示后正反两次都通过，两次均在旧动作走完后接管。三款 27B 和 35B 通过首条动作检查。五款通用模型均未完成 RoboTwin 任务。[查看模型实测矩阵](docs/bench/actions.md#models)
+
+## 运行演示
+
+已在本分支的仓库根目录时，跳过前两行。
+
+```bash
+git clone -b feat/streamrua-v03-model-actions https://github.com/yuhongwei22/StreamRUA.git
+cd StreamRUA
+./run.sh bench setup robotwin
+./run.sh bench run robotwin --model astra --case switch --edit-seconds 8
+./run.sh bench live robotwin --model astra --port 0 --expect B --edit-seconds 8
+```
+
+使用 Linux、Bash 和 `uv`。Astra 需要已登录且有模型权限的 Codex CLI。打开 `live` 打印的本地网址，先选绿色，机械臂移动时再点红色。`--expect B` 只给评分器使用。[安装与复跑](docs/bench/actions.md) · [启动原生 Isaac](docs/bench/native.md)
+
+## 模型部署与 API
+
+在 LIBERO 上使用本地常驻模型。示例用 CPU，可将 `cpu` 换成受支持的空闲显卡编号。
+
+```bash
+./run.sh bench setup libero
+./run.sh bench setup hf
+./run.sh bench models download 4b
+./run.sh bench serve --model 4b --device cpu --port 8000 --timeout 600
+```
+
+另开一个终端，在同一仓库中运行下面两行。
+
+```bash
+export STREAMRUA_BASE_URL=http://127.0.0.1:8000/v1
+./run.sh bench run libero --provider chat --model 4b --action-format rua --timeout 600
+```
+
+本地服务兼容 Chat Completions 的单图加文本请求，支持流式 SSE 和普通 JSON。CPU 可能在旧轨迹走完后才返回新动作，复现实速演示建议用空闲 GPU。[接口示例与鉴权](docs/bench/actions.md#api) · [外部 Chat 和 Responses 接入](docs/bench/sse.md) · [三场原生演示配置](experiments/bench/actions-showcase.json)
+
+## 历史演示
+
+以下录像保留早期的控制方式，方便对比。[v0.2 五场技能演示](docs/bench/showcase/StreamRUA.html?raw=1) 中模型选择目标标签，预写技能负责执行。
+
+### 四个 Fast-RUA 9B 副本，一条机械臂
 
 **基于 [Fast-RUA](https://github.com/roboterax/Fast-RUA)。** 机械臂已经拿起东西，你还可以改主意。四个本地 **Fast-RUA-9B-SFT** 副本并行推理，共同控制 LIBERO / MuJoCo 中的一台 Panda 机械臂。
 

@@ -4,7 +4,7 @@ The client and server run in different Python environments. The server owns
 Isaac Sim 5.1, the original RoboDojo evaluation environment, PhysX and RTX.
 The client owns the language model session, instruction versions, joint
 controller and recorder. A private Unix socket carries JSON with a bounded
-header and one raw 640 × 480 RGB frame per control step. A recording can be
+header, one raw 640 × 480 RGB frame and axial depth in metres per control step. A recording can be
 checked offline without starting Kit.
 
 ## Start an isolated worker
@@ -27,13 +27,13 @@ checked offline without starting Kit.
 umask 077
 private=$(mktemp -d "${SHARED_ROOT:?}/rua-XXXXXXXX")
 printf '%s\n' "$private/control.sock"
-"$PY" -Bu tools/bench_isaac_server.py --run \
+"$PY" -Bu tools/bench_isaac_server.py --run --depth \
   --repo-root "$ROBODOJO_ROOT" --experience "$KIT_COPY" \
   --portable-root "$KIT_ROOT" --material-cache "$MATERIAL_CACHE" \
   --socket "$private/control.sock" --idle-seconds 900
 ```
 
-Wait for `READY native RoboDojo`. The server verifies the selected GPU,
+Wait for `READY native RoboDojo RGB-D`. The server verifies the selected GPU,
 initializes the environment, checks that seed 3 maps to layout 0/3, settles
 the original scene and obtains a fresh camera frame. A socket file alone
 does not mean the simulator is ready. The [standalone camera test](native-frame.md)
@@ -49,22 +49,15 @@ name printed above, as seen on the client.
 ```bash
 ./run.sh bench setup robodojo --client-only
 export STREAMRUA_ISAAC_SOCKET="${socket_path:?}"
-./run.sh bench run robodojo --backend isaac --model astra --trigger-mm 10 --case switch
+./run.sh bench run robodojo --backend isaac --model astra --trigger-mm 8 --case switch --timeout 150
 ./run.sh bench live robodojo --backend isaac --model astra --port 0 --expect B
 ```
 
-For a two-observation action sequence add `--staged`. The model first sends
-the approach. After at least one control step it sees a fresh image and
-supplies the grasp and lift. Both stages must agree on the object. With the
-default plan the second call is a separate object check. In the live UI
-choose the shampoo bottle first, then request the toy car once the arm moves.
-The optional evaluator label `--expect B` describes the car at seed 0.
-A task starting on a different label can omit the expectation.
+The v0.3 client requires `--depth` on the worker. It negotiates RGB-D protocol v3. The client receives a 640 × 480 head image, depth, calibration and measured robot state. The controller executes the model's numeric lines. [Protocol and evidence](actions.md). The native seed is fixed to set 0, layout 3. Select shampoo and switch to the toy car during approach. `--expect B` specifies the car to the independent evaluator. The model receives no label markers.
 
 ```bash
-./run.sh bench suite experiments/bench/isaac.json --dry-run
-./run.sh bench suite experiments/bench/isaac.json
-./run.sh bench suite experiments/bench/isaac_staged.json
+./run.sh bench suite experiments/bench/actions-isaac.json --dry-run
+./run.sh bench suite experiments/bench/actions-isaac.json
 ./run.sh bench verify "$episode" --video
 ./run.sh bench replay robodojo "$episode"
 ./run.sh bench close-isaac
@@ -78,6 +71,16 @@ reset after grasping was observed to fail the upstream stability test.
 Startup, warmup, reset and model loading are outside the reported edit
 latencies. A failed reset is a failed attempt.
 
+## Native score and timing
+
+The original target is the toy car. To run a shampoo-target control, only the evaluator's in-memory target binding changes at reset, before any model action. The binding remains fixed throughout the episode. Neither action selection nor any gripper decision reads this label. Native success must occur within 200 ticks. One control tick advances ten 4 ms physics steps. The simulation can run slower than wall time, and it can pause for inference.
+
+The selected car run terminated after 195 steps as soon as native success was reported. The car rose 101.17 mm. There is no additional post-success hold. The [audit](../../streamrua/actions/isaac_audit.py) checks each joint command against the decoded motion, reconstructs end-effector poses, checks the clock and examines all eleven object traces. Fresh replay compares physics with numerical tolerance and reports per-input RTX image differences. The custom interruption experiment does not yield a leaderboard score.
+
+## Historical RGB skill workflow
+
+The following marked-image probes, plans and timing rules apply **only** to `--policy skills`, which uses protocol v2 and can connect to the RGB-D worker. The original [skill plans](../../experiments/bench/isaac.json) and [staged plan](../../experiments/bench/isaac_staged.json) explicitly choose this path.
+
 An independent check of goal selection can run after the worker closes.
 It makes four new model calls against one recorded image, with and without
 exchanging the two markers, and logs the full responses. It never runs
@@ -88,7 +91,7 @@ physics. Use the probe directory printed by the first command in the second.
 ./run.sh bench verify "$probe"
 ```
 
-## What the score measures
+### Historical scoring rules
 
 - The original [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo/tree/1c1755931445fa74c4ccf3a6dcd240fc9bf2f85e)
   scene is `general_pickup` with `arx_x5`, layout set 0, layout 3 and 11 rigid

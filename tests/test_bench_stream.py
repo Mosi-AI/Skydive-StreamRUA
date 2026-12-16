@@ -36,7 +36,7 @@ class ProgramTest(unittest.TestCase):
             with self.assertRaises(Invalid):
                 list(Program(INFO, second, staged=True).feed(PLAN, final=True))
         with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
-            arguments(["run", "robotwin", "--staged", "--no-review"])
+            arguments(["run", "robotwin", "--policy", "skills", "--staged", "--no-review"])
 
     def test_every_stream_boundary(self):
         for i in range(len(PLAN) + 1):
@@ -126,7 +126,7 @@ class ControllerTest(unittest.TestCase):
         self.log = Mock(root=Path("."))
         self.model = Mock()
         self.opts = arguments(
-            ["run", "robodojo", "--case", "straight", "--no-review", "--unpaced"]
+            ["run", "robodojo", "--policy", "skills", "--case", "straight", "--no-review", "--unpaced"]
         )
         self.s = Session(self.env, self.model, self.log, self.opts)
         self.log.capture.side_effect = lambda env, **kw: {
@@ -351,6 +351,7 @@ class CliChecks(unittest.TestCase):
     def test_suite_expands_only_typed_known_options(self):
         base = {
             "scene": "robodojo",
+            "policy": "skills",
             "model": "4b",
             "backend": "isaac",
             "review": False,

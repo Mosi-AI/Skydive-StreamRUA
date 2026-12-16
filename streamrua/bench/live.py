@@ -142,6 +142,9 @@ class Live:
 
     def update(self, status=None):
         s = self.session
+        if hasattr(s, "live_state"):
+            self.snapshot = s.live_state(status)
+            return
         self.snapshot = {
             "scene": s.opts.scene,
             "model": Path(s.opts.model).name,

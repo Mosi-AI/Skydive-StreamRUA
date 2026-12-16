@@ -14,7 +14,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from time import monotonic_ns
 
-from . import weights
+from . import MAX_COMPLETION_TOKENS, weights
 
 
 def _checkpoint(path):
@@ -195,7 +195,7 @@ class HF:
         self.device = device
         if "max_new_tokens" in kwargs and "max_tokens" in kwargs:
             raise TypeError("Specify only one token limit")
-        self.limit = kwargs.pop("max_new_tokens", kwargs.pop("max_tokens", 256))
+        self.limit = kwargs.pop("max_new_tokens", kwargs.pop("max_tokens", MAX_COMPLETION_TOKENS))
         dtype = kwargs.pop("dtype", "bfloat16")
         threads = kwargs.pop("threads", None)
         verify = kwargs.pop("verify", False)

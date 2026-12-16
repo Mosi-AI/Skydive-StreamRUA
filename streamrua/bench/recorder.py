@@ -76,7 +76,7 @@ def sources(name):
     return {str(p.relative_to(base)): hashfile(p) for p in sorted(files)}
 
 
-def snapshot(root, scene):
+def snapshot(root, scene, *, actions=False):
     """Archive known source files only, never home, weights or Git metadata."""
     base = Path(__file__).resolve().parents[2]
     bench = base / "streamrua/bench"
@@ -100,6 +100,9 @@ def snapshot(root, scene):
         *(bench / scene).glob("*.sha256"),
         *(bench / "manifests").glob("*.json"),
     }
+
+    if actions:
+        files.update((base / "streamrua/actions").glob("*.py"))
 
     def scrub(info):
         info.uid = info.gid = 0
@@ -153,10 +156,12 @@ class Writer:
             folder = self.root / f"q{doc['seq']:02d}"
             folder.mkdir()
             path = folder / "input.png"
-            (image() if callable(image) else image).convert("RGB").save(
-                path, compress_level=1
-            )
-            save(folder / "input.json", dict(**doc, image_sha256=hashfile(path)))
+            rgb = (image() if callable(image) else image).convert("RGB")
+            rgb.save(path, compress_level=1)
+            extra = {}
+            if "observation" in doc:
+                extra["rgb"] = hashlib.sha256(rgb.tobytes()).hexdigest()
+            save(folder / "input.json", dict(**doc, image_sha256=hashfile(path), **extra))
             return str(path)
 
         job = self.images.submit(write)

@@ -7,6 +7,8 @@ from math import dist
 
 from ...physics import CARTONS
 
+MIN_FINAL_HEIGHT_M = 0.20
+
 
 @dataclass
 class Evidence:
@@ -51,7 +53,7 @@ def score(target, key, evidence, row):
         or not on_table
     )
     released = bool(held.grasps and not contact["any_gripper"] and row["width"] >= 0.07)
-    clear = row["eef"][2] >= 0.20
+    clear = row["eef"][2] >= MIN_FINAL_HEIGHT_M
     passed = held.stable >= 10 and clear and not failed
     return {
         "target": target,

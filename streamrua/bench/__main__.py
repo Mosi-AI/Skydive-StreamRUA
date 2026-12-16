@@ -21,10 +21,51 @@ SCENES = ("libero", "robotwin", "robodojo")
 def arguments(argv=None):
     parser = argparse.ArgumentParser(prog="./run.sh bench", description=__doc__)
     commands = parser.add_subparsers(dest="mode", required=True)
+    p = commands.add_parser("serve", help="Serve a local vision model over HTTP")
+    p.add_argument("--model", required=True, help="HF alias or trusted local directory")
+    p.add_argument("--served-model-name", help="Required public name for a directory")
+    p.add_argument("--device", default="cpu", help="cpu or one idle physical GPU index")
+    p.add_argument("--host", default="127.0.0.1", help="IPv4 bind address")
+    p.add_argument("--port", type=int, default=8000, help="0 selects a free port")
+    p.add_argument("--timeout", type=float, default=120, help="Per-request seconds")
     p = commands.add_parser(
         "run", aliases=["demo", "live"], help="One new physics episode"
     )
     p.add_argument("scene", choices=SCENES)
+    p.add_argument(
+        "--policy",
+        choices=("actions", "skills"),
+        default="actions",
+        help="Execute model-authored numeric commands (default) or reproduce the legacy scripted skills",
+    )
+    p.add_argument(
+        "--max-views",
+        type=int,
+        default=6,
+        help="Maximum model observations per instruction",
+    )
+    p.add_argument(
+        "--rua-frame",
+        choices=("arm", "table"),
+        help="Fast-RUA arm base or an explicit table-center coordinate frame",
+    )
+    p.add_argument(
+        "--rua-prompt",
+        choices=("standard", "visual"),
+        help="Include median RGB for all patches with visual (default for Fast-RUA 9B), or use standard",
+    )
+    p.add_argument(
+        "--action-format",
+        choices=("auto", "move", "rua"),
+        default="auto",
+        help="LIBERO Fast-RUA tool calls or six-number MOVE lines",
+    )
+    p.add_argument(
+        "--edit-seconds",
+        type=float,
+        default=0.0,
+        help="Ask the model for this much initial motion time for edits. Never rescales its output",
+    )
     p.add_argument(
         "--backend",
         choices=("mujoco", "isaac"),
@@ -54,8 +95,8 @@ def arguments(argv=None):
     p.add_argument(
         "--trigger-mm",
         type=float,
-        default=25,
-        help="Measured approach progress before the edit",
+        default=None,
+        help="Measured approach progress in mm before the edit (actions 8, skills 25)",
     )
     p.add_argument(
         "--gap",
@@ -83,7 +124,7 @@ def arguments(argv=None):
     p.add_argument(
         "--out",
         type=Path,
-        default=Path(os.environ.get("STREAMRUA_RUNS", "runs")) / "v02",
+        default=None,
     )
     p.add_argument(
         "--review",
@@ -94,7 +135,7 @@ def arguments(argv=None):
     p.add_argument(
         "--staged",
         action="store_true",
-        help="Request only APPROACH first, then obtain the remaining actions from a new moving frame",
+        help="Historical --policy skills only. Numeric actions always use a fresh observation",
     )
     p.add_argument(
         "--unpaced", action="store_true", help="Advance physics without rate limiting"
@@ -117,7 +158,7 @@ def arguments(argv=None):
     p.add_argument(
         "--out",
         type=Path,
-        default=Path(os.environ.get("STREAMRUA_RUNS", "runs")) / "v02",
+        default=None,
     )
     p = commands.add_parser(
         "probe",
@@ -152,7 +193,7 @@ def arguments(argv=None):
         help="Check file digests only, including failed attempts",
     )
     p = commands.add_parser(
-        "replay", help="Re-execute logged skills in the same simulator without a model"
+        "replay", help="Re-execute logged actions in the same simulator without a model"
     )
     p.add_argument("scene", choices=SCENES)
     p.add_argument("episode", type=Path)
@@ -164,7 +205,34 @@ def arguments(argv=None):
         "models", help="Model inventory, checksums and downloads via tools/bench.sh"
     )
     args = parser.parse_args(argv)
+    if args.mode == "serve":
+        if not (0 <= args.port <= 65535 and 0 < args.timeout <= 3600):
+            parser.error("Invalid service port or timeout")
+        if args.device != "cpu" and not args.device.isdecimal():
+            parser.error("Use cpu or a physical device number")
     if args.mode in ("run", "demo", "live"):
+        if args.trigger_mm is None:
+            args.trigger_mm = 8 if args.policy == "actions" else 25
+        if args.policy == "actions" and (
+            args.staged or args.swap_labels or not args.review
+        ):
+            parser.error(
+                "--staged, --swap-labels and --no-review require --policy skills"
+            )
+        if args.policy == "skills" and args.action_format != "auto":
+            parser.error("--action-format is only for model-authored actions")
+        if args.out is None:
+            args.out = Path(os.environ.get("STREAMRUA_RUNS", "runs")) / (
+                "v03" if args.policy == "actions" else "v02"
+            )
+        if not 1 <= args.max_views <= 32:
+            parser.error("Expected one to 32 observations per instruction")
+        if not 0 <= args.edit_seconds <= 12 or (
+            args.edit_seconds and args.policy != "actions"
+        ):
+            parser.error(
+                "--edit-seconds requires the actions policy and a value from 0 to 12"
+            )
         if args.staged and not args.review:
             parser.error("--staged requires --review")
         if args.backend and args.scene != "robodojo":
@@ -178,6 +246,32 @@ def arguments(argv=None):
         args.provider = args.provider or (
             "codex" if args.model == "gpt-6.3-astra" else "hf"
         )
+        from .weights import ALIASES
+
+        name = Path(args.model).name.lower().replace("_", "-")
+        if args.action_format == "auto":
+            use_rua = (
+                args.policy == "actions"
+                and args.scene == "libero"
+                and (
+                    "fast-rua" in name or ALIASES.get(name, "").startswith("fast-rua-")
+                )
+            )
+            args.action_format = "rua" if use_rua else "move"
+        if args.action_format == "rua" and (
+            args.policy != "actions" or args.scene != "libero"
+        ):
+            parser.error("--action-format rua requires LIBERO and --policy actions")
+        if args.rua_frame and args.action_format != "rua":
+            parser.error("--rua-frame requires --action-format rua")
+        if args.action_format == "rua" and not args.rua_frame:
+            args.rua_frame = "arm"
+        if args.rua_prompt and args.action_format != "rua":
+            parser.error("--rua-prompt requires --action-format rua")
+        if args.action_format == "rua" and args.rua_prompt is None:
+            args.rua_prompt = (
+                "visual" if ALIASES.get(name) == "fast-rua-9b-sft" else "standard"
+            )
         if args.mode == "live":
             args.case = "live"
         if args.port is not None and not 0 <= args.port <= 65535:
@@ -272,6 +366,14 @@ def run(args):
 
 def main(argv=None):
     args = arguments(argv)
+    if args.mode == "serve":
+        from . import serve
+
+        return serve.run(args)
+    if args.mode in ("run", "demo", "live") and args.policy == "actions":
+        from ..actions.session import run_episode
+
+        return run_episode(args)
     if args.mode == "probe":
         from .robodojo.probe import run_probe
 
@@ -302,6 +404,14 @@ def main(argv=None):
             from .robodojo.probe_audit import verify_probe
 
             result = verify_probe(args.episode)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+        if read(args.episode / "config.json").get("policy") == "actions":
+            from ..actions.audit import replay_episode, verify_episode
+
+            result = verify_episode(args.episode, video=getattr(args, "video", False))
+            if args.mode == "replay":
+                result = replay_episode(args.episode, args.scene)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         result = verify(args.episode, video=getattr(args, "video", False))

@@ -1,18 +1,98 @@
 # Skydive StreamRUA
 
-**[StreamRUA Bench · v0.2](docs/bench/README.md#quick-start-in-english)** runs a mid-motion change of target in LIBERO, RoboTwin 2.0 and RoboDojo. Choose GPT-6.3 Astra, a Fast-RUA checkpoint or a general vision model. Use a browser to change the instruction while the arm is approaching, or replay an experiment with the same controller.
+**Change the instruction while the robot is moving.** Watch the arm change course, then inspect the model output that moved it.
 
-[Five recorded runs in one offline HTML file](docs/bench/showcase/StreamRUA.html) · [Measured results](docs/bench/results.md) · [Model setup](docs/bench/hf.md) · [Native RoboDojo](docs/bench/native.md) · [中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [v0.3 code](https://github.com/yuhongwei22/StreamRUA/tree/feat/streamrua-v03-model-actions) · [Run a demo](#run-a-demo) · [Model server and API](#model-server-and-api)
 
-Download the HTML and open it in a browser. The recordings cover all three native environments, the separate RoboDojo MuJoCo port and a local Fast-RUA-4B run. New simulations require the relevant environment and model. The model selects the visual target within a constrained action sequence. Scripted controllers execute movement and contact in physics. The scores measure custom tasks.
+<p align="center">
+<a href="docs/media/bench-libero-en.mp4?raw=1"><img width="232" alt="LIBERO · Orange juice to milk" src="docs/media/bench-libero-en.webp"></a>
+<a href="docs/media/bench-robotwin-en.mp4?raw=1"><img width="232" alt="RoboTwin · Green to red cube" src="docs/media/bench-robotwin-en.webp"></a>
+<a href="docs/media/bench-robodojo-en.mp4?raw=1"><img width="232" alt="RoboDojo · Shampoo to toy car" src="docs/media/bench-robodojo-en.webp"></a>
+</p>
 
-```bash
-./run.sh bench setup robotwin
-./run.sh bench run robotwin --model astra --case switch --trigger-mm 12 --staged
-./run.sh bench live robotwin --model astra --port 0 --staged
+<p align="center"><a href="docs/bench/showcase/StreamRUA-Sync.html?raw=1"><b>Download the synchronized replay</b></a> &nbsp;·&nbsp; <a href="docs/bench/showcase/actions-evidence.json">Model output and control steps</a></p>
+
+Open the downloaded HTML offline. Start at the edit, step through all three recordings and click a command to see its camera input, raw text and execution interval. The loops above compress time. Click a panel for the full motion with the original waits.
+
+| Simulation | Text | Action | Control | Turn | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| LIBERO · 4B | 0.57 | 2.12 | **2.15** | 2.51 | Milk in basket, stable for 29 ticks |
+| RoboTwin · Astra | 4.05 | 4.25 | **4.27** | 4.39 | Red cube up 11.52 cm, held 15 ticks |
+| RoboDojo · Astra | 5.65 | 5.82 | **6.08** | 6.77 | Toy car up 10.12 cm, native success |
+
+Each row is a selected run with a scripted text edit. Times measure seconds from the edit to the first text, first complete action, first control tick and confirmed turn. The arm was still moving on the old approach when each new action took over. We measured the turn from two consecutive steps toward the new object. [Timing, failures and controls](docs/bench/actions.md#evidence) · [All 24 executed commands](docs/bench/showcase/actions-evidence.json)
+
+## What the model controls
+
+The model sees an unmarked camera image, calibrated RGB-D measurements, the current robot state and the instruction. It chooses the coordinates, wrist orientation, gripper opening and sequence. Here is part of the **actual Fast-RUA-4B-SFT reply** after switching to milk.
+
+```python
+robot.goto((0.476,-0.238,0.105), speed=0.10)
+robot.gripper('close')
+robot.goto((0.476,-0.238,0.300), speed=0.15)
+robot.goto((0.601,0.262,0.300), speed=0.15)
+robot.goto((0.601,0.262,0.120), speed=0.10)
+robot.gripper('open')
 ```
 
-## Earlier four-replica LIBERO demonstration
+RoboTwin and RoboDojo use six numbers per action. On RoboTwin, Astra sent `MOVE -167.5 -37.2 24 19.3 0 10` to close its fingers. The first three numbers are millimetres, then come yaw in degrees, jaw opening in percent and duration in control ticks.
+
+- **Stream as the robot moves.** A complete valid line can start before the reply ends. The model can ask for another image with `OBSERVE`. In the LIBERO clip, 7 of 10 commands began before their respective replies finished.
+- **Change course during approach.** Each edit cancels older inference and clears pending moves. The active open-hand reach can continue until the replacement is ready. Once follow-up motion begins, edits lock for that grasp.
+- **Check what actually happened.** The interpreter accepts a limited set of literal [Fast-RUA](https://github.com/roboterax/Fast-RUA) calls or numeric moves. It never executes model-generated Python. Generic pose conversion, reference speed limits, kinematics and simulator controls track the request. Named object poses stay in the scoring and audit path. There is no automatic grasp, retry or recovery.
+
+## Models and environments
+
+| Path | What we tested |
+| --- | --- |
+| LIBERO-Object · MuJoCo · Panda | Fast-RUA 4B passed **6/6** scenarios in a fixed suite, including reverse, no edit, rapid edits, recall and a second layout. All six replayed in fresh physics. In the reverse test, the new command took over after the first reach ended. |
+| RoboTwin 2.0 · SAPIEN / PhysX | GPT-6.3 Astra lifted the selected cube in the original two-block scene. The single-block test replaces the upstream stacking objective. |
+| RoboDojo · Isaac Sim 5.1 | GPT-6.3 Astra controlled the X5 in `general_pickup`, layout 0/3. The demo keeps the original car reward. The simulation ended on success after 195 ticks. |
+| RoboDojo · independent MuJoCo port | Astra lifted the car 15.11 cm. The port has its own dynamics and scoring. |
+
+These are custom interruption tests. The Isaac recording spans **7.8 seconds of simulation and 66.5 seconds on the host**. The results describe these runs only.
+
+The local server supports six [Fast-RUA checkpoints](docs/bench/hf.md) (`4b`, `9b`, `27b-sft`, `27b-rl`, `27b-real`, `35b`) and five general vision checkpoints from Qwen, InternVL and SmolVLM. Loading weights, parsing an action and completing a task are measured separately. 9B initially chose the wrong carton. With the revised visual prompt it passed both directions, taking over at the end of each reach. All three 27B variants and 35B passed a first-action check. None of the five general models completed the RoboTwin test. [Model test matrix](docs/bench/actions.md#models)
+
+## Run a demo
+
+If you are already in this branch’s root directory, skip the first two lines.
+
+```bash
+git clone -b feat/streamrua-v03-model-actions https://github.com/yuhongwei22/StreamRUA.git
+cd StreamRUA
+./run.sh bench setup robotwin
+./run.sh bench run robotwin --model astra --case switch --edit-seconds 8
+./run.sh bench live robotwin --model astra --port 0 --expect B --edit-seconds 8
+```
+
+Use Linux, Bash and `uv`. Astra requires an authenticated Codex CLI with model access. Open the loopback URL printed by `live`, select green, then request red while the arm approaches. `--expect B` is only for scoring. [Installation and local simulation](docs/bench/actions.md) · [Native Isaac setup](docs/bench/native.md)
+
+## Model server and API
+
+For LIBERO, install the simulator and model runtime. Choose an idle supported GPU or use `--device cpu`. The server stays warm between turns.
+
+```bash
+./run.sh bench setup libero
+./run.sh bench setup hf
+./run.sh bench models download 4b
+./run.sh bench serve --model 4b --device cpu --port 8000 --timeout 600
+```
+
+From another shell in the checkout, send the camera frames to that service.
+
+```bash
+export STREAMRUA_BASE_URL=http://127.0.0.1:8000/v1
+./run.sh bench run libero --provider chat --model 4b --action-format rua --timeout 600
+```
+
+The Chat Completions subset accepts one image plus text and returns SSE or JSON. CPU inference can outlast the first reach. Use a supported idle GPU for the timing demo. [API examples and authentication](docs/bench/actions.md#api) · [External Chat and Responses providers](docs/bench/sse.md) · [Run the three recorded cases](experiments/bench/actions-showcase.json)
+
+## Earlier demonstrations
+
+The following recordings use earlier controllers. They remain available for comparison. [Five v0.2 skill demos](docs/bench/showcase/StreamRUA.html?raw=1) use a model-selected label and scripted robot skills.
+
+### Four Fast-RUA 9B replicas, one arm
 
 **Built on [Fast-RUA](https://github.com/roboterax/Fast-RUA).** Change your order while the arm is moving. Four local **Fast-RUA-9B-SFT** replicas share one simulated Panda arm in LIBERO / MuJoCo.
 

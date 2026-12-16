@@ -1,6 +1,7 @@
 {
   "version": 1,
   "defaults": {
+    "policy": "skills",
     "model": "astra", "seed": 0, "trigger_mm": 12, "review": true,
     "staged": true, "cases": ["switch"]
   },

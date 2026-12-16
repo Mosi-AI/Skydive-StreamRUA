@@ -1,5 +1,7 @@
 # Local vision models for the simulation bench
 
+For the v0.3 action protocol, streaming service, per-model test coverage and CLI, start with [model deployment](actions.md#models). Any historical skill results below were obtained with the earlier controller.
+
 Run from `v01/`. The [HF provider](../../streamrua/bench/hf.py) accepts a registered name or a local directory. It never downloads a model during inference. The separate [weights CLI](../../streamrua/bench/weights.py) uses the Python standard library on Linux.
 
 ```bash
@@ -72,7 +74,7 @@ PY
 - Each turn sends just the supplied text and a fresh RGB image through the checkpoint processor. The code removes image metadata, supplies no filename or simulator state to the model, and performs no custom crops, OCR or overlays. The sample [15.webp](../data/camera/mixed/15.webp) already contains labeled crops. Standard processor resizing and tiling still apply.
 - Dense models use `AutoProcessor` and `AutoModelForImageTextToText.generate`. Greedy single-beam decoding uses the incremental cache within a request. The callback discards the prompt and decodes generated text without tokenization-space cleanup. Special tokens are skipped. It preserves whitespace, incomplete lines and blank lines, releasing each newline immediately even when a token contains several. The caller receives text deltas. No parser or tool runs in this provider.
 - Use one active iterator per instance. Use a fresh event for each request. Set it to cancel and let the iterator finish before reusing the model. Close an abandoned iterator before starting another request. `.close()` stops the worker and releases the model. `.metadata` and `.turn` are JSON-serializable. The latter records input token count and digest, tensor shape, optional image grid, generated IDs and monotonic timestamps.
-- The default limit is 256 new tokens. With the dense runtime, `dtype` accepts `bfloat16` (default), `float16` or `float32`. `threads` sets the Torch intra-op thread count for the process. The bench uses eight CPU threads or two host threads for GPU inference.
+- The default limit is 512 new tokens. With the dense runtime, `dtype` accepts `bfloat16` (default), `float16` or `float32`. `threads` sets the Torch intra-op thread count for the process. The bench uses eight CPU threads or two host threads for GPU inference.
 
 ### Cancelling an in-flight review
 

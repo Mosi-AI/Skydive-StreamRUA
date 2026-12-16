@@ -58,7 +58,7 @@ def require_idle_gpu():
         previous = current
 
 
-def create_env(app):
+def create_env(app, *, depth=False):
     # Follow RoboDojo's eval_client/main.py and Fast-RUA's single-episode setup.
     from env.global_configs import ENV_CONFIG_PATH, ROOT_DIR
     from omegaconf import OmegaConf
@@ -86,12 +86,46 @@ def create_env(app):
     config, _ = process_config(process_randomization(config), task_name=TASK)
     config.sim.seed = [0]
     OmegaConf.update(config, "camera.default_frequency", cfg["observation"]["collect_freq"], force_add=True)
+    if depth:
+        # RoboDojo ObsManager reads the optical-axis annotator from the same
+        # tiled render product as RGB. Leave wrist annotators untouched.
+        OmegaConf.update(
+            config,
+            "camera.annotator.cam_head.distance_to_image_plane_capture",
+            {"type": "distance_to_image_plane", "device": "cpu"},
+            force_add=True,
+        )
+        config.eval_cfg.observation.vision.update(
+            depth=True, intrinsic_matrix=True, extrinsic_matrix=True
+        )
 
     # Fast-RUA also disables the policy socket and evaluator video sink in its App.
     eval_env.WsModelClient = lambda **kw: SimpleNamespace(call=lambda **kw: None)
     env = eval_env.create_eval_env(config, app)
     env._stream_vision = lambda env_idx, frame: None
     return env
+
+
+def head_depth(head):
+    """Return the pinhole intrinsics, USD camera-to-world pose and axial depth."""
+    import numpy as np
+
+    depth = np.asarray(head["depth"])
+    k = np.asarray(head["intrinsic_matrix"], dtype=float)
+    transform = np.asarray(head["extrinsic_matrix"], dtype=float)
+    if (
+        depth.shape != (480, 640)
+        or depth.dtype != np.float32
+        or not np.any(np.isfinite(depth) & (depth > 0))
+        or k.shape != (3, 3)
+        or not np.isfinite(k).all()
+        or min(k[0, 0], k[1, 1]) <= 1
+        or transform.shape != (4, 4)
+        or not np.isfinite(transform).all()
+    ):
+        raise ValueError("Missing or invalid calibrated cam_head depth")
+    calibration = {"intrinsic_matrix": k.tolist(), "extrinsic_matrix": transform.tolist()}
+    return calibration, np.ascontiguousarray(depth, dtype="<f4")
 
 
 def pose(values):
@@ -101,7 +135,7 @@ def pose(values):
     return values
 
 
-def capture(env, dispatcher_time, out, step):
+def capture(env, dispatcher_time, out, step, *, depth=False):
     import numpy as np
     from PIL import Image
 
@@ -117,6 +151,12 @@ def capture(env, dispatcher_time, out, step):
         raise ValueError("Expected nonblank 640x480 uint8 RGB from cam_head")
     path = out / f"cam_head-{step}.png"
     Image.fromarray(rgb).save(path)
+    camera = {}
+    if depth:
+        calibration, metres = head_depth(obs["vision"]["cam_head"])
+        filename = f"cam_head-depth-m-{step}.npy"
+        np.save(out / filename, metres, allow_pickle=False)
+        camera["cam_head"] = dict(calibration, depth_m=filename)
 
     layout = env.scene_manager.layout_manager
     target = layout.get_instance_name(0, "target")
@@ -132,6 +172,7 @@ def capture(env, dispatcher_time, out, step):
     ):
         raise ValueError("Expected all 11 rigid bodies and the native car target")
     return {
+        **camera,
         "step": int(env.take_action_cnt[0]),
         "sim_steps": int(env.sim.unwrapped.common_step_counter),
         "dispatcher_time": stamp,
@@ -144,7 +185,7 @@ def capture(env, dispatcher_time, out, step):
     }
 
 
-def smoke(env, dispatcher_time, out, layout_path):
+def smoke(env, dispatcher_time, out, layout_path, *, depth=False):
     # SeedManager numbers the sorted files, so a sparse checkout can silently shift IDs.
     stage(out, "reset")
     actual = Path(env.seed_manager.seed_info[3]["scene_layout"])
@@ -156,12 +197,12 @@ def smoke(env, dispatcher_time, out, layout_path):
         raise RuntimeError("Unexpected episode after reset")
 
     stage(out, "capture_reset")
-    before = capture(env, dispatcher_time, out, 0)
+    before = capture(env, dispatcher_time, out, 0, depth=depth)
     write_json(out / "reset.json", before)
     stage(out, "take_action")
     env.take_action(before["joint_action"])
     stage(out, "capture_step")
-    after = capture(env, dispatcher_time, out, 1)
+    after = capture(env, dispatcher_time, out, 1, depth=depth)
     write_json(out / "step.json", after)
     if after["sim_steps"] - before["sim_steps"] != 10 or not math.isclose(env.dt, 0.004):
         raise RuntimeError("Expected ten 4 ms simulation steps in one native action")
@@ -225,7 +266,7 @@ def check_checkout(root):
             raise FileNotFoundError(name)
 
 
-def worker(root, out, experience=None, portable_root=None):
+def worker(root, out, experience=None, portable_root=None, *, depth=False):
     os.chdir(out)
     with (out / "console.log").open("x") as log:
         for fd in (1, 2):
@@ -240,8 +281,8 @@ def worker(root, out, experience=None, portable_root=None):
         from env.camera_manager.capture.render_sync import dispatcher_time
 
         stage(out, "create_env")
-        with closing(create_env(launcher.app)) as env:
-            smoke(env, dispatcher_time, out, root / LAYOUT)
+        with closing(create_env(launcher.app, depth=depth)) as env:
+            smoke(env, dispatcher_time, out, root / LAYOUT, depth=depth)
             stage(out, "close_env")
         # Kit can exit the process with status zero inside app.close().
         stage(out, "env_closed")
@@ -258,6 +299,7 @@ def main(argv=None):
         "--run", required=True, action="store_true", help="explicitly launch native Isaac Sim"
     )
     parser.add_argument("--repo-root", type=Path, required=True, help="prepared RoboDojo checkout")
+    parser.add_argument("--depth", action="store_true", help="save calibrated cam_head depth in metres")
     parser.add_argument("--output-root", type=Path, default=Path("runs/v02/robodojo"))
     parser.add_argument("--experience", type=Path, metavar="PATH", help="optional Isaac Lab .kit experience")
     parser.add_argument("--portable-root", type=Path, metavar="PATH", help="optional Kit portable root")
@@ -274,7 +316,8 @@ def main(argv=None):
     print(out, flush=True)
     stage(out, "spawn")
     process = multiprocessing.get_context("spawn").Process(
-        target=worker, args=(args.repo_root.resolve(), out, experience, portable_root)
+        target=worker, args=(args.repo_root.resolve(), out, experience, portable_root),
+        kwargs={"depth": args.depth},
     )
     interrupted = False
     started = time.monotonic()

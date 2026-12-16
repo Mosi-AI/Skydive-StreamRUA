@@ -595,24 +595,28 @@ def verify(root, video=False):
     result = assess(root)
     require(result == read(root / "summary.json"), "Derived result changed")
     if video:
-        cmd = [
-            ffmpeg(),
-            "-v",
-            "error",
-            "-xerror",
-            "-i",
-            str(root / "camera.mp4"),
-            "-map",
-            "0:v:0",
-            "-progress",
-            "pipe:1",
-            "-f",
-            "null",
-            "-",
-        ]
-        status = subprocess.check_output(cmd, text=True)
-        decoded = [
-            int(s.split("=")[1]) for s in status.splitlines() if s.startswith("frame=")
-        ][-1]
-        require(decoded == result["frames"], "Video frame count mismatch")
+        verify_video(root, result["frames"])
     return result
+
+
+def verify_video(root, frames):
+    cmd = [
+        ffmpeg(),
+        "-v",
+        "error",
+        "-xerror",
+        "-i",
+        str(root / "camera.mp4"),
+        "-map",
+        "0:v:0",
+        "-progress",
+        "pipe:1",
+        "-f",
+        "null",
+        "-",
+    ]
+    status = subprocess.check_output(cmd, text=True)
+    decoded = [
+        int(s.split("=")[1]) for s in status.splitlines() if s.startswith("frame=")
+    ][-1]
+    require(decoded == frames, "Video frame count mismatch")

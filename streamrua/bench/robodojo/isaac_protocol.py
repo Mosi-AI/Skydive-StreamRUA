@@ -1,4 +1,4 @@
-"""Local-only RoboDojo IPC. Bounded JSON headers and lossless, uncompressed RGB."""
+"""Local RoboDojo IPC. v2 RGB, v3 RGB + aligned optical-axis depth in metres."""
 
 from __future__ import annotations
 
@@ -11,6 +11,9 @@ from pathlib import Path
 
 RGB_BYTES = 640 * 480 * 3
 VERSION = 2
+RGBD_VERSION = 3
+DEPTH_BYTES = 640 * 480 * 4
+DEPTH_FORMAT = "distance_to_image_plane_f32le_m"
 JOINTS = {
     f"{side}_{part}_joint_state": size
     for side in ("left", "right")
@@ -67,7 +70,7 @@ def receive(conn):
 class Connection:
     """A single exclusive episode. Disconnecting releases the worker for a fresh reset."""
 
-    def __init__(self, path=None, timeout=240):
+    def __init__(self, path=None, timeout=240, *, depth=False):
         path = path or os.environ.get("STREAMRUA_ISAAC_SOCKET")
         if not path:
             raise RuntimeError(
@@ -81,21 +84,35 @@ class Connection:
             self.close()
             raise
         self.step = -1
+        self.version = RGBD_VERSION if depth else VERSION
+        self.depth = None
 
-    def request(self, op, action=None, *, grasp=None):
+    def request(self, op, action=None, *, grasp=None, score_target=None):
         seq = self.step + 1
         if action is not None:
             check_action(action)
-        send(
-            self.sock,
-            {"v": VERSION, "op": op, "step": seq, "action": action, "grasp": grasp},
-        )
+        request = {"v": self.version, "op": op, "step": seq, "action": action}
+        if self.version == VERSION:
+            if score_target is not None:
+                raise ValueError("Reset-only scoring requires RGB-D")
+            request["grasp"] = grasp
+        elif grasp is not None:
+            raise ValueError("RGB-D episodes have no grasp command")
+        elif score_target is not None:
+            if op != "reset" or seq or score_target not in ("car", "shampoo"):
+                raise ValueError("Select the scoring target at reset only")
+            request["score_target"] = score_target
+        send(self.sock, request)
         answer = receive(self.sock)
         if "error" in answer:
             raise RuntimeError(f"Native RoboDojo failed: {answer['error']}")
-        if answer.get("v") != VERSION or answer.get("step") != seq:
+        if answer.get("v") != self.version or answer.get("step") != seq:
             raise RuntimeError("Stale or incompatible native RoboDojo response")
+        depth = self.version == RGBD_VERSION and op != "shutdown"
+        if depth and answer.get("cam_head", {}).get("depth") != DEPTH_FORMAT:
+            raise RuntimeError("Missing or incompatible head depth")
         rgb = b"" if op == "shutdown" else read_exact(self.sock, RGB_BYTES)
+        self.depth = read_exact(self.sock, DEPTH_BYTES) if depth else None
         self.step = seq
         return answer, rgb
 

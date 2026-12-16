@@ -15,6 +15,12 @@ BASE = Path(__file__).resolve().parents[2]
 LAUNCH = ["./run.sh", "bench"]
 NAMES = {
     "scene",
+    "policy",
+    "action_format",
+    "rua_frame",
+    "rua_prompt",
+    "max_views",
+    "edit_seconds",
     "backend",
     "cases",
     "model",
@@ -82,12 +88,12 @@ def expand(data, parse):
                 )
                 flags.extend([flag, *v])
             else:
-                if k in ("timeout", "trigger_mm"):
+                if k in ("timeout", "trigger_mm", "edit_seconds"):
                     require(
                         type(v) in (float, int) and math.isfinite(v),
                         f"Expected a number for {k}",
                     )
-                elif k in ("seed", "gap", "budget"):
+                elif k in ("seed", "gap", "budget", "max_views"):
                     require(type(v) is int, f"Expected an integer for {k}")
                 else:
                     require(
@@ -171,7 +177,9 @@ def suite(options, parse):
         for argv in commands:
             print(shlex.join(LAUNCH + argv))
         return 0
-    base = new_dir(options.out, "suite")
+    # Respect explicit output paths. The first command supplies the default
+    # archive root, so old skill-only plans continue to write to v02.
+    base = new_dir(options.out or parse(commands[0]).out, "suite")
     print("Suite", base, flush=True)
     save(base / "plan.json", data)
     save(base / "commands.json", [LAUNCH + c for c in commands])

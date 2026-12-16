@@ -6,7 +6,8 @@
 
 The same small, allowlisted projection powers HTTP and file://. Nothing in the
 browser ever opens a run directory. Only use recordings you trust and review
-the actual camera pixels before sharing an export.
+the actual camera pixels before sharing an export. Numeric recordings are
+verified before playback. Export only scripted numeric episodes.
 """
 
 from __future__ import annotations
@@ -21,6 +22,15 @@ import struct
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import pairwise
 from pathlib import Path
+
+if __package__:
+    from . import bench_actions_view as actions
+else:
+    import sys
+
+    # Direct script execution puts tools/ on sys.path, but not the package root.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import bench_actions_view as actions
 
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 TEMPLATE = DOCS / "bench" / "viewer.html"
@@ -350,6 +360,25 @@ def episode(root, ordinal, files, *, exporting=False):
     folder = f"media/{ordinal:02d}"
     video = f"{folder}/camera.mp4"
     files[video] = safe_video(load("camera.mp4"))
+    if cfg.get("schema") == 4:
+        return {
+            "scene": SCENES.get(cfg["scene"]),
+            "model": recorded_model(model, summary, cfg),
+            "provider": PROVIDERS.get(cfg.get("provider")),
+            "video": video,
+            **actions.project(
+                root,
+                cfg,
+                info,
+                steps,
+                events,
+                files[video],
+                lambda seq: safe_image(load(f"q{seq:02d}/input.png")),
+                folder,
+                files,
+                exporting=exporting,
+            ),
+        }
     commands = {cmd[:-5] for cmd in info["commands"] if re.fullmatch(r"[A-Z_]{1,24} \{id\}", cmd)}
 
     def action(text):
@@ -607,9 +636,9 @@ def fonts():
     return "\n".join(styles).encode()
 
 
-def viewer_template(single_file, files):
+def viewer_template(single_file, files, *, template=None):
     """Hash trusted template blocks before inserting any episode data."""
-    html = TEMPLATE.read_text(encoding="utf-8")
+    html = (template or TEMPLATE).read_text(encoding="utf-8")
     for marker in ("<!--LOCAL_FONTS-->", "<!--CSP-->", "<!--EPISODES-->"):
         require(html.count(marker) == 1, "Invalid viewer template")
     if single_file:
@@ -651,6 +680,9 @@ def gallery(roots, *, exporting=False, single_file=False):
         for i, root in enumerate(roots, 1)
     ]
     require(episodes, "Supply at least one episode")
+    numeric = any(item.get("schema") == 4 for item in episodes)
+    if numeric:
+        episodes = [actions.for_gallery(item, INSTRUCTIONS) for item in episodes]
     if single_file:
 
         def embed(name):
@@ -659,12 +691,16 @@ def gallery(roots, *, exporting=False, single_file=False):
 
         for item in episodes:
             item["video"] = embed(item["video"])
+            if numeric:
+                for call in item["calls"]:
+                    call["src"] = embed(call["src"])
+                continue
             for request in item["timeline"]:
                 for call in (request["plan"], request["review"]):
                     if call:
                         call["src"] = embed(call["src"])
         require(not files, "Unexpected media in single-file export")
-    html = viewer_template(single_file, files)
+    html = viewer_template(single_file, files, template=actions.TEMPLATE if numeric else None)
     data = json.dumps(episodes, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     data = data.replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026")
     files["index.html"] = html.replace("<!--EPISODES-->", data).encode()

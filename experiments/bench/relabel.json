@@ -1,6 +1,7 @@
 {
   "version": 1,
   "defaults": {
+    "policy": "skills",
     "model": "astra",
     "trigger_mm": 12,
     "seed": 0,

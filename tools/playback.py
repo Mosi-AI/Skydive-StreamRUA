@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
-from bisect import bisect_right
 import json
-from pathlib import Path
 import sys
 import wave
+from bisect import bisect_right
+from itertools import pairwise
+from pathlib import Path
 
 import av
 import numpy as np
@@ -17,8 +18,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from streamrua.evidence import save
 from tools.check_pairs import FIRST, require
-from tools.longtake import inspect_audio
 from tools.inside import story
+from tools.longtake import inspect_audio
 from tools.traces import TRACE_DIR, load
 
 MEDIA = ROOT / "docs/media"
@@ -120,9 +121,9 @@ def expected():
     for name, episode in four["episodes"].items():
         timestamps["four-" + name] = [frame[0] for frame in episode["frames"]]
     timestamps["decisions"] = four["pacing"]["times"]
+    from streamrua.camera.audit import load_public
     from tools.camera_film import schedule
     from tools.check_camera import RECORDINGS
-    from streamrua.camera.audit import load_public
 
     for label in RECORDINGS:
         d = load_public(label)
@@ -161,6 +162,21 @@ def expected():
             OrderView.validate(d)
             for film in ("camera-dialogue", "camera-dialogue-en"):
                 timestamps[film] = d["times"]
+    # Two languages share each captured host clock. The final, repeated frame
+    # lets the reader see the result and has no corresponding control step.
+    bench = json.loads((ROOT / "docs/data/bench-timing.json").read_text())
+    for scene in ("libero", "robotwin", "robodojo"):
+        clip = bench[scene]
+        pts = clip["pts_ms"]
+        require(
+            len(pts) == clip["steps"] + 2
+            and pts[0] == 0
+            and pts[-1] - pts[-2] == 1200
+            and 0 < clip["edit"] < clip["takeover"] <= clip["steps"],
+            scene + " host clock",
+        )
+        for language in ("en", "zh"):
+            timestamps[f"bench-{scene}-{language}"] = pts
     return timestamps, voice
 
 
@@ -190,15 +206,15 @@ def inspect_narration(path, expected):
     region = heard[expected : expected + 3 * len(reference) : 3]
     correlation = float(np.corrcoef(region, reference)[0, 1])
     require(correlation > 0.98, "Narrated D07 sample at the wrong time")
-    return dict(
-        source="zh-correction-01.wav",
-        synthetic=True,
-        sample_rate=48000,
-        first_sample=expected,
-        correlation=round(correlation, 6),
-        start_ms=expected // 48,
-        spoken_cues=len(plan["cues"]),
-    )
+    return {
+        "source": "zh-correction-01.wav",
+        "synthetic": True,
+        "sample_rate": 48000,
+        "first_sample": expected,
+        "correlation": round(correlation, 6),
+        "start_ms": expected // 48,
+        "spoken_cues": len(plan["cues"]),
+    }
 
 
 def check_files():
@@ -221,23 +237,23 @@ def check_files():
             stream.thread_count = 2
             pts = [f.pts * f.time_base * 1000 for f in container.decode(video=0)]
             require(pts == wanted, name + " differs from actual step times")
-            require(all(b > a for a, b in zip(pts, pts[1:])), name + " PTS order")
+            require(all(b > a for a, b in pairwise(pts)), name + " PTS order")
             if name.startswith("camera-stream"):
                 from tools.stream_audio import inspect
             else:
                 inspect = inspect_narration if name == "inside" else inspect_audio
-            movies[name] = dict(
-                frames=len(pts),
-                last_pts_ms=int(pts[-1]),
-                size=[stream.width, stream.height],
-                audio=inspect(path, voice[name]) if name in voice else None,
-            )
+            movies[name] = {
+                "frames": len(pts),
+                "last_pts_ms": int(pts[-1]),
+                "size": [stream.width, stream.height],
+                "audio": inspect(path, voice[name]) if name in voice else None,
+            }
             print(name, len(pts), "timestamps checked", flush=True)
-    return dict(
-        movies=movies,
-        frames=sum(m["frames"] for m in movies.values()),
-        audio_tracks=len(voice),
-    )
+    return {
+        "movies": movies,
+        "frames": sum(m["frames"] for m in movies.values()),
+        "audio_tracks": len(voice),
+    }
 
 
 if __name__ == "__main__":
