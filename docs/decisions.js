@@ -168,6 +168,9 @@
         return `<p class="dc-note">${note}</p>`
       }
       const scene = cmd.measurements
+      // Quote only the live task, excluding the four few-shot examples.
+      const task = program.prompt.split('<|im_start|>user\n').at(-1).split('<|im_end|>')[0]
+      const goal = task.split('\n').find(row=>row.startsWith('Goal: '))
       const poses = [[t('Hand XYZ','夹爪 XYZ'),scene.ee]]
       scene.cartons.forEach((box,i) => {
         const held = cmd.held === i + 1
@@ -199,8 +202,12 @@
             <span>${t('First step','首次执行')}<b>${cmd.accepted ? displayMs(program.first_control_ms) : '—'}</b></span>
             <span>${t('All lines','全部生成')}<b>${displayMs(program.total_ms)}</b></span>
           </div>
-          <div class="dc-meta"><span>${t('Simulator measurements','仿真器测量值')} · mm</span></div>
+          <div class="dc-meta"><span>${t('Coordinates supplied to the model','提供给模型的仿真坐标')} · mm</span></div>
           <dl class="dc-poses">${poses.map(([name,xyz]) => `<div><dt>${name}</dt><dd>${esc(xyz.join('  '))}</dd></div>`).join('')}</dl>
+          ${goal ? `<div class="dc-goal"><b>${t('Task sent after the visual choice','视觉选择后，程序发给模型的任务')}</b>
+            <samp lang="en">${esc(goal)}</samp>
+            <span>${t('The system prompt specifies six Z heights and gives four examples with other coordinates, including a swap. The model uses numbered cartons.',
+            '系统提示词指定了六种高度，并给出四个不同坐标的示例，其中包含换物。模型在这一步看到的是纸盒编号。')}</span></div>` : ''}
           ${note ? `<p class="dc-note">${esc(note)}</p>` : ''}
         </div>
         <table class="dc-lines"><thead><tr>
@@ -220,8 +227,8 @@
       raw.program = details
     }
     const explanation = arm
-      ? t('Fast-RUA-4B chooses a goal using crops located by the simulator. A second prompt combines the goal with simulator measurements, calibrated heights and examples. The same model writes the XYZ waypoints and gripper commands in order. A controller checks and executes valid commands.',
-        'Fast-RUA-4B 根据全图和仿真器定位的特写选择目标。系统把目标、仿真器的毫米测量值、标定高度和示例写入第二条提示词。同一模型再按顺序生成 XYZ 路点和夹爪指令，底层控制器逐行检查并执行。')
+      ? t('Fast-RUA first chooses a numbered action from the instruction, scene and two simulator-located crops. For motion, it receives the selected task, measured XY coordinates, fixed heights and examples. The model writes the waypoints and gripper commands. A controller checks each line and tracks it at 20 Hz.',
+        'Fast-RUA 先读指令、全图和两张由仿真器定位的特写，从限定选项中选动作。生成动作前，程序会给它对应的任务、物体与篮子的 XY 坐标、标定高度和示例。模型逐行写出路点和夹爪指令，控制器检查后以 20 Hz 跟踪执行。')
       : t('Fast-RUA reads the instruction, the scene and two simulator-guided crops. It picks a tool by number. After checks, a scripted controller computes the seven control values.',
         '仿真器定位两张特写。Fast-RUA 根据全图、特写和指令选择工具编号。检查通过后，脚本控制器计算七维控制量。')
     const check = './run.sh decisions --verify docs/data --case ' + key + ' --version ' + version + ' --step ' + cmd.step

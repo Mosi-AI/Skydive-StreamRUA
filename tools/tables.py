@@ -11,6 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.check_pairs import MODES, audit, ranks
+from tools.browser_measure import measure
 
 DATA = ROOT / "docs/data"
 
@@ -365,6 +366,60 @@ def details(results, trials, zh):
     return "\n\n".join(out) + "\n"
 
 
+def browser_table(folder, zh):
+    """Use the original client clock for perceived latency, including the buffer."""
+
+    def t(en, cn):
+        return cn if zh else en
+
+    labels = {
+        "text": t("Keyboard", "回车改口"),
+        "voice": t("Virtual mic", "虚拟麦克风"),
+        "pause": t("Edit after resume", "恢复后改口"),
+        "burst": t("Three edits", "连续改口三次"),
+    }
+    rows = []
+    for path in sorted(folder.glob("*.json")):
+        result = measure(json.loads(path.read_text())["sample"])
+        voice = result["test"] == "voice"
+        passed = result["speech_window_pass" if voice else "text_window_pass"]
+        client = (
+            result["speech"].get("client_release_to_turn_frame_ms")
+            if voice
+            else result["key_to_turn_frame_ms"].get("present")
+        )
+        window = result["window"]
+        gaps = " / ".join(
+            format_value(window[k]["max"]) for k in ("loaded", "draw", "presented")
+        )
+        label = labels[result["test"]]
+        rows.append(
+            [
+                f"[{label}](data/browser/{path.name})",
+                result.get("display_ms", "—"),
+                format_value(result["action"]["commit_ms"]),
+                format_value(result["physics_turn_ms"]),
+                format_value(client),
+                gaps,
+                f"{window['n']} / {len(window['missing'])} / {len(window['missing_callbacks'])}",
+                t("Pass", "通过") if passed else t("Fail", "失败"),
+            ]
+        )
+    return table(
+        [
+            t("Input", "输入"),
+            t("Buffer", "缓冲"),
+            t("Commit", "交接"),
+            t("Turn", "转向"),
+            t("Visible", "呈现"),
+            t("Max load / draw / callback gaps", "加载 / 绘制 / 回调最长间隔"),
+            t("Frames / lost / missing callbacks", "帧数 / 缺帧 / 缺回调"),
+            t("Window", "窗口"),
+        ],
+        rows,
+    )
+
+
 def refresh(check=True):
     results = json.loads((DATA / "results.json").read_text())
     with (DATA / "trials.csv").open(newline="") as f:
@@ -381,8 +436,19 @@ def refresh(check=True):
             + "\n<!-- summary:end -->"
             + last
         )
+        methods = ROOT / "docs" / ("MEASUREMENTS" + suffix)
+        before, remainder = methods.read_text().split("<!-- browser:start -->")
+        _, after = remainder.split("<!-- browser:end -->")
+        browser = (
+            before
+            + "<!-- browser:start -->\n"
+            + browser_table(DATA / "browser", zh)
+            + "\n<!-- browser:end -->"
+            + after
+        )
         for path, new in (
             (page, text),
+            (methods, browser),
             (DATA / ("schedules" + suffix), details(results, trials, zh)),
         ):
             if check:

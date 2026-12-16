@@ -38,6 +38,8 @@ ssh -N -L 8080:127.0.0.1:8080 -L 8765:127.0.0.1:8765 user@host
 
 ## Who controls the arm?
 
+**The model gets coordinates.** In the [second D05 request](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187) the instruction asks to return the juice and put the milk in the basket. Fast-RUA sees a preview of each carton and chooses option `1`. The runtime converts the choice to a swap goal. It supplies the gripper position `[149, 30, 213]`, the original location of carton 2 `[150, 30]`, carton 1 `[-125, -239]` and the basket `[-1, 263]` in mm. The [system prompt](streamrua/program.py) asks the model to copy XY, specifies six heights and includes an example swap. This tests assisted motion generation. Independent 3D localization from pixels is outside the experiment.
+
 In [D05](docs/media/D05.mp4), version 2 arrives after step 130. The old approved motion continues for nine more steps. Fast-RUA selects the other carton and begins writing the following program. The first complete waypoint takes control at step 140, **471 ms after receipt**. At that point the rest of the program is still being generated.
 
 ```text
@@ -104,17 +106,19 @@ The [case file](cases.json) drives external input triggers and scoring. Workers 
 ## Measurements
 
 <!-- summary:start -->
-**Interim results · 82 / 160 trials recorded.** Each row includes all available observations for that mode. Wait for the full rotation before comparing modes or assessing acceptance.
+Four RTX 4090s on one host. Each mode ran 20 D10 trials and 20 D08 trials. The table shows D10 in milliseconds and includes failures.
 
 | Mode | Pass | Turn p50 | Turn p95 | Ready → commit p95 | Step gap p95 | Max gap | Review Hz p50 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `serial-1` | 10/10 | 623.0 | 674.7 | 9.9 | 483.3 | 528.1 | 0.00 |
-| `event-1` | 10/10 | 695.7 | 703.1 | 53.8 | 50.9 | 52.4 | 0.00 |
-| `stream-1` | 11/11 | 689.0 | 769.1 | 56.0 | 51.2 | 74.2 | 2.12 |
-| `stream-4` | 10/10 | 689.5 | 703.4 | 50.4 | 50.8 | 58.3 | 3.67 |
+| `serial-1` | 20/20 | 623.0 | 674.7 | 9.1 | 478.7 | 528.1 | 0.00 |
+| `event-1` | 20/20 | 654.7 | 702.2 | 48.0 | 50.8 | 52.4 | 0.00 |
+| `stream-1` | 20/20 | 688.4 | 735.9 | 54.8 | 51.0 | 74.2 | 2.12 |
+| `stream-4` | 20/20 | 652.6 | 700.3 | 33.8 | 50.8 | 58.3 | 3.69 |
 
 Step gaps span the last step before receipt through five steps after the turn. Serial inference freezes the simulation, so turn latency alone misses a visible pause. Full-run gaps and browser presentation are measured separately.
 <!-- summary:end -->
+
+In the [local browser check](docs/MEASUREMENTS.md#what-the-browser-showed), the first turning frame appeared 856 ms after Enter and 947 ms after the virtual microphone button was released. These two observations include a 210 ms display buffer. [Inspect the three edits that arrived in 322 ms](http://127.0.0.1:8080/?lang=en#display/20261216-084838-live-stream-4-9mwe5mj7).
 
 [Full methods and failure accounting](docs/MEASUREMENTS.md) · [Trial CSV](docs/data/trials.csv) · [Measured step clocks](docs/data/intervals.json.gz) · [All statistics](docs/data/results.json)
 

@@ -61,6 +61,7 @@ try {
       return {
         policy:ep.policy, version:item.version, attempt:item.attempt, accepted:item.accepted,
         raw:item.program?.text, text:el.querySelector('details').textContent,
+        goal:item.program?.prompt.split('\n').find(row=>row.startsWith('Goal: '))?.split('<|im_end|>')[0],
         rows:el.querySelectorAll('.dc-lines tbody tr').length,
         expected:item.program?.lines.length || 0,
         images:el.querySelectorAll('.dc-frames img').length,
@@ -75,7 +76,14 @@ try {
     const step=await sample.getAttribute('data-step')
     assert.equal(new URL(page.url()).hash,'#action/'+key+'/'+version+'/'+evidence.attempt+'/'+step)
     assert.ok(await sample.locator('.dc-observation code').count()===3)
-    if(evidence.raw)assert.equal(await panel.locator('.dc-selected').count(),1)
+    if(evidence.raw){
+      assert.equal(await panel.locator('.dc-selected').count(),1)
+      assert.equal(await panel.locator('.dc-goal samp').textContent(),evidence.goal)
+      const match=await panel.locator('.dc-match samp').allTextContents()
+      assert.match(match[0],/ XY = -?\d+ -?\d+$/)
+      assert.match(match[1],/^Z = \d+ mm$/)
+      assert.equal(match[2],'G '+match[0].split(' = ')[1]+' '+match[1].split(' ')[2])
+    }
     assert.equal(evidence.rows,evidence.expected)
     assert.equal(evidence.images,evidence.inputs)
     if (evidence.raw) assert.ok(evidence.text.includes(evidence.raw))

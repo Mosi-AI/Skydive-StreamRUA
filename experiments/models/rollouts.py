@@ -68,6 +68,7 @@ def export_episode(folder, profile):
     case = meta["case"]
     require(
         case in SCRIPTS
+        and re.fullmatch(r"\d{2}-" + re.escape(case), folder.name)
         and meta["policy"] == "arm"
         and meta.get("experimental_model") == profile.name,
         "Unsupported scripted input",
@@ -89,7 +90,9 @@ def export_episode(folder, profile):
             p = json.loads(z.read(name.replace("/input.json", "/output.json")))
             a = p.get("program")
             require(
-                q["instruction"] == SCRIPTS[case][q["version"] - 1], "Unexpected text"
+                q["instruction"] == SCRIPTS[case][q["version"] - 1]
+                and q["previous"] in ["", *SCRIPTS[case][: q["version"] - 1]],
+                "Unexpected text",
             )
             require(
                 p["rgb_sha256"][0] == steps[q["step"]]["rgb_sha256"], "Unrelated image"
@@ -175,6 +178,7 @@ def export_episode(folder, profile):
         movie_sha256=hashlib.sha256((folder / "realtime.mp4").read_bytes()).hexdigest(),
         workers=[subset(w, WORKER) for w in replicas["workers"]],
         replay=check["replay"],
+        hashes=[[s["state_sha256"], s["rgb_sha256"]] for s in steps],
         requests=requests,
         changes=changes,
         controls=controls,
@@ -257,6 +261,15 @@ def audit_episode(r, profile):
         "Case checks",
     )
     steps = r["controls"]
+    hashes = r["hashes"]
+    require(
+        len(hashes) == r["steps"] + 1
+        and all(
+            len(pair) == 2 and all(re.fullmatch("[0-9a-f]{64}", h) for h in pair)
+            for pair in hashes
+        ),
+        "Missing physical states",
+    )
     require(
         r["steps"] == len(steps) + FIRST - 1
         and r["replay"]
@@ -270,10 +283,17 @@ def audit_episode(r, profile):
         require(
             item["seq"] not in sources
             and 1 <= item["version"] <= len(SCRIPTS[case])
-            and item["query"]["instruction"] == SCRIPTS[case][item["version"] - 1],
+            and item["query"]["instruction"] == SCRIPTS[case][item["version"] - 1]
+            and item["query"]["previous"]
+            in ["", *SCRIPTS[case][: item["version"] - 1]],
             "Request identity",
         )
         validate_request(item, profile.key)
+        require(
+            FIRST - 1 <= item["step"] < len(hashes)
+            and hashes[item["step"]][1] == item["rgb_sha256"][0],
+            "Camera frame differs from request",
+        )
         sources[item["seq"]] = item
     by_step = {}
     for i, row in enumerate(steps, FIRST):
@@ -311,6 +331,14 @@ def audit_episode(r, profile):
         "Missing edits",
     )
     for c in r["changes"]:
+        predictions = [q for q in sources.values() if q["version"] == c["version"]]
+        require(
+            all(
+                c["received_ns"] <= q["visual_ns"][0] and c["step"] <= q["step"]
+                for q in predictions
+            ),
+            "Inference preceded its instruction",
+        )
         owned = [v for v in steps if v["version"] == c["version"]]
         require(bool(owned) == c["committed"], "Uncommitted version moved")
         if owned:
@@ -368,12 +396,83 @@ def audit(data):
     return [audit_episode(row, profile) for row in episodes]
 
 
+def simulate(episode, full):
+    """Replay the exported seven-value commands from one fresh reset."""
+    from streamrua.physics import World, SETTLE
+    from streamrua.program import measure
+    from streamrua.evidence import inputs, pixels_sha
+
+    require(SETTLE + 1 == FIRST, "Reset duration")
+    requests = {}
+    for req in episode["requests"]:
+        requests.setdefault(req["step"], []).append(req)
+    world = World(stream=True)
+    rendered = 0
+    try:
+        for i, (state_hash, frame_hash) in enumerate(episode["hashes"]):
+            if i:
+                command = (
+                    episode["controls"][i - FIRST]["action"]
+                    if i >= FIRST
+                    else [0.0] * 6 + [-1.0]
+                )
+                world.step(command)
+            state = world.state()
+            require(
+                state["step"] == i and state["state_sha256"] == state_hash,
+                f"Physical state at {i}",
+            )
+            if i == SETTLE:
+                origin = {k: v["pos"] for k, v in state["objects"].items()}
+            if i >= FIRST:
+                require(
+                    state["eef"] == episode["controls"][i - FIRST]["eef"],
+                    f"End effector at {i}",
+                )
+            if full or i in requests or i == episode["steps"]:
+                frame = world.camera()
+                require(pixels_sha(frame) == frame_hash, f"Camera at {i}")
+                rendered += 1
+                for req in requests.get(i, []):
+                    boxes = world.candidates()
+                    require(
+                        [pixels_sha(im) for im in inputs(frame, boxes)]
+                        == req["rgb_sha256"],
+                        f"Model crops at {i}",
+                    )
+                    require(
+                        i >= SETTLE
+                        and measure(state, boxes, origin)
+                        == req["query"]["measurements"],
+                        f"Measured inputs at {i}",
+                    )
+        require(
+            state["libero_success"] == episode["final_libero_success"],
+            "Final LIBERO predicate",
+        )
+    finally:
+        world.close()
+    return dict(
+        steps=episode["steps"], rendered=rendered, queries=len(episode["requests"])
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--verify", type=Path)
     p.add_argument("--batch", type=Path)
     p.add_argument("--output", type=Path)
     p.add_argument("--key", choices=("9b", "35b"))
+    p.add_argument(
+        "--physics",
+        action="store_true",
+        help="Replay the exported controls and compare states and model RGB",
+    )
+    p.add_argument(
+        "--all-frames",
+        action="store_true",
+        help="Also rerender all intermediate frames",
+    )
     args = p.parse_args()
     if args.verify:
         data = read(args.verify)
@@ -391,6 +490,7 @@ def main():
             codes=read(args.batch / "released.json")["codes"],
             episodes=[export_episode(f, profile) for f in paths],
         )
+        audit(data)
         with args.output.open("x") as out:
             print(
                 json.dumps(
@@ -398,7 +498,11 @@ def main():
                 ),
                 file=out,
             )
-    print(json.dumps(audit(data), indent=2))
+    reports = audit(data)
+    if args.physics or args.all_frames:
+        for report, episode in zip(reports, data["episodes"], strict=True):
+            report["replay"] = simulate(episode, args.all_frames)
+    print(json.dumps(reports, indent=2))
 
 
 if __name__ == "__main__":

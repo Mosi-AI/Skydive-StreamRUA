@@ -101,6 +101,12 @@ D10 four-card criteria are p95 turn ≤ 800 ms, p95 first valid action return to
 
 D09 delays one real response by an extra second. Steps 34–53 ran completely inside the delay, with 111.03 mm of progress toward juice. The first response expired, the retry took control at step 63, and step 66 turned at 2,133.07 ms. D09 is excluded from D10.
 
+### Reading the 160 trials
+
+All 80 D10 trials passed. On matched trials the four-card mode turned 13.4 ms earlier than one-card streaming at the median of the within-pair differences. The p95 difference went the other way at +47.7 ms. Serial inference had the lowest median time to turn, 623.0 ms. It also blocked control for up to 528.1 ms in the edit window. The four-card maximum was 58.3 ms.
+
+D08 passed 79/80. In [round 2 on one streaming card](http://127.0.0.1:8080/?lang=en#trial/D08/2), the second forward pass finished before the third request reached the receiver. The final object was correct but the concurrency requirement failed. The original trial stays in the denominator. All 20 four-card D08 runs passed. The v2 inputs matched across modes, while the final v3 inputs did not. The [timing table](data/schedules.md) reports D08 separately.
+
 ## Audio and browser
 
 D07 plays [a 4,141.06 ms synthetic utterance](../assets/zh-correction-01.wav) through a local streaming ASR process in 42 chunks. Partials change only captions. The confirmed transcript is “还是橙汁不对改拿牛奶放进篮子”. The recording measured 156.66 ms from audio end to final, 634.57 ms from final to physical turn and 791.22 ms from audio end to turn. Playback start to turn was 4,936.02 ms. Four of 62 related preparation attempts matched the selected text. This fixture demonstrates the path, with no estimate of speech recognition accuracy or real microphone quality.
@@ -108,6 +114,21 @@ D07 plays [a 4,141.06 ms synthetic utterance](../assets/zh-correction-01.wav) th
 The live browser test uses a separate real simulation over loopback. It requires every step from the last pre-edit sample through turn + 5 in order, with no missing callbacks and maximum gap ≤ 100 ms in image load, canvas draw and subsequent animation-frame callbacks. That callback is a presentation proxy. The browser measures key to frame on its own clock. Age is an estimate calibrated by the minimum round-trip midpoint. The default display buffer is 210 ms. Raw server and client clocks are never subtracted directly. [Browser driver](../tools/browser/live.mjs) · [Report code](../tools/browser-report.py)
 
 In a separate local Chromium diagnostic we changed only the browser noise suppression setting and played the D07 file through a virtual microphone four times per setting. With suppression on, all four transcripts substituted “箭子” for “篮子”. With suppression off, all four matched. On 16 other synthetic utterances with varied speeds and silence, each setting matched 11 exactly. The console requests suppression off by default and offers an opt-in setting. This diagnostic sent no arm commands and tested neither a physical microphone nor environmental noise.
+
+### What the browser showed
+
+Each row links to a separate four-card simulation. Times are in ms. **Commit** and **Turn** start at server receipt of the last revision. **Visible** starts at the last Enter key or the release of the microphone button and ends at the callback after the first turning frame. It includes the display buffer. Gap and loss columns cover the edit window. These are individual observations on the same host. Network latency to a remote browser is outside this test.
+
+<!-- browser:start -->
+| Input | Buffer | Commit | Turn | Visible | Max load / draw / callback gaps | Frames / lost / missing callbacks | Window |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Keyboard](data/browser/20261216-084518-live-stream-4-moupac6o.json) | 210 | 514.0 | 655.7 | 855.8 | 70.6 / 64.8 / 79.9 | 19 / 0 / 0 | Pass |
+| [Virtual mic](data/browser/20261216-084628-live-stream-4-m4lfflpe.json) | 210 | 462.7 | 587.4 | 946.6 | 54.7 / 65.0 / 69.2 | 18 / 0 / 0 | Pass |
+| [Edit after resume](data/browser/20261216-084733-live-stream-4-8v6p092c.json) | 210 | 467.0 | 614.2 | 829.9 | 57.2 / 63.4 / 75.6 | 18 / 0 / 0 | Pass |
+| [Three edits](data/browser/20261216-084838-live-stream-4-9mwe5mj7.json) | 210 | 542.3 | 688.7 | 908.4 | 57.5 / 61.4 / 80.8 | 19 / 0 / 0 | Pass |
+<!-- browser:end -->
+
+In the first [voice run](http://127.0.0.1:8080/?lang=en#display/20261216-084628-live-stream-4-m4lfflpe), Chromium played synthetic speech through a virtual microphone. ASR returned ten partials and the expected final transcript. Release to visible transcript took 234.4 ms. Press to visible turn took 5,658.9 ms including the utterance. A physical microphone has yet to be tested. In the first [burst](http://127.0.0.1:8080/?lang=en#display/20261216-084838-live-stream-4-9mwe5mj7), three edits reached the server within 322.3 ms. Versions 2 and 3 were retired before motion generation. The controller handed off directly from v1 to v4.
 
 ## Live camera delay
 

@@ -41,17 +41,20 @@ This is an opt-in adapter for two additional [Fast-RUA checkpoints](https://gith
 | D05 | 615.6 | 68.5 | 470 | 483 |
 | D08 | 915.7 | 63.5 | 243 | 256 |
 
-Each case ran once with this configuration. These are observations from the 9B experiment only. The portable file stores input hashes, scores, original motion token IDs, per-token arrival times, command ownership and all seven controller values at every active step. The first command below checks that file without weights. The second exports a fresh batch after full physics and RGB replay.
+Each case ran once with this configuration. The portable file stores input hashes, scores, original motion token IDs, arrival times, command ownership and all seven controller values at every active step. The first command checks that file with the Python standard library. The second uses LIBERO to replay the controls, verify the state after each step and rerender all 1,040 camera images, including reset and settling. It also checks both crops and measured coordinates for each of the seven model requests. Neither command needs weights or a GPU.
 
-该配置每例只跑一次。耗时仅描述本次 9B 实验。记录中包含输入哈希、视觉分数、动作 token、逐 token 到达时间、控制归属及每步七维控制值。第一条命令无需权重。第二条在完整物理及 RGB 重放后导出新批次。
+该配置每例只跑一次。记录包含输入哈希、视觉分数、动作 token、逐 token 到达时间、控制归属及每步七维控制值。第一条命令只用 Python 标准库。第二条用 LIBERO 重放七维控制量，逐步核对物理状态，重渲染包含初始与稳定阶段的 1,040 张画面，并核对七次请求各自的两张特写及测量坐标。这两条命令均无需权重或 GPU。
 
 ```bash
 python3 -B experiments/models/rollouts.py --verify docs/data/event9.json
-source tools/env.sh
-"$SIM_PY" -Bu experiments/models/rollouts.py --key 9b --batch "$BATCH" --output "$BATCH/event9.json"
+./run.sh rollouts --verify docs/data/event9.json --all-frames
 ```
 
-Use the directory printed after `Experimental batch` by `experiments/models/run.sh 9b D01 D05 D08 --mode event-1` as `BATCH`. 将该命令输出的批次目录赋给 `BATCH`。
+To export a new run, use the directory printed after `Experimental batch` by `experiments/models/run.sh 9b D01 D05 D08 --mode event-1` as `BATCH`. 导出新批次时，将该命令输出的批次目录赋给 `BATCH`。
+
+```bash
+./run.sh rollouts --key 9b --batch "$BATCH" --output "$BATCH/event9.json"
+```
 
 ## Setup · 安装
 

@@ -212,6 +212,34 @@
       }
       const search=host.querySelectorAll('.dc-lines tbody tr')
       const frameAt=camera(box,key,lang)
+      // Compare against the actual user turn only. A repeated XY pair in
+      // the demonstration prompt is not evidence of a scene measurement.
+      const prompt=command.program?.prompt || ''
+      const inputs=prompt.split('<|im_start|>user\n').at(-1).split('<|im_end|>')[0].split('\n')
+      const calibration=prompt.split('\n').find(line=>line.startsWith('Calibration: '))||''
+      const match=document.createElement('p')
+      match.className='dc-match'
+      box.append(match)
+      const quoted=value=>{
+        const item=document.createElement('samp')
+        item.textContent=value
+        return item
+      }
+      function sourceOf(line){
+        match.replaceChildren()
+        match.hidden=!line
+        if(!line)return
+        const move=line.call.op==='goto'?line:lines.slice(0,line.index).findLast(l=>l.call.op==='goto')
+        if(!move){match.hidden=true;return}
+        const [x,y,z]=move.call.xyz_mm
+        const measured=inputs.find(s=>s.endsWith(' XY = '+x+' '+y))
+        const specified=calibration.match(/\b\d+\b/g)?.includes(String(z))
+        if(!measured || !specified){match.hidden=true;return}
+        match.append(t('Supplied XY  ','提示词已给 XY　'),quoted(measured),
+          t('   ·   Calibrated height  ','　·　给定高度　'),quoted('Z = '+z+' mm'),
+          t('   ·   Model output  ','　·　模型输出　'),quoted(move.text))
+        if(move!==line)match.append(' → ',quoted(line.text))
+      }
       // Cross the boundary via the actual adjacent control owner. The next
       // request in the transcript may have expired or never been committed.
       const adjacent=n=>episode.commands.find(c=>c.accepted && c.version===rows[n]?.version)
@@ -233,6 +261,7 @@
       function show(n, save) {
         if (n<start || n>end) return
         const row=rows[n], arm=row.arm, line=lines?.[arm?.index]
+        sourceOf(line)
         const stamp='#'+String(n).padStart(3,'0')
         box.dataset.step=n
         position.textContent=stamp
