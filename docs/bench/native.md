@@ -49,7 +49,8 @@ name printed above, as seen on the client.
 ```bash
 ./run.sh bench setup robodojo --client-only
 export STREAMRUA_ISAAC_SOCKET="${socket_path:?}"
-./run.sh bench run robodojo --backend isaac --model astra --trigger-mm 8 --case switch --timeout 150
+./run.sh setup voice
+./run.sh bench run robodojo --backend isaac --model astra --voice --trigger-mm 6 --edit-seconds 4.8 --case switch --timeout 150
 ./run.sh bench live robodojo --backend isaac --model astra --port 0 --expect B
 ```
 
@@ -75,7 +76,7 @@ latencies. A failed reset is a failed attempt.
 
 The original target is the toy car. To run a shampoo-target control, only the evaluator's in-memory target binding changes at reset, before any model action. The binding remains fixed throughout the episode. Neither action selection nor any gripper decision reads this label. Native success must occur within 200 ticks. One control tick advances ten 4 ms physics steps. The simulation can run slower than wall time, and it can pause for inference.
 
-The selected car run terminated after 195 steps as soon as native success was reported. The car rose 101.17 mm. There is no additional post-success hold. The [audit](../../streamrua/actions/isaac_audit.py) checks each joint command against the decoded motion, reconstructs end-effector poses, checks the clock and examines all eleven object traces. Fresh replay compares physics with numerical tolerance and reports per-input RTX image differences. The custom interruption experiment does not yield a leaderboard score.
+The [voice film](../../docs/media/bench-robodojo-en.mp4?raw=1) uses a new 172-step run. At step 18 the transcript changed to the toy car. At step 39 a new Astra command took over. The car rose 100.15 mm and native success ended the episode. Motion took 53.05 seconds on the host for 6.88 seconds of simulation. There is no additional post-success hold. The [audit](../../streamrua/actions/isaac_audit.py) checks each joint command against the decoded motion, reconstructs end-effector poses, checks the clock and examines all eleven object traces. Fresh replay compares physics with numerical tolerance and reports per-input RTX image differences. The custom interruption experiment does not yield a leaderboard score.
 
 ## Historical RGB skill workflow
 

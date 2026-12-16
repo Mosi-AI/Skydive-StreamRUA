@@ -1,21 +1,23 @@
-# How Fast-RUA sees and controls this table
+# v0.1 archive · How Fast-RUA sees and controls this table
 
-[简体中文](CAMERA.zh-CN.md) · [Project](../README.md) · [Homepage at 1×](media/camera-stream-real-en.mp4) · [Text only](media/camera-fleet-en.mp4) · [One GPU](media/camera-live-en.mp4) · [Inputs and commands](http://127.0.0.1:8080/camera.html?lang=en#rapid/4) · [Timing](http://127.0.0.1:8080/camera.html?lang=en#performance)
+[简体中文](CAMERA.zh-CN.md) · [Project](../README.md) · [Four-GPU archive](http://127.0.0.1:8080/history.html?lang=en) · [Four GPUs at 1×](media/legacy-camera-stream-real-en.mp4) · [Text only](media/camera-fleet-en.mp4) · [One GPU](media/camera-live-en.mp4) · [Inputs and commands](http://127.0.0.1:8080/camera.html?lang=en#rapid/4) · [Timing](http://127.0.0.1:8080/camera.html?lang=en#performance)
 
-## Who controls the arm in the homepage demo?
+This guide covers the v0.1 camera experiments. In the four-GPU replay, four local Fast-RUA-9B-SFT replicas select lettered regions. The controller looks up positions from the first depth frame. For the latest recordings, open the [current demo](http://127.0.0.1:8080/?lang=en).
 
-Run `./run.sh preview` and open the [four concurrent calls](http://127.0.0.1:8080/?lang=en&at=peak). The top lane tracks the latest request. The bottom lane tracks the plan actually moving the arm. Select a block on any of the four GPU lanes to inspect its image, prompt and replies received so far.
+## Who controls the arm in the archived four-GPU replay?
 
-In the [homepage run](data/camera/mixed/trace.json), the script typed the first and last messages. At 6.028 and 18.278 seconds it streamed two synthetic Mandarin test clips, [switch to milk](../assets/relay/v2.wav) and [put it back](../assets/relay/v3.wav), to a local speech recognizer at normal speed. The final text reached Fast-RUA about 130 and 152 ms after the respective clips ended. Partial captions never trigger a request.
+Run `./run.sh preview` and open the [four concurrent calls](http://127.0.0.1:8080/history.html?lang=en&at=peak). The top lane tracks the latest request. The bottom lane tracks the plan actually moving the arm. Select a block on any of the four GPU lanes to inspect its image, prompt and replies received so far.
+
+In the [mixed speech and text run](data/camera/mixed/trace.json), the script typed the first and last messages. At 6.028 and 18.278 seconds it streamed two synthetic Mandarin test clips, [switch to milk](../assets/relay/v2.wav) and [put it back](../assets/relay/v3.wav), to a local speech recognizer at normal speed. The final text reached Fast-RUA about 130 and 152 ms after the respective clips ended. Partial captions never trigger a request.
 
 | Point in the replay | What happened |
 | --- | --- |
-| [Third request](http://127.0.0.1:8080/?lang=en&at=v3) | The transcript was correct. GPU 6 misunderstood the return as a delivery. A later text message superseded the request. The invalid plan `BACK D, SEND A A` was discarded at step 422 and controlled zero steps. |
+| [Third request](http://127.0.0.1:8080/history.html?lang=en&at=v3) | The transcript was correct. GPU 6 misunderstood the return as a delivery. A later text message superseded the request. The invalid plan `BACK D, SEND A A` was discarded at step 422 and controlled zero steps. |
 | [Four concurrent calls](method.svg) | GPUs 4 and 5 checked v2 against separate images. GPU 6 read the image for v3 while GPU 7 read all four messages. The four host-side inference intervals overlapped by 35.668 ms. |
-| [Visual choice](http://127.0.0.1:8080/?lang=en&at=vision#io) | GPU 7 resolved “the first carton” to juice, then answered `G A` using the [RGB view at step 412 and lettered crops](data/camera/mixed/15.webp). The program located region D in XY using the initial depth map. |
-| [First move](http://127.0.0.1:8080/?lang=en&at=line) → [Handover](http://127.0.0.1:8080/?lang=en&at=commit) | The first `MOVE D 270` arrived 846.864 ms after the fourth request. The controller applied it at step 430, 851.425 ms after that request. The arm had continued v2 for 17 more steps. |
+| [Visual choice](http://127.0.0.1:8080/history.html?lang=en&at=vision#io) | GPU 7 resolved “the first carton” to juice, then answered `G A` using the [RGB view at step 412 and lettered crops](data/camera/mixed/15.webp). The program located region D in XY using the initial depth map. |
+| [First move](http://127.0.0.1:8080/history.html?lang=en&at=line) → [Handover](http://127.0.0.1:8080/history.html?lang=en&at=commit) | The first `MOVE D 270` arrived 846.864 ms after the fourth request. The controller applied it at step 430, 851.425 ms after that request. The arm had continued v2 for 17 more steps. |
 
-The [44-second edit](media/camera-stream-en.mp4) and [real-time recording](media/camera-stream-real-en.mp4) retain all 766 camera images from the same run. The edit changes the viewing pace and keeps both audio intervals at normal speed. The [control log](data/camera/mixed/trace.json) records the measured times. The size of the overlap window and the handover latency can change on a new run. Only the newest valid action can take control.
+The [44-second edit](media/legacy-camera-stream-en.mp4) and [real-time recording](media/legacy-camera-stream-real-en.mp4) retain all 766 camera images from the same run. The edit changes the viewing pace and keeps both audio intervals at normal speed. The [control log](data/camera/mixed/trace.json) records the measured times. The size of the overlap window and the handover latency can change on a new run. Only the newest valid action can take control.
 
 After installing the simulation and voice environments, run these CPU checks from the repository root.
 

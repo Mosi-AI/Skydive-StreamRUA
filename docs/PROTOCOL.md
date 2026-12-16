@@ -2,7 +2,7 @@
 
 D01–D10 use object poses throughout. The [camera route](CAMERA.md) uses letters from a depth image. D01–D10 全程使用物体位姿。[相机路线](CAMERA.zh-CN.md)中的字母是根据深度图得到的位置编号。
 
-[Home](../README.md) · [中文首页](../README.zh-CN.md) · [D05 input and output](http://127.0.0.1:8080/?lang=zh#action/D05/2/1) · [Replay record](data/traces/D05.json.gz)
+[Home](../README.md) · [中文首页](../README.zh-CN.md) · [D05 input and output](http://127.0.0.1:8080/reference.html?lang=zh#action/D05/2/1) · [Replay record](data/traces/D05.json.gz)
 
 ## Camera, measurement and control · 图像、测量与控制
 
@@ -41,9 +41,9 @@ Across all 19 recordings, the inspector matches 3,689 motion tokens from the sto
 
 ## What changes at handover? · 接管的那一步发生了什么？
 
-Run `./run.sh preview` and open [D01 at step 55](http://127.0.0.1:8080/?lang=en#action/D01/1/1/55). Turn on **Full precision**, focus the slider and press →. The inspector follows the version that actually controlled the next step. It skips a stale reply in [D08](http://127.0.0.1:8080/?lang=en#action/D08/1/1/41) and follows the second attempt in [D09](http://127.0.0.1:8080/?lang=en#action/D09/1/1/62).
+Run `./run.sh preview` and open [D01 at step 55](http://127.0.0.1:8080/reference.html?lang=en#action/D01/1/1/55). Turn on **Full precision**, focus the slider and press →. The inspector follows the version that actually controlled the next step. It skips a stale reply in [D08](http://127.0.0.1:8080/reference.html?lang=en#action/D08/1/1/41) and follows the second attempt in [D09](http://127.0.0.1:8080/reference.html?lang=en#action/D09/1/1/62).
 
-运行 `./run.sh preview`，打开 [D01 第 55 步](http://127.0.0.1:8080/?lang=zh#action/D01/1/1/55)，点**完整精度**，选中滑块后按 →。网页按实际控制步跨版本前进。[D08](http://127.0.0.1:8080/?lang=zh#action/D08/1/1/41) 会跳过已过时的 v2，[D09](http://127.0.0.1:8080/?lang=zh#action/D09/1/1/62) 会打开 v2 的第二次推理。
+运行 `./run.sh preview`，打开 [D01 第 55 步](http://127.0.0.1:8080/reference.html?lang=zh#action/D01/1/1/55)，点**完整精度**，选中滑块后按 →。网页按实际控制步跨版本前进。[D08](http://127.0.0.1:8080/reference.html?lang=zh#action/D08/1/1/41) 会跳过已过时的 v2，[D09](http://127.0.0.1:8080/reference.html?lang=zh#action/D09/1/1/62) 会打开 v2 的第二次推理。
 
 | D01 | Requested · 请求 | Active · 执行 | Fast-RUA · mm | Measured X velocity · 实测 X 速度 (mm/s) | Speed · 合速度 (mm/s) |
 | --- | --- | --- | --- | ---: | ---: |
@@ -53,9 +53,9 @@ Run `./run.sh preview` and open [D01 at step 55](http://127.0.0.1:8080/?lang=en#
 | 58 | v2 | v2 | `G -125 -239 237` | +23.94 | 64.3 |
 | 59 | v2 | v2 | `G -125 -239 237` | −24.05 | 109.1 |
 
-The waypoint changes at step 56. The gripper keeps its forward velocity while turning. X velocity changes sign at step 59 as lateral motion builds. The official turn metric uses distances to **both** cartons. In [D05](http://127.0.0.1:8080/?lang=en#action/D05/1/1/139), two distinct programs initially agree on the same lift point. The source changes from inference 1 to 29. The new program then sets the juice down.
+The waypoint changes at step 56. The gripper keeps its forward velocity while turning. X velocity changes sign at step 59 as lateral motion builds. The official turn metric uses distances to **both** cartons. In [D05](http://127.0.0.1:8080/reference.html?lang=en#action/D05/1/1/139), two distinct programs initially agree on the same lift point. The source changes from inference 1 to 29. The new program then sets the juice down.
 
-第 56 步更换路点时，夹爪仍保持向前的速度。随后侧向运动增大，第 59 步 X 速度变号。正式转向指标同时检查到两盒饮料的距离。[D05](http://127.0.0.1:8080/?lang=zh#action/D05/1/1/139) 则有不同表现。两个程序此时指向同一个抬升点，来源从第 1 次推理切换至第 29 次，随后新程序把橙汁放回桌上。
+第 56 步更换路点时，夹爪仍保持向前的速度。随后侧向运动增大，第 59 步 X 速度变号。正式转向指标同时检查到两盒饮料的距离。[D05](http://127.0.0.1:8080/reference.html?lang=zh#action/D05/1/1/139) 则有不同表现。两个程序此时指向同一个抬升点，来源从第 1 次推理切换至第 29 次，随后新程序把橙汁放回桌上。
 
 ## Why does the gripper open at step 187? · 为什么第 187 步才开爪？
 
@@ -65,27 +65,27 @@ D05 在第 130 步后收到改口，夹爪正举起橙汁。Fast-RUA 先选中�
 
 | Program line · 原文 | Request / line · 请求与行索引 | Decoded after edit · 改口至生成 | First applied · 首次执行 |
 | --- | --- | ---: | ---: |
-| `G 150 30 286` | 29 / 0 | 448.54 ms | [#140](http://127.0.0.1:8080/?lang=zh#step/D05/140) |
-| `G 150 30 98` | 29 / 1 | 622.29 ms | [#148](http://127.0.0.1:8080/?lang=zh#step/D05/148) |
-| `O` | 29 / 2 | 649.35 ms | [#187](http://127.0.0.1:8080/?lang=zh#step/D05/187) |
+| `G 150 30 286` | 29 / 0 | 448.54 ms | [#140](http://127.0.0.1:8080/reference.html?lang=zh#step/D05/140) |
+| `G 150 30 98` | 29 / 1 | 622.29 ms | [#148](http://127.0.0.1:8080/reference.html?lang=zh#step/D05/148) |
+| `O` | 29 / 2 | 649.35 ms | [#187](http://127.0.0.1:8080/reference.html?lang=zh#step/D05/187) |
 
 A complete line can be received long before execution. The controller tracks the first two points, then checks position and support before it will open the gripper. At step 187 the saved source is `{"seq":29,"index":2,"call":{"op":"open"}}`. The commanded position remains [0.150, 0.030, 0.098] m. The gripper command becomes −1. This is still the juice phase of a request for milk.
 
 收到一行完整指令后，控制器要按顺序执行。前两个点到位，且通过位置和支撑检查后，才能开爪。第 187 步的指令来源是第 29 次推理中索引为 2 的一行。目标坐标仍为 [0.150, 0.030, 0.098] 米，夹爪指令变为 −1。这一步处理的是手中的橙汁，最终要拿的是牛奶。
 
-Open the [step inspector](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187) with `./run.sh preview`. The first six values are normalized position and rotation inputs to robosuite’s OSC_POSE controller. The seventh operates the gripper. Select **Full precision** to read the recorded vector. Positions in the last column are measured after that step. The thumbnail shows the resulting camera frame. The three images below it are the earlier observation used by Fast-RUA.
+Open the [step inspector](http://127.0.0.1:8080/reference.html?lang=en#action/D05/2/1/187) with `./run.sh preview`. The first six values are normalized position and rotation inputs to robosuite’s OSC_POSE controller. The seventh operates the gripper. Select **Full precision** to read the recorded vector. Positions in the last column are measured after that step. The thumbnail shows the resulting camera frame. The three images below it are the earlier observation used by Fast-RUA.
 
-运行 `./run.sh preview` 后打开[逐步核查](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/187)。前六个数值是 robosuite 的 OSC_POSE 控制器接收的归一化平移与旋转输入，第七个数值控制夹爪。点**完整精度**可查看记录的原值。末端位置和缩略图取自执行后，下方三张模型输入图取自推理前。
+运行 `./run.sh preview` 后打开[逐步核查](http://127.0.0.1:8080/reference.html?lang=zh#action/D05/2/1/187)。前六个数值是 robosuite 的 OSC_POSE 控制器接收的归一化平移与旋转输入，第七个数值控制夹爪。点**完整精度**可查看记录的原值。末端位置和缩略图取自执行后，下方三张模型输入图取自推理前。
 
 | Applied step · 执行步 | Model · 模型 | Measured after the step · 执行后实测 |
 | --- | --- | --- |
-| [187–191](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/187) | `O` | Both finger pads touch the juice carton · 双指垫仍接触橙汁盒 |
-| [192–200](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/192) | `O` | Some gripper contact remains · 夹爪仍有接触，已不满足双指垫抓持条件 |
-| [201](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/201) | `G 150 30 300` | No gripper contact with either carton · 夹爪已与两盒饮料分离 |
+| [187–191](http://127.0.0.1:8080/reference.html?lang=zh#action/D05/2/1/187) | `O` | Both finger pads touch the juice carton · 双指垫仍接触橙汁盒 |
+| [192–200](http://127.0.0.1:8080/reference.html?lang=zh#action/D05/2/1/192) | `O` | Some gripper contact remains · 夹爪仍有接触，已不满足双指垫抓持条件 |
+| [201](http://127.0.0.1:8080/reference.html?lang=zh#action/D05/2/1/201) | `G 150 30 300` | No gripper contact with either carton · 夹爪已与两盒饮料分离 |
 
-Across the 19 recordings, 6,648 of 6,887 post-settling controls trace back to a generated motion line. The remaining 203 pause and 36 clarification steps hold the pose. After [resume](http://127.0.0.1:8080/?lang=en#action/D03/3/1/95), the active request is v3 and the saved motion still comes from v1. The inspector checks each compressed trace against its SHA-256 before showing controls.
+Across the 19 recordings, 6,648 of 6,887 post-settling controls trace back to a generated motion line. The remaining 203 pause and 36 clarification steps hold the pose. After [resume](http://127.0.0.1:8080/reference.html?lang=en#action/D03/3/1/95), the active request is v3 and the saved motion still comes from v1. The inspector checks each compressed trace against its SHA-256 before showing controls.
 
-19 段记录在初始静置后共有 6,887 个控制步，其中 6,648 步可以追溯到模型生成的具体一行。另有 203 步显式暂停和 36 步澄清，由控制器保持位姿。[恢复时](http://127.0.0.1:8080/?lang=zh#action/D03/3/1/95)执行版本为 v3，沿用的动作来自 v1。网页会先核对压缩轨迹的 SHA-256，再展示控制量。
+19 段记录在初始静置后共有 6,887 个控制步，其中 6,648 步可以追溯到模型生成的具体一行。另有 203 步显式暂停和 36 步澄清，由控制器保持位姿。[恢复时](http://127.0.0.1:8080/reference.html?lang=zh#action/D03/3/1/95)执行版本为 v3，沿用的动作来自 v1。网页会先核对压缩轨迹的 SHA-256，再展示控制量。
 
 Run from the repository root with Python 3.10 or later. The following query reads the actual recorded control sources. 从仓库根目录用 Python 3.10 以上版本读取每一行首次应用的步数。
 

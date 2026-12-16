@@ -347,7 +347,7 @@ try {
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => !document.querySelector('#player').open && document.querySelector('#reel').paused)
   }
-  const localHome=async()=>{
+  const historyReplay=async()=>{
     const load=async path=>(await fetch(new URL('data/camera/'+path+'.json',url))).json()
     const [trace,filmData,realData]=await Promise.all(['mixed/trace','stream','stream-real'].map(load))
     const calls=trace.events.filter(e=>e.seq===15&&e.prompt)
@@ -368,10 +368,19 @@ try {
       assert.equal(await page.locator('#points [aria-current=true]').getAttribute('data-key'),key)
     }
     for(const lang of ['zh','en']){
-      await page.goto(new URL('./?lang='+lang,url).href)
+      await page.goto(new URL('history.html?lang='+lang,url).href)
       await ready()
-      const suffix=(lang==='en'?'-en':'')+'.mp4'
-      assert.equal(await film.getAttribute('src'),'media/camera-stream'+suffix)
+      const locale=lang==='en'?'-en':''
+      const suffix=locale+'.mp4'
+      const archive=lang==='en'?'v0.1 · Four-GPU archive':'v0.1 · 四卡历史回放'
+      assert.equal(await page.locator('#archiveTitle').innerText(),archive)
+      assert.ok((await page.title()).includes(archive))
+      assert.equal(await page.locator('#currentHome').getAttribute('href'),'./?lang='+lang)
+      assert.equal(await page.locator('#textOnly').getAttribute('href'),'handover.html?lang='+lang+'&pause=1#410')
+      assert.equal(await page.locator('#choices').getAttribute('href'),'choices.html?lang='+lang+'#original/7')
+      assert.equal(await film.getAttribute('poster'),'media/legacy-camera-stream-cover'+locale+'.webp')
+      assert.equal(await page.locator('#download').getAttribute('href'),'media/legacy-camera-stream'+suffix)
+      assert.equal(await film.getAttribute('src'),'media/legacy-camera-stream'+suffix)
       assert.deepEqual(await film.evaluate(v=>[v.videoWidth,v.videoHeight,v.paused,v.muted,v.currentTime]),[1920,1320,true,false,0])
       assert.equal(await page.locator('.built').getAttribute('href'),'https://github.com/roboterax/Fast-RUA')
       assert.equal(await page.locator('#flow .stream-track').count(),6)
@@ -384,7 +393,7 @@ try {
       assert.ok(await film.evaluate(v=>v.muted))
       await click('#mute')
       assert.ok(await film.evaluate(v=>!v.muted))
-      await page.goto(new URL('./?lang='+lang+'&at=413',url).href)
+      await page.goto(new URL('history.html?lang='+lang+'&at=413',url).href)
       await ready()
       assert.equal(await page.locator('#flow button.now[data-seq]').count(),4)
       assert.equal(await page.locator('#prompt').textContent(),response('resolve').prompt)
@@ -392,6 +401,10 @@ try {
       for(const [width,height] of [[320,710],[390,844],[1440,900],[1280,720]]){
         await page.setViewportSize({width,height})
         await noOverflow()
+        for (const id of ['#archiveTitle','#currentHome']) {
+          const box=await page.locator(id).boundingBox()
+          assert.ok(box&&box.width>0&&box.height>0&&box.x>=0&&box.x+box.width<=width&&box.y>=0&&box.y+box.height<=height,id)
+        }
         if(width>=1200)assert.ok(await page.locator('#flow').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight))
         if(width===390){
           for(const view of ['arm','models','all']){
@@ -434,7 +447,8 @@ try {
       assert.equal(await owner(),'4')
       await click('#real')
       await ready()
-      assert.equal(await film.getAttribute('src'),'media/camera-stream-real'+suffix)
+      assert.equal(await film.getAttribute('src'),'media/legacy-camera-stream-real'+suffix)
+      assert.equal(await page.locator('#download').getAttribute('href'),'media/legacy-camera-stream-real'+suffix)
       await point('peak',realData)
       assert.equal(await page.locator('#flow button.now[data-seq]').count(),4)
       await point('line',realData)
@@ -457,11 +471,23 @@ try {
       await ready()
       assert.equal(await page.locator('#prompt').textContent(),response('vision').prompt)
       assert.notEqual(await page.locator('#answer').textContent(),response('vision').text)
+      await page.goto(new URL('history.html?lang='+lang+'&at=vision#io',url).href)
+      await ready()
+      assert.equal(new URL(page.url()).hash,'#io')
+      assert.equal(await page.locator('#prompt').textContent(),response('vision').prompt)
+      for(const at of ['428','430']){
+        await page.goto(new URL('history.html?lang='+lang+'&mode=real&pause=1&at='+at,url).href)
+        await ready()
+        assert.equal(await page.locator('#points [aria-current=true]').getAttribute('data-key'),'commit')
+        assert.equal(await owner(),'4')
+        assert.ok(await page.locator('#pause').isChecked())
+        assert.equal(await film.getAttribute('src'),'media/legacy-camera-stream-real'+suffix)
+      }
     }
     await page.setViewportSize({width:1440,height:920})
-    console.log('Mixed speech and text, four local workers, input timing, stale result, handover and real-time replay OK')
+    console.log('v0.1 archive · Mixed speech and text, four local workers, input timing, stale result, handover and real-time replay OK')
   }
-  await localHome()
+  await historyReplay()
   await page.goto(url.href, {waitUntil: 'domcontentloaded'})
   await page.waitForFunction(() => document.querySelector('#heroVideo').currentTime > 0.05)
   assert.equal(await page.locator('#insideFilm').getAttribute('href'),'four.html?lang=en')

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skydive StreamRUA · v0.1 四卡历史回放</title>
+<meta name="description" content="StreamRUA v0.1 archive. Replay the four-GPU Fast-RUA-9B-SFT experiment in LIBERO and MuJoCo with the original timing, model inputs and replies.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="camera.css">
+<link rel="stylesheet" href="home.css">
+<style>
+  #archiveTitle{display:block;margin-top:2px;color:var(--teal);font-size:13px;font-weight:600;letter-spacing:0}
+  .archiveLinks{display:grid;gap:1px;padding-left:16px;border-left:1px solid var(--rule);font-size:14px;font-weight:570}
+  .archiveLinks .built{padding:0;border:0;font-size:inherit;color:var(--muted)}
+  #currentHome{text-decoration:none}
+  #currentHome:hover{text-decoration:underline}
+  @media(max-width:680px){.archiveLinks{padding:0;border:0;font-size:12px;text-align:right}}
+</style>
+<script>
+  // Links saved before the streaming homepage still resolve to the original recordings.
+  const archived = /^#(D\d\d|action|step|display|long|inside|demos|decisions|probe|branches|layouts|results|setup|boomerang|story|inspection|cut|straight|trial|case|compare|chapter|film|runs|motion|branch|layout)(?:[-/]|$)/i
+  const oldRoute = () => {
+    if (archived.test(location.hash)) location.replace('reference.html'+location.search+location.hash)
+  }
+  oldRoute()
+  addEventListener('hashchange',oldRoute)
+</script>
+<script defer src="stream_chart.js"></script>
+<script defer src="home.js"></script>
+</head>
+<body>
+<header>
+  <div class="identity">
+    <h1><a class="wordmark" href="#top"><img src="mark.svg" alt="" width="29" height="29"><span>Skydive StreamRUA<small id="archiveTitle" data-en="v0.1 · Four-GPU archive">v0.1 · 四卡历史回放</small></span></a></h1>
+    <div class="archiveLinks">
+      <a id="currentHome" href="./?lang=zh" data-en="← Back to home">← 返回首页</a>
+      <a class="built" href="https://github.com/roboterax/Fast-RUA"><span data-en="Built on">基于</span> Fast-RUA ↗</a>
+    </div>
+  </div>
+  <nav>
+    <div class="modes" role="group" aria-label="Playback">
+      <button id="slow" aria-pressed="true" data-en="Decision replay">决策慢放</button>
+      <button id="real" aria-pressed="false" data-en="Real time">实速全程</button>
+    </div>
+    <a href="#io" data-en="Model I/O">模型输入输出</a>
+    <a href="#run" data-en="Run locally">本地运行</a>
+    <button id="lang" type="button">English</button>
+  </nav>
+</header>
+<main id="top">
+  <section id="demo" aria-label="Fast-RUA · LIBERO / MuJoCo">
+    <div id="watch">
+      <div id="player">
+        <div id="zoom" role="group" aria-label="Video crop">
+          <button data-pane="all" aria-pressed="true" data-en="Full frame">完整画面</button>
+          <button data-pane="arm" aria-pressed="false" data-en="Robot">放大机械臂</button>
+          <button data-pane="models" aria-pressed="false" data-en="Model I/O">放大模型</button>
+        </div>
+        <div id="screen" data-pane="all">
+          <video id="film" playsinline preload="auto" aria-label="Four local Fast-RUA 9B replicas, LIBERO and MuJoCo"></video>
+          <button id="surface" disabled aria-label="Play or pause">
+            <span id="start"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg><span data-en="Play demo">播放演示</span></span>
+          </button>
+        </div>
+        <div class="transport">
+          <button id="play" aria-label="Play" disabled><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg></button>
+          <time id="elapsed">0:00</time>
+          <input type="range" id="seek" min="0" max="1" value="0" step="1" aria-label="Playback position">
+          <time id="duration">0:00</time>
+          <div class="volume">
+            <button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="soundIcon" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg></button>
+            <input type="range" id="volume" min="0" max="1" value="1" step=".05" aria-label="Volume">
+          </div>
+          <select id="speed" aria-label="Playback speed">
+            <option value=".5">0.5×</option>
+            <option value=".75">0.75×</option>
+            <option selected value="1">1×</option>
+            <option value="1.5">1.5×</option>
+            <option value="2">2×</option>
+          </select>
+          <button id="expand" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>
+        </div>
+      </div>
+      <aside id="chapters">
+        <div class="chapterHead">
+          <h2 data-en="Decisions">决策点</h2>
+          <label><input type="checkbox" id="pause"><span data-en="Auto-pause">逐点暂停</span></label>
+        </div>
+        <div id="points" role="group" aria-label="Decisions"></div>
+        <div class="prevNext">
+          <button id="prev" disabled><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span data-en="Previous">上一个</span></button>
+          <button id="next" disabled><span data-en="Next">下一个</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+      </aside>
+    </div>
+    <p id="error" hidden role="alert"></p>
+    <div class="stateLine">
+      <div class="stateLeft">
+        <strong id="clock">Fast-RUA-9B-SFT × 4</strong>
+        <span id="delivery"></span>
+      </div>
+      <div class="stateRight"><span id="delta"></span><a id="download" download data-en="Save MP4 ↓">下载视频 ↓</a></div>
+    </div>
+    <div id="flow"></div>
+    <div class="note">
+      <p data-en="v1 and v4 are text. Hear the two synthetic Mandarin WAVs sent to local speech recognition for v2 and v3.">v1 和 v4 是文字。v2 和 v3 播放实际送入本地语音识别的两段合成普通话。</p>
+      <a id="textOnly" href="handover.html?lang=zh" data-en="Text-only run · 52s ↗">纯文字回合 · 52 秒 ↗</a>
+    </div>
+    <details id="method">
+      <summary data-en="How do the four GPUs share the work?">四张卡怎么分工？</summary>
+      <a target="_blank" rel="noopener"><img loading="lazy" alt="Fast-RUA · four local replicas"></a>
+    </details>
+  </section>
+  <section id="io">
+    <div class="sectionHead">
+      <h2 data-en="What did each replica receive?">这一刻，四路模型收到了什么？</h2>
+      <a href="data/camera/mixed/trace.json" download data-en="Run log ↓">运行日志 ↓</a>
+    </div>
+    <p class="guide" data-en="Select a GPU or a colored segment to see its input and the response available at that instant.">点选一张卡或时间线上的色块，查看该次输入和当时已返回的结果。</p>
+    <div id="workers" role="group" aria-label="GPU"></div>
+    <div id="detail">
+      <div class="sourceHead">
+        <strong id="source"></strong>
+        <div id="phases" role="group" aria-label="Model calls"></div>
+      </div>
+      <div class="columns">
+        <div id="inbound">
+          <h3 data-en="Model input">模型输入</h3>
+          <pre id="question"></pre>
+          <p id="origin"></p>
+          <figure id="image" hidden>
+            <a id="input" target="_blank" rel="noopener"><img alt="Model RGB input" width="640" height="736"></a>
+            <figcaption data-en="The camera frame and first-frame labeled crops form one RGB image. Open full size ↗">相机画面与首帧的编号特写组成一张 RGB 图。点击放大 ↗</figcaption>
+          </figure>
+          <details id="raw"><summary data-en="Full prompt and examples">完整提示词与示例</summary><pre id="prompt"></pre></details>
+        </div>
+        <div id="outbound">
+          <h3 data-en="Response so far">此时已收到的输出</h3>
+          <pre id="answer"></pre>
+          <p id="meaning"></p>
+          <h3 data-en="Arm control in MuJoCo">MuJoCo 正在执行</h3>
+          <pre id="control"></pre>
+          <p id="position"></p>
+          <details id="lowLevel"><summary data-en="Seven control values">七维控制量</summary><pre id="seven"></pre></details>
+          <details id="route">
+            <summary><span id="revision"></span><span data-en="  ·  Recorded timing">  ·  实测时序</span></summary>
+            <p id="reference"></p>
+            <ol id="events"></ol>
+          </details>
+        </div>
+      </div>
+    </div>
+    <details id="about">
+      <summary data-en="What comes from the simulator?">哪些信息来自仿真？</summary>
+      <p data-en="The virtual MuJoCo camera renders color and depth. At startup the program uses depth to find regions, shuffles their letter IDs and records each XY position. Fast-RUA sees the RGB input and text. The prompt includes tool examples.">MuJoCo 的虚拟相机渲染彩色图和深度图。程序用首帧深度划分区域，随机分配字母，记下各区域的 XY 坐标。Fast-RUA 看图时收到的是 RGB 图和文字。提示词包含工具用法示例。</p>
+      <p data-en="Fast-RUA selects the letters, heights and gripper operations. The 20 Hz controller checks the new request and follows the moves using simulated gripper pose, finger width and wrist force. Object poses are checked separately after the run.">Fast-RUA 选择区域和高度，生成开合爪指令。20 Hz 控制器校验动作，用仿真的末端位姿、指间距和腕力跟踪轨迹。物体真实位姿在回合结束后单独核对。</p>
+      <a id="choices" href="choices.html?lang=zh#original/7" data-en="Swap the first two requests ↗">对调前两句话，看选择怎么变 ↗</a>
+    </details>
+  </section>
+  <section id="run">
+    <h2 data-en="Run the v0.1 experiment locally">在本地复现 v0.1 实验</h2>
+    <p class="guide" data-en="Four RTX 4090s each run one Fast-RUA-9B-SFT replica for a single Panda arm in LIBERO and MuJoCo. Inference uses no cloud APIs.">四张 RTX 4090 各运行一份 Fast-RUA-9B-SFT，控制 LIBERO 和 MuJoCo 中的一台 Panda 机械臂。推理无需云端 API。</p>
+    <details><summary data-en="First-time installation · Ubuntu 22.04">首次安装 · Ubuntu 22.04</summary>
+      <pre>./run.sh setup sim
+./run.sh setup model
+./run.sh setup voice
+python3 experiments/models/download.py 9b --download
+./run.sh doctor --voice</pre>
+    </details>
+    <div id="commands"></div>
+    <p class="hint" data-en="Select permitted idle devices with STREAMRUA_GPUS. Add --gpus 1 to use a single replica. Preview needs no GPU.">用 STREAMRUA_GPUS 选择获准使用的空闲卡。加 --gpus 1 可用单个副本。仅查看录像时无需 GPU。</p>
+    <p class="hint" data-en="For the v0.1 replay, append history.html?lang=en to the local preview URL.">查看 v0.1 回放时，在本地预览地址末尾加上 history.html?lang=zh。</p>
+  </section>
+</main>
+<footer><span>Skydive StreamRUA</span><a href="https://github.com/roboterax/Fast-RUA">Fast-RUA ↗</a></footer>
+</body>
+</html>

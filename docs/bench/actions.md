@@ -16,14 +16,21 @@ Use a Linux x86-64 host, Bash, Python 3.10+, `uv` and the system packages in the
 `astra` uses an installed, authenticated `codex app-server` with access to `gpt-6.3-astra`. It opens a fresh thread per view, sends the image and prompt, and requests streamed text. The CLI disables shell tools, apps and agent delegation for those model turns. Use only images and text you can share with the selected provider.
 
 ```bash
-./run.sh bench run robotwin --model astra --case switch --edit-seconds 8
-./run.sh bench live robotwin --model astra --port 0 --edit-seconds 8 --expect B
-./run.sh bench run robodojo --backend mujoco --model astra --edit-seconds 8
+./run.sh setup voice
+./run.sh bench run robotwin --model astra --voice --trigger-mm 6 --edit-seconds 11 --timeout 150
+./run.sh bench live robotwin --model astra --voice --port 0 --edit-seconds 11 --expect B --timeout 150
+./run.sh bench run robodojo --backend mujoco --model astra --voice --trigger-mm 6 --edit-seconds 7 --timeout 150
 # With the native RGB-D worker and STREAMRUA_ISAAC_SOCKET set
-./run.sh bench run robodojo --backend isaac --model astra --timeout 150
+./run.sh bench run robodojo --backend isaac --model astra --voice --trigger-mm 6 --edit-seconds 4.8 --timeout 150
 ```
 
-In `live` open the private loopback URL, choose the first button and click the other or send new text while moving. Without `--port` the terminal accepts edits. `--first` supplies the first request. `/stop` aborts. `--expect` is an independent final scoring label. A session without it is unscored. Exact button texts can be matched to the two candidates after motion ends. Free text has no inferred ground-truth label.
+In `live --voice`, open the printed loopback URL. Hold the microphone button or focus it and hold Space. Release to submit. Say “拿起绿色方块”, then “换成红色方块” while approaching. The browser needs microphone permission and a secure context such as localhost. Buttons and free text work too. Without voice or `--port`, the terminal accepts edits. `--first` supplies initial text. `/stop` aborts. `--expect` is an independent final scoring label. Without it, live input is unscored.
+
+### Speech and privacy
+
+`run --voice` plays [synthesized Mandarin WAVs](../data/voice-v03/README.md) in real time. `live --voice` streams microphone PCM to the same local CPU recognizer. Provisional words update captions only. Final text enters the prompt with a shared task description. The recognizer supplies no pose, motion or target label to the controller. The model provider receives images and text. The ASR audio remains local, in `speech/` beside `speech.json`. Protect live recordings as private. Only validated public fixture episodes are eligible for speech export.
+
+Run `python3 -m tools.replay_speech "$episode"` from the trusted checkout to reprocess the original packets and check every changed partial and final transcript. `./run.sh bench verify "$episode" --video` checks speech attribution, model replies and control steps independently of ASR execution. Live microphone recognition can vary. A virtual microphone test with Fast-RUA 9B completed milk → juice after two tests misheard the initial juice request. This browser test used prerecorded speech.
 
 ## How a turn runs
 
@@ -49,7 +56,7 @@ We checked the pinned upstream [evaluation script](https://github.com/roboterax/
 
 The first motion must be a single absolute, open-hand `goto` above the table. A follow-up can use a relative move, an arc, a wait or a gripper action. `goto` and `arc` accept an explicit `dry_run=False`. A feasibility-only request is rejected before actuation. There is no automatic homing, task-specific shortcut, object lookup, grasp completion or retry. A request for another image always uses the current agent view. Wrist-camera requests, segmentation APIs and arbitrary Python expressions are outside this interface.
 
-The [arc implementation](../../streamrua/actions/rua_arc.py) checks the full geometric sweep and samples Panda joint feasibility before its first tick. Rejected arcs never move the arm. Scripted MuJoCo tests cover the arc and wait commands. The featured 4B run used linear moves and explicit gripper calls.
+The [arc implementation](../../streamrua/actions/rua_arc.py) checks the full geometric sweep and samples Panda joint feasibility before its first tick. Rejected arcs never move the arm. Scripted MuJoCo tests cover the arc and wait commands. The current 9B film uses linear moves and explicit gripper calls.
 
 The default `--action-format auto` picks `rua` for registered Fast-RUA models on LIBERO. If a server renames a model, pass `--action-format rua --rua-frame arm` explicitly. The optional `table` frame changes the origin. The [calibration code](../../streamrua/actions/libero_frame.py) converts the pad point into the simulator frame. The [interpreter](../../streamrua/actions/rua.py) caps the Cartesian reference speed at 0.14 m/s. Closed-loop response can exceed the reference speed. LIBERO receives a seven-component OSC pose and gripper action per tick. Logs keep the model command, reference, actuator input and measured joints separately.
 
@@ -71,16 +78,16 @@ END
 
 | Model | Inputs and output | What we verified |
 | --- | --- | --- |
-| GPT-6.3 Astra | Codex image and text stream → numeric `MOVE` or LIBERO tool calls | Completed scripted interruptions on all four simulation paths, including the native Isaac scene. |
-| Fast-RUA 4B SFT | Resident Chat Completions → LIBERO arm-base calls | Passed the six-case control plan. Also completed a separate browser-driven switch. A direct HF reverse trial with a longer edit window failed placement. |
-| Fast-RUA 9B SFT | Resident Chat Completions → LIBERO arm-base calls | The revised visual prompt passed both directions. Both took over after the original reach finished. Earlier attempts include wrong targets, an empty grasp and insufficient final clearance. |
+| GPT-6.3 Astra | Codex image and text stream → numeric `MOVE` or LIBERO tool calls | Completed voice edits on RoboTwin and both RoboDojo backends, and earlier text edits on all four paths. |
+| Fast-RUA 4B SFT | Resident Chat Completions → LIBERO arm-base calls | Both directions of the new voice test passed with the visual prompt. Two standard-prompt voice trials misplaced the milk. The earlier six-case text plan passed. Also completed a separate browser-driven switch. A direct HF reverse trial with a longer edit window failed placement. |
+| Fast-RUA 9B SFT | Resident Chat Completions → LIBERO arm-base calls | The revised visual prompt passed both directions. In the earlier text tests both reached the waypoint before takeover. Both new voice directions interrupted a moving arm. Earlier attempts include wrong targets, an empty grasp and insufficient final clearance. |
 | Fast-RUA 27B SFT, RL and Real | Local CPU, one frozen LIBERO observation | All three emitted a valid open-hand `goto` above the requested carton and `OBSERVE`. No completed episode claimed. |
 | Fast-RUA Qwen4 35B A3B SFT | Isolated CPU worker, same observation | The initial worker was stopped after driver handles were detected. The isolated retry passed the same first-turn check. |
 | Qwen3.5 0.8B / 2B, Qwen3-VL 2B, InternVL3.5 2B, SmolVLM 500M | Local CPU on the frozen LIBERO input, separate numeric RoboTwin trials | Qwen3-VL produced a syntactically valid LIBERO call with a closed gripper. The other four failed parsing. None passed the first-turn check or the full RoboTwin trial. |
 
-The four larger Fast-RUA checkpoints used the same real first camera image and prompt as the 4B example. Time from inference start to the first parsed line on CPU was 284 s for 27B SFT, 255 s for RL, 245 s for Real and 141 s for 35B. These checks establish that each checkpoint can load and produce a valid action. They do not measure real-time control. No CPU or GPU speed comparison is implied.
+The four larger Fast-RUA checkpoints used the same real first camera image and prompt as the [earlier text-only 4B example](showcase/actions-text-evidence.json). Time from inference start to the first parsed line on CPU was 284 s for 27B SFT, 255 s for RL, 245 s for Real and 141 s for 35B. These checks establish that each checkpoint can load and produce a valid action. They do not measure real-time control. No CPU or GPU speed comparison is implied.
 
-Fast-RUA 9B uses `--rua-prompt visual` by default. It adds the measured median RGB of **each** patch and the final hand-clearance criterion. No patch is identified or selected for the model. Set `--rua-prompt standard` to use the same prompt as 4B. The recorded variants remain distinguishable in the environment metadata. A renamed external endpoint needs explicit prompt and action-format flags.
+Fast-RUA 9B defaults to `--rua-prompt visual`. The 4B alias also defaults to visual for `--voice`. It adds the measured median RGB of **each** patch and the final hand-clearance criterion. No patch is identified or selected for the model. Set `--rua-prompt standard` for the earlier 4B text protocol. The recorded variants remain distinguishable in the environment metadata. A renamed external endpoint needs explicit prompt and action-format flags.
 
 ```bash
 ./run.sh bench setup hf
@@ -100,10 +107,10 @@ Start a single-model server in a trusted environment. By default it listens on l
 We exercised the local 4B server with the first LIBERO observation. An unauthenticated request to the protected endpoint was rejected. Both JSON and SSE delivered the same open-hand approach. The client and server stream **text**, the simulation runs on the bench client. A model response alone cannot actuate a robot.
 
 ```bash
-./run.sh bench serve --model 4b --device cpu --port 8000 --timeout 600
+./run.sh bench serve --model 9b --device "${GPU:?}" --port 8000 --timeout 180
 ```
 
-From a second shell, send a real archived input using the standard-library client. This call prints text only. It never drives a simulator.
+Choose an idle GPU index for `GPU` and download 9B first with `./run.sh bench models download 9b`. From a second shell, send a real archived input using the standard-library client. This call prints text only. It never drives a simulator.
 
 ```bash
 export STREAMRUA_BASE_URL=http://127.0.0.1:8000/v1
@@ -114,11 +121,11 @@ from pathlib import Path
 from streamrua.bench.sse import SSE
 record = json.loads(Path("docs/bench/showcase/actions-evidence.json").read_text())
 prompt = record["examples"]["libero"]["observations"][0]["prompt"]
-with closing(SSE("4b", api="chat", timeout=600)) as model:
+with closing(SSE("9b", api="chat", timeout=600)) as model:
     for delta in model.stream(prompt, Path("docs/media/bench-libero-input.png"), threading.Event()):
         print(delta, end="", flush=True)
 PY
-./run.sh bench run libero --model 4b --provider chat --action-format rua --timeout 600
+./run.sh bench run libero --model 9b --provider chat --voice --trigger-mm 6 --timeout 150
 ```
 
 - `GET /health` returns a readiness response. `GET /v1/models` lists the resident model. `POST /v1/chat/completions` accepts one user message with one `text` part and one `image_url` part containing a PNG or JPEG data URL. The request body limit is 8 MiB and the text limit is 8,192 characters.
@@ -128,20 +135,29 @@ PY
 
 ## Evidence
 
-Each suite creates a new directory. `--dry-run` prints the expanded commands. Each plan requires its named models and environments. The three-way plan needs both a resident Fast-RUA service and a native Isaac worker, on separate resources. The portable plan substitutes the MuJoCo port.
+[Current input settings](voice-settings.md) · [Twelve voice runs, including failures](showcase/voice-runs.json) · [Film prompts and commands](showcase/actions-evidence.json)
+
+The three main clips use `--voice`, seed 0 and a 6 mm speech trigger. Fast-RUA 9B switches at steps 37 → 94. Astra switches at 23 → 67 on RoboTwin and 18 → 39 on native RoboDojo. The extra [four-utterance clip](../media/camera-stream-en.mp4?raw=1) uses `--case rapid --trigger-mm 5`. Requests 2 and 3 were cancelled before execution. Request 4 took over at step 131. All these runs are custom interruptions.
+
+
+Each suite creates a new directory. `--dry-run` prints the expanded commands. Each plan requires its named models and environments. The three-way voice plan needs a resident 9B server and a native Isaac worker on separate resources. The portable voice plan uses 4B and the independent MuJoCo port. Both also require the local recognizer and Astra access.
 
 ```bash
 ./run.sh bench suite experiments/bench/actions-showcase.json --dry-run
+# With a resident 4B server
 ./run.sh bench suite experiments/bench/actions-libero.json
 # After restarting the resident server with --model 9b
 ./run.sh bench suite experiments/bench/actions-libero-9b.json
 # Astra controls
 ./run.sh bench suite experiments/bench/actions-controls.json
 ./run.sh bench suite experiments/bench/actions-isaac.json
+# With a resident 4B server and local speech recognition
 ./run.sh bench suite experiments/bench/actions.json
 ```
 
-[Attempt ledger](showcase/actions-controls.json) · [Selected inputs, raw replies, parsed rows and step ranges](showcase/actions-evidence.json)
+### Earlier text controls
+
+[Text trial ledger](showcase/actions-controls.json) · [Original text inputs and replies](showcase/actions-text-evidence.json)
 
 | Frozen plan or rerun | Result | Scope and exceptions |
 | --- | ---: | --- |
@@ -154,13 +170,15 @@ Each suite creates a new directory. `--dry-run` prints the expanded commands. Ea
 
 Of the 63 development attempts in the ledger, 50 produced scored trajectories. All 50, including 11 task failures, were checked against a fresh simulation. The remaining 13 incomplete attempts are recorded separately. A passing replay means that the recorded outcome reproduced. The data include different prompts, versions and development retries. They should not be combined into a benchmark success rate.
 
-The 4B rapid run received instructions 1, 2, 3 and 4. Only 1 and 4 controlled the robot. A separate browser test sent the two presets through the live page, edited at step 6 and took control at step 44. All 457 states and camera frames of that run reproduced exactly. Browser input for that test was automated.
+The earlier text-only 4B rapid run received instructions 1, 2, 3 and 4. Only 1 and 4 controlled the robot. A separate browser test sent the two presets through the live page, edited at step 6 and took control at step 44. All 457 states and camera frames of that run reproduced exactly. Browser input for that test was automated.
 
 Earlier 9B run `3_l3rroi` satisfied a weaker progress check while aiming at the wrong first location. The stricter waypoint check rejects it. The public ledger reports that corrected result. Original archives remain unchanged.
 
 All scores here use custom scenarios and their controls. Reverse runs swap the order of requests. Straight runs send only one. Rapid runs issue four requests with two short gaps. Recall uses a third instruction asking for the initial request again. Seed 2 changes the layout for LIBERO and RoboTwin. The native RoboDojo scene is fixed. No generalization claim follows from these controls.
 
-For scripted edits, progress is the reduction in planar distance from the measured end effector to the model's first commanded point. The default threshold is 8 mm. `--edit-seconds` asks for extra time on the first reach. It never stretches a generated trajectory. The user edit is time zero for each row on the homepage.
+### Measurement definitions
+
+For scripted edits, progress is the reduction in planar distance from the measured end effector to the model's first commanded point. The default threshold is 8 mm. `--edit-seconds` asks for extra time on the first reach. It never stretches a generated trajectory. In the voice films the trigger starts the input recording. Time zero for takeover is acceptance of the final transcript. The first audio sample has its own timestamp.
 
 | Timestamp | Measured event |
 | --- | --- |
@@ -179,9 +197,9 @@ Per episode, `qNN/input.png` is the actual input, `input.json` includes the prom
 ./run.sh bench view "$episode" --single-file new-replay.html
 ```
 
-Use the matching scene name for replay. A fresh simulation receives the logged model commands, with no new inference. The selected LIBERO, RoboTwin and MuJoCo-port runs reproduced all 374, 118 and 244 state and RGB frames respectively. Isaac reproduced 196 states within the configured tolerance. RTX rendering is stochastic. Its six input images had mean absolute error below 0.67 levels each on a 0–255 scale. The car crossed the threshold at tick 195. The environment stopped there, so no extra holding period was measured.
+Use the matching scene name for replay. A fresh simulation receives the logged model commands with no new inference. The selected LIBERO, RoboTwin and port runs reproduced all 345, 133 and 259 states and RGB frames respectively. Isaac reproduced 173 states within numerical tolerance. Each of the four RTX inputs differed by less than 0.54 intensity levels on average on a 0–255 scale. The car passed the threshold at step 172, when the native environment terminated. No additional holding period was tested.
 
-[Interactive viewer](viewer.md) exports only reviewed scripted numeric scenarios. The published three-way replay is a curated, bilingual, self-contained file. The compressed loops summarize progress. MP4s use the host clock from the first motion and repeat the final frame for an extra 1.2 s. A/B indicators and abbreviated position tuples are playback annotations only.
+[Interactive viewer](viewer.md) limits exports to reviewed scripted scenarios. The synchronized HTML includes the three selected speech recordings. The guided MP4s retain every source frame, interpolate only the overlay clock and keep speech at its original speed. The host-speed edition preserves the waiting periods. Both add 250 ms before speech and a brief final hold. [Film timing and hashes](../data/current-films.json) list presentation times separately from physical ticks.
 
 ## Historical skills
 

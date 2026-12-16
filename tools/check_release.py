@@ -17,8 +17,9 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tools.check_pairs import audit, require
+from tools import showcase_audio
 from tools.browser_measure import audit_browser, presentation
+from tools.check_pairs import audit, require
 from tools.tables import refresh
 
 DOCS = ROOT / "docs"
@@ -106,9 +107,13 @@ def check_links(path, text):
 
 
 def reviewed_binary(path):
-    if path.is_relative_to(DATA/"camera"):
+    if path.is_relative_to(DATA / "camera"):
         from tools.check_camera import webp
+
         return webp(path)
+    if path.parent == DATA / "voice-v03":
+        name = path.relative_to(DOCS).as_posix()
+        return bool(showcase_audio.VOICE_PATH.fullmatch(name))
     if path.parent == MEDIA:
         return path.suffix in (".png", ".mp4", ".webp")
     if path.parent == DATA / "probes/held":
@@ -255,17 +260,19 @@ def media_check():
     from streamrua.camera.audit import load_public
     from tools.stream_clock import verify as verify_stream
 
+    current = showcase_audio.current_films(DOCS)
+    showcase_audio.check_report(current, films, manifest)
     mixed = load_public("mixed")
     for real in (False, True):
         clock = verify_stream(mixed, real)
         for suffix in ("", "-en"):
-            movie = films["camera-stream" + ("-real" if real else "") + suffix]
+            movie = films["legacy-camera-stream" + ("-real" if real else "") + suffix]
             require(
                 movie["frames"] == len(clock["frames"])
                 and movie["audio"]["starts_ms"] == [s["at"] for s in clock["speech"]]
                 and len(movie["audio"]["correlations"]) == 2
                 and min(movie["audio"]["correlations"]) > 0.975,
-                "ASR input or camera timing"
+                "ASR input or camera timing",
             )
     narrated = read("inside.json")
     require(

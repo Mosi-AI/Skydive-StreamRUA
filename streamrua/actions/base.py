@@ -123,14 +123,19 @@ def make_program(info, first):
     return Program(info["limits"])
 
 
-def prompt(info, observation, history, first, *, edit_seconds=0.0, rua_prompt=None):
+def prompt(
+    info, observation, history, first, *, edit_seconds=0.0, rua_prompt=None, voice=False
+):
     """The only contextual fields are sensor readings and prior user/command text."""
     if "arm_frame" in info:
         from .rua import tool_prompt
 
-        return tool_prompt(
+        text = tool_prompt(
             info, observation, history, first, edit_seconds, rua_prompt=rua_prompt
         )
+        if voice and first and len(history) == 1:
+            text += "\nFor this first open reach only, choose a slow speed of at most 0.06 m/s so the operator can speak before reaching the target."
+        return text
     fmt = (
         "Control a real-time simulated robot by writing numeric actions only. "
         "One line per absolute command, exactly six numbers in this order:\n"

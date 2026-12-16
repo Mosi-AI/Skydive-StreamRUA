@@ -1,4 +1,4 @@
-"""Render the real mixed-input run with input/reply pairs and a moving six-lane timeline."""
+"""Render the legacy mixed-input recording and its six-lane timeline."""
 
 from __future__ import annotations
 
@@ -628,7 +628,8 @@ class Film(View):
 
 
 def name(real, lang):
-    return "camera-stream" + ("-real" if real else "") + ("-en" if lang == "en" else "")
+    base = "legacy-camera-stream-real" if real else "legacy-camera-stream"
+    return base + ("-en" if lang == "en" else "")
 
 
 def validate(path, clock):
@@ -657,7 +658,7 @@ def render(dest, lang, real):
     for r in film.clock["frames"]:
         by_step.setdefault(r["step"], []).append(r)
     with tempfile.TemporaryDirectory() as folder:
-        video = Path(folder) / "samples.mp4"
+        video = Path(folder) / "legacy-samples.mp4"
         movie = Movie(video)
         movie.stream.height = 1320
         try:
@@ -678,7 +679,7 @@ def render(dest, lang, real):
                             print(k, f["step"], f["at"], flush=True)
                             if k == "peak" and not real:
                                 cover = (
-                                    "camera-stream-cover"
+                                    "legacy-camera-stream-cover"
                                     + ("-en" if lang == "en" else "")
                                     + ".webp"
                                 )

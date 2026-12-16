@@ -29,6 +29,7 @@ NAMES = {
     "pair",
     "seed",
     "review",
+    "voice",
     "staged",
     "unpaced",
     "swap_labels",
@@ -67,7 +68,7 @@ def expand(data, parse):
         flags = []
         for k, v in values.items():
             flag = "--" + k.replace("_", "-")
-            if k in ("review", "unpaced", "swap_labels", "staged"):
+            if k in ("review", "unpaced", "swap_labels", "staged", "voice"):
                 require(type(v) is bool, f"Expected a boolean for {k}")
                 if v:
                     flags.append(flag)

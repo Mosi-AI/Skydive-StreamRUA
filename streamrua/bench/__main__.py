@@ -52,7 +52,7 @@ def arguments(argv=None):
     p.add_argument(
         "--rua-prompt",
         choices=("standard", "visual"),
-        help="Include median RGB for all patches with visual (default for Fast-RUA 9B), or use standard",
+        help="Include patch RGB with visual (default for Fast-RUA 9B and for voice on 4B), or use standard",
     )
     p.add_argument(
         "--action-format",
@@ -114,6 +114,11 @@ def arguments(argv=None):
         help="Web mode first-instruction deadline, seconds",
     )
     p.add_argument("--first", help="Live only, custom first text")
+    p.add_argument(
+        "--voice",
+        action="store_true",
+        help="Streaming Mandarin ASR from paced fixtures or a push-to-talk live web session",
+    )
     p.add_argument(
         "--expect", help="Live only, independent expected final label for scoring"
     )
@@ -270,10 +275,19 @@ def arguments(argv=None):
             parser.error("--rua-prompt requires --action-format rua")
         if args.action_format == "rua" and args.rua_prompt is None:
             args.rua_prompt = (
-                "visual" if ALIASES.get(name) == "fast-rua-9b-sft" else "standard"
+                "visual"
+                if (
+                    ALIASES.get(name) == "fast-rua-9b-sft"
+                    or (args.voice and ALIASES.get(name) == "fast-rua-4b-sft")
+                )
+                else "standard"
             )
         if args.mode == "live":
             args.case = "live"
+        if args.voice and (args.policy != "actions" or args.unpaced):
+            parser.error("--voice needs paced, model-authored actions")
+        if args.voice and args.case == "live" and args.port is None:
+            args.port = 0
         if args.port is not None and not 0 <= args.port <= 65535:
             parser.error("Invalid loopback port")
         if (args.first or args.expect or args.port is not None) and args.case != "live":

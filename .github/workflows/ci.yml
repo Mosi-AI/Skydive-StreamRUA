@@ -89,12 +89,13 @@ jobs:
       - run: npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
       - name: Check simultaneous web edits and pause priority
         run: node tools/browser/console.mjs
-      - name: Decode all ten videos and exercise the player
+      - name: Play the bilingual voice films and check the archive
         run: |
           ./run.sh preview 8080 &
           server=$!
           trap 'kill "$server" || true' EXIT
           node tools/browser/site.mjs
+          node tools/browser/voice.mjs http://127.0.0.1:8080/
           node tools/browser/inside.mjs http://127.0.0.1:8080/
           node tools/browser/four.mjs http://127.0.0.1:8080/
           node tools/browser/camera.mjs http://127.0.0.1:8080/

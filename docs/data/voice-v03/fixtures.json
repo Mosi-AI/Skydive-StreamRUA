@@ -1,0 +1,38 @@
+{
+  "bottle": {
+    "sha256": "b216819951a40dd38ef34c47587b5d168c6c9205713203454cce1e42ce597b4a",
+    "text": "拿起洗发水瓶"
+  },
+  "car": {
+    "sha256": "ff3358ae97dd48ffc81d650aa6a09e4f879d245a6322c4dab46485d512061760",
+    "text": "换成玩具车"
+  },
+  "green": {
+    "sha256": "41111438a29b45bdbf910017a4d07d8c6fefeddc3243a78452a2c94757f10e13",
+    "text": "拿起绿色方块"
+  },
+  "juice-again": {
+    "sha256": "9531b61fe669fad846be3628deb35794b6ca14bb1748543172fc483612d50a65",
+    "text": "还是要橙汁"
+  },
+  "juice-edit": {
+    "sha256": "1067e548eed24d1f2932e97358824ab4b56e1fbdfd14d8741da118c306561778",
+    "text": "改成橙汁"
+  },
+  "juice": {
+    "sha256": "6fa695d7465f4ac2d84b5ac82523e180ca9839ec65f3bea137334b1e9458fa07",
+    "text": "把橙汁放进篮子里"
+  },
+  "milk-first": {
+    "sha256": "3347f8be8c844aa2f488658da30b18a85b6acc68989792754da326623ddd7a93",
+    "text": "把牛奶放进篮子里"
+  },
+  "milk": {
+    "sha256": "fd42a3ccafb3364c4e40052276e974369b47e31421f076a0e3182dfe7c5043ec",
+    "text": "换成牛奶"
+  },
+  "red": {
+    "sha256": "f46d737f1d50eaf9344263d04a5bd238c41ea55956e846bf633fcd277e0698c9",
+    "text": "换成红色方块"
+  }
+}

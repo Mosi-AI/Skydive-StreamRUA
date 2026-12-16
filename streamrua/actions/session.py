@@ -19,6 +19,7 @@ from ..bench.recorder import Writer, hashes, new_dir, save, snapshot
 from .audit import assess, export_text
 from .base import Move, Program, create, make_program, prompt, scoring_key
 from .rua import Call, ToolProgram, resolve
+from .speech import SOURCES, Speech, spoken_instruction
 
 now = time.monotonic_ns
 
@@ -49,6 +50,7 @@ class Session:
         self.incoming = queue.Queue(24)
         self.owner = self.version = self.view = 0
         self.current = self.active = self.live = None
+        self.speech = self.spoken_target = None
         self.done = self.paused = self.locked = False
         self.period = 1 / env.info["hz"]
         self.last_edit = self.due = 0
@@ -70,7 +72,10 @@ class Session:
         self.version += 1
         self.view = 0
         self.last_edit = self.env.step
-        self.history.append({"text": text, "started": []})
+        instruction = (
+            spoken_instruction(self.opts.scene, text) if source in SOURCES else text
+        )
+        self.history.append({"text": instruction, "started": []})
         self.event(
             "request",
             text=text,
@@ -112,6 +117,7 @@ class Session:
             self.view == 1,
             edit_seconds=self.opts.edit_seconds,
             rua_prompt=getattr(self.opts, "rua_prompt", None),
+            voice=bool(self.speech),
         )
         doc = {
             "seq": job.seq,
@@ -195,7 +201,24 @@ class Session:
         move = self.active.move
         return math.dist([move.x, move.y], [v * 1000 for v in self.state["eef"][:2]])
 
+    def scripted_input(self, label, text=None):
+        if self.speech:
+            self.spoken_target = label
+            self.speech.play(label)
+        else:
+            self.request(text or self.env.instructions[label], label)
+
     def inputs(self):
+        if self.speech:
+            result = self.speech.poll()
+            if result:
+                text, queued = result
+                source = "microphone" if self.opts.case == "live" else "voice_fixture"
+                self.request(text, self.spoken_target, source, queued)
+                self.spoken_target = None
+                return
+            if self.speech.listening and self.opts.case != "live":
+                return
         if self.opts.case == "live":
             while not self.incoming.empty():
                 text, source, queued, version = self.incoming.get_nowait()
@@ -212,7 +235,7 @@ class Session:
                 self.done and elapsed >= self.period * self.opts.gap * 1e9
             ):
                 key = self.initial if self.version == 2 else self.second
-                self.request(self.env.instructions[key], key)
+                self.scripted_input(key)
             return
         if not self.owner or self.owner != self.version or self.opts.case == "straight":
             return
@@ -221,9 +244,11 @@ class Session:
                 raise ValueError("First model motion ended before the mid-flight edit")
             if self.origin_distance - self.distance() >= self.opts.trigger_mm:
                 if self.version == 1:
-                    self.request(self.env.instructions[self.second], self.second)
+                    self.scripted_input(self.second)
                 else:
-                    self.request("Actually do the first request again.", self.initial)
+                    self.scripted_input(
+                        self.initial, "Actually do the first request again."
+                    )
 
     def start(self):
         cmd = self.pending.popleft()
@@ -326,6 +351,9 @@ class Session:
             "paused": self.paused,
             "staged": False,
             "policy": "actions",
+            "voice": self.speech is not None,
+            "listening": bool(self.speech and self.speech.listening),
+            "subtitle": self.speech.subtitle if self.speech else "",
             "status": status or phase,
         }
 
@@ -334,6 +362,12 @@ class Session:
             self.live.update()
 
     def run(self):
+        if getattr(self.opts, "voice", False):
+            with closing(Speech(self)) as self.speech:
+                return self._run()
+        return self._run()
+
+    def _run(self):
         self.state = self.log.capture(
             self.env,
             requested=0,
@@ -374,6 +408,11 @@ class Session:
                 self.inputs()
                 self.refresh()
                 time.sleep(0.02)
+        elif self.speech and cfg.case != "live":
+            self.scripted_input(self.initial)
+            while not self.version:
+                self.inputs()
+                time.sleep(0.003)
         else:
             self.request(
                 cfg.first or self.env.instructions[self.initial],
@@ -397,6 +436,7 @@ class Session:
                     break
             if (
                 self.pending
+                and not (self.speech and self.speech.listening)
                 and (self.done or self.owner != self.version)
                 and self.due <= time.monotonic()
             ):
@@ -457,6 +497,8 @@ def reproduce(config):
         invocation.extend(["--port", "0"])
     if config.get("unpaced"):
         invocation.append("--unpaced")
+    if config.get("voice"):
+        invocation.append("--voice")
     return {
         "argv": invocation,
         "interactive": config["case"] == "live",

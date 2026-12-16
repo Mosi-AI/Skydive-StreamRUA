@@ -32,6 +32,8 @@ const report=e=>{
 document.documentElement.lang=tr('zh-CN','en')
 if(lang==='en')document.querySelectorAll('[data-en]').forEach(n=>show(n,n.dataset.en))
 $('lang').textContent=tr('English','中文')
+document.title='Skydive StreamRUA · '+$('archiveTitle').textContent
+$('currentHome').href='./?lang='+lang
 $('choices').href='choices.html?lang='+lang+'#original/7'
 $('textOnly').href='handover.html?lang='+lang+'&pause=1#410'
 const diagram=tr('method.zh.svg','method.svg')
@@ -372,7 +374,7 @@ function setup([d,story,wall]){
     film=real?wall:story
     if(start)poster=false
     const target=start??prior?.key
-    const chapterIndex=film.cues.findIndex(c=>c.key===target||c.key===alias[target])
+    const chapterIndex=film.cues.findIndex(c=>c.key===target||c.key===alias[target]||String(c.step)===target)
     const nearest=shown?film.frames.findLast(f=>f.ns<=shown.ns):null
     const keepCue=prior&&Math.abs(prior.at-shown?.at)<=5
     const at=poster?0:chapterIndex!==-1&&(start!=null||keepCue)?film.cues[chapterIndex].at:nearest?.at
@@ -403,10 +405,10 @@ function setup([d,story,wall]){
     active=-2
     index=-1
     inspector.clear()
-    const file='media/camera-stream'+(real?'-real':'')+tr('','-en')+'.mp4'
+    const file='media/legacy-camera-stream'+(real?'-real':'')+tr('','-en')+'.mp4'
     $('download').href=file
     $('start').hidden=!poster
-    if(poster)v.poster='media/camera-stream-cover'+tr('','-en')+'.webp'
+    if(poster)v.poster='media/legacy-camera-stream-cover'+tr('','-en')+'.webp'
     else v.removeAttribute('poster')
     v.onloadedmetadata=()=>{
       if(serial!==request)return

@@ -103,6 +103,7 @@ def snapshot(root, scene, *, actions=False):
 
     if actions:
         files.update((base / "streamrua/actions").glob("*.py"))
+        files.update((base / "docs/data/voice-v03").glob("*"))
 
     def scrub(info):
         info.uid = info.gid = 0
@@ -161,7 +162,9 @@ class Writer:
             extra = {}
             if "observation" in doc:
                 extra["rgb"] = hashlib.sha256(rgb.tobytes()).hexdigest()
-            save(folder / "input.json", dict(**doc, image_sha256=hashfile(path), **extra))
+            save(
+                folder / "input.json", dict(**doc, image_sha256=hashfile(path), **extra)
+            )
             return str(path)
 
         job = self.images.submit(write)

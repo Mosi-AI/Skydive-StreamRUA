@@ -1,21 +1,23 @@
-# Fast-RUA 看到了什么，怎样控制机械臂
+# v0.1 历史记录 · Fast-RUA 看到了什么，怎样控制机械臂
 
-[English](CAMERA.md) · [项目首页](../README.zh-CN.md) · [首页原速](media/camera-stream-real.mp4) · [四卡纯文字](media/camera-fleet.mp4) · [18 秒交接定格](media/camera-focus.mp4) · [单卡 14 秒实速](media/camera-live.mp4)
+[English](CAMERA.md) · [项目首页](../README.zh-CN.md) · [四卡历史回放](http://127.0.0.1:8080/history.html?lang=zh) · [四卡原速](media/legacy-camera-stream-real.mp4) · [四卡纯文字](media/camera-fleet.mp4) · [18 秒交接定格](media/camera-focus.mp4) · [单卡 14 秒实速](media/camera-live.mp4)
 
-## 首页演示里，哪张卡在控制机械臂？
+本文记录 v0.1 的相机实验。四卡回放使用 4 份本地 Fast-RUA-9B-SFT 副本，模型选择区域字母，控制器用首帧深度定位。新版实录见[当前演示首页](http://127.0.0.1:8080/?lang=zh)。
 
-运行 `./run.sh preview`，打开[四路并行时刻](http://127.0.0.1:8080/?lang=zh&at=peak)。下方六条轨道里，第一条是用户最新请求，最后一条是机械臂已采用的动作。中间四条色块表示各副本正在计算。点击色块可看输入图、提示词和当时已到达的输出。
+## 四卡历史回放里，哪张卡在控制机械臂？
 
-[首页这次运行](data/camera/mixed/trace.json)中，第一句与最后一句由脚本打字。第 6.028 秒和第 18.278 秒开始，程序把[换成牛奶](../assets/relay/v2.wav)和[放回原处](../assets/relay/v3.wav)两段合成测试音频按原速送入本地语音识别器。录音结束后又分别经过约 130 和 152 毫秒，最终文字才发给 Fast-RUA。识别中的临时字幕不会触发切换。
+运行 `./run.sh preview`，打开[四路并行时刻](http://127.0.0.1:8080/history.html?lang=zh&at=peak)。下方六条轨道里，第一条是用户最新请求，最后一条是机械臂已采用的动作。中间四条色块表示各副本正在计算。点击色块可看输入图、提示词和当时已到达的输出。
+
+[这次文字与语音混合输入的运行](data/camera/mixed/trace.json)中，第一句与最后一句由脚本打字。第 6.028 秒和第 18.278 秒开始，程序把[换成牛奶](../assets/relay/v2.wav)和[放回原处](../assets/relay/v3.wav)两段合成测试音频按原速送入本地语音识别器。录音结束后又分别经过约 130 和 152 毫秒，最终文字才发给 Fast-RUA。识别中的临时字幕不会触发切换。
 
 | 查看位置 | 模型与机械臂当时分别做了什么 |
 | --- | --- |
-| [第三句](http://127.0.0.1:8080/?lang=zh&at=v3) | 转写正确。GPU 6 把“放回原处”误解为“送进篮子”。随后收到新文字，旧计划 `BACK D, SEND A A` 未通过检查，第 422 步被丢弃，执行 0 步。 |
+| [第三句](http://127.0.0.1:8080/history.html?lang=zh&at=v3) | 转写正确。GPU 6 把“放回原处”误解为“送进篮子”。随后收到新文字，旧计划 `BACK D, SEND A A` 未通过检查，第 422 步被丢弃，执行 0 步。 |
 | [四路同时推理](method.zh.svg) | GPU 4、5 各用一张新图复核 v2。GPU 6 正在为 v3 看图，GPU 7 读四句对话。四个进程的模型调用在主机时钟上重叠 35.668 毫秒。 |
-| [模型选择](http://127.0.0.1:8080/?lang=zh&at=vision#io) | GPU 7 把“最开始那盒”理解为橙汁，再看[第 412 步的彩色图和特写](data/camera/mixed/15.webp)，输出 `G A`。区域 D 的 XY 来自程序处理的首帧深度。 |
-| [首行](http://127.0.0.1:8080/?lang=zh&at=line) → [交接](http://127.0.0.1:8080/?lang=zh&at=commit) | 第四句送达后 846.864 毫秒，主机收到 `MOVE D 270`。在第 430 步首次执行，距第四句 851.425 毫秒。这之前机械臂沿 v2 走了 17 步。 |
+| [模型选择](http://127.0.0.1:8080/history.html?lang=zh&at=vision#io) | GPU 7 把“最开始那盒”理解为橙汁，再看[第 412 步的彩色图和特写](data/camera/mixed/15.webp)，输出 `G A`。区域 D 的 XY 来自程序处理的首帧深度。 |
+| [首行](http://127.0.0.1:8080/history.html?lang=zh&at=line) → [交接](http://127.0.0.1:8080/history.html?lang=zh&at=commit) | 第四句送达后 846.864 毫秒，主机收到 `MOVE D 270`。在第 430 步首次执行，距第四句 851.425 毫秒。这之前机械臂沿 v2 走了 17 步。 |
 
-[44 秒慢看](media/camera-stream.mp4)和[原速](media/camera-stream-real.mp4)来自同一场运行，均保留全部 766 张相机画面。慢看版只调整播放时间，语音段仍为原速。[控制日志](data/camera/mixed/trace.json)记录了实际时间，重跑时延和并行窗口会随机器负载变化。仅有最新版有效动作通过检查后才交接，四张卡不对同一个控制步投票。
+[44 秒慢看](media/legacy-camera-stream.mp4)和[原速](media/legacy-camera-stream-real.mp4)来自同一场运行，均保留全部 766 张相机画面。慢看版只调整播放时间，语音段仍为原速。[控制日志](data/camera/mixed/trace.json)记录了实际时间，重跑时延和并行窗口会随机器负载变化。仅有最新版有效动作通过检查后才交接，四张卡不对同一个控制步投票。
 
 安装仿真和语音环境后，可以在仓库根目录用 CPU 复核这次演示。
 
@@ -28,7 +30,7 @@ python3 -B tools/draw_method.py --check
 
 ## 另一场实验 · 四句均为文字
 
-下文的 `relay` 使用纯文字输入。它的第三句被正确理解，第四句在第 428 步接手。片中没有语音，计时与首页分别记录。
+下文的 `relay` 使用纯文字输入。它的第三句被正确理解，第四句在第 428 步接手。片中没有语音，计时与上面的混合输入回合分别记录。
 
 在仓库根目录运行 `./run.sh preview`，进入[第 413 步](http://127.0.0.1:8080/camera.html?lang=zh#relay/peak)。点选某张卡，下面会展开这次请求的相机图、文字、模型回答和词元。逐点暂停便于从改口走到交接。大画面跟着机械臂走，小图保留推理使用的那一帧。展开的记录允许回看后来才收到的完整回答，实时色块只按当时的进度变化。
 

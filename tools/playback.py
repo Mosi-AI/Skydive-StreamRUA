@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import wave
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from streamrua.evidence import save
+from tools import showcase_audio
 from tools.check_pairs import FIRST, require
 from tools.inside import story
 from tools.longtake import inspect_audio
@@ -51,7 +53,7 @@ def comparison(meta, traces):
     return [meta["start_ms"] + t - left for t in union]
 
 
-def expected():
+def expected(current=None):
     from experiments.models.rollouts import COLLECTION
 
     film = json.loads((ROOT / "docs/data/film.json").read_text())
@@ -142,7 +144,7 @@ def expected():
             for real in (False, True):
                 clock = verify_stream(d, real)
                 for suffix in ("", "-en"):
-                    film = "camera-stream" + ("-real" if real else "") + suffix
+                    film = "legacy-camera-stream" + ("-real" if real else "") + suffix
                     timestamps[film] = [f["at"] for f in clock["frames"]]
                     voice[film] = clock
         if label == "relay":
@@ -162,21 +164,12 @@ def expected():
             OrderView.validate(d)
             for film in ("camera-dialogue", "camera-dialogue-en"):
                 timestamps[film] = d["times"]
-    # Two languages share each captured host clock. The final, repeated frame
-    # lets the reader see the result and has no corresponding control step.
-    bench = json.loads((ROOT / "docs/data/bench-timing.json").read_text())
-    for scene in ("libero", "robotwin", "robodojo"):
-        clip = bench[scene]
-        pts = clip["pts_ms"]
-        require(
-            len(pts) == clip["steps"] + 2
-            and pts[0] == 0
-            and pts[-1] - pts[-2] == 1200
-            and 0 < clip["edit"] < clip["takeover"] <= clip["steps"],
-            scene + " host clock",
-        )
-        for language in ("en", "zh"):
-            timestamps[f"bench-{scene}-{language}"] = pts
+    if current is None:
+        current = showcase_audio.current_films(ROOT / "docs")
+    require(not timestamps.keys() & current.keys(), "Cannot replace an archived movie")
+    for name, spec in current.items():
+        timestamps[name] = spec["pts_ms"]
+        voice[name] = spec
     return timestamps, voice
 
 
@@ -218,7 +211,8 @@ def inspect_narration(path, expected):
 
 
 def check_files():
-    times, voice = expected()
+    current = showcase_audio.current_films(ROOT / "docs")
+    times, voice = expected(current)
     hashes = json.loads((ROOT / "docs/data/media-sha256.json").read_text())
     require(
         {k + ".mp4" for k in times} == {k for k in hashes if k.endswith(".mp4")},
@@ -238,7 +232,9 @@ def check_files():
             pts = [f.pts * f.time_base * 1000 for f in container.decode(video=0)]
             require(pts == wanted, name + " differs from actual step times")
             require(all(b > a for a, b in pairwise(pts)), name + " PTS order")
-            if name.startswith("camera-stream"):
+            if name in current:
+                inspect = showcase_audio.inspect
+            elif name.startswith("legacy-camera-stream"):
                 from tools.stream_audio import inspect
             else:
                 inspect = inspect_narration if name == "inside" else inspect_audio
@@ -248,7 +244,14 @@ def check_files():
                 "size": [stream.width, stream.height],
                 "audio": inspect(path, voice[name]) if name in voice else None,
             }
+            if name in current:
+                movies[name]["duration_ms"] = float(
+                    stream.duration * stream.time_base * 1000
+                )
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                movies[name].update(showcase_audio.identity(current[name], digest))
             print(name, len(pts), "timestamps checked", flush=True)
+    showcase_audio.check_report(current, movies, hashes)
     return {
         "movies": movies,
         "frames": sum(m["frames"] for m in movies.values()),

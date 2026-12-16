@@ -272,10 +272,12 @@ def feedback(s, scene, backend):
     }
 
 
-def timeline(requests, summary, steps, exporting):
+def timeline(requests, summary, steps, exporting, *, verified_fixtures=False):
     result = []
     for r, times in zip(requests, summary["timeline"], strict=True):
-        public = r["source"] == "script" and r["text"] in SCRIPTED
+        public = (r["source"] == "script" and r["text"] in SCRIPTED) or (
+            verified_fixtures and r["source"] == "voice_fixture"
+        )
         check(public or not exporting, "Cannot export free-form instructions")
         row = {k: None if times[k] is None else number(times[k]) for k in TIMINGS}
         for k in ("approach_error_mm", "approach_limit_mm"):
@@ -333,7 +335,15 @@ def project(
         raise ValueError("Numeric episode verification failed") from None
 
     requests = [e for e in events if e["kind"] == "request"]
-    changes = timeline(requests, summary, steps, exporting)
+    # Only the checked-in fixture transcripts pass validate_speech inside
+    # verify_episode. Microphone audio and live text stay private.
+    changes = timeline(
+        requests,
+        summary,
+        steps,
+        exporting,
+        verified_fixtures=cfg.get("voice") is True and case != "live",
+    )
     jobs, starts, moves, ticks = {}, {}, [], []
     geometry = None
     for e in events:

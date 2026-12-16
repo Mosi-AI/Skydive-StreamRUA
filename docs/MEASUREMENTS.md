@@ -128,7 +128,7 @@ D09 delays one real response by an extra second. Steps 34–53 ran completely in
 
 All 80 D10 trials passed. On matched trials the four-card mode turned 13.4 ms earlier than one-card streaming at the median of the within-pair differences. The p95 difference went the other way at +47.7 ms. Serial inference had the lowest median time to turn, 623.0 ms. It also blocked control for up to 528.1 ms in the edit window. The four-card maximum was 58.3 ms.
 
-D08 passed 79/80. In [round 2 on one streaming card](http://127.0.0.1:8080/?lang=en#trial/D08/2), the second forward pass finished before the third request reached the receiver. The final object was correct but the concurrency requirement failed. The original trial stays in the denominator. All 20 four-card D08 runs passed. The v2 inputs matched across modes, while the final v3 inputs did not. The [timing table](data/schedules.md) reports D08 separately.
+D08 passed 79/80. In [round 2 on one streaming card](http://127.0.0.1:8080/reference.html?lang=en#trial/D08/2), the second forward pass finished before the third request reached the receiver. The final object was correct but the concurrency requirement failed. The original trial stays in the denominator. All 20 four-card D08 runs passed. The v2 inputs matched across modes, while the final v3 inputs did not. The [timing table](data/schedules.md) reports D08 separately.
 
 ### Replay of all four schedules
 
@@ -163,7 +163,7 @@ Each row links to a separate four-card simulation. Times are in ms. **Commit** a
 | [Three edits](data/browser/20261216-084838-live-stream-4-9mwe5mj7.json) | 210 | 542.3 | 688.7 | 908.4 | 57.5 / 61.4 / 80.8 | 19 / 0 / 0 | Pass |
 <!-- browser:end -->
 
-In the first [voice run](http://127.0.0.1:8080/?lang=en#display/20261216-084628-live-stream-4-m4lfflpe), Chromium played synthetic speech through a virtual microphone. ASR returned ten partials and the expected final transcript. Release to visible transcript took 234.4 ms. Press to visible turn took 5,658.9 ms including the utterance. A physical microphone has yet to be tested. In the first [burst](http://127.0.0.1:8080/?lang=en#display/20261216-084838-live-stream-4-9mwe5mj7), three edits reached the server within 322.3 ms. Versions 2 and 3 were retired before motion generation. The controller handed off directly from v1 to v4.
+In the first [voice run](http://127.0.0.1:8080/reference.html?lang=en#display/20261216-084628-live-stream-4-m4lfflpe), Chromium played synthetic speech through a virtual microphone. ASR returned ten partials and the expected final transcript. Release to visible transcript took 234.4 ms. Press to visible turn took 5,658.9 ms including the utterance. A physical microphone has yet to be tested. In the first [burst](http://127.0.0.1:8080/reference.html?lang=en#display/20261216-084838-live-stream-4-9mwe5mj7), three edits reached the server within 322.3 ms. Versions 2 and 3 were retired before motion generation. The controller handed off directly from v1 to v4.
 
 ## Live camera delay
 
@@ -203,7 +203,7 @@ npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
 
 ## Same grip, three instructions
 
-We tried three revisions at [step 130 with juice](http://127.0.0.1:8080/?lang=en#branch/juice/130) and at [step 132 with milk](http://127.0.0.1:8080/?lang=en#branch/milk/132). Every run starts a fresh scene and invokes Fast-RUA-4B-SFT to select a goal and generate motion. We match the full view, two crops, measured poses, held carton and previous instruction against D05 and D04. The model receives only the current inputs. The controller has no access to the group or expected outcome.
+We tried three revisions at [step 130 with juice](http://127.0.0.1:8080/reference.html?lang=en#branch/juice/130) and at [step 132 with milk](http://127.0.0.1:8080/reference.html?lang=en#branch/milk/132). Every run starts a fresh scene and invokes Fast-RUA-4B-SFT to select a goal and generate motion. We match the full view, two crops, measured poses, held carton and previous instruction against D05 and D04. The model receives only the current inputs. The controller has no access to the group or expected outcome.
 
 In this [CPU FP32 study](data/branches.json), simulation time stops for inference. After generation the old program runs for ten more steps. Within each group, control and state hashes match through the last step before handover. The second program takes over at step 141 or 143. The viewer plays from the revision at 20 Hz. Shorter clips hold their last frame after completion. Each action label follows its own video frame. Pause or step to align the clips exactly.
 
@@ -226,11 +226,11 @@ The [layout experiment](../tools/layouts.py) keeps the same BDDL task and 12 set
 
 All 12 trials achieved two-finger lift and stable release in the basket, left the juice untouched and satisfied the native milk predicate. Peak lifts ranged from 188.32 to 189.17 mm. Per-step controls, simulation states and encoded video bytes match within each pair, so each pair shares one MP4. The [records](data/layouts.json) retain both input hashes, choices, scores, all 1,026 generated tokens including EOS, and decoded commands. Replay rebuilds 3,070 physics steps including settling from the original commands. This checks small position changes in one scene. It provides no evidence about interactive latency.
 
-We repeated all 12 trials using [Fast-RUA-9B-SFT](data/layouts9.json) in a separate process. These runs reproduced the same physical outcomes, motion tokens, controls and video hashes. With the same inputs, the runner-up in 4B's visual scores was the other carton each time. For 9B it was the option to ask. Different models have different score scales. The [gallery](http://127.0.0.1:8080/?lang=en#layouts) shows each input at its actual crop order, the selected option and the top-two gap. The 13 distinct PNGs comprise six scenes, six milk crops and one unchanged juice crop.
+We repeated all 12 trials using [Fast-RUA-9B-SFT](data/layouts9.json) in a separate process. These runs reproduced the same physical outcomes, motion tokens, controls and video hashes. With the same inputs, the runner-up in 4B's visual scores was the other carton each time. For 9B it was the option to ask. Different models have different score scales. The [gallery](http://127.0.0.1:8080/reference.html?lang=en#layouts) shows each input at its actual crop order, the selected option and the top-two gap. The 13 distinct PNGs comprise six scenes, six milk crops and one unchanged juice crop.
 
 [Fast-RUA-Qwen4-35B-A3B-SFT](data/layouts35.json) used BF16 on CPU. In all 12 independent runs, the next-highest choice was to list the drinks. Its winning choice, all 1,026 motion tokens, all 3,070 simulated steps and all six video files matched the other two models. The visual and motion prompts follow Qwen4’s chat template and have separate hashes. Run `./run.sh layouts --verify docs/data/layouts35.json` to check the simulations without model weights.
 
-Each process used six CPU threads. The [interactive comparison](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6) lists the two intervals for the selected seed and crop order. Vision includes image preparation and selection. Generation measures the full greedy motion call, excluding tokenization of its prompt. These times exclude checkpoint loading and simulation. The first request is included, so with 12 runs the nearest-rank p95 is the maximum. Dtypes, software versions and host load differ across runs.
+Each process used six CPU threads. The [interactive comparison](http://127.0.0.1:8080/reference.html?lang=en#layout/2/reversed/6) lists the two intervals for the selected seed and crop order. Vision includes image preparation and selection. Generation measures the full greedy motion call, excluding tokenization of its prompt. These times exclude checkpoint loading and simulation. The first request is included, so with 12 runs the nearest-rank p95 is the maximum. Dtypes, software versions and host load differ across runs.
 
 | CPU model | Type | Vision in s, p50 / p95 / max | Program in s, p50 / p95 / max |
 | --- | --- | ---: | ---: |

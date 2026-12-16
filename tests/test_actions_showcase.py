@@ -27,7 +27,7 @@ def ledger():
 def test_executed_lines_cover_the_published_timeline(scene):
     recording = read(SHOW / "actions-evidence.json")["examples"][scene]
     options = arguments(recording["invocation"][2:])
-    assert options.policy == "actions" and options.scene == scene
+    assert options.policy == "actions" and options.scene == scene and options.voice
     assert options.model == recording["model"]
     assert options.case == "switch" and recording["score"]["passed"]
     if scene == "robodojo":
@@ -48,7 +48,7 @@ def test_executed_lines_cover_the_published_timeline(scene):
     )
     (archived,) = [
         row
-        for row in ledger()["standalone"]
+        for row in read(SHOW / "voice-runs.json")["standalone"]
         if row.get("archive_sha256") == recording["archive_hash_list_sha256"]
     ]
     assert archived["accepted"] and archived["verified"]
@@ -124,7 +124,7 @@ def test_trials_keep_retries_and_failures_separate():
             for row in suite["attempts"]
             for t in row["timeline"]
         )
-    original = read(SHOW / "actions-evidence.json")["examples"]["libero"][
+    original = read(SHOW / "actions-text-evidence.json")["examples"]["libero"][
         "observations"
     ][0]
     probes = models["cpu_first_turn"]

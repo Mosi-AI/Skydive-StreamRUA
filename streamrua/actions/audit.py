@@ -15,6 +15,7 @@ from ..bench.recorder import hashfile, new_dir, save
 from ..bench.replay import compare
 from .base import Move, create, make_program, prompt, scoring_key
 from .rua import parse_call, resolve
+from .speech import SOURCES, spoken_instruction
 
 
 def transcripts(events):
@@ -70,7 +71,12 @@ def _programs(root, cfg, env, events, steps):
                 steps[step]["end"] <= e["received"] <= e["logged"], "Request timestamp"
             )
             requests[version] = e
-            history.append({"text": e["text"], "started": []})
+            utterance = (
+                spoken_instruction(cfg["scene"], e["text"])
+                if e["source"] in SOURCES
+                else e["text"]
+            )
+            history.append({"text": utterance, "started": []})
         elif kind == "dispatch":
             seq, view = e["seq"], view + 1
             require(
@@ -116,6 +122,7 @@ def _programs(root, cfg, env, events, steps):
                     view == 1,
                     edit_seconds=cfg.get("edit_seconds", 0),
                     rua_prompt=cfg.get("rua_prompt"),
+                    voice=bool(cfg.get("voice")),
                 ),
                 "Prompt mismatch",
             )
@@ -475,6 +482,15 @@ def assess(root):
     requests, jobs, starts, discarded, pauses = _programs(root, cfg, env, events, steps)
     continued = _controls(steps, requests, jobs, starts)
     case = cfg["case"]
+    if cfg.get("voice"):
+        from .speech_audit import validate_speech
+
+        validate_speech(root, cfg, requests)
+    else:
+        require(
+            not any(r["source"] in SOURCES for r in requests.values()),
+            "Missing speech record",
+        )
     score = events[-1]["score"]
     target = scoring_key(cfg)
     require(
@@ -503,6 +519,8 @@ def assess(root):
             "Missing scripted request",
         )
         for v, r in requests.items():
+            if cfg.get("voice"):
+                continue
             require(
                 r["text"]
                 == (
