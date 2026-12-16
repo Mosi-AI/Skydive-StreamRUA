@@ -1,0 +1,138 @@
+{
+  "language": "zh-CN",
+  "format": {
+    "container": "WAV",
+    "sample_rate_hz": 16000,
+    "channels": 1,
+    "codec": "pcm_s16le"
+  },
+  "voice": {
+    "synthetic": true,
+    "model": "hexgrad/Kokoro-82M-v1.1-zh",
+    "package": "kokoro-multi-lang-v1_1",
+    "speaker_index": 3,
+    "sherpa_onnx": "2.0.4",
+    "package_sha256": "b78e1ac42b852e839cceaafbe88f66806bf5860992d1d7b9a3f2ad1198427aed",
+    "synthesis": "tools/inside/narrate.py voice()",
+    "input_sample_rate_hz": 24000,
+    "postprocessing": "Trim, 15 ms fades, RMS gain and soft limiter, FFmpeg atempo when listed, 16 kHz resampling."
+  },
+  "recognition": {
+    "model": "sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30",
+    "provider": "cpu",
+    "sherpa_onnx": "2.0.4",
+    "packet_ms": [
+      20,
+      100
+    ],
+    "playback": "streamrua.voice.Voice.play",
+    "decoder": "streamrua/asr.py",
+    "final_exact_matches": 9,
+    "script_sha256": {
+      "streamrua/asr.py": "70f7eef4989117e20e6e4b0a06cdee5c4709c07cdb6c3de4c7f8e5878a67e200",
+      "streamrua/voice.py": "f242a222c20f44adc1227259b1795e71633073b44ec6a266e6138fdac4045770",
+      "tools/inside/narrate.py": "1b70a92c070e35ef429cb90306b139234e876a04c86491375cb2b3e747a279a9"
+    }
+  },
+  "clips": [
+    {
+      "file": "juice.wav",
+      "frames": 27058,
+      "seconds": 1.691125,
+      "sha256": "6fa695d7465f4ac2d84b5ac82523e180ca9839ec65f3bea137334b1e9458fa07",
+      "transcript": "把橙汁放进篮子里",
+      "asr_final": "把橙汁放进篮子里",
+      "tts_input": "把橙汁放进篮子里。",
+      "speed": 1.1,
+      "atempo": 1
+    },
+    {
+      "file": "milk.wav",
+      "frames": 16782,
+      "seconds": 1.048875,
+      "sha256": "fd42a3ccafb3364c4e40052276e974369b47e31421f076a0e3182dfe7c5043ec",
+      "transcript": "换成牛奶",
+      "asr_final": "换成牛奶",
+      "tts_input": "换成牛奶。",
+      "speed": 1.1,
+      "atempo": 1.04651
+    },
+    {
+      "file": "milk-first.wav",
+      "frames": 26791,
+      "seconds": 1.6744375,
+      "sha256": "3347f8be8c844aa2f488658da30b18a85b6acc68989792754da326623ddd7a93",
+      "transcript": "把牛奶放进篮子里",
+      "asr_final": "把牛奶放进篮子里",
+      "tts_input": "把牛奶放进篮子里。",
+      "speed": 1.1,
+      "atempo": 1
+    },
+    {
+      "file": "juice-edit.wav",
+      "frames": 16572,
+      "seconds": 1.03575,
+      "sha256": "1067e548eed24d1f2932e97358824ab4b56e1fbdfd14d8741da118c306561778",
+      "transcript": "改成橙汁",
+      "asr_final": "改成橙汁",
+      "tts_input": "改成橙汁。",
+      "speed": 1.1,
+      "atempo": 1.04841
+    },
+    {
+      "file": "juice-again.wav",
+      "frames": 17029,
+      "seconds": 1.0643125,
+      "sha256": "9531b61fe669fad846be3628deb35794b6ca14bb1748543172fc483612d50a65",
+      "transcript": "还是要橙汁",
+      "asr_final": "还是要橙汁",
+      "tts_input": "还是要橙汁。",
+      "speed": 1.22,
+      "atempo": 1
+    },
+    {
+      "file": "green.wav",
+      "frames": 25821,
+      "seconds": 1.6138125,
+      "sha256": "41111438a29b45bdbf910017a4d07d8c6fefeddc3243a78452a2c94757f10e13",
+      "transcript": "拿起绿色方块",
+      "asr_final": "拿起绿色方块",
+      "tts_input": "拿起绿色方块。",
+      "speed": 1.0,
+      "atempo": 1
+    },
+    {
+      "file": "red.wav",
+      "frames": 17179,
+      "seconds": 1.0736875,
+      "sha256": "f46d737f1d50eaf9344263d04a5bd238c41ea55956e846bf633fcd277e0698c9",
+      "transcript": "换成红色方块",
+      "asr_final": "换成红色方块",
+      "tts_input": "换成红色方块。",
+      "speed": 1.28,
+      "atempo": 1.15428
+    },
+    {
+      "file": "bottle.wav",
+      "frames": 26636,
+      "seconds": 1.66475,
+      "sha256": "b216819951a40dd38ef34c47587b5d168c6c9205713203454cce1e42ce597b4a",
+      "transcript": "拿起洗发水瓶",
+      "asr_final": "拿起洗发水瓶",
+      "tts_input": "拿起洗发水瓶。",
+      "speed": 1.0,
+      "atempo": 1
+    },
+    {
+      "file": "car.wav",
+      "frames": 17032,
+      "seconds": 1.0645,
+      "sha256": "ff3358ae97dd48ffc81d650aa6a09e4f879d245a6322c4dab46485d512061760",
+      "transcript": "换成玩具车",
+      "asr_final": "换成玩具车",
+      "tts_input": "换成，玩具车",
+      "speed": 1.36,
+      "atempo": 1
+    }
+  ]
+}

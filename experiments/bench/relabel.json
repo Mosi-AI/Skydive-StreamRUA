@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "defaults": {
+    "policy": "skills",
+    "model": "astra",
+    "trigger_mm": 12,
+    "seed": 0,
+    "swap_labels": true,
+    "pair": ["B", "A"],
+    "review": true,
+    "cases": ["switch"]
+  },
+  "runs": [
+    {"scene": "robotwin"},
+    {"scene": "robodojo"},
+    {"scene": "libero"}
+  ]
+}

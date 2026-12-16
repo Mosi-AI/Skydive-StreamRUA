@@ -1,0 +1,61 @@
+a1|机械臂正要拿橙汁。右边是模型写的动作。|The arm is reaching for the juice. The model's commands are on the right.
+a2|刚拿起来，我就改口了。|As soon as it lifts the carton, I change my mind.
+a3|把橙汁放回原处，改把牛奶放进篮子。|Put the juice back and bring me the milk instead.
+a4|它先把橙汁放回桌上，再去拿牛奶。|It returns the juice to the table, then reaches for the milk.
+a5|这是物理仿真的实速录像。|This is a real-time recording of the physics simulation.
+a6|从我改口，到新动作接手，只用了不到半秒。|The new motion takes over less than half a second after the edit.
+a7|这半秒里，到底发生了什么？|What happened in that half second?
+b1|回到第一百三十步。左边这张图，才是模型看到的全景。|Back to step 130. The image on the left is the model's actual camera view.
+b2|程序用仿真里的物体位置，裁出两张特写。|The simulator provides object positions for two close-ups.
+b3|一号是牛奶，二号是橙汁。它们在提示词里只有编号。|Carton 1 is milk and carton 2 is juice. The crops have number labels.
+b4|模型还知道上一条任务，以及手里正夹着二号。|The model also gets the previous task and the identity of the held carton.
+b5|这是发给模型的完整提问。三段图片标记，依次对应全景、一号和二号特写。|Here is the full question. The three visual markers stand for the scene and the two close-ups.
+c1|演示脚本在这一刻发来新指令。之前，模型看不到这次改口。|A scripted user sends the edit now. The model has no advance access to it.
+c2|接收端把请求升到第二版，执行的还是第一版。|The requested version advances to 2. Version 1 still owns the arm.
+c3|四张显卡，各自常驻一份相同的模型。|Four GPUs each keep a copy of the same model resident.
+c4|两份持续检查新画面，另外两份优先接收指令。|Two review fresh images. Two handle foreground requests.
+c4b|看这条晚到的复核结果。它属于旧版本，所以直接丢弃。|This review arrived late. It belongs to the old version, so the system discards it.
+c5|这次，两条指令都交给了二号副本。它收到的是新任务和当时的画面。|Worker 2 handles both commands here. It gets the new task and a fresh observation.
+c6|调度器通过进程间的管道，先发文字和状态，再发三张图的像素。|The scheduler sends text and state through a local pipe, then the pixels of three images.
+d1|第一次推理，只选一个数字。先看旧任务，再看这次改口。|The first pass picks one digit using the previous task and the revision.
+d2|程序给出了六个选项。模型给一号的分数最高。|Out of six allowed choices, the model scores number 1 highest.
+d3|这个选项要求先把手里的放回去，然后拿一号纸盒。|That option already specifies returning the held carton and picking up carton 1.
+e1|第二次推理，才开始写机械臂的动作。|The second pass writes the motion commands.
+e2|注意看，夹爪在哪儿，橙汁放回哪儿，牛奶和篮子在哪儿，程序都给了坐标。|The prompt supplies the gripper position, the juice return location, the milk location and the basket coordinates.
+e3|抓取和放下的高度，也提前标好了。|Grasp and placement heights are calibrated in advance.
+e3b|英文原文明确要求，直接使用给定的平面坐标，高度按下面这套规则来选。|The original instructions explicitly tell the model to copy XY and use calibrated heights.
+e4|提示词还给了四个例子，其中就有换物。例子用的是另一套坐标。|There are four examples with different coordinates. One shows a swap.
+e4b|左边的例子教它直接送到篮子。右边教它放回手里的，再去拿另一盒。|The left example delivers the held carton. The right one shows a swap.
+e4c|示例里的换物顺序已经给好了。你可以暂停，逐条对照。|The example specifies the order of the swap. Pause here to inspect it.
+e5|模型要根据这一轮的目标和位置，依次写出实际动作。|The model must write the actual commands for this task and these measurements.
+e6|这次，固定提示词的前五百一十二个词元，复用了缓存。新目标仍要重新计算。|The first 512 tokens of the static motion prompt hit the cache. The new task is processed afresh.
+f1|现在，把这半秒放慢。看下面的控制步。|Let's slow that half second down. Follow the control steps below.
+f2|新指令在推理，第一版仍在把橙汁往上提。|While the revision is being processed, version 1 keeps lifting the juice.
+f3|从第一百三十一步到第一百三十九步，旧动作又执行了九步。|The old motion continues for nine steps, from 131 through 139.
+f4|第一条指令刚写完，模型就把这个路点发给了控制器。|As soon as the first line is ready, the worker sends this waypoint to the controller.
+g1|控制器核对版本，检查路点和抓握状态。|The controller checks the version, the waypoint and the grip.
+g2|交接用的是此刻的位置、速度和加速度。|The handover starts from the current position, velocity and acceleration.
+g3|第一百四十步，第二版接手。之前那版，再也没有提交动作。|Version 2 takes over at step 140. Version 1 never submits another command.
+g3b|两版在这里，恰好指向同一个路点。四百七十一毫秒，量的是交接所用的时间。|Both commands target the same waypoint here. The 471 ms measures a change of control.
+g4|这时，只生成了第一条指令。机械臂已经在动，模型还在写后面的十二条。|Only line 1 was complete. The arm is already moving as the model writes the next twelve lines.
+h1|挑三步，看看模型写的字，怎么变成动作。|Three steps show how text turns into movement.
+h2|第一百八十七步，夹爪张开，橙汁留在桌上。|At step 187, the open command starts releasing the juice back onto the table.
+h3|第三百零八步，闭合夹爪，抓住牛奶。|At step 308, the close command starts the milk grasp.
+h4|第四百三十五步，夹爪再次张开，牛奶落进篮子。|At step 435, the gripper opens again and the milk settles in the basket.
+h5|底层控制器每秒计算二十次，控制平移、旋转和夹爪。|The low-level controller computes seven control values at 20 Hz.
+i1|如果模型还没想完，我又改口了呢？|What if I change my mind while the model is still working?
+i2|换一段实测。先说拿牛奶，一百五十八毫秒后，又说还是拿橙汁。|In a separate trial, we ask for milk, then switch back to juice 158 ms later.
+i3|三号副本正在处理第二版，二号副本立刻接下第三版。|Worker 3 is processing version 2 when worker 2 picks up version 3.
+i4|为了测试乱序，这次故意把第二版的回复延后送达。|This test deliberately holds back the version 2 reply to force out-of-order delivery.
+i5|它返回的确实是去拿牛奶的路点。但版本已经过期，一步也没有执行。|The milk waypoint was real. It was stale by the time it arrived and controlled zero steps.
+i6|第四十二步，第一版直接交给第三版。|At step 42, the controller goes straight from version 1 to 3.
+j1|再换一个回合。这次，听听语音指令。|One more trial. Listen to the spoken correction.
+j2|本地语音识别先给出字幕，定稿以后，再交给同一套文字入口。|Local speech recognition streams partial captions. Only the final text enters the command queue.
+j3|从音频结束，到机械臂实际转向，大约八百毫秒。|The arm physically turned about 800 ms after the audio ended.
+j4|把语音、相机和四张卡放在同一条时间轴上。第一条虚线，是收到文字终稿的时刻。|All six tracks share one clock. The first dashed line marks receipt of the final transcript.
+j5|从这里到第二条虚线，机械臂继续原来的轨迹。等新的动作通过检查，才切换到第二版。|The arm keeps moving along its old trajectory until the second line. Version 2 takes over after the checks.
+k1|回到四卡对照。二十次改口，二十次都通过了。|The four-card system passed all 20 single-change comparison trials.
+k2|串行的转向中位数更短，但有一次，控制停了半秒多。|Serial inference had a shorter median time to turn. Its longest control gap exceeded half a second.
+k3|四卡模式下，改口前后，最长的步间隔只有五十八毫秒。|On four cards the longest gap in that window was just 58 ms.
+k4|模型选目标，写路点，决定什么时候开合夹爪。|The model selects a goal, writes waypoints and sequences the gripper commands.
+k5|仿真器给出位置，控制器负责把动作平滑地接起来。|The simulator supplies positions. The controller connects the motions smoothly.

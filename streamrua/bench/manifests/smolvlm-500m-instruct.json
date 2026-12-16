@@ -1,0 +1,56 @@
+{
+  "modelscope": "HuggingFaceTB/SmolVLM-500M-Instruct",
+  "revision": "c13953356c025b395e507eaee0f9d12f979263e6",
+  "huggingface": "HuggingFaceTB/SmolVLM-500M-Instruct",
+  "hf_revision": "753c1752602b5e739af7a7fa6947a635051897a3",
+  "files": {
+    "added_tokens.json": {
+      "size": 4739,
+      "sha256": "74135b8664b56088c0006f1c8e848d79a8eba003411f72ebf1dc2ee96227be3a"
+    },
+    "chat_template.json": {
+      "size": 429,
+      "sha256": "a68ad1a42681ae44eacd109ff8dd56a840f761c03d72f4ff4c515d092f882168"
+    },
+    "config.json": {
+      "size": 7339,
+      "sha256": "daacbbca6af3c34e50466c72aed2df4553a08084f6a0551d4ae420a241cb66c6"
+    },
+    "generation_config.json": {
+      "size": 136,
+      "sha256": "067a2a54e5f87162ecac6e0e911cc4665fc8f7f3324794ecbac0f76badb56636"
+    },
+    "merges.txt": {
+      "size": 466391,
+      "sha256": "0b54e8aa4e53d5383e2e4bc635a56b43f9647f7b13832d5d9ecd8f82dac4f510"
+    },
+    "model.safetensors": {
+      "size": 1015025832,
+      "sha256": "d05b567eeaf534e83d375551f068ed57b5f52d37c657197f644af5ef9db091a2"
+    },
+    "preprocessor_config.json": {
+      "size": 486,
+      "sha256": "6cb6e36d6fcb88ca1502c4a26750715dc3e7dedddc9a8f17b27d8d167d1457e7"
+    },
+    "processor_config.json": {
+      "size": 68,
+      "sha256": "e7bff42da73ae9eec9042ef20e066e11f1ee20f025358ff79131e3c0fb549b46"
+    },
+    "special_tokens_map.json": {
+      "size": 1069,
+      "sha256": "aa0ff906077086dfa9734a7f97f68c825877a48f9468807be65504495cdeef09"
+    },
+    "tokenizer.json": {
+      "size": 3548256,
+      "sha256": "5ece781dc8d2b2f3e2f289ca0ae50b17cfc27dd27bfe7971bb8241e0b964331a"
+    },
+    "tokenizer_config.json": {
+      "size": 28249,
+      "sha256": "36c6fd44d07d10fd8180ee6b46dcccf69fb7c06753968ff0d7e17b8bfe17b777"
+    },
+    "vocab.json": {
+      "size": 800662,
+      "sha256": "82b84012e3add4d01d12ba14442026e49b8cbbaead1f79ecf3d919784f82dc79"
+    }
+  }
+}

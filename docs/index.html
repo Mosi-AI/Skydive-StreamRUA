@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StreamRUA · Change the instruction mid-reach</title>
+<meta name="description" content="Watch Fast-RUA and GPT-6.3 Astra respond to Mandarin speech while an arm is moving in LIBERO, RoboTwin and RoboDojo. Inspect the camera, streamed text and physical controls.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="voice.css">
+<script defer src="data/voice-index.js"></script>
+<script defer src="voice.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="index.html"><img src="mark.svg" width="32" height="32" alt="">StreamRUA<span>v0.3</span></a>
+    <nav>
+      <a id="archive" href="history.html" data-zh="历史演示">Archive</a>
+      <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/tree/main/streamrua" class="code" data-zh="源代码 ↗">Code ↗</a>
+      <button id="language" lang="zh-CN">中文</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="title">
+    <div>
+      <h1 data-zh="机械臂已经动了，还能改口。">Change your mind mid-reach.</h1>
+      <p data-zh="听到新指令后，模型重新看图、生成动作。看机械臂在哪一步转向。">Hear the correction, read the new action and see when the arm turns.</p>
+    </div>
+    <a id="sync" class="primary" href="bench/showcase/StreamRUA-Sync.html"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" aria-hidden="true"><rect x="1" y="2" width="20" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 3v12M14 3v12" stroke="currentColor" stroke-width="1.6"/></svg><span data-zh="三路同步回放">Compare all three</span></a>
+  </section>
+  <section class="theatre">
+    <div class="watch">
+      <div id="player">
+      <div class="viewer">
+        <video id="film" controls playsinline preload="metadata" poster="media/bench-libero-cover-en.webp" aria-label="StreamRUA"></video>
+        <button id="begin"><svg viewBox="0 0 24 24" width="19" height="20" fill="currentColor" aria-hidden="true"><path d="M4 2v20l18-10z"/></svg><span data-zh="播放有声演示">Play with sound</span></button>
+        <div id="problem" hidden role="alert" data-zh="播放失败，请下载 MP4 观看。">Playback unavailable. Use the MP4 download.</div>
+      </div>
+      <div class="transport">
+        <button id="play" aria-label="Play"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M4 2v16l14-8z"/></svg></button>
+        <output id="elapsed">0:00</output>
+        <input id="seek" type="range" min="0" max="1" value="0" step=".01" aria-label="Seek">
+        <output id="length"></output>
+        <button id="sound" aria-label="Mute"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M2 9h4l6-5v16l-6-5H2z"/><path id="wave" d="M15 8q4 4 0 8M18 5q7 7 0 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg></button>
+        <button id="expand" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6"/></svg></button>
+      </div>
+      </div>
+      <div id="jumps">
+        <button data-jump="start"><span>01</span><b data-zh="从头看">Start</b></button>
+        <button data-jump="voice"><span>02</span><b data-zh="听改口">Correction</b></button>
+        <button data-jump="turn"><span>03</span><b data-zh="看接管">Takeover</b></button>
+        <button data-jump="end"><span>04</span><b data-zh="看结果">Result</b></button>
+      </div>
+    </div>
+    <aside>
+      <div class="eyebrow"><span data-zh="选择仿真环境">Simulation</span><a id="download" download href="media/bench-libero-en.mp4" data-zh="下载 MP4 ↓">MP4 ↓</a></div>
+      <div class="list">
+        <button class="case" data-case="libero" aria-pressed="true">
+          <img alt="" src="media/thumb-libero.webp" width="92" height="69"><span><strong>LIBERO</strong><b data-zh="橙汁 → 牛奶">Juice → Milk</b><small>Fast-RUA 9B · MuJoCo</small></span>
+        </button>
+        <button class="case" data-case="robotwin" aria-pressed="false">
+          <img alt="" src="media/thumb-robotwin.webp" width="92" height="69"><span><strong>RoboTwin 2.0</strong><b data-zh="绿方块 → 红方块">Green → Red block</b><small>Astra · SAPIEN</small></span>
+        </button>
+        <button class="case" data-case="robodojo" aria-pressed="false">
+          <img alt="" src="media/thumb-robodojo.webp" width="92" height="69"><span><strong>RoboDojo</strong><b data-zh="洗发水瓶 → 玩具车">Shampoo → Toy car</b><small>Astra · Isaac Sim 5.1</small></span>
+        </button>
+      </div>
+      <div class="other">
+        <label for="more" data-zh="更多 LIBERO 实录">More from LIBERO</label>
+        <select id="more">
+          <option value="" disabled data-zh="切换模型或连续改口">Other runs &amp; models</option>
+          <option value="rapid" data-zh="9B · 连续三次改口">9B · Three corrections</option>
+          <option value="host" data-zh="9B · 连续三次改口，原速">9B · Three corrections, 1×</option>
+          <option value="four" data-zh="4B · 橙汁换牛奶，原速">4B · Juice to milk, 1×</option>
+          <option value="reverse" data-zh="9B · 牛奶换橙汁，原速">9B · Milk to juice, 1×</option>
+        </select>
+      </div>
+      <div id="receipt" aria-live="polite">
+        <span id="timing"></span>
+        <strong id="outcome"></strong>
+        <p id="clock"></p>
+      </div>
+    </aside>
+  </section>
+  <div class="note"><span id="mode"></span><span data-zh="普通话为合成录音。播放的原声就是识别器收到的输入。">The synthesized Mandarin you hear is the audio sent to local speech recognition.</span></div>
+  <section class="trace" id="trace">
+    <div class="trace-head">
+      <h2 data-zh="从改口到转向">From correction to turn</h2>
+      <p id="origin"></p>
+    </div>
+    <ol class="traceTimes">
+      <li><small data-zh="收到新指令">Revision accepted</small><strong id="edit"></strong></li>
+      <li><small data-zh="模型首段输出">First streamed text</small><strong id="delta"></strong></li>
+      <li><small data-zh="新动作接管">New action starts</small><strong id="takeover"></strong></li>
+      <li><small data-zh="实测转向">Measured turn</small><strong id="turn"></strong></li>
+    </ol>
+    <div class="commands">
+      <div><span data-zh="原动作">Original</span><code id="first"></code></div>
+      <div><span data-zh="改口后">Revised</span><code id="next"></code></div>
+    </div>
+    <p id="detail"></p>
+    <div class="footlinks">
+      <a href="bench/showcase/actions-evidence.json" data-zh="三条正片的模型原文 ↗">Model output for the three demos ↗</a>
+      <a href="bench/showcase/voice-runs.json" data-zh="实验记录与失败案例 ↗">Trials and failures ↗</a>
+      <a href="bench/showcase/StreamRUA-Sync.html" download data-zh="下载离线回放 ↓">Download offline replay ↓</a>
+    </div>
+  </section>
+  <footer>
+    <p data-zh="仅限仿真。展示的是固定场景中的自定义改口实验。">Simulation only. The results describe custom interruption trials on fixed scenes.</p>
+    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA" data-zh="项目主页 ↗">GitHub ↗</a>
+  </footer>
+  <noscript><a href="media/bench-libero-en.mp4">LIBERO</a> · <a href="media/bench-robotwin-en.mp4">RoboTwin</a> · <a href="media/bench-robodojo-en.mp4">RoboDojo</a></noscript>
+</main>
+</body>
+</html>

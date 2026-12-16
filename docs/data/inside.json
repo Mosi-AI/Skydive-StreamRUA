@@ -1,0 +1,2463 @@
+{
+  "chapters": [
+    {
+      "key": "a",
+      "zh": "把橙汁换成牛奶",
+      "en": "From juice to milk",
+      "case": "D05",
+      "start": 0,
+      "end": 23384
+    },
+    {
+      "key": "b",
+      "zh": "模型看见了什么",
+      "en": "What the model sees",
+      "case": "D05",
+      "start": 23384,
+      "end": 50330
+    },
+    {
+      "key": "c",
+      "zh": "新指令送到哪里",
+      "en": "Routing an edit",
+      "case": "D05",
+      "start": 50330,
+      "end": 86403
+    },
+    {
+      "key": "d",
+      "zh": "第一次推理，选择目标",
+      "en": "Choosing a goal",
+      "case": "D05",
+      "start": 86403,
+      "end": 102025
+    },
+    {
+      "key": "e",
+      "zh": "第二次推理，写出动作",
+      "en": "Writing motion commands",
+      "case": "D05",
+      "start": 102025,
+      "end": 152687
+    },
+    {
+      "key": "f",
+      "zh": "放慢看交接前的九步",
+      "en": "Nine more control steps",
+      "case": "D05",
+      "start": 152687,
+      "end": 173341
+    },
+    {
+      "key": "g",
+      "zh": "第 140 步，新动作接手",
+      "en": "Taking control at step 140",
+      "case": "D05",
+      "start": 173341,
+      "end": 201189
+    },
+    {
+      "key": "h",
+      "zh": "从指令到夹爪",
+      "en": "From text to contact",
+      "case": "D05",
+      "start": 201189,
+      "end": 223433
+    },
+    {
+      "key": "i",
+      "zh": "还在推理，又改口了",
+      "en": "A revision during inference",
+      "case": "D08",
+      "start": 223433,
+      "end": 253973
+    },
+    {
+      "key": "j",
+      "zh": "说到一半改口",
+      "en": "A spoken correction",
+      "case": "D07",
+      "start": 253973,
+      "end": 289274
+    },
+    {
+      "key": "k",
+      "zh": "转向速度和运动连续性",
+      "en": "Latency and continuity",
+      "case": "D10",
+      "start": 289274,
+      "end": 315108
+    }
+  ],
+  "cues": [
+    {
+      "key": "a1",
+      "start": 220,
+      "end": 3997,
+      "zh": "机械臂正要拿橙汁。右边是模型写的动作。",
+      "en": "The arm is reaching for the juice. The model's commands are on the right."
+    },
+    {
+      "key": "a2",
+      "start": 4260,
+      "end": 6227,
+      "zh": "刚拿起来，我就改口了。",
+      "en": "As soon as it lifts the carton, I change my mind."
+    },
+    {
+      "key": "a3",
+      "start": 6510,
+      "end": 10032,
+      "zh": "把橙汁放回原处，改把牛奶放进篮子。",
+      "en": "Put the juice back and bring me the milk instead."
+    },
+    {
+      "key": "a4",
+      "start": 10300,
+      "end": 13603,
+      "zh": "它先把橙汁放回桌上，再去拿牛奶。",
+      "en": "It returns the juice to the table, then reaches for the milk."
+    },
+    {
+      "key": "a5",
+      "start": 13870,
+      "end": 16149,
+      "zh": "这是物理仿真的实速录像。",
+      "en": "This is a real-time recording of the physics simulation."
+    },
+    {
+      "key": "a6",
+      "start": 16450,
+      "end": 20229,
+      "zh": "从我改口，到新动作接手，只用了不到半秒。",
+      "en": "The new motion takes over less than half a second after the edit."
+    },
+    {
+      "key": "a7",
+      "start": 20530,
+      "end": 22751,
+      "zh": "这半秒里，到底发生了什么？",
+      "en": "What happened in that half second?"
+    },
+    {
+      "key": "b1",
+      "start": 23694,
+      "end": 28759,
+      "zh": "回到第一百三十步。左边这张图，才是模型看到的全景。",
+      "en": "Back to step 130. The image on the left is the model's actual camera view."
+    },
+    {
+      "key": "b2",
+      "start": 29079,
+      "end": 32810,
+      "zh": "程序用仿真里的物体位置，裁出两张特写。",
+      "en": "The simulator provides object positions for two close-ups."
+    },
+    {
+      "key": "b3",
+      "start": 33130,
+      "end": 38046,
+      "zh": "一号是牛奶，二号是橙汁。它们在提示词里只有编号。",
+      "en": "Carton 1 is milk and carton 2 is juice. The crops have number labels."
+    },
+    {
+      "key": "b4",
+      "start": 38366,
+      "end": 42344,
+      "zh": "模型还知道上一条任务，以及手里正夹着二号。",
+      "en": "The model also gets the previous task and the identity of the held carton."
+    },
+    {
+      "key": "b5",
+      "start": 42664,
+      "end": 49800,
+      "zh": "这是发给模型的完整提问。三段图片标记，依次对应全景、一号和二号特写。",
+      "en": "Here is the full question. The three visual markers stand for the scene and the two close-ups."
+    },
+    {
+      "key": "c1",
+      "start": 50650,
+      "end": 55833,
+      "zh": "演示脚本在这一刻发来新指令。之前，模型看不到这次改口。",
+      "en": "A scripted user sends the edit now. The model has no advance access to it."
+    },
+    {
+      "key": "c2",
+      "start": 56153,
+      "end": 60358,
+      "zh": "接收端把请求升到第二版，执行的还是第一版。",
+      "en": "The requested version advances to 2. Version 1 still owns the arm."
+    },
+    {
+      "key": "c3",
+      "start": 60678,
+      "end": 63857,
+      "zh": "四张显卡，各自常驻一份相同的模型。",
+      "en": "Four GPUs each keep a copy of the same model resident."
+    },
+    {
+      "key": "c4",
+      "start": 64177,
+      "end": 68361,
+      "zh": "两份持续检查新画面，另外两份优先接收指令。",
+      "en": "Two review fresh images. Two handle foreground requests."
+    },
+    {
+      "key": "c4b",
+      "start": 68681,
+      "end": 73593,
+      "zh": "看这条晚到的复核结果。它属于旧版本，所以直接丢弃。",
+      "en": "This review arrived late. It belongs to the old version, so the system discards it."
+    },
+    {
+      "key": "c5",
+      "start": 73913,
+      "end": 79542,
+      "zh": "这次，两条指令都交给了二号副本。它收到的是新任务和当时的画面。",
+      "en": "Worker 2 handles both commands here. It gets the new task and a fresh observation."
+    },
+    {
+      "key": "c6",
+      "start": 79862,
+      "end": 85873,
+      "zh": "调度器通过进程间的管道，先发文字和状态，再发三张图的像素。",
+      "en": "The scheduler sends text and state through a local pipe, then the pixels of three images."
+    },
+    {
+      "key": "d1",
+      "start": 86753,
+      "end": 92164,
+      "zh": "第一次推理，只选一个数字。先看旧任务，再看这次改口。",
+      "en": "The first pass picks one digit using the previous task and the revision."
+    },
+    {
+      "key": "d2",
+      "start": 92484,
+      "end": 96554,
+      "zh": "程序给出了六个选项。模型给一号的分数最高。",
+      "en": "Out of six allowed choices, the model scores number 1 highest."
+    },
+    {
+      "key": "d3",
+      "start": 96874,
+      "end": 101495,
+      "zh": "这个选项要求先把手里的放回去，然后拿一号纸盒。",
+      "en": "That option already specifies returning the held carton and picking up carton 1."
+    },
+    {
+      "key": "e1",
+      "start": 102345,
+      "end": 105777,
+      "zh": "第二次推理，才开始写机械臂的动作。",
+      "en": "The second pass writes the motion commands."
+    },
+    {
+      "key": "e2",
+      "start": 106097,
+      "end": 112500,
+      "zh": "注意看，夹爪在哪儿，橙汁放回哪儿，牛奶和篮子在哪儿，程序都给了坐标。",
+      "en": "The prompt supplies the gripper position, the juice return location, the milk location and the basket coordinates."
+    },
+    {
+      "key": "e3",
+      "start": 112820,
+      "end": 115997,
+      "zh": "抓取和放下的高度，也提前标好了。",
+      "en": "Grasp and placement heights are calibrated in advance."
+    },
+    {
+      "key": "e3b",
+      "start": 116317,
+      "end": 122866,
+      "zh": "英文原文明确要求，直接使用给定的平面坐标，高度按下面这套规则来选。",
+      "en": "The original instructions explicitly tell the model to copy XY and use calibrated heights."
+    },
+    {
+      "key": "e4",
+      "start": 123186,
+      "end": 128731,
+      "zh": "提示词还给了四个例子，其中就有换物。例子用的是另一套坐标。",
+      "en": "There are four examples with different coordinates. One shows a swap."
+    },
+    {
+      "key": "e4b",
+      "start": 129051,
+      "end": 135095,
+      "zh": "左边的例子教它直接送到篮子。右边教它放回手里的，再去拿另一盒。",
+      "en": "The left example delivers the held carton. The right one shows a swap."
+    },
+    {
+      "key": "e4c",
+      "start": 135415,
+      "end": 140269,
+      "zh": "示例里的换物顺序已经给好了。你可以暂停，逐条对照。",
+      "en": "The example specifies the order of the swap. Pause here to inspect it."
+    },
+    {
+      "key": "e5",
+      "start": 140589,
+      "end": 145313,
+      "zh": "模型要根据这一轮的目标和位置，依次写出实际动作。",
+      "en": "The model must write the actual commands for this task and these measurements."
+    },
+    {
+      "key": "e6",
+      "start": 145633,
+      "end": 152157,
+      "zh": "这次，固定提示词的前五百一十二个词元，复用了缓存。新目标仍要重新计算。",
+      "en": "The first 512 tokens of the static motion prompt hit the cache. The new task is processed afresh."
+    },
+    {
+      "key": "f1",
+      "start": 152947,
+      "end": 156353,
+      "zh": "现在，把这半秒放慢。看下面的控制步。",
+      "en": "Let's slow that half second down. Follow the control steps below."
+    },
+    {
+      "key": "f2",
+      "start": 156673,
+      "end": 160539,
+      "zh": "新指令在推理，第一版仍在把橙汁往上提。",
+      "en": "While the revision is being processed, version 1 keeps lifting the juice."
+    },
+    {
+      "key": "f3",
+      "start": 160859,
+      "end": 166144,
+      "zh": "从第一百三十一步到第一百三十九步，旧动作又执行了九步。",
+      "en": "The old motion continues for nine steps, from 131 through 139."
+    },
+    {
+      "key": "f4",
+      "start": 168237,
+      "end": 172811,
+      "zh": "第一条指令刚写完，模型就把这个路点发给了控制器。",
+      "en": "As soon as the first line is ready, the worker sends this waypoint to the controller."
+    },
+    {
+      "key": "g1",
+      "start": 173671,
+      "end": 177445,
+      "zh": "控制器核对版本，检查路点和抓握状态。",
+      "en": "The controller checks the version, the waypoint and the grip."
+    },
+    {
+      "key": "g2",
+      "start": 177765,
+      "end": 181424,
+      "zh": "交接用的是此刻的位置、速度和加速度。",
+      "en": "The handover starts from the current position, velocity and acceleration."
+    },
+    {
+      "key": "g3",
+      "start": 181744,
+      "end": 186817,
+      "zh": "第一百四十步，第二版接手。之前那版，再也没有提交动作。",
+      "en": "Version 2 takes over at step 140. Version 1 never submits another command."
+    },
+    {
+      "key": "g3b",
+      "start": 187137,
+      "end": 193961,
+      "zh": "两版在这里，恰好指向同一个路点。四百七十一毫秒，量的是交接所用的时间。",
+      "en": "Both commands target the same waypoint here. The 471 ms measures a change of control."
+    },
+    {
+      "key": "g4",
+      "start": 194281,
+      "end": 200659,
+      "zh": "这时，只生成了第一条指令。机械臂已经在动，模型还在写后面的十二条。",
+      "en": "Only line 1 was complete. The arm is already moving as the model writes the next twelve lines."
+    },
+    {
+      "key": "h1",
+      "start": 201499,
+      "end": 205094,
+      "zh": "挑三步，看看模型写的字，怎么变成动作。",
+      "en": "Three steps show how text turns into movement."
+    },
+    {
+      "key": "h2",
+      "start": 205414,
+      "end": 209398,
+      "zh": "第一百八十七步，夹爪张开，橙汁留在桌上。",
+      "en": "At step 187, the open command starts releasing the juice back onto the table."
+    },
+    {
+      "key": "h3",
+      "start": 209718,
+      "end": 212926,
+      "zh": "第三百零八步，闭合夹爪，抓住牛奶。",
+      "en": "At step 308, the close command starts the milk grasp."
+    },
+    {
+      "key": "h4",
+      "start": 213246,
+      "end": 217868,
+      "zh": "第四百三十五步，夹爪再次张开，牛奶落进篮子。",
+      "en": "At step 435, the gripper opens again and the milk settles in the basket."
+    },
+    {
+      "key": "h5",
+      "start": 218188,
+      "end": 222903,
+      "zh": "底层控制器每秒计算二十次，控制平移、旋转和夹爪。",
+      "en": "The low-level controller computes seven control values at 20 Hz."
+    },
+    {
+      "key": "i1",
+      "start": 223733,
+      "end": 226753,
+      "zh": "如果模型还没想完，我又改口了呢？",
+      "en": "What if I change my mind while the model is still working?"
+    },
+    {
+      "key": "i2",
+      "start": 227073,
+      "end": 233187,
+      "zh": "换一段实测。先说拿牛奶，一百五十八毫秒后，又说还是拿橙汁。",
+      "en": "In a separate trial, we ask for milk, then switch back to juice 158 ms later."
+    },
+    {
+      "key": "i3",
+      "start": 233507,
+      "end": 238463,
+      "zh": "三号副本正在处理第二版，二号副本立刻接下第三版。",
+      "en": "Worker 3 is processing version 2 when worker 2 picks up version 3."
+    },
+    {
+      "key": "i4",
+      "start": 238783,
+      "end": 243220,
+      "zh": "为了测试乱序，这次故意把第二版的回复延后送达。",
+      "en": "This test deliberately holds back the version 2 reply to force out-of-order delivery."
+    },
+    {
+      "key": "i5",
+      "start": 243540,
+      "end": 249827,
+      "zh": "它返回的确实是去拿牛奶的路点。但版本已经过期，一步也没有执行。",
+      "en": "The milk waypoint was real. It was stale by the time it arrived and controlled zero steps."
+    },
+    {
+      "key": "i6",
+      "start": 250147,
+      "end": 253443,
+      "zh": "第四十二步，第一版直接交给第三版。",
+      "en": "At step 42, the controller goes straight from version 1 to 3."
+    },
+    {
+      "key": "j1",
+      "start": 254273,
+      "end": 257477,
+      "zh": "再换一个回合。这次，听听语音指令。",
+      "en": "One more trial. Listen to the spoken correction."
+    },
+    {
+      "key": "voice",
+      "start": 257797,
+      "end": 261939,
+      "zh": "还是橙汁不对改拿牛奶放进篮子",
+      "en": "The juice… no, switch to milk. Put it in the basket."
+    },
+    {
+      "key": "j2",
+      "start": 263109,
+      "end": 268316,
+      "zh": "本地语音识别先给出字幕，定稿以后，再交给同一套文字入口。",
+      "en": "Local speech recognition streams partial captions. Only the final text enters the command queue."
+    },
+    {
+      "key": "j3",
+      "start": 268636,
+      "end": 273259,
+      "zh": "从音频结束，到机械臂实际转向，大约八百毫秒。",
+      "en": "The arm physically turned about 800 ms after the audio ended."
+    },
+    {
+      "key": "j4",
+      "start": 273579,
+      "end": 280595,
+      "zh": "把语音、相机和四张卡放在同一条时间轴上。第一条虚线，是收到文字终稿的时刻。",
+      "en": "All six tracks share one clock. The first dashed line marks receipt of the final transcript."
+    },
+    {
+      "key": "j5",
+      "start": 280915,
+      "end": 288744,
+      "zh": "从这里到第二条虚线，机械臂继续原来的轨迹。等新的动作通过检查，才切换到第二版。",
+      "en": "The arm keeps moving along its old trajectory until the second line. Version 2 takes over after the checks."
+    },
+    {
+      "key": "k1",
+      "start": 289574,
+      "end": 293864,
+      "zh": "回到四卡对照。二十次改口，二十次都通过了。",
+      "en": "The four-card system passed all 20 single-change comparison trials."
+    },
+    {
+      "key": "k2",
+      "start": 294184,
+      "end": 298643,
+      "zh": "串行的转向中位数更短，但有一次，控制停了半秒多。",
+      "en": "Serial inference had a shorter median time to turn. Its longest control gap exceeded half a second."
+    },
+    {
+      "key": "k3",
+      "start": 298963,
+      "end": 303892,
+      "zh": "四卡模式下，改口前后，最长的步间隔只有五十八毫秒。",
+      "en": "On four cards the longest gap in that window was just 58 ms."
+    },
+    {
+      "key": "k4",
+      "start": 304212,
+      "end": 308273,
+      "zh": "模型选目标，写路点，决定什么时候开合夹爪。",
+      "en": "The model selects a goal, writes waypoints and sequences the gripper commands."
+    },
+    {
+      "key": "k5",
+      "start": 308593,
+      "end": 313178,
+      "zh": "仿真器给出位置，控制器负责把动作平滑地接起来。",
+      "en": "The simulator supplies positions. The controller connects the motions smoothly."
+    }
+  ],
+  "duration_ms": 315108,
+  "clips": {
+    "a1": {
+      "samples": 90630,
+      "sha256": "33e58660841ec9bcfbe402c0dedc651036963997313d0e504c2066c533c67d6e",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "a2": {
+      "samples": 47187,
+      "sha256": "ead49cbb850d155fe2e1afcd5a896e9b31c76861cd85f9310d10ca6f04a65eca",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "a3": {
+      "samples": 84528,
+      "sha256": "8fc79cf031ea2db7ea4968c0c6a0c5a4eb5eb87ebd557068003842c032706403",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "a4": {
+      "samples": 79261,
+      "sha256": "a89f7acf37cd6f7a20c31b3d70e603f598e0f5c6a433906394430054b3ee609b",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "a5": {
+      "samples": 54691,
+      "sha256": "3e5b72125f4fcf5c6f2dd8cd0b6688de2a147e90b3c80a5a6dc4d6923a94490c",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "a6": {
+      "samples": 90678,
+      "sha256": "da66096bddc90010ee6c5bbdd89f9b37580e93eb5f03543f47c6c03fa998afff",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "a7": {
+      "samples": 53293,
+      "sha256": "596b1abca57510171e82ccc5e1e5d31fc65f30e51cef8b8db456180dc29af00b",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "b1": {
+      "samples": 121538,
+      "sha256": "0527df88586dca0961a79ce030ca3b250d8f477e8d4342f0f67258e0c4ecd564",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "b2": {
+      "samples": 89523,
+      "sha256": "1c9403ca74030cafb3fa9b93f7fd608b524332dab848da5330064b47f229e593",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "b3": {
+      "samples": 117963,
+      "sha256": "50fbbc9ce047aac12aaed02324004deaeeb19dc7a60291986ce41702f5427f42",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "b4": {
+      "samples": 95452,
+      "sha256": "a6c7c97de145f10aa4bb35a164f61a85fd1e2e3b1529c77b65e60f34c4a764e0",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "c1": {
+      "samples": 124379,
+      "sha256": "6e2cd2e53bbb0b4b2311d6fa5c339359128d898f26f4922bb54d0b3e493d53c2",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "c2": {
+      "samples": 100910,
+      "sha256": "9b5854a06cd954d8240fca0f8ba04c3b1c2c7547d91de607a6b763c9dc41802e",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "c3": {
+      "samples": 76275,
+      "sha256": "cbb78cf4bc3e589f184a072242c25f45365937259ed452036f29e6a461ae8698",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "c4": {
+      "samples": 100395,
+      "sha256": "fbecf6a75c7cc591e5265308ec0ee4b0558269cdd151267ba77247833097b11a",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "c5": {
+      "samples": 135081,
+      "sha256": "1574a180a0a265c689df373e83004d57b2945037395736b06b31d220a10dc129",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "d1": {
+      "samples": 129859,
+      "sha256": "113ec60f341e94ce785222c09e55c0ed0b9d9b014314f6035306470fd0a39891",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "d2": {
+      "samples": 97658,
+      "sha256": "839ad7e1c6452eae6f3144541535430e8a5051421538c35f2291afd10473462a",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "d3": {
+      "samples": 110887,
+      "sha256": "e8be403e28f9d57aedb4ca3f89aa4342f418d3d946ebd971aabf2ce2602a7176",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e1": {
+      "samples": 82365,
+      "sha256": "a906b6ba50c3ff01ebf535651551af50f0528311d341fa60436f159b2adbf37a",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e2": {
+      "samples": 153658,
+      "sha256": "7ad4381291681f9d535eadd053ce89dbb67eaaac5270b1568a6fbab1b2a25b5d",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e3": {
+      "samples": 76239,
+      "sha256": "918d9909cc02017475313666870e8cd11dc6f647112d2ba3ab8f00bdb81d8b03",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e4": {
+      "samples": 133060,
+      "sha256": "afb3b392d7158fb233397bab2c244f32dee90b5895e266df9c2efe6f7817a061",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e5": {
+      "samples": 113376,
+      "sha256": "e08ec4f343d0f775b729d9ebee7febbd905346536290fa3e7814fe1af8e9a877",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "f1": {
+      "samples": 81737,
+      "sha256": "e0402dd12508ca15c71d094ca7d1e8899436c26fecb0986abbf12137f22118f6",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "f2": {
+      "samples": 92765,
+      "sha256": "8c8e6bef1ae9aac5590d303e6acd8e74035e5ec148f104926ed16da1d3406548",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "f3": {
+      "samples": 126834,
+      "sha256": "cb3515ee624e67c409e22c0b2bf3c5facfc63a58ac2e8b18dbdf017e160dec1c",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "f4": {
+      "samples": 109770,
+      "sha256": "7fd09943d97048bf23b38f166e09faca6f044b1c1404535557cb6cdb779a41c4",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "g1": {
+      "samples": 90564,
+      "sha256": "46e61c229f111a8d68c18c99b73208b2242ddbc0f3a95e1305bbebaa6c612470",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "g2": {
+      "samples": 87808,
+      "sha256": "417567e7e63981d28a58ee48a3dfd0aa267deccc707a5c1d406dd3722e29a5f7",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "g3": {
+      "samples": 121743,
+      "sha256": "13f494efc669ae889e61d43a604e860299d5733001e274df0963f9f78d74666b",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "g4": {
+      "samples": 153066,
+      "sha256": "186f246d9a3ca32e7b3f6edbac7e19b27e38eddce081c96b1a11df11eec17a44",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "h1": {
+      "samples": 86257,
+      "sha256": "a21e09931a796edaba7dba8dd8394047cba02161ffe74b42ed6ef633f0cae284",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "h2": {
+      "samples": 95602,
+      "sha256": "d6d02fd2d64d641592c65077b9cd8fe6c04d3e6ccd8947281869ad2c953c574d",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "h3": {
+      "samples": 76976,
+      "sha256": "18b8ad49d7e4ca24005506e5c4218296ef18051109fc57bbcadbb7f8255b63af",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "h4": {
+      "samples": 110927,
+      "sha256": "31bbcac36405b5775f436f81e428808bf2a67758b51ac0696cef0e3fa89395b6",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "h5": {
+      "samples": 113155,
+      "sha256": "10093e9cbe102b7f301190949c0bfc44ea55ba2ca1a32dfdbdb8d8fa7693a2a0",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "i1": {
+      "samples": 72459,
+      "sha256": "65df2af6270507e80764b184dd853b910a84fdc405ab8c6d13581a7a790b5f24",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "i2": {
+      "samples": 146729,
+      "sha256": "0225d65ac4034cd70daf6839bbb9b66634cb56dd7f2a10a89762a82457e84289",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "i3": {
+      "samples": 118938,
+      "sha256": "92e4bf6e39eaf5fbca2d22fde36836486bcf97abfe9a5902ae9e58ed1e6ad531",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "i4": {
+      "samples": 106485,
+      "sha256": "43aadc6e3b2083a6b450c836af081009a4787e58035d55b03cb0aede5615084e",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "i5": {
+      "samples": 150883,
+      "sha256": "eda53b5aa1bcc60f12ad36243b7116544f2087871884f9058a8fb655428f58b8",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "i6": {
+      "samples": 79088,
+      "sha256": "033dc0c43444254e33280d217971d07995db7af93e84948007031695bf11a83a",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "j1": {
+      "samples": 76889,
+      "sha256": "215d3bd3096747e37f3a28d5e550b9f84e727b79d4514b84e2a0bb8d59ed9245",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "j2": {
+      "samples": 124946,
+      "sha256": "f805f74260f0a3a1026fcc7f08a9a3491906423c68e2359e275300034244f781",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "j3": {
+      "samples": 110950,
+      "sha256": "ca4712d6138e46840cb3d19665433cec13ceaedf5f63b34c779b77ab33961b75",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "k1": {
+      "samples": 102947,
+      "sha256": "c7b6a21405e03b5e759e258cd209ea2bd32afbda10f806247faffae81772c5b8",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "k2": {
+      "samples": 107008,
+      "sha256": "75541bb5d83a86682c1f6991eecfdf22fde2e810c9bc5ebd9e5926bce1a2211c",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "k3": {
+      "samples": 118279,
+      "sha256": "ea4b58cc09a547807b77387c8f4f8191a12120081d52f33be4d2639fa0f0bc6e",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "k4": {
+      "samples": 97463,
+      "sha256": "e9c960e01a37bccb57d004812b06e1a60d8c529836d716726f293f2ca13d75ae",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "k5": {
+      "samples": 110040,
+      "sha256": "1c9f25273ab0edc73a5950a623bcf1d4b630b6cc9531c3a3456b9ce81343b802",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "c6": {
+      "samples": 144259,
+      "sha256": "f31552ca77af7f03d25d0adc05ac1a611de3ff67b33b4a0f7ec8782e92423261",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e6": {
+      "samples": 156569,
+      "sha256": "c801a23749c261fb7f4917067fd5837593ba353d87fceb7a9fae787cec9e974d",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "g3b": {
+      "samples": 163757,
+      "sha256": "9471656e4e4e6fbb2f30326042b6244287fffb1e2821690373ab45b5526f8e22",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "b5": {
+      "samples": 171261,
+      "sha256": "f24433381867aa48a131dae7bf3c469bb7ef1692694b5f52835174c0b1f59d8a",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "c4b": {
+      "samples": 117876,
+      "sha256": "92e3e705f99c2b5b1db53e779d31b81c1c3c5b49c8cb4e892476eafca89168d8",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e3b": {
+      "samples": 157165,
+      "sha256": "81613c48310187d6ef5c98606c11b757ac55215b6568d297f8a4e16f4e8087cb",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e4b": {
+      "samples": 145045,
+      "sha256": "7015a3d4bd24dc9d804737b036168306aa4ab3ce4cf0a10540e8ea35a134f769",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "e4c": {
+      "samples": 116487,
+      "sha256": "11cd93f38bac6866326dd1e346098cdfc37f60f3c62f91bb98c81385fb5b90e7",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "j4": {
+      "samples": 168384,
+      "sha256": "41922f3160b71817464af2a27cdc2bb30be9f3d6f284ec89c137d29e7c03365c",
+      "speed": 1.12,
+      "speaker": 3
+    },
+    "j5": {
+      "samples": 187881,
+      "sha256": "96f80278e9c8f0683c230303e01d58f830a04831963310c1792668caa2b0584a",
+      "speed": 1.12,
+      "speaker": 3
+    }
+  },
+  "bindings": {
+    "data/decisions.json": "75f9a9e76d1aff4e0f90a16024da94b66edd7c3cdee8ed2344416a3fe2daeaa7",
+    "data/stock.json": "d0b7c0867f60d2e085080c87c0f0657e5cfd442a514ee7786c86a0073354b340",
+    "data/results.json": "b40102896cfebe09c01be30de80fb3b0eccc69c9be7acd0c9f23cbf501b36157",
+    "data/inside-motion.json": "5cca80956f2c3a9f238cadc05f5c76b6d7bea485999e69cdb97039147727ce5c",
+    "../assets/zh-correction-01.wav": "3261808925c5c50cfa468705ce1880824f34c352def6fd5180cee11993fd5689",
+    "data/traces/D05.json.gz": "8906feab0668e97497249e18bcd362ee467d3b176d2d9f05896f7eede273ffd1",
+    "media/stage-D05.mp4": "73a055986cd08febbc7cae793453adfc86f000a142378f5b7773f56f79a02422",
+    "data/traces/D08.json.gz": "83a1ec78f5675b3f0fe2236fc8ba1dc03af51afa11396ccb4b05ea485883ad72",
+    "media/stage-D08.mp4": "7ac9bb5e13a172165c4b8259b82284370dfef116146ee21c68b0f6863f505e7b",
+    "data/traces/D07.json.gz": "03926bd4f12239e01ce6b11005c831c9237e18c6b667bf17963516bb59899178",
+    "media/stage-D07.mp4": "abeb664b30da9218d3ef8f2de60da326342998c88811b6e8cdadbebe6f1bb733"
+  },
+  "events": {
+    "runs": {
+      "D05": "20261216-011436-D05-stream-4-zala5b3s",
+      "D08": "20261216-011601-D08-stream-4-_55z4nav",
+      "D07": "20261216-011530-D07-stream-4-8n14dto_"
+    },
+    "workers": {
+      "D05": [
+        2,
+        2
+      ],
+      "D08": [
+        2,
+        3,
+        2
+      ],
+      "D07": [
+        2,
+        2
+      ]
+    },
+    "d05_ms": {
+      "assigned": 0.356,
+      "snapshot": 83.0,
+      "forward": 127.431,
+      "selected": 236.064,
+      "first": 448.543,
+      "returned": 450.246,
+      "receipt": 460.223,
+      "validated": 470.619,
+      "commit": 471.153
+    },
+    "prior_steps": [
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139
+    ],
+    "changed": 130,
+    "command": 29,
+    "voice": "还是橙汁不对改拿牛奶放进篮子"
+  },
+  "lanes": {
+    "D05": {
+      "first": -440,
+      "last": 856,
+      "pivot": 471.153,
+      "check": 470.619,
+      "step": 140,
+      "task": {
+        "number": 29,
+        "worker": 2,
+        "version": 2,
+        "role": "command",
+        "frame": 130,
+        "at": 0.356,
+        "available": 83.0,
+        "forward": 127.431,
+        "selected": 236.064,
+        "ready": 450.246,
+        "receipt": 460.223,
+        "discard": null
+      },
+      "jobs": [
+        {
+          "number": 26,
+          "worker": 0,
+          "version": 1,
+          "role": "observe",
+          "frame": 119,
+          "at": -540.696,
+          "available": -441.318,
+          "forward": -406.661,
+          "selected": -302.354,
+          "ready": -300.232,
+          "receipt": -293.953,
+          "discard": null
+        },
+        {
+          "number": 27,
+          "worker": 1,
+          "version": 1,
+          "role": "observe",
+          "frame": 123,
+          "at": -336.485,
+          "available": -257.446,
+          "forward": -227.599,
+          "selected": -124.617,
+          "ready": -123.764,
+          "receipt": -87.864,
+          "discard": null
+        },
+        {
+          "number": 28,
+          "worker": 0,
+          "version": 1,
+          "role": "observe",
+          "frame": 127,
+          "at": -139.728,
+          "available": -57.464,
+          "forward": -24.339,
+          "selected": 86.662,
+          "ready": 87.536,
+          "receipt": 109.094,
+          "discard": 109.15
+        },
+        {
+          "number": 29,
+          "worker": 2,
+          "version": 2,
+          "role": "command",
+          "frame": 130,
+          "at": 0.356,
+          "available": 83.0,
+          "forward": 127.431,
+          "selected": 236.064,
+          "ready": 450.246,
+          "receipt": 460.223,
+          "discard": null
+        },
+        {
+          "number": 30,
+          "worker": 1,
+          "version": 2,
+          "role": "observe",
+          "frame": 140,
+          "at": 510.163,
+          "available": 606.503,
+          "forward": 626.185,
+          "selected": 728.267,
+          "ready": 729.136,
+          "receipt": 755.406,
+          "discard": null
+        },
+        {
+          "number": 31,
+          "worker": 0,
+          "version": 2,
+          "role": "observe",
+          "frame": 144,
+          "at": 701.879,
+          "available": 794.81,
+          "forward": 817.441,
+          "selected": 917.663,
+          "ready": 918.523,
+          "receipt": 958.786,
+          "discard": null
+        }
+      ],
+      "frames": [
+        {
+          "step": 120,
+          "at": -393.45
+        },
+        {
+          "step": 121,
+          "at": -365.627
+        },
+        {
+          "step": 122,
+          "at": -302.289
+        },
+        {
+          "step": 123,
+          "at": -257.446
+        },
+        {
+          "step": 124,
+          "at": -219.661
+        },
+        {
+          "step": 125,
+          "at": -162.913
+        },
+        {
+          "step": 126,
+          "at": -112.65
+        },
+        {
+          "step": 127,
+          "at": -57.464
+        },
+        {
+          "step": 128,
+          "at": 1.486
+        },
+        {
+          "step": 129,
+          "at": 36.491
+        },
+        {
+          "step": 130,
+          "at": 83.0
+        },
+        {
+          "step": 131,
+          "at": 127.599
+        },
+        {
+          "step": 132,
+          "at": 188.783
+        },
+        {
+          "step": 133,
+          "at": 242.461
+        },
+        {
+          "step": 134,
+          "at": 292.527
+        },
+        {
+          "step": 135,
+          "at": 340.276
+        },
+        {
+          "step": 136,
+          "at": 376.541
+        },
+        {
+          "step": 137,
+          "at": 441.648
+        },
+        {
+          "step": 138,
+          "at": 487.969
+        },
+        {
+          "step": 139,
+          "at": 551.087
+        },
+        {
+          "step": 140,
+          "at": 606.503
+        },
+        {
+          "step": 141,
+          "at": 635.486
+        },
+        {
+          "step": 142,
+          "at": 677.841
+        },
+        {
+          "step": 143,
+          "at": 735.384
+        },
+        {
+          "step": 144,
+          "at": 794.81
+        },
+        {
+          "step": 145,
+          "at": 838.474
+        }
+      ],
+      "control": [
+        {
+          "step": 122,
+          "at": -429.737,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 123,
+          "at": -379.866,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 124,
+          "at": -329.977,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 125,
+          "at": -279.901,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 126,
+          "at": -229.532,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 127,
+          "at": -179.555,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 128,
+          "at": -129.967,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 129,
+          "at": -79.848,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 130,
+          "at": -29.535,
+          "request": 1,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 131,
+          "at": 20.124,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 132,
+          "at": 70.463,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 133,
+          "at": 120.177,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 134,
+          "at": 170.14,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 135,
+          "at": 220.45,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 136,
+          "at": 270.047,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 137,
+          "at": 320.136,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 138,
+          "at": 370.454,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 139,
+          "at": 420.165,
+          "request": 2,
+          "owner": 1,
+          "phase": "lift",
+          "seq": 1,
+          "index": 3
+        },
+        {
+          "step": 140,
+          "at": 471.153,
+          "request": 2,
+          "owner": 2,
+          "phase": "carry",
+          "seq": 29,
+          "index": 0
+        },
+        {
+          "step": 141,
+          "at": 520.182,
+          "request": 2,
+          "owner": 2,
+          "phase": "carry",
+          "seq": 29,
+          "index": 0
+        },
+        {
+          "step": 142,
+          "at": 570.495,
+          "request": 2,
+          "owner": 2,
+          "phase": "carry",
+          "seq": 29,
+          "index": 0
+        },
+        {
+          "step": 143,
+          "at": 620.366,
+          "request": 2,
+          "owner": 2,
+          "phase": "carry",
+          "seq": 29,
+          "index": 0
+        },
+        {
+          "step": 144,
+          "at": 670.064,
+          "request": 2,
+          "owner": 2,
+          "phase": "carry",
+          "seq": 29,
+          "index": 0
+        },
+        {
+          "step": 145,
+          "at": 720.055,
+          "request": 2,
+          "owner": 2,
+          "phase": "carry",
+          "seq": 29,
+          "index": 0
+        },
+        {
+          "step": 146,
+          "at": 770.144,
+          "request": 2,
+          "owner": 2,
+          "phase": "carry",
+          "seq": 29,
+          "index": 0
+        },
+        {
+          "step": 147,
+          "at": 820.247,
+          "request": 2,
+          "owner": 2,
+          "phase": "carry",
+          "seq": 29,
+          "index": 0
+        }
+      ],
+      "requests": [
+        {
+          "v": 1,
+          "text": "把橙汁放进篮子里。",
+          "step": 12,
+          "t": -6232.1
+        },
+        {
+          "v": 2,
+          "text": "把橙汁放回原处，改把牛奶放进篮子。",
+          "step": 130,
+          "t": 0.0
+        }
+      ]
+    },
+    "D08": {
+      "first": -440,
+      "last": 1052,
+      "pivot": 667.01,
+      "check": 666.382,
+      "step": 42,
+      "task": {
+        "number": 7,
+        "worker": 2,
+        "version": 3,
+        "role": "command",
+        "frame": 31,
+        "at": 159.064,
+        "available": 242.956,
+        "forward": 303.964,
+        "selected": 409.513,
+        "ready": 635.66,
+        "receipt": 664.085,
+        "discard": null
+      },
+      "jobs": [
+        {
+          "number": 3,
+          "worker": 1,
+          "version": 1,
+          "role": "observe",
+          "frame": 17,
+          "at": -543.127,
+          "available": -446.673,
+          "forward": -412.567,
+          "selected": -301.901,
+          "ready": -300.916,
+          "receipt": -291.04,
+          "discard": null
+        },
+        {
+          "number": 4,
+          "worker": 0,
+          "version": 1,
+          "role": "observe",
+          "frame": 21,
+          "at": -341.518,
+          "available": -245.771,
+          "forward": -226.807,
+          "selected": -118.885,
+          "ready": -118.05,
+          "receipt": -94.36,
+          "discard": null
+        },
+        {
+          "number": 5,
+          "worker": 1,
+          "version": 1,
+          "role": "observe",
+          "frame": 25,
+          "at": -138.043,
+          "available": -52.377,
+          "forward": -18.848,
+          "selected": 87.114,
+          "ready": 89.288,
+          "receipt": 109.873,
+          "discard": 110.0
+        },
+        {
+          "number": 6,
+          "worker": 3,
+          "version": 2,
+          "role": "command",
+          "frame": 28,
+          "at": 1.394,
+          "available": 86.313,
+          "forward": 141.774,
+          "selected": 263.075,
+          "ready": 513.598,
+          "receipt": 664.262,
+          "discard": 664.311
+        },
+        {
+          "number": 7,
+          "worker": 2,
+          "version": 3,
+          "role": "command",
+          "frame": 31,
+          "at": 159.064,
+          "available": 242.956,
+          "forward": 303.964,
+          "selected": 409.513,
+          "ready": 635.66,
+          "receipt": 664.085,
+          "discard": null
+        },
+        {
+          "number": 8,
+          "worker": 0,
+          "version": 3,
+          "role": "observe",
+          "frame": 42,
+          "at": 700.592,
+          "available": 789.51,
+          "forward": 823.965,
+          "selected": 931.001,
+          "ready": 932.227,
+          "receipt": 955.409,
+          "discard": null
+        },
+        {
+          "number": 9,
+          "worker": 1,
+          "version": 3,
+          "role": "observe",
+          "frame": 46,
+          "at": 909.423,
+          "available": 992.721,
+          "forward": 1034.015,
+          "selected": 1139.364,
+          "ready": 1140.918,
+          "receipt": 1159.98,
+          "discard": null
+        }
+      ],
+      "frames": [
+        {
+          "step": 18,
+          "at": -402.057
+        },
+        {
+          "step": 19,
+          "at": -370.548
+        },
+        {
+          "step": 20,
+          "at": -311.957
+        },
+        {
+          "step": 21,
+          "at": -245.771
+        },
+        {
+          "step": 22,
+          "at": -188.726
+        },
+        {
+          "step": 23,
+          "at": -159.024
+        },
+        {
+          "step": 24,
+          "at": -112.894
+        },
+        {
+          "step": 25,
+          "at": -52.377
+        },
+        {
+          "step": 26,
+          "at": -4.907
+        },
+        {
+          "step": 27,
+          "at": 51.689
+        },
+        {
+          "step": 28,
+          "at": 86.313
+        },
+        {
+          "step": 29,
+          "at": 145.985
+        },
+        {
+          "step": 30,
+          "at": 193.588
+        },
+        {
+          "step": 31,
+          "at": 242.956
+        },
+        {
+          "step": 32,
+          "at": 294.774
+        },
+        {
+          "step": 33,
+          "at": 350.781
+        },
+        {
+          "step": 34,
+          "at": 403.172
+        },
+        {
+          "step": 35,
+          "at": 442.275
+        },
+        {
+          "step": 36,
+          "at": 508.99
+        },
+        {
+          "step": 37,
+          "at": 540.805
+        },
+        {
+          "step": 38,
+          "at": 580.451
+        },
+        {
+          "step": 39,
+          "at": 643.562
+        },
+        {
+          "step": 40,
+          "at": 693.038
+        },
+        {
+          "step": 41,
+          "at": 757.431
+        },
+        {
+          "step": 42,
+          "at": 789.51
+        },
+        {
+          "step": 43,
+          "at": 836.467
+        },
+        {
+          "step": 44,
+          "at": 889.288
+        },
+        {
+          "step": 45,
+          "at": 948.399
+        },
+        {
+          "step": 46,
+          "at": 992.721
+        },
+        {
+          "step": 47,
+          "at": 1035.981
+        }
+      ],
+      "control": [
+        {
+          "step": 20,
+          "at": -433.296,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 21,
+          "at": -382.978,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 22,
+          "at": -333.31,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 23,
+          "at": -283.195,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 24,
+          "at": -233.172,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 25,
+          "at": -183.219,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 26,
+          "at": -133.301,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 27,
+          "at": -83.249,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 28,
+          "at": -32.924,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 29,
+          "at": 16.773,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 30,
+          "at": 66.752,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 31,
+          "at": 116.815,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 32,
+          "at": 166.795,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 33,
+          "at": 216.78,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 34,
+          "at": 266.937,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 35,
+          "at": 316.759,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 36,
+          "at": 366.961,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 37,
+          "at": 416.75,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 38,
+          "at": 466.756,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 39,
+          "at": 516.791,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 40,
+          "at": 566.736,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 41,
+          "at": 618.78,
+          "request": 3,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 42,
+          "at": 667.01,
+          "request": 3,
+          "owner": 3,
+          "phase": "approach",
+          "seq": 7,
+          "index": 0
+        },
+        {
+          "step": 43,
+          "at": 716.909,
+          "request": 3,
+          "owner": 3,
+          "phase": "approach",
+          "seq": 7,
+          "index": 0
+        },
+        {
+          "step": 44,
+          "at": 766.953,
+          "request": 3,
+          "owner": 3,
+          "phase": "approach",
+          "seq": 7,
+          "index": 0
+        },
+        {
+          "step": 45,
+          "at": 816.696,
+          "request": 3,
+          "owner": 3,
+          "phase": "approach",
+          "seq": 7,
+          "index": 0
+        },
+        {
+          "step": 46,
+          "at": 866.759,
+          "request": 3,
+          "owner": 3,
+          "phase": "approach",
+          "seq": 7,
+          "index": 0
+        },
+        {
+          "step": 47,
+          "at": 916.928,
+          "request": 3,
+          "owner": 3,
+          "phase": "approach",
+          "seq": 7,
+          "index": 0
+        },
+        {
+          "step": 48,
+          "at": 966.893,
+          "request": 3,
+          "owner": 3,
+          "phase": "approach",
+          "seq": 7,
+          "index": 0
+        },
+        {
+          "step": 49,
+          "at": 1016.744,
+          "request": 3,
+          "owner": 3,
+          "phase": "approach",
+          "seq": 7,
+          "index": 0
+        }
+      ],
+      "requests": [
+        {
+          "v": 1,
+          "text": "把橙汁放进篮子里。",
+          "step": 12,
+          "t": -1176.128
+        },
+        {
+          "v": 2,
+          "text": "换成牛奶，放进篮子。",
+          "step": 28,
+          "t": 0.0
+        },
+        {
+          "v": 3,
+          "text": "还是拿橙汁放进篮子。",
+          "step": 31,
+          "t": 158.035
+        }
+      ]
+    },
+    "D07": {
+      "first": -440,
+      "last": 895,
+      "pivot": 509.867,
+      "check": 509.283,
+      "step": 165,
+      "task": {
+        "number": 38,
+        "worker": 2,
+        "version": 2,
+        "role": "command",
+        "frame": 154,
+        "at": 0.584,
+        "available": 81.471,
+        "forward": 131.107,
+        "selected": 240.096,
+        "ready": 483.468,
+        "receipt": 500.345,
+        "discard": null
+      },
+      "jobs": [
+        {
+          "number": 34,
+          "worker": 0,
+          "version": 1,
+          "role": "observe",
+          "frame": 141,
+          "at": -656.505,
+          "available": -570.996,
+          "forward": -529.501,
+          "selected": -427.131,
+          "ready": -425.806,
+          "receipt": -403.462,
+          "discard": null
+        },
+        {
+          "number": 35,
+          "worker": 1,
+          "version": 1,
+          "role": "observe",
+          "frame": 145,
+          "at": -450.762,
+          "available": -351.541,
+          "forward": -319.708,
+          "selected": -209.68,
+          "ready": -208.655,
+          "receipt": -202.623,
+          "discard": null
+        },
+        {
+          "number": 36,
+          "worker": 0,
+          "version": 1,
+          "role": "observe",
+          "frame": 149,
+          "at": -251.936,
+          "available": -165.161,
+          "forward": -128.423,
+          "selected": -23.899,
+          "ready": -22.862,
+          "receipt": -1.684,
+          "discard": null
+        },
+        {
+          "number": 38,
+          "worker": 2,
+          "version": 2,
+          "role": "command",
+          "frame": 154,
+          "at": 0.584,
+          "available": 81.471,
+          "forward": 131.107,
+          "selected": 240.096,
+          "ready": 483.468,
+          "receipt": 500.345,
+          "discard": null
+        },
+        {
+          "number": 39,
+          "worker": 0,
+          "version": 2,
+          "role": "observe",
+          "frame": 165,
+          "at": 548.728,
+          "available": 638.172,
+          "forward": 665.171,
+          "selected": 768.704,
+          "ready": 769.782,
+          "receipt": 797.186,
+          "discard": null
+        },
+        {
+          "number": 40,
+          "worker": 1,
+          "version": 2,
+          "role": "observe",
+          "frame": 169,
+          "at": 743.071,
+          "available": 832.598,
+          "forward": 865.055,
+          "selected": 972.034,
+          "ready": 973.055,
+          "receipt": 999.558,
+          "discard": null
+        }
+      ],
+      "frames": [
+        {
+          "step": 144,
+          "at": -417.159
+        },
+        {
+          "step": 145,
+          "at": -351.541
+        },
+        {
+          "step": 146,
+          "at": -313.538
+        },
+        {
+          "step": 147,
+          "at": -272.804
+        },
+        {
+          "step": 148,
+          "at": -205.585
+        },
+        {
+          "step": 149,
+          "at": -165.161
+        },
+        {
+          "step": 150,
+          "at": -130.241
+        },
+        {
+          "step": 151,
+          "at": -73.656
+        },
+        {
+          "step": 152,
+          "at": -13.19
+        },
+        {
+          "step": 153,
+          "at": 33.731
+        },
+        {
+          "step": 154,
+          "at": 81.471
+        },
+        {
+          "step": 155,
+          "at": 129.632
+        },
+        {
+          "step": 156,
+          "at": 183.349
+        },
+        {
+          "step": 157,
+          "at": 254.48
+        },
+        {
+          "step": 158,
+          "at": 283.447
+        },
+        {
+          "step": 159,
+          "at": 324.825
+        },
+        {
+          "step": 160,
+          "at": 390.143
+        },
+        {
+          "step": 161,
+          "at": 426.799
+        },
+        {
+          "step": 162,
+          "at": 470.148
+        },
+        {
+          "step": 163,
+          "at": 522.458
+        },
+        {
+          "step": 164,
+          "at": 582.433
+        },
+        {
+          "step": 165,
+          "at": 638.172
+        },
+        {
+          "step": 166,
+          "at": 672.303
+        },
+        {
+          "step": 167,
+          "at": 728.943
+        },
+        {
+          "step": 168,
+          "at": 779.671
+        },
+        {
+          "step": 169,
+          "at": 832.598
+        },
+        {
+          "step": 170,
+          "at": 885.489
+        }
+      ],
+      "control": [
+        {
+          "step": 147,
+          "at": -391.425,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 148,
+          "at": -341.158,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 149,
+          "at": -291.381,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 150,
+          "at": -241.411,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 151,
+          "at": -191.418,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 152,
+          "at": -141.396,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 153,
+          "at": -91.382,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 154,
+          "at": -41.374,
+          "request": 1,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 155,
+          "at": 9.041,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 156,
+          "at": 58.607,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 157,
+          "at": 108.632,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 158,
+          "at": 158.56,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 159,
+          "at": 208.948,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 160,
+          "at": 258.555,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 161,
+          "at": 308.559,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 162,
+          "at": 358.575,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 163,
+          "at": 408.874,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 164,
+          "at": 458.637,
+          "request": 2,
+          "owner": 1,
+          "phase": "approach",
+          "seq": 1,
+          "index": 0
+        },
+        {
+          "step": 165,
+          "at": 509.867,
+          "request": 2,
+          "owner": 2,
+          "phase": "approach",
+          "seq": 38,
+          "index": 0
+        },
+        {
+          "step": 166,
+          "at": 558.534,
+          "request": 2,
+          "owner": 2,
+          "phase": "approach",
+          "seq": 38,
+          "index": 0
+        },
+        {
+          "step": 167,
+          "at": 608.57,
+          "request": 2,
+          "owner": 2,
+          "phase": "approach",
+          "seq": 38,
+          "index": 0
+        },
+        {
+          "step": 168,
+          "at": 658.557,
+          "request": 2,
+          "owner": 2,
+          "phase": "approach",
+          "seq": 38,
+          "index": 0
+        },
+        {
+          "step": 169,
+          "at": 708.504,
+          "request": 2,
+          "owner": 2,
+          "phase": "approach",
+          "seq": 38,
+          "index": 0
+        },
+        {
+          "step": 170,
+          "at": 758.582,
+          "request": 2,
+          "owner": 2,
+          "phase": "approach",
+          "seq": 38,
+          "index": 0
+        },
+        {
+          "step": 171,
+          "at": 808.581,
+          "request": 2,
+          "owner": 2,
+          "phase": "approach",
+          "seq": 38,
+          "index": 0
+        },
+        {
+          "step": 172,
+          "at": 858.596,
+          "request": 2,
+          "owner": 2,
+          "phase": "approach",
+          "seq": 38,
+          "index": 0
+        }
+      ],
+      "requests": [
+        {
+          "v": 1,
+          "text": "把橙汁放进篮子里。",
+          "step": 12,
+          "t": -7473.166
+        },
+        {
+          "v": 2,
+          "text": "还是橙汁不对改拿牛奶放进篮子",
+          "step": 154,
+          "t": 0.0
+        }
+      ]
+    }
+  },
+  "frames": 3197,
+  "size": [
+    1920,
+    1080
+  ],
+  "sha256": "f175765b15dcd56afac7965490194558789ca5d243550551e3bac67d38a7170d",
+  "pcm": "ea00b0acf89df299ab73092fad95babd71f09213f1bc47ff192b3355760374b6",
+  "stills": {
+    "inside-inputs.webp": {
+      "pts_ms": 45464,
+      "key": "b5",
+      "sha256": "9abfb48409e1920652f67fc07f1cc986c184a7baebe9ecc7ce4da948b71300df"
+    },
+    "inside-lanes.webp": {
+      "pts_ms": 56393,
+      "key": "c2",
+      "sha256": "d263a13d6e64321d0e754dbe9a5ee17ffe489288adedc23fb57cba39905b7ff1"
+    },
+    "inside-motion.webp": {
+      "pts_ms": 108745,
+      "key": "e2",
+      "sha256": "00325792c5b9862354390a92dba69e51cd13f71e92165e890c4cc44bd191cf90"
+    },
+    "inside-swap.webp": {
+      "pts_ms": 137545,
+      "key": "e4c",
+      "sha256": "d944e7deea863ce82ab46b687d2f4d743092ed9da9ec87f122002b0c71318fa8"
+    },
+    "inside-burst.webp": {
+      "pts_ms": 235753,
+      "key": "i3",
+      "sha256": "bdc0b0d19552add702c29ab58908b6c84f3496159bcc4816741d57307a8a249f"
+    },
+    "inside-voice.webp": {
+      "pts_ms": 283179,
+      "key": "j5",
+      "sha256": "1ac0fade7fd81593466d9c026952faf816d509da1ae3b95df39235d9ffcc8c1f"
+    }
+  }
+}

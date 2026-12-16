@@ -1,0 +1,108 @@
+/* All six bands share the same horizontal time base. */
+#timing{scroll-margin-top:20px}
+#clockLab{--red:#b64018;--blue:#244dba;--head:112px;--rail:55px;--workers:86px}
+#clockControl,#timepoints{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#clockControl{margin:20px 0 12px}
+#clockControl button,#timepoints button,#originalChart summary{font-weight:540;font-size:15px}
+#clockControl button,#timepoints button{padding:7px 11px;border:1px solid var(--line);border-radius:5px;font-variant-numeric:tabular-nums}
+#clockControl #clockPlay{background:var(--ink);border-color:var(--ink);color:#fff;min-width:113px}
+#clockControl button:disabled{opacity:.4;cursor:default}
+#clockControl output{font:600 15px var(--mono);min-width:121px;text-align:center}
+#clockRange{accent-color:var(--green);cursor:ew-resize;min-width:140px;flex:1;margin-inline:4px 18px;padding:8px 0}
+#timepoints{gap:4px 9px;margin:4px 0 20px}
+#timepoints button{font-size:14px;padding:6px 10px;background:var(--faint);border-color:transparent;color:var(--detail)}
+#timepoints [aria-pressed=true]{color:#fff;background:var(--green)}
+#timepoints button:hover,#clockControl button:not(:disabled):hover{border-color:var(--green);text-decoration:none}
+.timingGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,24%);gap:3%;align-items:start}
+#parallel{display:grid;grid-template-columns:var(--head) minmax(0,1fr);margin-top:32px}
+#laneHeads,#laneChart{display:grid;grid-template-rows:var(--rail) var(--rail) var(--workers) var(--workers) var(--rail) var(--rail)}
+#laneChart{position:relative;cursor:crosshair;user-select:none;min-width:0}
+.rowName{display:flex;flex-direction:column;justify-content:center;gap:3px}
+.rowName b{font-size:16px;font-weight:560}
+.rowName small{font-size:13px;color:var(--detail)}
+.stripe,.rowName{min-width:0;border-bottom:1px solid var(--line)}
+.stripe{position:relative}
+.segment{position:absolute;display:grid;place-items:center;top:14%;height:72%;background:#eff4f8;color:var(--detail);font-size:14px;font-weight:550;border-radius:6px;overflow:hidden;container-type:inline-size;box-shadow:inset 0 0 0 1px white}
+.segment span{white-space:nowrap;padding:1px 2px;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.segment.current{box-shadow:inset 0 0 0 2px var(--ink)}
+.segment.slot1,.segment.slot2{height:40%;top:7%}
+.segment.slot2{top:53%}
+.segment .busy{position:absolute;bottom:1px;opacity:.77;height:3px;background:currentColor}
+.segment.revised{background:#ffebe4;color:var(--red)}
+.segment.active{background:#122e46;color:white}
+.segment.observing{background:#e4edff;color:#254eac}
+.segment.working{background:#d5f6ee;color:var(--green)}
+.segment.running{background:#2751bf;color:#fff}
+.segment.switched,.segment.checking{background:var(--green);color:white}
+.segment.rejected{background:#f5eded;color:#994627}
+.segment.rejected:after{content:"×";position:absolute;right:5px;font-size:15px}
+.segment.shot{font:12px var(--mono);border-radius:3px}
+.segment.shot.current{background:var(--ink);color:white}
+@container(max-width:28px){.segment span{visibility:hidden}}
+.tick{position:absolute;top:75%;height:10%;width:1px;background:#ffffffb3}
+.marker{pointer-events:none;position:absolute;top:-3px;bottom:-2px;left:0;z-index:1;color:var(--green);border-left:2px dashed currentColor}
+.marker span{position:absolute;white-space:nowrap;font-size:14px;font-weight:600;transform:translateX(-50%);top:-26px}
+.marker.edit{color:var(--red)}
+.marker.now{color:#101c34;border-left-style:solid;box-shadow:0 0 0 1px #ffffffaa}
+.marker.now:before,.marker.now:after{content:"";width:9px;height:9px;border-radius:50%;position:absolute;top:-4px;left:-5px;background:currentColor}
+.marker.now:after{top:auto;bottom:-4px}
+#snapshot{border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:stretch;display:flex;flex-direction:column;background:var(--faint)}
+#snapshot figure{position:relative}
+#snapshot video{width:100%;display:block;aspect-ratio:4/3;height:auto;object-fit:contain;background:var(--ink)}
+#snapshot figcaption{display:flex;justify-content:space-between;position:absolute;bottom:0;width:100%;padding:18px 12px 10px;color:#fff;background:linear-gradient(transparent,#061423bb);font:13px var(--mono)}
+#values{display:flex;flex:1;flex-direction:column;gap:7px;padding:13px 16px;font-size:14px}
+#values b{font-size:15px;font-weight:620}
+#clockOwner{padding-top:10px;border-top:1px solid var(--line)}
+#values code,#partial,#tokenCount{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:pre-wrap}
+#clockLine{font-size:14px}
+#partial{font-size:14px;color:#2c459a}
+#tokenCount{margin-left:9px;color:var(--detail)}
+#clockText{font-size:17px;background:#122e46;color:#fff;border-radius:6px;padding:14px 18px;margin:20px 0 0;line-height:1.55}
+#originalChart{margin:15px 0}
+#clockContext{padding:11px 18px;background:#eff5fa;font-size:15px;line-height:1.55;border-radius:6px}
+#clockContext a{font-weight:600}
+#kinematics{margin:16px 0 0}
+#kinematics summary{width:fit-content;color:var(--green);font-weight:550;cursor:pointer}
+.vectors{margin:15px 0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px}
+.vectors div{display:flex;flex-direction:column;gap:10px;padding:12px 15px;border-radius:6px;background:var(--faint);font-size:14px;color:var(--detail)}
+.vectors code{white-space:pre-wrap;font:14px/1.6 var(--mono);color:var(--ink)}
+#seam{font-size:15px;margin:12px 0;line-height:1.6}
+#originalChart summary{cursor:pointer;color:var(--green);width:fit-content}
+#goClock{font-size:14px}
+@media(max-width:1160px){
+ .timingGrid{grid-template-columns:minmax(0,1fr)}
+ #snapshot{margin-top:22px;display:grid;grid-template-columns:minmax(240px,36%) minmax(0,1fr);align-items:center}
+ #snapshot video{max-height:265px}
+ #values{display:grid;align-content:center;grid-template-columns:1fr 1fr;gap:13px 12px}
+ #clockPrompt,#clockState,.generated{grid-column:1}
+ #clockOwner,#clockLine,#clockInspect{grid-column:2;border:none;padding:0}
+ #clockOwner{grid-row:1}#clockLine{grid-row:2}#clockInspect{grid-row:3}
+ .timingGrid{gap:0}
+}
+@media(max-width:790px){
+ #clockLab{--head:86px;--rail:48px;--workers:74px}
+ #clockRange{order:5;flex-basis:96%;margin:1px 0}
+ #clockLink{margin-left:auto;font-size:14px}
+ .segment{font-size:12px}
+ .rowName b{font-size:14px}.rowName small{font-size:12px}
+ #values{display:flex;gap:6px;padding:11px}
+}
+@media(max-width:570px){
+ #clockLab{--head:73px;--rail:43px;--workers:65px}
+ #clockControl{gap:6px}
+ #clockControl button,#timepoints button{font-size:13px;padding:6px 7px}
+ #clockControl #clockPlay{min-width:88px}
+ #clockControl output{font-size:13px;min-width:93px;margin-left:auto}
+ #clockLink{order:6;margin-left:0}
+ #timepoints{gap:6px}
+ .marker span{font-size:11px}
+ .rowName b{font-size:13px}.rowName small{font-size:10px}
+ .segment{font-size:11px;border-radius:3px}
+ .segment.rejected:after{display:none}
+ #snapshot{grid-template-columns:minmax(107px,40%) 1fr;align-items:start}
+ #snapshot figcaption{position:static;display:grid;justify-content:center;padding:7px;gap:5px;background:var(--ink);font-size:11px}
+ #values{font-size:12px;gap:5px;padding:9px}
+ #values b,#clockLine,#partial{font-size:12px}
+ #tokenCount{display:block;margin:2px 0}
+ #clockText{font-size:15px;padding:11px 13px}
+}

@@ -1,0 +1,47 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.686
+The first request sends the arm towards the juice.
+
+00:00:04.686 --> 00:00:06.836
+Two steps into the v2 handover to milk, v3 asks what’s available.
+
+00:00:06.836 --> 00:00:09.001
+v4 asked for juice during v3 inference. Zero steps ran under v3.
+
+00:00:09.001 --> 00:00:11.251
+Both pads grip the orange juice.
+
+00:00:11.251 --> 00:00:13.563
+The customer pauses the arm. Both pads keep their grip.
+
+00:00:13.563 --> 00:00:15.741
+[Synthetic Mandarin] Orange juice…
+
+00:00:15.741 --> 00:00:18.306
+No, put the milk in the basket.
+
+00:00:18.306 --> 00:00:21.005
+The final request is for milk. Return the juice first.
+
+00:00:21.005 --> 00:00:23.406
+The juice meets the table before the gripper opens.
+
+00:00:23.406 --> 00:00:27.256
+The juice is back on the table. Now reach for the milk.
+
+00:00:27.256 --> 00:00:30.357
+Both pads grip the milk.
+
+00:00:30.357 --> 00:00:31.507
+Still holding the milk, the arm heads back towards its starting point.
+
+00:00:31.507 --> 00:00:35.606
+v7 asked to return the milk. v8 redirects it to the basket mid-grip.
+
+00:00:35.606 --> 00:00:36.756
+The basket supports the milk before the gripper opens.
+
+00:00:36.756 --> 00:00:37.856
+Juice back on the table. Milk in the basket.
+

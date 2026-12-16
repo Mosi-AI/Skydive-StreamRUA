@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skydive StreamRUA · 对话与视觉 / Dialogue and vision</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="camera.css">
+<link rel="stylesheet" href="choices.css">
+<script defer src="choices.js"></script>
+</head>
+<body>
+<header>
+  <a class="wordmark" id="home" href="./"><img src="mark.svg" alt="" width="29" height="29">Skydive StreamRUA</a>
+  <nav><a id="other" href="camera.html#relay/peak" data-en="Four workers">四卡并行</a><a id="timing" href="camera.html#performance" data-en="Timing">延迟对照</a><button id="lang">English</button></nav>
+</header>
+<main>
+  <section class="mast">
+    <h1 data-en="Which one was “the first carton”?">“最开始要的那盒”是哪一盒？</h1>
+    <div class="switch">
+      <button id="original" data-en="First lettering">第一组编号</button>
+      <button id="shuffled" data-en="Shuffle letters">打乱字母</button>
+    </div>
+  </section>
+  <p class="summary" data-en="We reverse the first two orders and keep the last two identical. Four independent Fast-RUA 9B replicas control one simulated Panda in each run. Choose a decision to compare the two histories.">只对调前两次点的饮料，最后两句话完全相同。每轮由四个独立的 Fast-RUA 9B 副本控制同一台仿真机械臂。选一个时刻，对照两次决定。</p>
+  <div id="moments" aria-label="Decisions"></div>
+  <p id="notice" role="alert" hidden></p>
+  <p id="loading" role="status" data-en="Loading both recordings…">正在读取两段录像…</p>
+  <section id="pair" aria-label="Two MuJoCo recordings" aria-busy="true" hidden></section>
+  <template id="side">
+    <article>
+      <h2 class="opening"></h2>
+      <div class="film">
+        <video muted playsinline preload="auto" controls aria-label="MuJoCo agentview"></video>
+        <span class="step"></span>
+      </div>
+      <div class="source"><b class="owner"></b><code class="move"></code></div>
+      <div class="result">
+        <div class="resolved"></div>
+        <div class="choice"></div>
+      </div>
+      <p class="note"></p>
+      <div class="transcript"></div>
+      <details class="proof">
+        <summary data-en="See this request, its picture and replies">查看该次请求的原图、完整提示词和输出</summary>
+        <p class="proofnote"></p>
+        <img alt="Image before model preprocessing" width="640" height="736">
+        <div class="prompts"></div>
+      </details>
+      <div class="source"><a class="raw" download data-en="Trace ↓">记录 ↓</a><a class="movie" download data-en="Uncut video ↓">无剪辑视频 ↓</a></div>
+    </article>
+  </template>
+  <section class="detail">
+    <h2 data-en="What the comparison tests">这个对照能说明什么</h2>
+    <p id="findings"></p>
+    <p data-en="The four messages enter at steps 12, 146, 406 and 409. In these runs Fast-RUA resolves references in text, selects a pair from the image and writes the motion lines. The controller uses the first depth frame for XY and verifies the latest version before handover. The expected drink is provided only when scoring the finished episode.">四条文字在第 12、146、406 和 409 步送入。这次 Fast-RUA 先从对话补全指令，再看图选出两个字母，直接写动作行。控制器用首帧深度得到 XY，接手前检查版本。期望入篮的饮料只在事后评分时指定。</p>
+    <p data-en="The final language call sees only the dialogue. Its answer is then combined with a new picture and the grip estimate. The physical scenes differ after the first order. These four scripted runs test this table and these wordings only.">最后一次补全只读对话。模型给出的指令随后才与新画面、夹持估计一起进入视觉调用。由于第一条命令不同，两侧的机械臂和物体状态也会不同。四轮脚本只能验证这张桌子和这里的说法。</p>
+  </section>
+</main>
+<footer><span>Skydive StreamRUA　/　LIBERO · MuJoCo</span><a id="guide" href="guide.html" data-en="Local guide ↗">本地指南 ↗</a></footer>
+</body>
+</html>

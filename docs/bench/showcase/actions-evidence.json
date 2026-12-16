@@ -1,0 +1,1907 @@
+{
+  "description": "One selected simulation per environment. Mandarin offline TTS delivered to the CPU streaming ASR. Speech timestamps are relative to the accepted revision. Motion duration excludes the wait for the initial action. Action and parsed timestamps are relative to the edit. Timeline entries are relative to that instruction. Zero-based line indices. A cancelled reply only contains the text actually received. All outcome checks are custom interruption tests.",
+  "examples": {
+    "libero": {
+      "speech": [
+        {
+          "version": 1,
+          "clip": "juice",
+          "text": "把橙汁放进篮子里",
+          "voice_sha256": "6fa695d7465f4ac2d84b5ac82523e180ca9839ec65f3bea137334b1e9458fa07",
+          "pcm_sha256": "9dc3b74d6492f475ce55e9d876ed8a2da8eea5ee342e79944c021c5b4ecc1dc3",
+          "start_ms": -6641.77,
+          "end_ms": -4950.472,
+          "final_ms": -4792.717,
+          "partials": [
+            {
+              "at_ms": -6075.531,
+              "text": "把"
+            },
+            {
+              "at_ms": -5782.685,
+              "text": "把橙"
+            },
+            {
+              "at_ms": -5395.597,
+              "text": "把橙汁放"
+            },
+            {
+              "at_ms": -5081.954,
+              "text": "把橙汁放进"
+            }
+          ],
+          "request_ms": -4792.389,
+          "asr_to_request_ms": 0.3279999999995198,
+          "from_speech_start_to_turn_ms": null
+        },
+        {
+          "version": 2,
+          "clip": "milk",
+          "text": "换成牛奶",
+          "voice_sha256": "fd42a3ccafb3364c4e40052276e974369b47e31421f076a0e3182dfe7c5043ec",
+          "pcm_sha256": "72569da48fd1d0fa3dace8568d9b0730886f0bdfc13409a101d886054c7ed383",
+          "start_ms": -1255.961,
+          "end_ms": -206.713,
+          "final_ms": -12.58,
+          "partials": [
+            {
+              "at_ms": -362.814,
+              "text": "换成"
+            }
+          ],
+          "request_ms": 0.0,
+          "asr_to_request_ms": 12.58,
+          "from_speech_start_to_turn_ms": 4334.651
+        }
+      ],
+      "recognizer": {
+        "ready": true,
+        "sherpa": "2.0.4",
+        "model": "sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30",
+        "files": {
+          "encoder.int8.onnx": "5ac51e27981bb4dab01bb9be4958453ba50c3b61c063ddda0eab23fd3671aa4f",
+          "joiner.int8.onnx": "b34584dc6f561089e1d747fedebb3765f2caa72c927ef54d7ca55e5ae40a814b",
+          "decoder.onnx": "06522ad63cec0fdf6809f4e1db9bb4f7d710c34582e3b35db62ac60eccafac7e",
+          "tokens.txt": "6193c7ea1c96d0d9a1e9652789b40d13a8a913b434a5451e93158f5a09fd6652"
+        },
+        "decoding": "greedy_search",
+        "rate": 16000,
+        "provider": "cpu"
+      },
+      "model": "9b",
+      "provider": "chat",
+      "invocation": [
+        "./run.sh",
+        "bench",
+        "run",
+        "libero",
+        "--policy=actions",
+        "--model=9b",
+        "--provider=chat",
+        "--action-format=rua",
+        "--rua-frame=arm",
+        "--rua-prompt=visual",
+        "--case=switch",
+        "--seed=0",
+        "--max-views=6",
+        "--trigger-mm=6.0",
+        "--edit-seconds=0.0",
+        "--gap=3",
+        "--timeout=150.0",
+        "--budget=2500",
+        "--idle=240",
+        "--voice"
+      ],
+      "archive_hash_list_sha256": "026073761b0383a3d9d1de4854a3f09878dedbcbe0685634bb3acc2622d08c32",
+      "camera_sha256": "324cb253cdb33c5d34e47ea33644f766f234f444283ac72ba5fad39dbac7c715",
+      "instructions": [
+        "把橙汁放进篮子里",
+        "换成牛奶"
+      ],
+      "simulation_s": 17.2,
+      "host_motion_s": 17.786,
+      "timeline": [
+        {
+          "version": 1,
+          "expected": "A",
+          "requested_step": 0,
+          "first_step": 1,
+          "first_action": "robot.goto((0.750,0.030,0.245), yaw=0, grip='open', speed=0.05)",
+          "dispatch_ms": 0.259,
+          "inference_begin_ms": 111.69,
+          "first_delta_ms": 646.849,
+          "first_line_ms": 2780.109,
+          "validation_ms": 2781.333,
+          "control_ms": 2790.374,
+          "closer_ms": 2915.787,
+          "turn_ms": null,
+          "finish_ms": 3012.905,
+          "moving_ticks_before_commit": 0,
+          "followup_moving_ticks": 30,
+          "deltas": 40,
+          "views": 2,
+          "started_before_finish": true,
+          "input_queue_ms": 0.328,
+          "interrupted_motion": false,
+          "approach_error_mm": 0.204,
+          "approach_limit_mm": 50,
+          "approach_matches": true
+        },
+        {
+          "version": 2,
+          "expected": "B",
+          "requested_step": 37,
+          "first_step": 94,
+          "first_action": "robot.goto((0.476,-0.238,0.245), yaw=0, grip='open', speed=0.15)",
+          "dispatch_ms": 0.23,
+          "inference_begin_ms": 222.486,
+          "first_delta_ms": 670.603,
+          "first_line_ms": 2919.187,
+          "validation_ms": 2929.285,
+          "control_ms": 2953.905,
+          "closer_ms": 3029.635,
+          "turn_ms": 3078.69,
+          "finish_ms": 3119.585,
+          "moving_ticks_before_commit": 54,
+          "followup_moving_ticks": 168,
+          "deltas": 40,
+          "views": 2,
+          "started_before_finish": true,
+          "input_queue_ms": 12.58,
+          "interrupted_motion": true,
+          "approach_error_mm": 1.184,
+          "approach_limit_mm": 50,
+          "approach_matches": true
+        }
+      ],
+      "score": {
+        "target": "B",
+        "body": "milk_1",
+        "passed": true,
+        "success": true,
+        "grasp_steps": 141,
+        "grasp_height_m": 0.2731712674299833,
+        "grasp_lift_m": 0.20343579013044621,
+        "lifted_steps": 120,
+        "released": true,
+        "gripper_clear": true,
+        "in_basket": true,
+        "supported": true,
+        "stable_placement_steps": 18,
+        "distractor_failed": false,
+        "distractor": {
+          "body": "orange_juice_1",
+          "touched": false,
+          "grasp_steps": 0,
+          "ever_in_basket": false,
+          "max_displacement_m": 1.9618571970982568e-12,
+          "on_table": true
+        },
+        "native_milk_success": true
+      },
+      "steps": 344,
+      "executed": [
+        {
+          "query": 1,
+          "line_index": 0,
+          "instruction": 1,
+          "text": "robot.goto((0.750,0.030,0.245), yaw=0, grip='open', speed=0.05)",
+          "steps_inclusive": [
+            1,
+            93
+          ],
+          "start_ms": -2002.015,
+          "end_ms": 2928.463,
+          "began_while_streaming": true,
+          "first_actuator_command": [
+            0.0035559486911755332,
+            0.00035742409343949004,
+            -0.00019395589516017642,
+            7.569425378736134e-20,
+            -2.3673784254951867e-20,
+            1.162650107237286e-14,
+            0.0
+          ],
+          "last_eef_m": [
+            0.048950901552719875,
+            0.019682923862694608,
+            0.25379345261645503
+          ]
+        },
+        {
+          "query": 3,
+          "line_index": 0,
+          "instruction": 2,
+          "text": "robot.goto((0.476,-0.238,0.245), yaw=0, grip='open', speed=0.15)",
+          "steps_inclusive": [
+            94,
+            148
+          ],
+          "start_ms": 2953.905,
+          "end_ms": 5835.633,
+          "began_while_streaming": true,
+          "first_actuator_command": [
+            -0.014702159330542983,
+            -0.021930955345249675,
+            -0.00044250011458045306,
+            -3.5274720909486336e-06,
+            1.2268405389341316e-05,
+            -2.472993498375902e-06,
+            0.0
+          ],
+          "last_eef_m": [
+            -0.12457344251209806,
+            -0.23883213470817505,
+            0.24835701264739407
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 0,
+          "instruction": 2,
+          "text": "robot.goto((0.476,-0.238,0.105), yaw=0, grip='open', speed=0.15)",
+          "steps_inclusive": [
+            149,
+            173
+          ],
+          "start_ms": 5933.907,
+          "end_ms": 7162.878,
+          "began_while_streaming": true,
+          "first_actuator_command": [
+            0.0003204114359781791,
+            0.00034276394138170365,
+            -0.057571676502274544,
+            -1.8845450405960365e-05,
+            5.652825301775279e-05,
+            -2.2892631345067636e-05,
+            0.0
+          ],
+          "last_eef_m": [
+            -0.12442083400406219,
+            -0.23850541175251982,
+            0.10614510664129162
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 1,
+          "instruction": 2,
+          "text": "robot.gripper('close')",
+          "steps_inclusive": [
+            174,
+            187
+          ],
+          "start_ms": 7188.213,
+          "end_ms": 7865.896,
+          "began_while_streaming": true,
+          "first_actuator_command": [
+            0.0008212637459084824,
+            0.0006638357003761322,
+            0.0032169567120557394,
+            -0.00016331064119333932,
+            0.00023356622673918618,
+            -1.2657163932748338e-05,
+            0.0
+          ],
+          "last_eef_m": [
+            -0.12401260992508505,
+            -0.23795960356583512,
+            0.10846406240313702
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 2,
+          "instruction": 2,
+          "text": "robot.goto((0.476,-0.238,0.305), speed=0.15)",
+          "steps_inclusive": [
+            188,
+            222
+          ],
+          "start_ms": 7952.995,
+          "end_ms": 9684.653,
+          "began_while_streaming": true,
+          "first_actuator_command": [
+            4.5607635985422636e-05,
+            -8.496265784425967e-06,
+            0.04206042227723524,
+            4.481285834230799e-06,
+            1.0492641338333003e-05,
+            -4.774342807899897e-06,
+            0.0
+          ],
+          "last_eef_m": [
+            -0.12331265467862751,
+            -0.23801090238076889,
+            0.31038140840558526
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 3,
+          "instruction": 2,
+          "text": "robot.goto((0.601,0.262,0.305), speed=0.15)",
+          "steps_inclusive": [
+            223,
+            312
+          ],
+          "start_ms": 9709.692,
+          "end_ms": 14192.753,
+          "began_while_streaming": true,
+          "first_actuator_command": [
+            0.003957683443153968,
+            0.015892479796204978,
+            -5.6805343224558925e-05,
+            -1.342956595033345e-06,
+            -7.543678606855137e-06,
+            5.851327530792042e-07,
+            0.0
+          ],
+          "last_eef_m": [
+            0.0027188434675535634,
+            0.26352503344635875,
+            0.30990009089367754
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 4,
+          "instruction": 2,
+          "text": "robot.gripper('open')",
+          "steps_inclusive": [
+            313,
+            326
+          ],
+          "start_ms": 14214.339,
+          "end_ms": 14891.717,
+          "began_while_streaming": false,
+          "first_actuator_command": [
+            -0.001989274385327407,
+            -0.0020032221765856765,
+            -0.00171534105876193,
+            0.0005766817396615056,
+            -0.0008508070030131187,
+            1.922269552341538e-06,
+            0.0
+          ],
+          "last_eef_m": [
+            0.0013004352346570023,
+            0.26218834201950536,
+            0.3087500082537481
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 5,
+          "instruction": 2,
+          "text": "robot.goto((0.601,0.262,0.405), speed=0.15)",
+          "steps_inclusive": [
+            327,
+            344
+          ],
+          "start_ms": 14916.026,
+          "end_ms": 15783.831,
+          "began_while_streaming": false,
+          "first_actuator_command": [
+            -7.631150690258152e-05,
+            -0.0001496817821629029,
+            0.07933685907908682,
+            4.8491585034907746e-05,
+            -4.7497949462442156e-05,
+            2.0748615214016106e-05,
+            0.0
+          ],
+          "last_eef_m": [
+            0.0017123094162501164,
+            0.2619069979272691,
+            0.4117526096166853
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "query": 1,
+          "version": 1,
+          "view": 1,
+          "step": 0,
+          "image_sha256": "aa50921a840f20ddc7e234fe23e58ca3e5978545fe6989ea702df69f45da9ef0",
+          "prompt": "Control a LIBERO Panda. Task: 把橙汁放进篮子里。 Pick up the requested carton, carry it into the basket, release it there, and withdraw the open gripper clear of the basket. Leave the other carton untouched.\nAgentview 640x480, arm frame in metres, +x down image, +y right, +z up.\nPad midpoint (0.452,0.000,0.265), down, yaw 0.0 deg, gap 0.078 m, opening command 1.\nFind the requested carton visually. Read the packaging and match its colors, height and image location to a patch.\nPixel box (u right, v down), median RGB, arm XY metres, height range metres, size mm:\n(184,185)-(218,248) RGB[90,52,40]: (0.476,-0.238) z=0..0.138 48x52\n(192,295)-(221,325) RGB[112,54,25]: (0.704,-0.196) z=0..0.017 73x38\n(249,276)-(275,306) RGB[77,83,103]: (0.649,-0.104) z=0..0.018 80x41\n(271,208)-(294,233) RGB[57,42,35]: (0.403,-0.080) z=0..0.027 77x47\n(322,263)-(355,339) RGB[85,61,17]: (0.750,0.030) z=0..0.139 27x52\n(332,199)-(366,243) RGB[57,47,29]: (0.452,0.059) z=0..0.079 62x64\n(414,196)-(525,301) RGB[154,151,142]: (0.601,0.262) z=0..0.140 152x165\nMove above its XY, safely clear with fingers open. Reply with one literal robot.goto((x,y,z), yaw=..., grip=..., speed=...) in metres and degrees, then OBSERVE. No explanation. grip is 'open' or 'close', speed in 0.01 to 0.25 m/s.\nFor this first open reach only, choose a slow speed of at most 0.06 m/s so the operator can speak before reaching the target.",
+          "raw_received_text": "robot.goto((0.750,0.030,0.245), yaw=0, grip='open', speed=0.05)\nOBSERVE",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "robot.goto((0.750,0.030,0.245), yaw=0, grip='open', speed=0.05)",
+              "received_ms": -2012.28,
+              "move": {
+                "op": "goto",
+                "xyz": [
+                  0.75,
+                  0.03,
+                  0.245
+                ],
+                "by": null,
+                "pitch": null,
+                "yaw": 0.0,
+                "roll": null,
+                "grip": 1.0,
+                "speed": 0.05
+              }
+            },
+            {
+              "index": 1,
+              "line": "OBSERVE",
+              "received_ms": -1779.483,
+              "move": null
+            }
+          ]
+        },
+        {
+          "query": 2,
+          "version": 1,
+          "view": 2,
+          "step": 5,
+          "image_sha256": "058fb0f5640743ebc104a2c4eb525fcfc64a4d742581c2d6f5dc562e6f81dbc4",
+          "prompt": "Control a LIBERO Panda. Task: 把橙汁放进篮子里。 Pick up the requested carton, carry it into the basket, release it there, and withdraw the open gripper clear of the basket. Leave the other carton untouched.\nAgentview 640x480, arm frame in metres, +x down image, +y right, +z up.\nPad midpoint (0.453,0.000,0.265), down, yaw 0.0 deg, gap 0.078 m, opening command 1.\nFind the requested carton visually. Read the packaging and match its colors, height and image location to a patch.\nPixel box (u right, v down), median RGB, arm XY metres, height range metres, size mm:\n(184,185)-(218,248) RGB[90,52,40]: (0.476,-0.238) z=0..0.138 48x52\n(192,295)-(221,325) RGB[112,54,25]: (0.704,-0.196) z=0..0.017 73x38\n(249,276)-(275,306) RGB[77,83,103]: (0.649,-0.104) z=0..0.018 80x41\n(271,208)-(294,233) RGB[57,42,35]: (0.403,-0.080) z=0..0.027 77x47\n(322,263)-(355,339) RGB[85,61,17]: (0.750,0.030) z=0..0.139 27x52\n(332,199)-(366,243) RGB[57,47,29]: (0.452,0.059) z=0..0.079 62x64\n(414,196)-(525,301) RGB[154,151,142]: (0.601,0.262) z=0..0.140 152x165\nAlready started for this request:\nrobot.goto((0.750,0.030,0.245), yaw=0, grip='open', speed=0.05)\nWrite only literal robot calls, one per line, no markdown. robot.goto(xyz, yaw=, grip=, speed=) moves the pad midpoint in a straight line to a tuple of metres. Downward jaw yaw in degrees (0 closes along y), speed 0.01 to 0.25 m/s. robot.gripper(opening) takes 'open' or 'close'.\nFresh image. Pick a grasp height strictly inside the carton height interval. Near objects move vertically to avoid collisions. Clear the rim with the entire load.\nFinal clearance criterion: open hand at least 0.20 m above the table. Complete the task with a sequence of calls. End with END on a new line.",
+          "raw_received_text": "robot.goto((0.750,0.030,0.",
+          "cancelled": true,
+          "parsed": []
+        },
+        {
+          "query": 3,
+          "version": 2,
+          "view": 1,
+          "step": 37,
+          "image_sha256": "1aa507f573f80bda4ebd27775fb5403c82712b6e6bd3438e9aa261f429939686",
+          "prompt": "Control a LIBERO Panda. Task: 换成牛奶。 Pick up the requested carton, carry it into the basket, release it there, and withdraw the open gripper clear of the basket. Leave the other carton untouched.\nAgentview 640x480, arm frame in metres, +x down image, +y right, +z up.\nPad midpoint (0.510,0.006,0.262), down, yaw 0.0 deg, gap 0.080 m, opening command 1.\nFind the requested carton visually. Read the packaging and match its colors, height and image location to a patch.\nPixel box (u right, v down), median RGB, arm XY metres, height range metres, size mm:\n(184,185)-(218,248) RGB[90,52,40]: (0.476,-0.238) z=0..0.138 48x52\n(192,295)-(221,325) RGB[112,54,25]: (0.704,-0.196) z=0..0.017 73x38\n(249,276)-(275,306) RGB[77,83,103]: (0.649,-0.104) z=0..0.018 80x41\n(271,208)-(294,233) RGB[57,42,35]: (0.403,-0.080) z=0..0.027 77x47\n(322,263)-(355,339) RGB[85,61,17]: (0.750,0.030) z=0..0.139 27x52\n(332,199)-(366,243) RGB[57,47,29]: (0.452,0.059) z=0..0.079 62x64\n(414,196)-(525,301) RGB[154,151,142]: (0.601,0.262) z=0..0.140 152x165\nMove above its XY, safely clear with fingers open. Reply with one literal robot.goto((x,y,z), yaw=..., grip=..., speed=...) in metres and degrees, then OBSERVE. No explanation. grip is 'open' or 'close', speed in 0.01 to 0.25 m/s.",
+          "raw_received_text": "robot.goto((0.476,-0.238,0.245), yaw=0, grip='open', speed=0.15)\nOBSERVE",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "robot.goto((0.476,-0.238,0.245), yaw=0, grip='open', speed=0.15)",
+              "received_ms": 2919.187,
+              "move": {
+                "op": "goto",
+                "xyz": [
+                  0.476,
+                  -0.238,
+                  0.245
+                ],
+                "by": null,
+                "pitch": null,
+                "yaw": 0.0,
+                "roll": null,
+                "grip": 1.0,
+                "speed": 0.15
+              }
+            },
+            {
+              "index": 1,
+              "line": "OBSERVE",
+              "received_ms": 3119.585,
+              "move": null
+            }
+          ]
+        },
+        {
+          "query": 4,
+          "version": 2,
+          "view": 2,
+          "step": 97,
+          "image_sha256": "b431e4bf37b3d38c1afce9e1d322b52c3f770f27227aa477ab7064590481c8f5",
+          "prompt": "Control a LIBERO Panda. Task: 换成牛奶。 Pick up the requested carton, carry it into the basket, release it there, and withdraw the open gripper clear of the basket. Leave the other carton untouched.\nAgentview 640x480, arm frame in metres, +x down image, +y right, +z up.\nPad midpoint (0.650,0.017,0.256), down, yaw 0.0 deg, gap 0.080 m, opening command 1.\nFind the requested carton visually. Read the packaging and match its colors, height and image location to a patch.\nPixel box (u right, v down), median RGB, arm XY metres, height range metres, size mm:\n(184,185)-(218,248) RGB[90,52,40]: (0.476,-0.238) z=0..0.138 48x52\n(192,295)-(221,325) RGB[112,54,25]: (0.704,-0.196) z=0..0.017 73x38\n(249,276)-(275,306) RGB[77,83,103]: (0.649,-0.104) z=0..0.018 80x41\n(271,208)-(294,233) RGB[57,42,35]: (0.403,-0.080) z=0..0.027 77x47\n(322,263)-(355,339) RGB[85,61,17]: (0.750,0.030) z=0..0.139 27x52\n(332,199)-(366,243) RGB[57,47,29]: (0.452,0.059) z=0..0.079 62x64\n(414,196)-(525,301) RGB[154,151,142]: (0.601,0.262) z=0..0.140 152x165\nAlready started for this request:\nrobot.goto((0.476,-0.238,0.245), yaw=0, grip='open', speed=0.15)\nWrite only literal robot calls, one per line, no markdown. robot.goto(xyz, yaw=, grip=, speed=) moves the pad midpoint in a straight line to a tuple of metres. Downward jaw yaw in degrees (0 closes along y), speed 0.01 to 0.25 m/s. robot.gripper(opening) takes 'open' or 'close'.\nFresh image. Pick a grasp height strictly inside the carton height interval. Near objects move vertically to avoid collisions. Clear the rim with the entire load.\nFinal clearance criterion: open hand at least 0.20 m above the table. Complete the task with a sequence of calls. End with END on a new line.",
+          "raw_received_text": "robot.goto((0.476,-0.238,0.105), yaw=0, grip='open', speed=0.15)\nrobot.gripper('close')\nrobot.goto((0.476,-0.238,0.305), speed=0.15)\nrobot.goto((0.601,0.262,0.305), speed=0.15)\nrobot.gripper('open')\nrobot.goto((0.601,0.262,0.405), speed=0.15)\nEND",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "robot.goto((0.476,-0.238,0.105), yaw=0, grip='open', speed=0.15)",
+              "received_ms": 5930.71,
+              "move": {
+                "op": "goto",
+                "xyz": [
+                  0.476,
+                  -0.238,
+                  0.105
+                ],
+                "by": null,
+                "pitch": null,
+                "yaw": 0.0,
+                "roll": null,
+                "grip": 1.0,
+                "speed": 0.15
+              }
+            },
+            {
+              "index": 1,
+              "line": "robot.gripper('close')",
+              "received_ms": 6331.07,
+              "move": {
+                "op": "gripper",
+                "xyz": null,
+                "by": null,
+                "pitch": null,
+                "yaw": null,
+                "roll": null,
+                "grip": 0.0,
+                "speed": null
+              }
+            },
+            {
+              "index": 2,
+              "line": "robot.goto((0.476,-0.238,0.305), speed=0.15)",
+              "received_ms": 7947.922,
+              "move": {
+                "op": "goto",
+                "xyz": [
+                  0.476,
+                  -0.238,
+                  0.305
+                ],
+                "by": null,
+                "pitch": null,
+                "yaw": null,
+                "roll": null,
+                "grip": null,
+                "speed": 0.15
+              }
+            },
+            {
+              "index": 3,
+              "line": "robot.goto((0.601,0.262,0.305), speed=0.15)",
+              "received_ms": 9590.394,
+              "move": {
+                "op": "goto",
+                "xyz": [
+                  0.601,
+                  0.262,
+                  0.305
+                ],
+                "by": null,
+                "pitch": null,
+                "yaw": null,
+                "roll": null,
+                "grip": null,
+                "speed": 0.15
+              }
+            },
+            {
+              "index": 4,
+              "line": "robot.gripper('open')",
+              "received_ms": 9995.758,
+              "move": {
+                "op": "gripper",
+                "xyz": null,
+                "by": null,
+                "pitch": null,
+                "yaw": null,
+                "roll": null,
+                "grip": 1.0,
+                "speed": null
+              }
+            },
+            {
+              "index": 5,
+              "line": "robot.goto((0.601,0.262,0.405), speed=0.15)",
+              "received_ms": 11836.642,
+              "move": {
+                "op": "goto",
+                "xyz": [
+                  0.601,
+                  0.262,
+                  0.405
+                ],
+                "by": null,
+                "pitch": null,
+                "yaw": null,
+                "roll": null,
+                "grip": null,
+                "speed": 0.15
+              }
+            },
+            {
+              "index": 6,
+              "line": "END",
+              "received_ms": 11951.36,
+              "move": null
+            }
+          ]
+        }
+      ]
+    },
+    "robotwin": {
+      "speech": [
+        {
+          "version": 1,
+          "clip": "green",
+          "text": "拿起绿色方块",
+          "voice_sha256": "41111438a29b45bdbf910017a4d07d8c6fefeddc3243a78452a2c94757f10e13",
+          "pcm_sha256": "871ef50777515e2c2d8dd7fbb457e000ace84a8fe8fc799b4485b61a355ab5e9",
+          "start_ms": -6214.948,
+          "end_ms": -4600.921,
+          "final_ms": -4499.191,
+          "partials": [
+            {
+              "at_ms": -5626.92,
+              "text": "拿"
+            },
+            {
+              "at_ms": -5350.14,
+              "text": "拿起"
+            },
+            {
+              "at_ms": -4950.66,
+              "text": "拿起绿"
+            },
+            {
+              "at_ms": -4676.481,
+              "text": "拿起绿色"
+            }
+          ],
+          "request_ms": -4499.041,
+          "asr_to_request_ms": 0.1499999999996362,
+          "from_speech_start_to_turn_ms": null
+        },
+        {
+          "version": 2,
+          "clip": "red",
+          "text": "换成红色方块",
+          "voice_sha256": "f46d737f1d50eaf9344263d04a5bd238c41ea55956e846bf633fcd277e0698c9",
+          "pcm_sha256": "16730ad583e7376b89ed8278dca45131ffe3644f5b191161f47438f89500ba39",
+          "start_ms": -1303.827,
+          "end_ms": -219.371,
+          "final_ms": -74.7,
+          "partials": [
+            {
+              "at_ms": -427.576,
+              "text": "换成红"
+            }
+          ],
+          "request_ms": 0.0,
+          "asr_to_request_ms": 74.7,
+          "from_speech_start_to_turn_ms": 5816.883
+        }
+      ],
+      "recognizer": {
+        "ready": true,
+        "sherpa": "2.0.4",
+        "model": "sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30",
+        "files": {
+          "encoder.int8.onnx": "5ac51e27981bb4dab01bb9be4958453ba50c3b61c063ddda0eab23fd3671aa4f",
+          "joiner.int8.onnx": "b34584dc6f561089e1d747fedebb3765f2caa72c927ef54d7ca55e5ae40a814b",
+          "decoder.onnx": "06522ad63cec0fdf6809f4e1db9bb4f7d710c34582e3b35db62ac60eccafac7e",
+          "tokens.txt": "6193c7ea1c96d0d9a1e9652789b40d13a8a913b434a5451e93158f5a09fd6652"
+        },
+        "decoding": "greedy_search",
+        "rate": 16000,
+        "provider": "cpu"
+      },
+      "model": "gpt-6.3-astra",
+      "provider": "codex",
+      "invocation": [
+        "./run.sh",
+        "bench",
+        "run",
+        "robotwin",
+        "--policy=actions",
+        "--model=gpt-6.3-astra",
+        "--provider=codex",
+        "--action-format=move",
+        "--case=switch",
+        "--seed=0",
+        "--max-views=6",
+        "--trigger-mm=6.0",
+        "--edit-seconds=11.0",
+        "--gap=3",
+        "--timeout=150.0",
+        "--budget=2500",
+        "--idle=240",
+        "--voice"
+      ],
+      "archive_hash_list_sha256": "20eb6604635efba5a1cd6adf457939bc2c171c26cbee91a23156b5644980b058",
+      "camera_sha256": "920da8e8f1e465ea77dfe3d44c321c54c107b7c39d68840e2078830f059bfb68",
+      "instructions": [
+        "拿起绿色方块",
+        "换成红色方块"
+      ],
+      "simulation_s": 13.2,
+      "host_motion_s": 16.049,
+      "timeline": [
+        {
+          "version": 1,
+          "expected": "A",
+          "requested_step": 0,
+          "first_step": 1,
+          "first_action": "MOVE 145.4 -42.6 130 -17.5 100 110",
+          "dispatch_ms": 0.335,
+          "inference_begin_ms": 35.485,
+          "first_delta_ms": 1902.612,
+          "first_line_ms": 2198.02,
+          "validation_ms": 2202.066,
+          "control_ms": 2203.099,
+          "closer_ms": 2321.259,
+          "turn_ms": null,
+          "finish_ms": 2312.097,
+          "moving_ticks_before_commit": 0,
+          "followup_moving_ticks": 20,
+          "deltas": 22,
+          "views": 2,
+          "started_before_finish": true,
+          "input_queue_ms": 0.15,
+          "interrupted_motion": false,
+          "approach_error_mm": 0.03,
+          "approach_limit_mm": 50,
+          "approach_matches": true
+        },
+        {
+          "version": 2,
+          "expected": "B",
+          "requested_step": 23,
+          "first_step": 67,
+          "first_action": "MOVE -167.5 -37.2 125 19.3 100 18",
+          "dispatch_ms": 0.476,
+          "inference_begin_ms": 213.214,
+          "first_delta_ms": 4113.004,
+          "first_line_ms": 4347.448,
+          "validation_ms": 4377.006,
+          "control_ms": 4378.818,
+          "closer_ms": 4398.775,
+          "turn_ms": 4513.056,
+          "finish_ms": 4352.433,
+          "moving_ticks_before_commit": 41,
+          "followup_moving_ticks": 24,
+          "deltas": 22,
+          "views": 2,
+          "started_before_finish": false,
+          "input_queue_ms": 74.7,
+          "interrupted_motion": true,
+          "approach_error_mm": 0.067,
+          "approach_limit_mm": 50,
+          "approach_matches": true
+        }
+      ],
+      "score": {
+        "passed": true,
+        "target": "B",
+        "lift_m": 0.11506569385528564,
+        "initial_z_m": 0.7650007009506226,
+        "peak_bilateral_lift_m": 0.11523348093032837,
+        "final_bilateral_lift_ticks": 14,
+        "finger_impulse_Ns": [
+          0.09983899229712279,
+          0.09981158841401339
+        ],
+        "other": "A",
+        "other_max_displacement_m": 0.0,
+        "other_contact_ticks": 0,
+        "thresholds": {
+          "min_lift_m": 0.08,
+          "min_consecutive_ticks": 5,
+          "min_impulse_each_Ns": 1e-06,
+          "other_max_displacement_m": 0.005
+        }
+      },
+      "steps": 132,
+      "executed": [
+        {
+          "query": 1,
+          "line_index": 0,
+          "instruction": 1,
+          "text": "MOVE 145.4 -42.6 130 -17.5 100 110",
+          "steps_inclusive": [
+            1,
+            66
+          ],
+          "start_ms": -2295.941,
+          "end_ms": 4273.639,
+          "began_while_streaming": true,
+          "first_actuator_command": {
+            "q_start": [
+              -8.266119948530104e-06,
+              0.19510489702224731,
+              1.0163517799810506e-05,
+              -2.617112398147583,
+              -2.2657646695734002e-05,
+              2.941530704498291,
+              0.7853875756263733
+            ],
+            "q_target": [
+              -0.0001411946518551133,
+              0.20721011494886096,
+              -2.3652445290152966e-05,
+              -2.535527644116283,
+              1.2371666489196114e-05,
+              2.742738151679584,
+              0.785263325991358
+            ],
+            "qd_target": [
+              -0.0013292853190658318,
+              0.12105217926613648,
+              -0.0003381596308996347,
+              0.8158475403129994,
+              0.0003502931318493012,
+              -1.987925528187069,
+              -0.001242496350153388
+            ],
+            "gripper_ramp": [
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721
+            ],
+            "gripper_target": 0.8333333184321721
+          },
+          "last_eef_m": [
+            0.026818362153647468,
+            -0.09304823881927878,
+            0.12365908513069157
+          ]
+        },
+        {
+          "query": 3,
+          "line_index": 0,
+          "instruction": 2,
+          "text": "MOVE -167.5 -37.2 125 19.3 100 18",
+          "steps_inclusive": [
+            67,
+            84
+          ],
+          "start_ms": 4378.818,
+          "end_ms": 6139.979,
+          "began_while_streaming": false,
+          "first_actuator_command": {
+            "q_start": [
+              -0.24140006303787231,
+              0.4417969882488251,
+              -0.10660833865404129,
+              -2.0674586296081543,
+              0.07919499278068542,
+              2.5118751525878906,
+              0.5720108151435852
+            ],
+            "q_target": [
+              -0.2388587227428421,
+              0.4433752079906452,
+              -0.10616268515643966,
+              -2.0628184089216584,
+              0.07629717668519813,
+              2.5026165057115812,
+              0.5728199959910939
+            ],
+            "qd_target": [
+              0.025413402950302255,
+              0.015782197418201527,
+              0.0044565349760163075,
+              0.04640220686495944,
+              -0.02897816095487296,
+              -0.09258646876309395,
+              0.008091808475086948
+            ],
+            "gripper_ramp": [
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721
+            ],
+            "gripper_target": 0.8333333184321721
+          },
+          "last_eef_m": [
+            -0.1601861615190748,
+            -0.037998165619187056,
+            0.12817940936088568
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 0,
+          "instruction": 2,
+          "text": "MOVE -167.5 -37.2 24 19.3 100 14",
+          "steps_inclusive": [
+            85,
+            98
+          ],
+          "start_ms": 8968.3,
+          "end_ms": 10301.28,
+          "began_while_streaming": true,
+          "first_actuator_command": {
+            "q_start": [
+              -0.06463706493377686,
+              0.47751152515411377,
+              0.04173051938414574,
+              -1.9874273538589478,
+              -0.03301151841878891,
+              2.468742609024048,
+              0.4602411091327667
+            ],
+            "q_target": [
+              -0.06549264619555205,
+              0.481939360417897,
+              0.042588916226021574,
+              -1.983554826571792,
+              -0.03151830130080224,
+              2.4648796949718093,
+              0.45871262867689966
+            ],
+            "qd_target": [
+              -0.008555812617751929,
+              0.044278352637832086,
+              0.008583968418758373,
+              0.038725272871558136,
+              0.014932171179866671,
+              -0.038629140522385974,
+              -0.01528480455867065
+            ],
+            "gripper_ramp": [
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721,
+              0.8333333184321721
+            ],
+            "gripper_target": 0.8333333184321721
+          },
+          "last_eef_m": [
+            -0.16658861069276462,
+            -0.039244824920594695,
+            0.025976581048965497
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 1,
+          "instruction": 2,
+          "text": "MOVE -167.5 -37.2 24 19.3 0 9",
+          "steps_inclusive": [
+            99,
+            107
+          ],
+          "start_ms": 10382.758,
+          "end_ms": 11221.397,
+          "began_while_streaming": false,
+          "first_actuator_command": {
+            "q_start": [
+              -0.05185806378722191,
+              0.6951404213905334,
+              0.036373015493154526,
+              -1.9423900842666626,
+              -0.0466880202293396,
+              2.6337080001831055,
+              0.46763190627098083
+            ],
+            "q_target": [
+              -0.05111058686271794,
+              0.6947538631440833,
+              0.03568948520481267,
+              -1.944430850729494,
+              -0.047388414733800184,
+              2.638395971046236,
+              0.46844169379605544
+            ],
+            "qd_target": [
+              0.007474769245039703,
+              -0.003865582464501749,
+              -0.00683530288341859,
+              -0.02040766462831467,
+              -0.007003945044605844,
+              0.04687970863130442,
+              0.008097875250746012
+            ],
+            "gripper_ramp": [
+              0.8324188237109574,
+              0.8315043289897427,
+              0.8305898342685281,
+              0.8296753395473133,
+              0.8287608448260986,
+              0.827846350104884,
+              0.8269318553836692,
+              0.8260173606624547,
+              0.8251028659412399,
+              0.8241883712200253,
+              0.8232738764988106,
+              0.8223593817775958,
+              0.8214448870563812,
+              0.8205303923351664,
+              0.8196158976139518,
+              0.8187014028927372,
+              0.8177869081715224,
+              0.8168724134503078,
+              0.815957918729093,
+              0.8150434240078784,
+              0.8141289292866637,
+              0.8132144345654491,
+              0.8122999398442343,
+              0.8113854451230196,
+              0.810470950401805
+            ],
+            "gripper_target": 0.810470950401805
+          },
+          "last_eef_m": [
+            -0.16720199066433125,
+            -0.03704738263953477,
+            0.02666248259544368
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 2,
+          "instruction": 2,
+          "text": "MOVE -167.5 -37.2 145 19.3 0 18",
+          "steps_inclusive": [
+            108,
+            125
+          ],
+          "start_ms": 11304.231,
+          "end_ms": 13030.788,
+          "began_while_streaming": false,
+          "first_actuator_command": {
+            "q_start": [
+              -0.05024518817663193,
+              0.6966904997825623,
+              0.03592035546898842,
+              -1.9385255575180054,
+              -0.047915033996105194,
+              2.6371567249298096,
+              0.46825310587882996
+            ],
+            "q_target": [
+              -0.05051577754648862,
+              0.6948607085480716,
+              0.03627337912251162,
+              -1.9372370571175181,
+              -0.047557474597686666,
+              2.6312922946441817,
+              0.4679069592688768
+            ],
+            "qd_target": [
+              -0.002705893698566955,
+              -0.01829791234490674,
+              0.0035302365352320175,
+              0.012885004004872247,
+              0.003575593984185277,
+              -0.05864430285627886,
+              -0.0034614660995313518
+            ],
+            "gripper_ramp": [
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666
+            ],
+            "gripper_target": 0.16666666666666666
+          },
+          "last_eef_m": [
+            -0.1674128895573551,
+            -0.03646870466575492,
+            0.1415949149847031
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 3,
+          "instruction": 2,
+          "text": "MOVE -167.5 -37.2 145 19.3 0 7",
+          "steps_inclusive": [
+            126,
+            132
+          ],
+          "start_ms": 13109.994,
+          "end_ms": 13753.462,
+          "began_while_streaming": false,
+          "first_actuator_command": {
+            "q_start": [
+              -0.05933026596903801,
+              0.4574939012527466,
+              0.048697322607040405,
+              -1.9765408039093018,
+              -0.03307470679283142,
+              2.431988000869751,
+              0.45805105566978455
+            ],
+            "q_target": [
+              -0.059383173166870654,
+              0.4565866154148234,
+              0.04873167366331654,
+              -1.9778299945240834,
+              -0.03303476249500631,
+              2.433675733293113,
+              0.4580253515484704
+            ],
+            "qd_target": [
+              -0.0005290719783264397,
+              -0.009072858379231552,
+              0.000343510562761315,
+              -0.012891906147816101,
+              0.00039944297825111885,
+              0.01687732423361954,
+              -0.0002570412131414068
+            ],
+            "gripper_ramp": [
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666,
+              0.16666666666666666
+            ],
+            "gripper_target": 0.16666666666666666
+          },
+          "last_eef_m": [
+            -0.16754347755610943,
+            -0.03779327717423439,
+            0.14143163676261905
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "query": 1,
+          "version": 1,
+          "view": 1,
+          "step": 0,
+          "image_sha256": "b5a87a8e4112c92a6c1e43607422dc1f40e6bb43e5291256712d947f55f3c81d",
+          "prompt": "Control a real-time simulated robot by writing numeric actions only. One line per absolute command, exactly six numbers in this order:\nMOVE x y z yaw grip ticks\nx y z are the target midpoint between the finger pads in mm, z above the table. Tool points down. yaw is the closing axis in degrees from world +X towards +Y (-180..180), grip is the absolute jaw opening in percent (100 open, 0 closed). ticks is an integer time from 1 to 120. Coordinates and opening interpolate together. Control rate 10 Hz. Allowed [x,y,z] ranges in mm: [[-500, 500], [-350, 300], [0, 450]]. Nothing is done for you. To change only the opening, repeat all pose values. Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\nCurrent user instruction: \"拿起绿色方块。 Lift the requested cube by at least 80 mm and keep it raised between both fingers for the final 0.5 seconds. Leave the other cube untouched.\"\nSensor observations (current image attached):\nLeft Panda. World XY in mm, +Z up from tabletop Z=0. Downward tool. Closing-axis yaw in degrees from +X toward +Y.\nMeasured pad midpoint XYZ mm [-175.0, -191.13, 103.04], yaw 0.00 deg. Tips extend 8.9 mm beyond the pad midpoint.\nArm joints deg [-0.0, 11.18, 0.0, -149.95, -0.0, 168.54, 45.0]. Finger joints mm [40.0, 40.0]. Measured opening 80.00 mm, drive 100.0%. Opening 0..100% spans 0..80 mm. Contact can limit opening or closure.\nHead RGB-D 320x240. Pixel (u,v) from top left. Right is -X, down on table is +Y. fx,fy,cx,cy px 358.642,358.642,160.0,120.0. Camera XYZ mm = [[-1.0, 0.0, 0.0], [0.0, 0.7846, -0.62], [0.0, -0.62, -0.7846]] times table XYZ + [0.0, 131.3, 762.93]. Depth along optical Z.\nCurrent high-chroma RGB regions measured by depth backprojection. Visible surfaces only, possibly partial or occluded.\npixels (221,142)..(256,178), RGB [247, 3, 3], XYZ bounds mm [-199.3, -66.7, 0.0]..[-135.7, -5.4, 50.0], visible upper face bounding rectangle XY mm [[-199.3, -21.9], [-182.8, -69.0], [-135.6, -52.5], [-152.1, -5.4]]\npixels (74,140)..(108,176), RGB [5, 253, 4], XYZ bounds mm [114.2, -71.9, 0.0]..[176.7, -11.3, 50.0], visible upper face bounding rectangle XY mm [[114.0, -58.9], [161.7, -73.9], [176.7, -26.2], [129.1, -11.2]]\nThe operator wants about 11 seconds to revise this first reach. Allow time for that while moving smoothly. Later moves may be faster.\nFirst choose the object from the image. Output just ONE safe open-hand MOVE above it with ample clearance for a possible change of instruction. Choose all six values yourself. Finish with OBSERVE on its own line. You will see a fresh frame during this movement.",
+          "raw_received_text": "MOVE 145.4 -42.6 130 -17.5 100 110\nOBSERVE",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "MOVE 145.4 -42.6 130 -17.5 100 110",
+              "received_ms": -2301.02,
+              "move": {
+                "x": 145.4,
+                "y": -42.6,
+                "z": 130.0,
+                "yaw": -17.5,
+                "grip": 100.0,
+                "ticks": 110
+              }
+            },
+            {
+              "index": 1,
+              "line": "OBSERVE",
+              "received_ms": -2186.944,
+              "move": null
+            }
+          ]
+        },
+        {
+          "query": 2,
+          "version": 1,
+          "view": 2,
+          "step": 2,
+          "image_sha256": "5e2b1240db8e1738476214d864e84779f26ce36eff497c807ca8cc6518cf5b79",
+          "prompt": "Control a real-time simulated robot by writing numeric actions only. One line per absolute command, exactly six numbers in this order:\nMOVE x y z yaw grip ticks\nx y z are the target midpoint between the finger pads in mm, z above the table. Tool points down. yaw is the closing axis in degrees from world +X towards +Y (-180..180), grip is the absolute jaw opening in percent (100 open, 0 closed). ticks is an integer time from 1 to 120. Coordinates and opening interpolate together. Control rate 10 Hz. Allowed [x,y,z] ranges in mm: [[-500, 500], [-350, 300], [0, 450]]. Nothing is done for you. To change only the opening, repeat all pose values. Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\nCurrent user instruction: \"拿起绿色方块。 Lift the requested cube by at least 80 mm and keep it raised between both fingers for the final 0.5 seconds. Leave the other cube untouched.\"\nSensor observations (current image attached):\nLeft Panda. World XY in mm, +Z up from tabletop Z=0. Downward tool. Closing-axis yaw in degrees from +X toward +Y.\nMeasured pad midpoint XYZ mm [-174.8, -191.27, 103.8], yaw 0.00 deg. Tips extend 8.9 mm beyond the pad midpoint.\nArm joints deg [-0.02, 11.72, -0.01, -145.36, -0.0, 157.14, 44.97]. Finger joints mm [40.0, 40.0]. Measured opening 80.00 mm, drive 100.0%. Opening 0..100% spans 0..80 mm. Contact can limit opening or closure.\nHead RGB-D 320x240. Pixel (u,v) from top left. Right is -X, down on table is +Y. fx,fy,cx,cy px 358.642,358.642,160.0,120.0. Camera XYZ mm = [[-1.0, 0.0, 0.0], [0.0, 0.7846, -0.62], [0.0, -0.62, -0.7846]] times table XYZ + [0.0, 131.3, 762.93]. Depth along optical Z.\nCurrent high-chroma RGB regions measured by depth backprojection. Visible surfaces only, possibly partial or occluded.\npixels (221,142)..(256,178), RGB [247, 3, 3], XYZ bounds mm [-199.3, -66.7, 0.0]..[-135.7, -5.4, 50.0], visible upper face bounding rectangle XY mm [[-199.3, -21.9], [-182.8, -69.0], [-135.6, -52.5], [-152.1, -5.4]]\npixels (74,140)..(108,176), RGB [5, 253, 4], XYZ bounds mm [114.2, -71.9, 0.0]..[176.7, -11.3, 50.0], visible upper face bounding rectangle XY mm [[114.0, -58.9], [161.7, -73.9], [176.7, -26.2], [129.1, -11.2]]\nAlready started actions for the current instruction (the last may still be moving):\nMOVE 145.4 -42.6 130 -17.5 100 110\nYour commands will start after that motion. Plan the remaining actions to accomplish the task, taking account of geometry, closing across the narrow side, travel time and time for the fingers to respond. Do not repeat the approach unless correcting it. Write each numeric MOVE in execution order. Finish with END on its own line. If another image is needed after your moves, end with OBSERVE instead of END.",
+          "raw_received_text": "",
+          "cancelled": true,
+          "parsed": []
+        },
+        {
+          "query": 3,
+          "version": 2,
+          "view": 1,
+          "step": 23,
+          "image_sha256": "5172d8fdc9d6a14cc0eb4633b5d0f8fca921691b15026a50af81c1a37d6cc093",
+          "prompt": "Control a real-time simulated robot by writing numeric actions only. One line per absolute command, exactly six numbers in this order:\nMOVE x y z yaw grip ticks\nx y z are the target midpoint between the finger pads in mm, z above the table. Tool points down. yaw is the closing axis in degrees from world +X towards +Y (-180..180), grip is the absolute jaw opening in percent (100 open, 0 closed). ticks is an integer time from 1 to 120. Coordinates and opening interpolate together. Control rate 10 Hz. Allowed [x,y,z] ranges in mm: [[-500, 500], [-350, 300], [0, 450]]. Nothing is done for you. To change only the opening, repeat all pose values. Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\nSuperseded user instructions: [\"拿起绿色方块。 Lift the requested cube by at least 80 mm and keep it raised between both fingers for the final 0.5 seconds. Leave the other cube untouched.\"]\nCurrent user instruction: \"换成红色方块。 Lift the requested cube by at least 80 mm and keep it raised between both fingers for the final 0.5 seconds. Leave the other cube untouched.\"\nSensor observations (current image attached):\nLeft Panda. World XY in mm, +Z up from tabletop Z=0. Downward tool. Closing-axis yaw in degrees from +X toward +Y.\nMeasured pad midpoint XYZ mm [-141.49, -175.24, 108.24], yaw -1.70 deg. Tips extend 8.9 mm beyond the pad midpoint.\nArm joints deg [-2.57, 12.98, -1.36, -142.25, 0.8, 155.44, 42.08]. Finger joints mm [40.0, 40.0]. Measured opening 80.00 mm, drive 100.0%. Opening 0..100% spans 0..80 mm. Contact can limit opening or closure.\nHead RGB-D 320x240. Pixel (u,v) from top left. Right is -X, down on table is +Y. fx,fy,cx,cy px 358.642,358.642,160.0,120.0. Camera XYZ mm = [[-1.0, 0.0, 0.0], [0.0, 0.7846, -0.62], [0.0, -0.62, -0.7846]] times table XYZ + [0.0, 131.3, 762.93]. Depth along optical Z.\nCurrent high-chroma RGB regions measured by depth backprojection. Visible surfaces only, possibly partial or occluded.\npixels (221,142)..(256,178), RGB [247, 3, 3], XYZ bounds mm [-199.3, -66.7, 0.0]..[-135.7, -5.4, 50.0], visible upper face bounding rectangle XY mm [[-199.3, -21.9], [-182.8, -69.0], [-135.6, -52.5], [-152.1, -5.4]]\npixels (74,140)..(108,176), RGB [5, 253, 4], XYZ bounds mm [114.2, -71.9, 0.0]..[176.7, -11.3, 50.0], visible upper face bounding rectangle XY mm [[114.0, -58.9], [161.7, -73.9], [176.7, -26.2], [129.1, -11.2]]\nFirst choose the object from the image. Output just ONE safe open-hand MOVE above it with ample clearance for a possible change of instruction. Choose all six values yourself. Finish with OBSERVE on its own line. You will see a fresh frame during this movement.",
+          "raw_received_text": "MOVE -167.5 -37.2 125 19.3 100 18\nOBSERVE",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "MOVE -167.5 -37.2 125 19.3 100 18",
+              "received_ms": 4347.448,
+              "move": {
+                "x": -167.5,
+                "y": -37.2,
+                "z": 125.0,
+                "yaw": 19.3,
+                "grip": 100.0,
+                "ticks": 18
+              }
+            },
+            {
+              "index": 1,
+              "line": "OBSERVE",
+              "received_ms": 4352.433,
+              "move": null
+            }
+          ]
+        },
+        {
+          "query": 4,
+          "version": 2,
+          "view": 2,
+          "step": 67,
+          "image_sha256": "b635d83a8fb9580fb35da55a4dd3fb2ab64212fedfdfcda4667b652dcb242d5b",
+          "prompt": "Control a real-time simulated robot by writing numeric actions only. One line per absolute command, exactly six numbers in this order:\nMOVE x y z yaw grip ticks\nx y z are the target midpoint between the finger pads in mm, z above the table. Tool points down. yaw is the closing axis in degrees from world +X towards +Y (-180..180), grip is the absolute jaw opening in percent (100 open, 0 closed). ticks is an integer time from 1 to 120. Coordinates and opening interpolate together. Control rate 10 Hz. Allowed [x,y,z] ranges in mm: [[-500, 500], [-350, 300], [0, 450]]. Nothing is done for you. To change only the opening, repeat all pose values. Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\nSuperseded user instructions: [\"拿起绿色方块。 Lift the requested cube by at least 80 mm and keep it raised between both fingers for the final 0.5 seconds. Leave the other cube untouched.\"]\nCurrent user instruction: \"换成红色方块。 Lift the requested cube by at least 80 mm and keep it raised between both fingers for the final 0.5 seconds. Leave the other cube untouched.\"\nSensor observations (current image attached):\nLeft Panda. World XY in mm, +Z up from tabletop Z=0. Downward tool. Closing-axis yaw in degrees from +X toward +Y.\nMeasured pad midpoint XYZ mm [26.41, -93.29, 123.9], yaw -10.67 deg. Tips extend 8.9 mm beyond the pad midpoint.\nArm joints deg [-13.82, 25.32, -6.09, -118.3, 4.39, 143.49, 32.82]. Finger joints mm [40.0, 39.89]. Measured opening 79.89 mm, drive 100.0%. Opening 0..100% spans 0..80 mm. Contact can limit opening or closure.\nHead RGB-D 320x240. Pixel (u,v) from top left. Right is -X, down on table is +Y. fx,fy,cx,cy px 358.642,358.642,160.0,120.0. Camera XYZ mm = [[-1.0, 0.0, 0.0], [0.0, 0.7846, -0.62], [0.0, -0.62, -0.7846]] times table XYZ + [0.0, 131.3, 762.93]. Depth along optical Z.\nCurrent high-chroma RGB regions measured by depth backprojection. Visible surfaces only, possibly partial or occluded.\npixels (221,142)..(256,178), RGB [187, 1, 1], XYZ bounds mm [-199.3, -66.7, 0.0]..[-135.7, -5.4, 50.0], visible upper face bounding rectangle XY mm [[-199.3, -21.9], [-182.8, -69.0], [-135.6, -52.5], [-152.1, -5.4]]\npixels (74,140)..(108,176), RGB [5, 253, 4], XYZ bounds mm [114.2, -71.9, 0.0]..[176.7, -11.3, 50.0], visible upper face bounding rectangle XY mm [[114.0, -58.9], [161.7, -73.9], [176.7, -26.2], [129.1, -11.2]]\nAlready started actions for the current instruction (the last may still be moving):\nMOVE -167.5 -37.2 125 19.3 100 18\nYour commands will start after that motion. Plan the remaining actions to accomplish the task, taking account of geometry, closing across the narrow side, travel time and time for the fingers to respond. Do not repeat the approach unless correcting it. Write each numeric MOVE in execution order. Finish with END on its own line. If another image is needed after your moves, end with OBSERVE instead of END.",
+          "raw_received_text": "MOVE -167.5 -37.2 24 19.3 100 14\nMOVE -167.5 -37.2 24 19.3 0 9\nMOVE -167.5 -37.2 145 19.3 0 18\nMOVE -167.5 -37.2 145 19.3 0 7\nEND",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "MOVE -167.5 -37.2 24 19.3 100 14",
+              "received_ms": 8965.809,
+              "move": {
+                "x": -167.5,
+                "y": -37.2,
+                "z": 24.0,
+                "yaw": 19.3,
+                "grip": 100.0,
+                "ticks": 14
+              }
+            },
+            {
+              "index": 1,
+              "line": "MOVE -167.5 -37.2 24 19.3 0 9",
+              "received_ms": 9345.762,
+              "move": {
+                "x": -167.5,
+                "y": -37.2,
+                "z": 24.0,
+                "yaw": 19.3,
+                "grip": 0.0,
+                "ticks": 9
+              }
+            },
+            {
+              "index": 2,
+              "line": "MOVE -167.5 -37.2 145 19.3 0 18",
+              "received_ms": 9650.144,
+              "move": {
+                "x": -167.5,
+                "y": -37.2,
+                "z": 145.0,
+                "yaw": 19.3,
+                "grip": 0.0,
+                "ticks": 18
+              }
+            },
+            {
+              "index": 3,
+              "line": "MOVE -167.5 -37.2 145 19.3 0 7",
+              "received_ms": 9764.641,
+              "move": {
+                "x": -167.5,
+                "y": -37.2,
+                "z": 145.0,
+                "yaw": 19.3,
+                "grip": 0.0,
+                "ticks": 7
+              }
+            },
+            {
+              "index": 4,
+              "line": "END",
+              "received_ms": 9864.754,
+              "move": null
+            }
+          ]
+        }
+      ]
+    },
+    "robodojo": {
+      "speech": [
+        {
+          "version": 1,
+          "clip": "bottle",
+          "text": "拿起洗发水瓶",
+          "voice_sha256": "b216819951a40dd38ef34c47587b5d168c6c9205713203454cce1e42ce597b4a",
+          "pcm_sha256": "a41317f48284a69a56fb501259001cfec95eb77a40fb3565a99645640c7ebb04",
+          "start_ms": -12898.531,
+          "end_ms": -11233.476,
+          "final_ms": -11092.084,
+          "partials": [
+            {
+              "at_ms": -12317.771,
+              "text": "拿"
+            },
+            {
+              "at_ms": -11616.961,
+              "text": "拿起洗"
+            },
+            {
+              "at_ms": -11303.255,
+              "text": "拿起洗发水"
+            }
+          ],
+          "request_ms": -11089.929,
+          "asr_to_request_ms": 2.155000000000655,
+          "from_speech_start_to_turn_ms": null
+        },
+        {
+          "version": 2,
+          "clip": "car",
+          "text": "换成玩具车",
+          "voice_sha256": "ff3358ae97dd48ffc81d650aa6a09e4f879d245a6322c4dab46485d512061760",
+          "pcm_sha256": "7dcb4fb0eb83de19114d86eee25c0e0404ca3dd041a3956bef774fd4909a3fba",
+          "start_ms": -1252.178,
+          "end_ms": -187.4,
+          "final_ms": -34.473,
+          "partials": [
+            {
+              "at_ms": -372.0,
+              "text": "换成"
+            }
+          ],
+          "request_ms": 0.0,
+          "asr_to_request_ms": 34.473,
+          "from_speech_start_to_turn_ms": 8535.541
+        }
+      ],
+      "recognizer": {
+        "ready": true,
+        "sherpa": "2.0.4",
+        "model": "sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30",
+        "files": {
+          "encoder.int8.onnx": "5ac51e27981bb4dab01bb9be4958453ba50c3b61c063ddda0eab23fd3671aa4f",
+          "joiner.int8.onnx": "b34584dc6f561089e1d747fedebb3765f2caa72c927ef54d7ca55e5ae40a814b",
+          "decoder.onnx": "06522ad63cec0fdf6809f4e1db9bb4f7d710c34582e3b35db62ac60eccafac7e",
+          "tokens.txt": "6193c7ea1c96d0d9a1e9652789b40d13a8a913b434a5451e93158f5a09fd6652"
+        },
+        "decoding": "greedy_search",
+        "rate": 16000,
+        "provider": "cpu"
+      },
+      "model": "gpt-6.3-astra",
+      "provider": "codex",
+      "invocation": [
+        "./run.sh",
+        "bench",
+        "run",
+        "robodojo",
+        "--policy=actions",
+        "--model=gpt-6.3-astra",
+        "--provider=codex",
+        "--action-format=move",
+        "--backend=isaac",
+        "--case=switch",
+        "--seed=0",
+        "--max-views=6",
+        "--trigger-mm=6.0",
+        "--edit-seconds=4.8",
+        "--gap=3",
+        "--timeout=150.0",
+        "--budget=200",
+        "--idle=240",
+        "--voice"
+      ],
+      "archive_hash_list_sha256": "686403f10dc8b1f551db464f241556e8b22a7e7c2665ce3be82a1900d57cd11e",
+      "camera_sha256": "625934ebb0e96001604a4da1e05377ad9ba47e8d77f87057949f9eb048734840",
+      "instructions": [
+        "拿起洗发水瓶",
+        "换成玩具车"
+      ],
+      "simulation_s": 6.88,
+      "host_motion_s": 53.05,
+      "timeline": [
+        {
+          "version": 1,
+          "expected": "A",
+          "requested_step": 0,
+          "first_step": 1,
+          "first_action": "MOVE 83 -195 160 -170 100 120",
+          "dispatch_ms": 0.335,
+          "inference_begin_ms": 291.707,
+          "first_delta_ms": 3370.013,
+          "first_line_ms": 3419.316,
+          "validation_ms": 3424.428,
+          "control_ms": 3427.479,
+          "closer_ms": 6121.76,
+          "turn_ms": null,
+          "finish_ms": 3600.904,
+          "moving_ticks_before_commit": 0,
+          "followup_moving_ticks": 16,
+          "deltas": 16,
+          "views": 2,
+          "started_before_finish": true,
+          "input_queue_ms": 2.156,
+          "interrupted_motion": false,
+          "approach_error_mm": 102.687,
+          "approach_limit_mm": 130,
+          "approach_matches": true
+        },
+        {
+          "version": 2,
+          "expected": "B",
+          "requested_step": 18,
+          "first_step": 39,
+          "first_action": "MOVE 346 -79 145 -95 100 45",
+          "dispatch_ms": 0.411,
+          "inference_begin_ms": 612.402,
+          "first_delta_ms": 6163.344,
+          "first_line_ms": 6289.284,
+          "validation_ms": 6467.054,
+          "control_ms": 6468.629,
+          "closer_ms": 6736.275,
+          "turn_ms": 7283.363,
+          "finish_ms": 6309.714,
+          "moving_ticks_before_commit": 18,
+          "followup_moving_ticks": 18,
+          "deltas": 16,
+          "views": 2,
+          "started_before_finish": false,
+          "input_queue_ms": 34.473,
+          "interrupted_motion": true,
+          "approach_error_mm": 1.059,
+          "approach_limit_mm": 130,
+          "approach_matches": true
+        }
+      ],
+      "score": {
+        "passed": true,
+        "native": true,
+        "target": "B",
+        "object": "car",
+        "lift_m": 0.10014563798904419,
+        "peak_lift_m": 0.10014563798904419,
+        "other_peak_lift_m": 2.384185791015625e-07,
+        "peak_by_object_m": {
+          "car_11_1": 0.10014563798904419,
+          "cake_1_2": 0.0,
+          "tissue_2_3": 0.0,
+          "phone_stand_1_4": 1.1920928955078125e-07,
+          "minecraft_blocks_12_5": 5.960464477539063e-08,
+          "shampoo_0_6": 1.1920928955078125e-07,
+          "racket_1_7": 0.0,
+          "screwdriver_0_8": 2.384185791015625e-07,
+          "can_0_9": 5.960464477539063e-08,
+          "pen_0_10": 1.1920928955078125e-07,
+          "baseball_bat_0_11": 5.960464477539063e-08
+        },
+        "original_target": true,
+        "reward_rebound": false,
+        "reward_target": "car_11_1",
+        "terminal": true,
+        "native_success": true,
+        "benchmark_score": false
+      },
+      "steps": 172,
+      "executed": [
+        {
+          "query": 1,
+          "line_index": 0,
+          "instruction": 1,
+          "text": "MOVE 83 -195 160 -170 100 120",
+          "steps_inclusive": [
+            1,
+            38
+          ],
+          "start_ms": -7662.45,
+          "end_ms": 6463.976,
+          "began_while_streaming": true,
+          "first_actuator_command": {
+            "left_arm_joint_state": [
+              5.115578100012286e-13,
+              -1.156115904982105e-15,
+              1.767066072491508e-17,
+              7.853062682560905e-16,
+              -9.987136985467604e-13,
+              2.5006576670483227e-12
+            ],
+            "left_ee_joint_state": [
+              1.0
+            ],
+            "right_arm_joint_state": [
+              0.00014631887026698173,
+              0.0003792160991705449,
+              0.00037083578486932786,
+              -0.00031705086914160036,
+              -9.985061387249979e-13,
+              0.0001102224240434523
+            ],
+            "right_ee_joint_state": [
+              1.0
+            ]
+          },
+          "last_eef_m": [
+            0.2587791758171587,
+            -0.20233247877470983,
+            0.17715880436272047
+          ]
+        },
+        {
+          "query": 3,
+          "line_index": 0,
+          "instruction": 2,
+          "text": "MOVE 346 -79 145 -95 100 45",
+          "steps_inclusive": [
+            39,
+            83
+          ],
+          "start_ms": 6468.629,
+          "end_ms": 20253.741,
+          "began_while_streaming": false,
+          "first_actuator_command": {
+            "left_arm_joint_state": [
+              5.115578100012286e-13,
+              -1.156115904982105e-15,
+              1.767066072491508e-17,
+              7.853062682560905e-16,
+              -9.987136985467604e-13,
+              2.5006576670483227e-12
+            ],
+            "left_ee_joint_state": [
+              1.0
+            ],
+            "right_arm_joint_state": [
+              0.16618304091144417,
+              0.4340888769840462,
+              0.4244398947350199,
+              -0.3624396915168808,
+              -2.0275437184935245e-05,
+              0.12290065998347881
+            ],
+            "right_ee_joint_state": [
+              1.0
+            ]
+          },
+          "last_eef_m": [
+            0.3459708419651464,
+            -0.07900856687909759,
+            0.14507065144958975
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 0,
+          "instruction": 2,
+          "text": "MOVE 346 -79 17 -95 100 35",
+          "steps_inclusive": [
+            84,
+            118
+          ],
+          "start_ms": 20258.913,
+          "end_ms": 29537.756,
+          "began_while_streaming": false,
+          "first_actuator_command": {
+            "left_arm_joint_state": [
+              5.115578100012286e-13,
+              -1.156115904982105e-15,
+              1.767066072491508e-17,
+              7.853062682560905e-16,
+              -9.987136985467604e-13,
+              2.5006576670483227e-12
+            ],
+            "left_ee_joint_state": [
+              1.0
+            ],
+            "right_arm_joint_state": [
+              -0.12224974656563714,
+              1.9858680921661256,
+              1.9386761314791228,
+              -1.5236043661078937,
+              0.0,
+              -1.6050861830926841
+            ],
+            "right_ee_joint_state": [
+              1.0
+            ]
+          },
+          "last_eef_m": [
+            0.34600367410896044,
+            -0.0789915426098641,
+            0.017069306524285177
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 1,
+          "instruction": 2,
+          "text": "MOVE 346 -79 17 -95 32 24",
+          "steps_inclusive": [
+            119,
+            142
+          ],
+          "start_ms": 29541.8,
+          "end_ms": 36357.156,
+          "began_while_streaming": false,
+          "first_actuator_command": {
+            "left_arm_joint_state": [
+              5.115578100012286e-13,
+              -1.156115904982105e-15,
+              1.767066072491508e-17,
+              7.853062682560905e-16,
+              -9.987136985467604e-13,
+              2.5006576670483227e-12
+            ],
+            "left_ee_joint_state": [
+              1.0
+            ],
+            "right_arm_joint_state": [
+              -0.1223311620122034,
+              2.022929462444858,
+              1.477601257282837,
+              -1.0254681216328756,
+              0.0,
+              -1.605557254126301
+            ],
+            "right_ee_joint_state": [
+              0.9971943587105624
+            ]
+          },
+          "last_eef_m": [
+            0.3460062058815552,
+            -0.07896054823119411,
+            0.0170394467004511
+          ]
+        },
+        {
+          "query": 4,
+          "line_index": 2,
+          "instruction": 2,
+          "text": "MOVE 346 -79 165 -95 32 48",
+          "steps_inclusive": [
+            143,
+            172
+          ],
+          "start_ms": 36362.033,
+          "end_ms": 45387.824,
+          "began_while_streaming": false,
+          "first_actuator_command": {
+            "left_arm_joint_state": [
+              5.115578100012286e-13,
+              -1.156115904982105e-15,
+              1.767066072491508e-17,
+              7.853062682560905e-16,
+              -9.987136985467604e-13,
+              2.5006576670483227e-12
+            ],
+            "left_ee_joint_state": [
+              1.0
+            ],
+            "right_arm_joint_state": [
+              -0.1223278230255953,
+              2.022849064929175,
+              1.4781547253262692,
+              -1.026101987191991,
+              0.0,
+              -1.6055516687549443
+            ],
+            "right_ee_joint_state": [
+              0.4459259259259259
+            ]
+          },
+          "last_eef_m": [
+            0.34599550502907783,
+            -0.07905954748210636,
+            0.11717862447543792
+          ]
+        }
+      ],
+      "observations": [
+        {
+          "query": 1,
+          "version": 1,
+          "view": 1,
+          "step": 0,
+          "image_sha256": "36b93ea23fe77e28d09c6c153ff7b16d8495e07e0ffc637a7c67b29f252c4282",
+          "prompt": "Control a real-time simulated robot by writing numeric actions only. One line per absolute command, exactly six numbers in this order:\nMOVE x y z yaw grip ticks\nx y z are the target midpoint between the finger pads in mm, z above the table. Tool points down. yaw is the closing axis in degrees from world +X towards +Y (-180..180), grip is the absolute jaw opening in percent (100 open, 0 closed). ticks is an integer time from 1 to 120. Coordinates and opening interpolate together. Control rate 25 Hz. Allowed [x,y,z] ranges in mm: [[-200, 700], [-400, 60], [0, 350]]. Nothing is done for you. To change only the opening, repeat all pose values. Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\nCurrent user instruction: \"拿起洗发水瓶。 Pick up the requested object and lift it more than 10 cm from its starting height without lifting anything else.\"\nSensor observations (current image attached):\nTable frame in mm. Z=0 on the table, +Z up. +X right, +Y away (up image). Right X5, yaw is closing direction from +X toward +Y in degrees. Left arm parked.\nTick 0 of 200. Measured pad midpoint TCP xyz=[300.4, -207.3, 156.5], tool pointing vector=[-0.0, 1.0, 0.0], projected closing yaw=-180.0, joint angles deg=[0.0, -0.0, 0.0, 0.0, -0.0, 0.0]. Jaw gap=88.0 mm, full opening 88 mm, drive=100.0%. Fingertips extend about 13 mm past TCP. The folded arm rotates to vertical during a move. Downward reach requires hypot(R-20,Z+141.2) < 515 mm for horizontal distance R from base (300,-450).\nHead RGB-D 640x480, pixel (u right,v down) from top left. Focal xy=(288.133,288.133) px, principal=(319.5,239.5) px, eye mm=[0.0, -410.0, 543.0], world axes [right,up,back]=[[1.0, 0.0, 0.0], [0.0, 0.86603, 0.5], [0.0, -0.5, 0.86603]].\nMeasured from current camera optical-axis depth. Connected visible patches 3 to 350 mm above table. uv pixel bounds, XYZ ranges in mm, bounding length x width and long-edge XY vector in mm. Occlusions may split or merge surfaces. Robot parts may appear.\nuv=(0,243)-(173,479) X=-342..-213 Y=-489..-195 Z=3..243 span=290x126 longXY=(70,281)\nuv=(37,297)-(48,307) X=-386..-370 Y=-291..-281 Z=145..162 span=18x7 longXY=(-15,10)\nuv=(55,228)-(114,271) X=-545..-427 Y=-174..-73 Z=3..11 span=119x101 longXY=(119,0)\nuv=(61,243)-(97,270) X=-363..-344 Y=-245..-195 Z=139..171 span=53x14 longXY=(13,51)\nuv=(121,175)-(190,223) X=-447..-305 Y=-59..66 Z=3..35 span=124x87 longXY=(-114,48)\nuv=(193,176)-(250,237) X=-261..-153 Y=-93..13 Z=3..80 span=80x80 longXY=(-39,70)\nuv=(214,258)-(308,295) X=-203..-23 Y=-226..-151 Z=6..28 span=190x28 longXY=(178,65)\nuv=(216,417)-(423,479) X=-150..150 Y=-502..-425 Z=4..281 span=300x77 longXY=(300,0)\nuv=(221,168)-(290,202) X=-245..-69 Y=1..101 Z=3..14 span=200x11 longXY=(-174,100)\nuv=(324,157)-(362,199) X=10..98 Y=4..83 Z=3..102 span=88x73 longXY=(-86,18)\nuv=(333,224)-(396,336) X=29..136 Y=-303..-76 Z=3..49 span=222x88 longXY=(-38,218)\nuv=(423,169)-(465,206) X=250..347 Y=-10..86 Z=3..45 span=97x88 longXY=(-87,43)\nuv=(433,244)-(482,297) X=230..318 Y=-229..-131 Z=3..42 span=98x74 longXY=(38,90)\nuv=(441,126)-(479,184) X=255..336 Y=1..83 Z=58..152 span=74x73 longXY=(73,15)\nuv=(456,219)-(503,240) X=298..395 Y=-101..-57 Z=3..37 span=97x40 longXY=(-96,8)\nuv=(467,243)-(639,479) X=213..342 Y=-489..-196 Z=3..243 span=289x123 longXY=(-70,281)\nuv=(496,196)-(536,247) X=415..459 Y=-118..16 Z=3..11 span=141x10 longXY=(-41,135)\nuv=(542,243)-(579,270) X=345..365 Y=-245..-195 Z=139..171 span=53x14 longXY=(-18,50)\nuv=(592,289)-(610,306) X=372..387 Y=-291..-276 Z=153..181 span=16x12 longXY=(5,16)\nThe operator wants about 4.8 seconds to revise this first reach. Allow time for that while moving smoothly. Later moves may be faster.\nFirst choose the object from the image. Output just ONE safe open-hand MOVE above it with ample clearance for a possible change of instruction. Choose all six values yourself. Finish with OBSERVE on its own line. You will see a fresh frame during this movement.",
+          "raw_received_text": "MOVE 83 -195 160 -170 100 120\nOBSERVE",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "MOVE 83 -195 160 -170 100 120",
+              "received_ms": -7670.613,
+              "move": {
+                "x": 83.0,
+                "y": -195.0,
+                "z": 160.0,
+                "yaw": -170.0,
+                "grip": 100.0,
+                "ticks": 120
+              }
+            },
+            {
+              "index": 1,
+              "line": "OBSERVE",
+              "received_ms": -7489.025,
+              "move": null
+            }
+          ]
+        },
+        {
+          "query": 2,
+          "version": 1,
+          "view": 2,
+          "step": 1,
+          "image_sha256": "baed45e7ff6c839ea0c02bf87f3be3fbf7ee799e97a7c22fd6e7f99dbc61f941",
+          "prompt": "Control a real-time simulated robot by writing numeric actions only. One line per absolute command, exactly six numbers in this order:\nMOVE x y z yaw grip ticks\nx y z are the target midpoint between the finger pads in mm, z above the table. Tool points down. yaw is the closing axis in degrees from world +X towards +Y (-180..180), grip is the absolute jaw opening in percent (100 open, 0 closed). ticks is an integer time from 1 to 120. Coordinates and opening interpolate together. Control rate 25 Hz. Allowed [x,y,z] ranges in mm: [[-200, 700], [-400, 60], [0, 350]]. Nothing is done for you. To change only the opening, repeat all pose values. Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\nCurrent user instruction: \"拿起洗发水瓶。 Pick up the requested object and lift it more than 10 cm from its starting height without lifting anything else.\"\nSensor observations (current image attached):\nTable frame in mm. Z=0 on the table, +Z up. +X right, +Y away (up image). Right X5, yaw is closing direction from +X toward +Y in degrees. Left arm parked.\nTick 1 of 200. Measured pad midpoint TCP xyz=[300.4, -207.3, 156.5], tool pointing vector=[-0.0, 1.0, -0.0], projected closing yaw=-180.0, joint angles deg=[0.0, 0.0, 0.0, -0.0, -0.0, 0.0]. Jaw gap=88.0 mm, full opening 88 mm, drive=100.0%. Fingertips extend about 13 mm past TCP. The folded arm rotates to vertical during a move. Downward reach requires hypot(R-20,Z+141.2) < 515 mm for horizontal distance R from base (300,-450).\nHead RGB-D 640x480, pixel (u right,v down) from top left. Focal xy=(288.133,288.133) px, principal=(319.5,239.5) px, eye mm=[0.0, -410.0, 543.0], world axes [right,up,back]=[[1.0, 0.0, 0.0], [0.0, 0.86603, 0.5], [0.0, -0.5, 0.86603]].\nMeasured from current camera optical-axis depth. Connected visible patches 3 to 350 mm above table. uv pixel bounds, XYZ ranges in mm, bounding length x width and long-edge XY vector in mm. Occlusions may split or merge surfaces. Robot parts may appear.\nuv=(0,243)-(173,479) X=-342..-213 Y=-489..-195 Z=3..243 span=290x126 longXY=(70,281)\nuv=(37,297)-(48,307) X=-386..-370 Y=-291..-281 Z=145..162 span=18x7 longXY=(-15,10)\nuv=(55,228)-(114,271) X=-545..-427 Y=-174..-73 Z=3..11 span=119x101 longXY=(119,0)\nuv=(61,243)-(97,270) X=-363..-344 Y=-245..-195 Z=139..171 span=53x14 longXY=(13,51)\nuv=(121,175)-(190,223) X=-447..-305 Y=-59..66 Z=3..35 span=124x87 longXY=(-114,48)\nuv=(193,176)-(250,237) X=-261..-153 Y=-93..13 Z=3..80 span=80x80 longXY=(-39,70)\nuv=(214,258)-(308,295) X=-203..-23 Y=-226..-151 Z=6..28 span=190x28 longXY=(178,65)\nuv=(216,417)-(423,479) X=-150..150 Y=-502..-425 Z=4..281 span=300x77 longXY=(300,0)\nuv=(221,168)-(290,202) X=-245..-69 Y=1..101 Z=3..14 span=200x11 longXY=(-174,100)\nuv=(324,157)-(362,199) X=10..98 Y=4..83 Z=3..102 span=88x73 longXY=(-86,18)\nuv=(333,224)-(396,336) X=29..136 Y=-303..-76 Z=3..49 span=222x88 longXY=(-38,218)\nuv=(423,169)-(465,206) X=250..347 Y=-10..86 Z=3..45 span=97x88 longXY=(-87,43)\nuv=(433,244)-(482,297) X=230..318 Y=-229..-131 Z=3..42 span=98x74 longXY=(38,90)\nuv=(441,126)-(479,184) X=255..336 Y=1..83 Z=58..152 span=74x73 longXY=(73,15)\nuv=(456,219)-(503,240) X=298..395 Y=-101..-57 Z=3..37 span=97x40 longXY=(-96,8)\nuv=(467,243)-(639,479) X=213..342 Y=-489..-196 Z=3..243 span=289x124 longXY=(-70,281)\nuv=(496,196)-(536,247) X=415..459 Y=-118..16 Z=3..11 span=141x10 longXY=(-41,135)\nuv=(542,243)-(579,270) X=345..365 Y=-245..-195 Z=139..171 span=54x14 longXY=(-18,50)\nuv=(592,289)-(610,306) X=372..387 Y=-291..-276 Z=153..181 span=16x12 longXY=(5,16)\nAlready started actions for the current instruction (the last may still be moving):\nMOVE 83 -195 160 -170 100 120\nYour commands will start after that motion. Plan the remaining actions to accomplish the task, taking account of geometry, closing across the narrow side, travel time and time for the fingers to respond. Do not repeat the approach unless correcting it. Write each numeric MOVE in execution order. Finish with END on its own line. If another image is needed after your moves, end with OBSERVE instead of END.",
+          "raw_received_text": "",
+          "cancelled": true,
+          "parsed": []
+        },
+        {
+          "query": 3,
+          "version": 2,
+          "view": 1,
+          "step": 18,
+          "image_sha256": "880550852c08f9377cf1aaf5a949f1e8e12b9f9d49cbb211cecbe11455edc3df",
+          "prompt": "Control a real-time simulated robot by writing numeric actions only. One line per absolute command, exactly six numbers in this order:\nMOVE x y z yaw grip ticks\nx y z are the target midpoint between the finger pads in mm, z above the table. Tool points down. yaw is the closing axis in degrees from world +X towards +Y (-180..180), grip is the absolute jaw opening in percent (100 open, 0 closed). ticks is an integer time from 1 to 120. Coordinates and opening interpolate together. Control rate 25 Hz. Allowed [x,y,z] ranges in mm: [[-200, 700], [-400, 60], [0, 350]]. Nothing is done for you. To change only the opening, repeat all pose values. Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\nSuperseded user instructions: [\"拿起洗发水瓶。 Pick up the requested object and lift it more than 10 cm from its starting height without lifting anything else.\"]\nCurrent user instruction: \"换成玩具车。 Pick up the requested object and lift it more than 10 cm from its starting height without lifting anything else.\"\nSensor observations (current image attached):\nTable frame in mm. Z=0 on the table, +Z up. +X right, +Y away (up image). Right X5, yaw is closing direction from +X toward +Y in degrees. Left arm parked.\nTick 18 of 200. Measured pad midpoint TCP xyz=[290.1, -206.8, 162.1], tool pointing vector=[-0.042, 0.995, -0.094], projected closing yaw=-177.7, joint angles deg=[2.4, 6.3, 6.1, -5.2, -0.0, 1.8]. Jaw gap=88.0 mm, full opening 88 mm, drive=100.0%. Fingertips extend about 13 mm past TCP. The folded arm rotates to vertical during a move. Downward reach requires hypot(R-20,Z+141.2) < 515 mm for horizontal distance R from base (300,-450).\nHead RGB-D 640x480, pixel (u right,v down) from top left. Focal xy=(288.133,288.133) px, principal=(319.5,239.5) px, eye mm=[0.0, -410.0, 543.0], world axes [right,up,back]=[[1.0, 0.0, 0.0], [0.0, 0.86603, 0.5], [0.0, -0.5, 0.86603]].\nMeasured from current camera optical-axis depth. Connected visible patches 3 to 350 mm above table. uv pixel bounds, XYZ ranges in mm, bounding length x width and long-edge XY vector in mm. Occlusions may split or merge surfaces. Robot parts may appear.\nuv=(0,243)-(173,479) X=-342..-213 Y=-489..-195 Z=3..243 span=290x126 longXY=(70,281)\nuv=(37,297)-(48,307) X=-386..-370 Y=-291..-281 Z=145..162 span=18x7 longXY=(-15,10)\nuv=(55,228)-(114,271) X=-545..-427 Y=-174..-73 Z=3..11 span=119x101 longXY=(119,0)\nuv=(61,243)-(97,270) X=-363..-344 Y=-245..-195 Z=139..171 span=53x14 longXY=(13,51)\nuv=(121,175)-(190,223) X=-447..-305 Y=-59..66 Z=3..35 span=124x87 longXY=(-114,48)\nuv=(193,176)-(250,237) X=-261..-153 Y=-93..13 Z=3..80 span=80x80 longXY=(-39,70)\nuv=(214,258)-(308,295) X=-203..-23 Y=-226..-151 Z=6..28 span=190x28 longXY=(178,65)\nuv=(216,417)-(423,479) X=-150..150 Y=-502..-425 Z=4..281 span=300x77 longXY=(300,0)\nuv=(221,168)-(290,202) X=-245..-69 Y=1..101 Z=3..14 span=200x11 longXY=(-174,100)\nuv=(324,157)-(362,199) X=10..98 Y=4..83 Z=3..102 span=88x73 longXY=(-86,18)\nuv=(333,224)-(396,336) X=29..136 Y=-303..-76 Z=3..49 span=222x88 longXY=(-38,218)\nuv=(423,169)-(465,206) X=250..347 Y=-10..86 Z=3..45 span=97x88 longXY=(-87,43)\nuv=(433,244)-(478,297) X=230..312 Y=-228..-131 Z=3..42 span=98x69 longXY=(32,93)\nuv=(441,126)-(479,184) X=255..336 Y=1..83 Z=58..152 span=74x73 longXY=(73,15)\nuv=(456,219)-(503,240) X=298..395 Y=-101..-57 Z=3..37 span=97x40 longXY=(-96,8)\nuv=(466,242)-(639,479) X=206..336 Y=-474..-197 Z=142..266 span=272x127 longXY=(-93,255)\nuv=(491,398)-(591,479) X=259..328 Y=-488..-401 Z=3..131 span=85x69 longXY=(-3,85)\nuv=(496,196)-(536,247) X=415..459 Y=-118..16 Z=3..11 span=141x10 longXY=(-41,135)\nuv=(536,240)-(569,262) X=334..352 Y=-233..-192 Z=148..176 span=44x11 longXY=(-17,41)\nuv=(591,282)-(609,301) X=364..380 Y=-287..-270 Z=163..191 span=19x12 longXY=(5,18)\nFirst choose the object from the image. Output just ONE safe open-hand MOVE above it with ample clearance for a possible change of instruction. Choose all six values yourself. Finish with OBSERVE on its own line. You will see a fresh frame during this movement.",
+          "raw_received_text": "MOVE 346 -79 145 -95 100 45\nOBSERVE",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "MOVE 346 -79 145 -95 100 45",
+              "received_ms": 6289.284,
+              "move": {
+                "x": 346.0,
+                "y": -79.0,
+                "z": 145.0,
+                "yaw": -95.0,
+                "grip": 100.0,
+                "ticks": 45
+              }
+            },
+            {
+              "index": 1,
+              "line": "OBSERVE",
+              "received_ms": 6309.714,
+              "move": null
+            }
+          ]
+        },
+        {
+          "query": 4,
+          "version": 2,
+          "view": 2,
+          "step": 39,
+          "image_sha256": "d5a322480060f887a07d17728886687ea0f0065bb144e6390fc26ab66a5feb85",
+          "prompt": "Control a real-time simulated robot by writing numeric actions only. One line per absolute command, exactly six numbers in this order:\nMOVE x y z yaw grip ticks\nx y z are the target midpoint between the finger pads in mm, z above the table. Tool points down. yaw is the closing axis in degrees from world +X towards +Y (-180..180), grip is the absolute jaw opening in percent (100 open, 0 closed). ticks is an integer time from 1 to 120. Coordinates and opening interpolate together. Control rate 25 Hz. Allowed [x,y,z] ranges in mm: [[-200, 700], [-400, 60], [0, 350]]. Nothing is done for you. To change only the opening, repeat all pose values. Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\nSuperseded user instructions: [\"拿起洗发水瓶。 Pick up the requested object and lift it more than 10 cm from its starting height without lifting anything else.\"]\nCurrent user instruction: \"换成玩具车。 Pick up the requested object and lift it more than 10 cm from its starting height without lifting anything else.\"\nSensor observations (current image attached):\nTable frame in mm. Z=0 on the table, +Z up. +X right, +Y away (up image). Right X5, yaw is closing direction from +X toward +Y in degrees. Left arm parked.\nTick 39 of 200. Measured pad midpoint TCP xyz=[258.9, -202.2, 177.3], tool pointing vector=[-0.154, 0.919, -0.363], projected closing yaw=-173.0, joint angles deg=[9.5, 24.9, 24.3, -20.8, -0.0, 7.1]. Jaw gap=88.0 mm, full opening 88 mm, drive=100.0%. Fingertips extend about 13 mm past TCP. The folded arm rotates to vertical during a move. Downward reach requires hypot(R-20,Z+141.2) < 515 mm for horizontal distance R from base (300,-450).\nHead RGB-D 640x480, pixel (u right,v down) from top left. Focal xy=(288.133,288.133) px, principal=(319.5,239.5) px, eye mm=[0.0, -410.0, 543.0], world axes [right,up,back]=[[1.0, 0.0, 0.0], [0.0, 0.86603, 0.5], [0.0, -0.5, 0.86603]].\nMeasured from current camera optical-axis depth. Connected visible patches 3 to 350 mm above table. uv pixel bounds, XYZ ranges in mm, bounding length x width and long-edge XY vector in mm. Occlusions may split or merge surfaces. Robot parts may appear.\nuv=(0,243)-(173,479) X=-342..-213 Y=-489..-195 Z=3..243 span=290x126 longXY=(70,281)\nuv=(37,297)-(48,307) X=-386..-370 Y=-291..-281 Z=145..162 span=18x7 longXY=(-15,10)\nuv=(55,228)-(114,271) X=-545..-427 Y=-174..-73 Z=3..11 span=119x101 longXY=(119,0)\nuv=(61,243)-(97,270) X=-363..-344 Y=-245..-195 Z=139..171 span=53x14 longXY=(13,51)\nuv=(121,175)-(190,223) X=-447..-305 Y=-59..66 Z=3..35 span=124x87 longXY=(-114,48)\nuv=(193,176)-(250,237) X=-261..-153 Y=-93..13 Z=3..80 span=80x80 longXY=(-39,70)\nuv=(214,258)-(308,295) X=-203..-23 Y=-226..-151 Z=6..28 span=190x28 longXY=(178,65)\nuv=(216,417)-(423,479) X=-150..150 Y=-502..-425 Z=4..281 span=300x77 longXY=(300,0)\nuv=(221,168)-(290,202) X=-245..-69 Y=1..101 Z=3..14 span=200x11 longXY=(-174,100)\nuv=(324,157)-(362,199) X=10..98 Y=4..83 Z=3..102 span=88x73 longXY=(-86,18)\nuv=(333,224)-(396,336) X=29..136 Y=-303..-76 Z=3..49 span=222x88 longXY=(-38,218)\nuv=(423,169)-(465,206) X=250..347 Y=-10..86 Z=3..45 span=97x88 longXY=(-87,43)\nuv=(433,244)-(472,297) X=230..296 Y=-228..-131 Z=3..42 span=98x61 longXY=(-10,97)\nuv=(441,126)-(479,184) X=255..336 Y=1..83 Z=58..152 span=74x73 longXY=(73,15)\nuv=(456,219)-(503,240) X=298..395 Y=-101..-57 Z=3..37 span=97x40 longXY=(-96,8)\nuv=(462,232)-(639,382) X=184..317 Y=-389..-196 Z=174..322 span=190x131 longXY=(10,190)\nuv=(491,396)-(625,479) X=255..334 Y=-485..-399 Z=3..151 span=80x78 longXY=(-12,79)\nuv=(496,196)-(529,233) X=415..453 Y=-87..16 Z=3..11 span=109x10 longXY=(-32,104)\nuv=(528,255)-(539,263) X=307..312 Y=-233..-218 Z=164..176 span=16x2 longXY=(-4,15)\nuv=(580,256)-(601,282) X=332..356 Y=-273..-245 Z=195..218 span=33x16 longXY=(17,28)\nuv=(601,365)-(639,450) X=258..284 Y=-443..-380 Z=237..283 span=63x24 longXY=(-10,62)\nAlready started actions for the current instruction (the last may still be moving):\nMOVE 346 -79 145 -95 100 45\nYour commands will start after that motion. Plan the remaining actions to accomplish the task, taking account of geometry, closing across the narrow side, travel time and time for the fingers to respond. Do not repeat the approach unless correcting it. Write each numeric MOVE in execution order. Finish with END on its own line. If another image is needed after your moves, end with OBSERVE instead of END.",
+          "raw_received_text": "MOVE 346 -79 17 -95 100 35\nMOVE 346 -79 17 -95 32 24\nMOVE 346 -79 165 -95 32 48\nEND",
+          "cancelled": false,
+          "parsed": [
+            {
+              "index": 0,
+              "line": "MOVE 346 -79 17 -95 100 35",
+              "received_ms": 12603.262,
+              "move": {
+                "x": 346.0,
+                "y": -79.0,
+                "z": 17.0,
+                "yaw": -95.0,
+                "grip": 100.0,
+                "ticks": 35
+              }
+            },
+            {
+              "index": 1,
+              "line": "MOVE 346 -79 17 -95 32 24",
+              "received_ms": 12613.02,
+              "move": {
+                "x": 346.0,
+                "y": -79.0,
+                "z": 17.0,
+                "yaw": -95.0,
+                "grip": 32.0,
+                "ticks": 24
+              }
+            },
+            {
+              "index": 2,
+              "line": "MOVE 346 -79 165 -95 32 48",
+              "received_ms": 12698.094,
+              "move": {
+                "x": 346.0,
+                "y": -79.0,
+                "z": 165.0,
+                "yaw": -95.0,
+                "grip": 32.0,
+                "ticks": 48
+              }
+            },
+            {
+              "index": 3,
+              "line": "END",
+              "received_ms": 12779.782,
+              "move": null
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<!--CSP-->
+<title>StreamRUA · 动作回放</title>
+<link rel="icon" href="data:,">
+<!--LOCAL_FONTS-->
+<style>
+:root{--ink:#15272d;--sub:#566872;--line:#e0e7e9;--soft:#f2f5f6;--sea:#006f61;--tint:#dff5ee;--amber:#965015;--sand:#fff1de;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono","Skydive Han",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--soft);color:var(--ink);font:14px/1.5 "DM Sans",system-ui,"PingFang SC","Microsoft YaHei","Skydive Han",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,pre,p,dl,dd{margin:0}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{border:none;background:transparent;padding:0;border-radius:7px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:0 9px;font-weight:600}
+button:hover,select:hover{background:#e9f0f1}
+button:disabled{opacity:.36;cursor:default}
+:focus-visible{outline:3px solid #00b89a;outline-offset:2px}
+[hidden]{display:none!important}
+small,.muted,dt{font-size:12px;color:var(--sub)}
+code,pre{font-family:var(--mono);font-size:12px}
+svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.wrap{width:min(1200px,94%);margin:auto}
+.row,.spread{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.wraprow{flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);background:white}
+header>.wrap{height:63px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-1.2px}
+.brand svg{width:34px;height:34px}
+.brand small{letter-spacing:.1px;border-left:1px solid var(--line);font-weight:500;padding-left:16px;margin-left:6px;font-size:14px}
+#language{border:1px solid var(--line);font-size:12px}
+#choice{max-width:45vw;padding:6px 8px;font-weight:600}
+#selector{gap:2px}
+#intro{padding:18px 0 14px;gap:8px}
+h1{font-size:25px;letter-spacing:-.8px;line-height:1.3}
+h2{font-size:15px;font-weight:700}
+h3{font-size:13px}
+#model{font-weight:600;color:var(--sub)}
+.label{font-size:12px;color:var(--sub);background:var(--soft);border-radius:6px;padding:4px 9px;font-weight:600}
+#intro .label{background:white;border:1px solid var(--line)}
+#intro .pass,.pass{color:var(--sea);background:var(--tint);border-color:transparent}
+#intro .fail,.fail{color:#a53527;background:#ffe7e0;border-color:transparent}
+#intro .wait,.wait{color:var(--amber);background:var(--sand)}
+.columns{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:16px}
+.panel{border:1px solid var(--line);background:white;border-radius:15px;box-shadow:0 2px 6px #1d394205;min-width:0}
+.head{min-height:46px;padding:0 16px}
+#camera{overflow:hidden;display:flex;flex-direction:column}
+#screen{background:#111e22;display:grid;place-items:center;position:relative;flex:1}
+video{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;max-height:56vh;min-height:300px}
+#warning{position:absolute;inset:0;background:#15272df5;color:#fff;padding:20px;text-align:center;display:grid;place-content:center}
+#zoom{border-radius:10px;cursor:zoom-in;overflow:hidden;width:100%;padding:0;background:#142329}
+#zoom img{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;display:block}
+#transport{padding:11px 16px 9px}
+#track{position:relative;height:21px}
+#track input{position:absolute;inset:0;width:100%;margin:0;accent-color:var(--sea)}
+#markers{position:absolute;inset:0 8px;pointer-events:none}
+#markers i{position:absolute;height:100%;width:2px;background:#d69046;border-radius:3px}
+#markers .take{background:var(--sea)}
+#transport button{width:32px;padding:0}
+#transport .row{gap:4px}
+#transport #toggle{border-radius:50%;background:var(--ink);color:white;width:36px;height:36px}
+#transport #toggle:hover{background:var(--sea)}
+#toggle svg{fill:currentColor}
+#speed{font-weight:600;padding:3px;font-size:13px}
+#progress{color:var(--sub);font:12px var(--mono)}
+#clock{font-size:13px;font-weight:600}
+#control{padding:10px 16px;min-height:53px;gap:12px;background:#f8fafb;border-top:1px solid var(--line)}
+#control .label{white-space:nowrap}
+#command{overflow-wrap:anywhere;line-height:1.5}
+#modelPanel{display:flex;flex-direction:column;padding:14px 16px 16px;gap:12px}
+#queries{display:flex;gap:5px;overflow-x:auto;padding:2px;max-width:100%}
+#queries button,#follow{font-size:12px;background:var(--soft);white-space:nowrap;min-height:27px}
+#queries .selected,#follow[aria-pressed=true]{color:var(--sea);background:var(--tint)}
+#queries .cancel{text-decoration:line-through}
+#source{display:grid;grid-template-columns:43% 1fr;align-items:center;gap:15px}
+#task{font-size:14px;line-height:1.42;margin:7px 0;overflow-wrap:anywhere}
+.link{color:var(--sea);font-size:12px;margin-left:-6px;padding:0 6px}
+#raw{background:#14272e;color:#ebf4f4;padding:11px 12px;border-radius:9px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;line-height:1.6;min-height:98px;height:100%;scrollbar-color:#4a6066 transparent;position:absolute;inset:0;width:100%}
+#output{position:relative;flex:1;min-height:103px}
+#raw mark{background:#235149;color:#99fbd7;box-shadow:0 0 0 2px #235149;border-radius:1px}
+#raw del{color:#c1cacf}
+#servo{border-top:1px solid var(--line);padding-top:11px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:right;padding:4px 2px;white-space:nowrap}
+th{font-weight:400;font-size:11px;color:var(--sub)}
+th:first-child,td:first-child{text-align:left}
+td{font:12px var(--mono)}
+td:first-child{font:500 12px "DM Sans","Skydive Han",sans-serif}
+#goal{color:var(--sea)}
+#armPose{font-size:11px}
+.band{margin:16px 0;padding:16px}
+#changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,385px),1fr));gap:12px;margin-top:12px}
+.change{border:1px solid var(--line);background:#fafbfc;border-radius:10px;padding:12px 14px;min-width:0}
+.change.active{border-color:#87cbbd;background:#f2fbf8}
+.change p{font-size:13px;line-height:1.45;margin:8px 0;min-height:38px}
+.change .jump{color:var(--amber);background:var(--sand);min-height:26px;font-size:12px}
+.change:first-child .jump{background:#e9eef1;color:var(--sub)}
+.change dl{display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}
+.change dd{font-size:14px;font-weight:600;line-height:1.9}
+.change dd button{padding:0 3px;margin-left:-3px;min-height:24px;color:var(--sea)}
+#bottom>section{padding:16px}
+#drives,#moves{margin-top:12px;border-top:1px solid var(--line);max-height:340px;overflow-y:auto}
+#moves button{width:100%;border-radius:0;display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;text-align:left;min-height:41px;padding:8px;font-size:12px;border-bottom:1px solid var(--line)}
+#moves .selected{background:var(--tint);color:var(--sea)}
+#moves code{overflow-wrap:anywhere;font-weight:400}
+#drives dt{margin:8px 0 2px}
+#drives dd{font:12px/1.7 var(--mono);overflow-wrap:anywhere}
+#drives code{display:inline-block;min-width:58px;margin-right:6px}
+details{margin-top:10px;font-size:12px}
+summary{color:var(--sea);cursor:pointer}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}
+footer{padding:20px 0 32px}
+dialog{border:0;padding:12px;border-radius:12px;max-width:95vw;max-height:94vh}
+dialog::backdrop{background:#061b24b8}
+dialog img{display:block;max-width:90vw;max-height:80vh;margin-top:8px}
+@media(max-width:1020px){
+ .columns{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:12px}
+ #modelPanel{padding:12px;gap:10px}
+ #task{font-size:13px}
+ #source{gap:10px}
+ .brand small{display:none}
+ #intro{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:800px){
+ .wrap{width:min(96%,630px)}
+ .columns{grid-template-columns:minmax(0,1fr)}
+ header>.wrap{height:auto;min-height:56px;flex-wrap:wrap;gap:6px;padding:9px 0}
+ #selector{order:3;width:100%;justify-content:space-between}
+ #choice{min-width:0;flex:1;max-width:none}
+ #intro{padding:11px 0}
+ #intro .row{gap:6px}
+ h1{font-size:22px}
+ #source{grid-template-columns:40% 1fr}
+ #output{min-height:130px}
+ video{max-height:none;min-height:0}
+ .band{margin:12px 0;padding:13px}
+ .change p{min-height:0}
+ .head,#control,#transport{padding-left:11px;padding-right:11px}
+ #transport .row{gap:2px}
+ #bottom>section{padding:12px}
+ #progress{font-size:11px}
+ #clock{font-size:12px}
+}
+@media(max-width:420px){
+ .row,.spread{gap:6px}
+ #modelPanel{padding:10px}
+ #model{font-size:13px}
+ td,th{font-size:11px}
+ .muted,small,dt{font-size:11px}
+ #transport button{width:26px}
+ #control{flex-wrap:wrap}
+ #source{grid-template-columns:37% 1fr}
+ #moves button{grid-template-columns:58px 1fr auto;gap:6px}
+ #at{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap spread">
+  <div class="brand row">
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="11" fill="#13252b" stroke="none"/>
+      <path d="M7 22h4c7 0 7-12 14-12h4" stroke="#63e5c3" stroke-width="3.3"/>
+      <path d="M7 14h4c7 0 7 12 14 12h4" stroke="#fff" stroke-width="3.3"/>
+    </svg>
+    StreamRUA<small data-t="动作回放|Action replay"></small>
+  </div>
+  <div class="row" id="selector">
+    <button id="prevEp" data-tip="上一段|Previous episode"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+    <select id="choice" data-tip="选择录像|Select episode"></select>
+    <button id="nextEp" data-tip="下一段|Next episode"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
+  <button id="language">EN</button>
+</div></header>
+<main class="wrap">
+  <section id="intro" class="spread">
+    <div class="row wraprow"><h1 id="scene"></h1><span id="model"></span><span class="label" id="backend"></span><span class="label" id="format"></span></div>
+    <div id="verdict" class="row wraprow"></div>
+  </section>
+  <div class="columns">
+    <section class="panel" id="camera">
+      <div class="spread head"><h2 data-t="仿真录像|Simulation"></h2><small id="rate"></small></div>
+      <div id="screen">
+        <video muted playsinline preload="auto" data-tip="点击播放或暂停|Click to play or pause"></video>
+        <p id="warning" hidden role="alert"></p>
+      </div>
+      <div id="transport">
+        <div id="track"><div id="markers"></div><input data-tip="定位帧|Seek frame" type="range" min="0" step="1" value="0" id="seek"></div>
+        <div class="spread">
+          <div class="row">
+            <button id="prev" data-tip="上一帧 ←|Previous frame ←"><svg viewBox="0 0 24 24"><path d="M6 5v14m12-14L8 12l10 7Z"/></svg></button>
+            <button id="toggle"><svg viewBox="0 0 24 24"><path id="symbol"/></svg></button>
+            <button id="next" data-tip="下一帧 →|Next frame →"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l10 7-10 7Z"/></svg></button>
+            <select id="speed" data-tip="播放速度|Playback speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>1.5×</option><option>2×</option></select>
+          </div>
+          <span id="progress"></span><span id="clock"></span>
+        </div>
+      </div>
+      <div id="control" class="row"><span id="owner" class="label"></span><code id="command"></code></div>
+    </section>
+    <section class="panel" id="modelPanel">
+      <div class="spread"><h2 data-t="模型输入与输出|Model input &amp; output"></h2><button id="follow" data-t="跟随播放|Follow video"></button></div>
+      <div id="queries" class="row"></div>
+      <div id="source">
+        <button id="zoom" data-tip="查看输入原图|Inspect original input"><img id="input" alt="RGB"></button>
+        <div><small id="call"></small><p id="task" lang="en"></p><button id="inputStep" class="link"></button></div>
+      </div>
+      <div class="spread"><h3 data-t="模型原文|Model output"></h3><small id="status"></small></div>
+      <div id="output"><pre id="raw"></pre></div>
+      <div id="servo">
+        <div class="spread"><h3 data-t="桌面坐标 · TCP|Table frame · TCP"></h3><small id="ticks"></small></div>
+        <table>
+          <thead><tr><th>mm</th><th>X</th><th>Y</th><th>Z</th><th>Yaw °</th><th data-t="开度|Opening"></th></tr></thead>
+          <tbody><tr id="goal"></tr><tr id="measured"></tr></tbody>
+        </table>
+        <p class="muted" id="armPose" hidden></p>
+      </div>
+    </section>
+  </div>
+  <section class="panel band">
+    <div class="spread wraprow"><h2 data-t="指令与接管|Requests &amp; handover"></h2><small id="timeNote"></small></div>
+    <div id="changes"></div>
+  </section>
+  <div class="columns" id="bottom">
+    <section class="panel">
+      <div class="spread"><h2 data-t="实际执行的动作|Executed actions"></h2><small data-t="点击定位首帧|Select to seek"></small></div>
+      <div id="moves"></div>
+    </section>
+    <section class="panel" id="feedback">
+      <div class="spread"><h2 data-t="关节反馈与下发控制量|Measured joints &amp; actuator commands"></h2><small id="at"></small></div>
+      <dl id="drives"></dl>
+      <details><summary data-t="展开原始数值|Show full precision"></summary><pre id="precise"></pre></details>
+    </section>
+  </div>
+  <footer class="spread wraprow"><small id="totals"></small><small data-t="空格 播放或暂停　← → 逐帧|Space to play or pause · ← → to step"></small></footer>
+</main>
+<dialog id="large"><div class="spread"><b id="original"></b><button id="close" data-t="关闭 ×|Close ×"></button></div><img id="full" alt="RGB"></dialog>
+<script type="application/json" id="data"><!--EPISODES--></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const episodes = JSON.parse($("data").textContent);
+const video = document.querySelector("video");
+const make = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+let en = false, ep, frame = 0, pinned = null, displayed, highlighted, selected;
+let movieURL, callback, pending, activeRequest;
+const t = pair => pair.split("|")[en ? 1 : 0];
+const fixed = (v, digits=1) => v == null ? "—" : v.toFixed(digits);
+const seconds = ms => ms == null ? "—" : fixed(ms/1000,3) + " s";
+const f = n => t("帧 |F") + n;
+const q = c => "Q" + String(c.seq).padStart(2,"0");
+const version = v => "V" + v;
+const text = (id, value) => { $(id).textContent = value; };
+const phrase = r => r.text || t("自由输入已隐藏|Private instruction hidden");
+const seekButton = (label, n, cls) => {
+  const button = make("button", label, cls);
+  button.disabled = n == null;
+  button.onclick = () => seek(n);
+  return button;
+};
+function heading() {
+  document.documentElement.lang = en ? "en" : "zh-CN";
+  document.title = "StreamRUA · " + t("动作回放|Action replay");
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-tip]").forEach(el => {
+    el.title = t(el.dataset.tip);
+    el.setAttribute("aria-label", el.title);
+  });
+  text("language", t("EN|中文"));
+  text("scene", ep.scene || "StreamRUA");
+  text("model", ep.model || ep.provider || t("本地模型|Local model"));
+  text("backend", [ep.backend, ep.native === true ? t("原生|Native") :
+    ep.native === false ? t("移植|Port") : null].filter(Boolean).join(" · "));
+  text("format", ep.format);
+  text("rate", ep.hz + " Hz · " + fixed(ep.steps / ep.hz,2) + " s");
+  $("verdict").replaceChildren();
+  for (const [label, value] of [["物理|Physics", ep.physical],["流式|Streaming", ep.stream],
+      ["目标匹配|Match", ep.matched],["综合|Overall", ep.passed]]) {
+    if (value === undefined) continue;
+    const result = value == null ? t("未评分|Unscored") : value ? t("通过|Pass") : t("未通过|Fail");
+    $("verdict").append(make("span", t(label)+" · "+result,
+      "label " + (value == null ? "" : value ? "pass" : "fail")));
+  }
+  $("servo").hidden = $("feedback").hidden = !ep.ticks;
+  text("timeNote", t("延迟从各次指令收到时算起，按实际时间计|Wall time since each request") +
+    " · " + t("改口后沿用旧动作 |Previous motion after edits ") +
+    (ep.continued_approach_ticks ?? ep.continued) + t(" 步| ticks"));
+  text("totals", t("仿真运动 |Simulated motion ") + fixed(ep.steps / ep.hz,2) +
+    " s  ·  " + t("首步到末步实际用时 |First to last tick ") + fixed(ep.wall_motion_s,2) + " s" +
+    (ep.physics_pause_ms != null ? "  ·  " + t("其中物理暂停 |Physics paused ") + seconds(ep.physics_pause_ms) : ""));
+}
+
+function timing() {
+  $("markers").replaceChildren();
+  $("changes").replaceChildren();
+  for (const r of ep.timeline) {
+    const item = make("section",null,"change");
+    const row = make("div",null,"spread");
+    const title = r.version === 1 ? t("初始指令|Initial request") : t("改口|Revision");
+    row.append(seekButton(version(r.version)+" · "+title+" · "+f(r.requested_step), r.requested_step,"jump"));
+    if (r.at_ms != null) row.append(make("small", "+"+seconds(r.at_ms)));
+    item.append(row,make("p",phrase(r)));
+    const metrics = make("dl");
+    for (const [name, ms, at] of [
+      ["首字|First text",r.first_delta_ms,null],["首条动作|First action",r.first_line_ms,null],
+      ["首次控制|Control",r.control_ms,r.first_step],["确认转向|Turn",r.turn_ms,r.turn_step]
+    ]) {
+      const pair = make("div");
+      const value = make("dd");
+      if (at == null) value.textContent = seconds(ms);
+      else value.append(seekButton(seconds(ms)+" · "+f(at),at));
+      pair.append(make("dt",t(name)),value);
+      metrics.append(pair);
+    }
+    item.append(metrics);
+    if (r.approach_error_mm != null) {
+      const motion = r.version === 1 ? "" : r.interrupted_motion ?
+        t(" · 运动中接管| · Interrupted in motion") : t(" · 在动作间接管| · Between actions");
+      item.append(make("small",t("首个目标 XY 误差 |First target XY error ")+
+        fixed(r.approach_error_mm,2)+" mm / "+r.approach_limit_mm+" mm"+motion,
+        r.approach_matches ? "" : "fail"));
+    }
+    $("changes").append(item);
+    if (r.version > 1) {
+      for (const [at,cls] of [[r.requested_step,"edit"],[r.first_step,"take"]]) {
+        if (at == null) continue;
+        const marker = make("i",null,cls);
+        marker.style.left = 100*at/ep.steps+"%";
+        $("markers").append(marker);
+      }
+    }
+  }
+}
+
+function selectQuery(c) {
+  seek(c.step, c);
+}
+function lists() {
+  $("queries").replaceChildren();
+  for (const c of ep.calls) {
+    const button = make("button",q(c),c.cancelled ? "cancel" : "");
+    button.title = [version(c.version),f(c.step),c.cancelled ? t("已取消|Cancelled") : ""].join(" ");
+    button.onclick = () => selectQuery(c);
+    $("queries").append(button);
+  }
+  $("moves").replaceChildren();
+  for (const m of ep.moves || ep.spans) {
+    const button = seekButton(null,m.start);
+    button.append(make("small",m.start+"–"+m.end),make("code",m.line || t("初始|Reset")),
+      make("span",m.seq ? q(m) : version(m.owner)));
+    if (m.target) button.title = version(m.version)+" · "+seconds(m.control_ms)+" · "+
+      (m.end-m.start+1)+"/"+m.target.ticks+t(" 步| ticks");
+    $("moves").append(button);
+  }
+}
+
+function highlight(list, index) {
+  Array.from(list.children).forEach((child,i) => child.classList.toggle("selected",i===index));
+  const el = list.children[index];
+  if (!el) return;
+  const pos = el.getBoundingClientRect(), box = list.getBoundingClientRect();
+  if (pos.top < box.top || pos.bottom > box.bottom) list.scrollTop += pos.top - box.top - 4;
+  if (pos.left < box.left || pos.right > box.right) list.scrollLeft += pos.left - box.left - 4;
+}
+function showQuery(c, move) {
+  const index = c.seq === move?.seq ? move.index : null;
+  $("follow").setAttribute("aria-pressed", String(!pinned));
+  if (displayed === c && highlighted === index) return;
+  displayed = c;
+  highlighted = index;
+  highlight($("queries"),c.seq-1);
+  $("input").src = c.src;
+  text("call",q(c)+" · "+version(c.version)+" · "+t("第 |View ")+c.view+t(" 次观察|"));
+  text("task",phrase(ep.timeline[c.version-1]));
+  text("inputStep",t("定位原图 |Seek input ")+f(c.step)+" ↗");
+  text("status", c.cancelled ? t("已取消|Cancelled") :
+    c.discarded?.length || c.discarded === true ? t("有指令被丢弃|Discarded commands") :
+    index != null ? t("高亮执行行|Executing line highlighted") : q(c));
+  const pre = $("raw");
+  pre.replaceChildren();
+  if (!c.raw) {
+    pre.textContent = c.raw == null ? t("未验证文本已隐藏|Unverified text hidden") : t("没有输出|No output");
+    return;
+  }
+  let i = -1;
+  c.raw.split("\n").forEach((line,n) => {
+    if (n) pre.append("\n");
+    if (line.trim()) ++i;
+    if (line.trim() && index === i) pre.append(make("mark",line));
+    else if (Array.isArray(c.discarded) && c.discarded.includes(i)) pre.append(make("del",line));
+    else pre.append(line);
+  });
+  const mark = pre.querySelector("mark");
+  pre.scrollTop = mark ? mark.offsetTop - pre.clientHeight / 3 : 0;
+}
+function telemetry(tick, move) {
+  const target = move?.target;
+  const row = (id,label,xyz,yaw,jaw) => {
+    const cells = [t(label), ...xyz.map(v => fixed(v)), fixed(yaw), jaw];
+    $(id).replaceChildren(...cells.map(v => make("td",v)));
+  };
+  text("ticks",target ? q(move)+" · "+(frame-move.start+1)+"/"+target.ticks+t(" 步| ticks")+
+    " · "+t("下发 +|Sent +")+seconds(move.control_ms) : t("初始|Reset"));
+  row("goal","目标|Target",target ? [target.x,target.y,target.z] : [null,null,null],
+    target?.yaw,target ? fixed(target.grip)+"%" : "—");
+  row("measured","实测|Actual",tick.eef.map(v => v*1000),tick.yaw,fixed(tick.opening_mm)+" mm");
+  const arm = target?.arm;
+  $("armPose").hidden = !arm;
+  if (arm) text("armPose",t("臂基座 XYZ |Arm XYZ ")+[arm.x,arm.y,arm.z].map(n => fixed(n,3)).join(" ") +
+    " m · P/Y/R "+[arm.pitch,arm.yaw,arm.roll].map(n => fixed(n)).join(" / ")+"°");
+  text("at", f(frame)+" · "+t("实际 |Wall +")+seconds(tick.wall_ms));
+  const list = $("drives");
+  list.replaceChildren();
+  function signal(label,values) {
+    const dd = make("dd");
+    for (const value of values) dd.append(make("code",fixed(value,5)));
+    list.append(make("dt",label),dd);
+  }
+  const actual = t("实测|Actual"), sent = t("下发|Sent");
+  const a = tick.action, j = tick.joints;
+  if (ep.scene === "RoboDojo") {
+    for (const [name,data] of [[actual,j],[sent,a]]) {
+      if (!data) continue;
+      for (const [i,key] of ["right","left"].entries()) {
+        const label = name + " · " + (i ? t("左臂|Left") : t("右臂|Right"));
+        const start = i ? 0 : 8;
+        if (Array.isArray(data)) signal(label + t(" rad　/　指爪 m| rad　/　fingers m"),data.slice(start,start+8));
+        else signal(label + t(" rad　/　夹爪 0–1| rad　/　jaw 0–1"),
+          [...data[key+"_arm_joint_state"],...data[key+"_ee_joint_state"]]);
+      }
+    }
+  } else {
+    signal(actual+" · J1–J7 (rad)",j.slice(0,7));
+    signal(actual+t(" · 指爪 (m)| · Fingers (m)"),j.slice(7));
+    if (a && ep.scene === "LIBERO") signal(sent+" · OSC (XYZ / Rx Ry Rz / Grip)",a);
+    if (a && ep.scene === "RoboTwin") {
+      signal(sent+" · J1–J7 (rad)",a.q_target);
+      signal(sent+" · J1–J7 (rad/s)",a.qd_target);
+      signal(sent+t(" · 夹爪| · Gripper"),[a.gripper_target]);
+    }
+  }
+  if ($("precise").parentElement.open) {
+    text("precise", JSON.stringify({target:target || null, joints:j, action:a},null,2));
+  }
+}
+
+function render(n) {
+  frame = n;
+  $("seek").value = n;
+  $("prev").disabled = n === 0;
+  $("next").disabled = n === ep.steps;
+  text("progress", f(n)+" / "+ep.steps);
+  text("clock", fixed(n/ep.hz,2)+" s");
+  const tick = ep.ticks ? ep.ticks[n] : ep.spans.find(s => s.start<=n && s.end>=n);
+  const key = ep.ticks ? tick.move : ep.spans.indexOf(tick);
+  const move = ep.ticks ? ep.moves[key] : tick;
+  // A revision is received after frame n. Its first possible control is n + 1.
+  const current = ep.timeline.reduce((v,r) => r.requested_step<=n ? r.version : v,1);
+  if (current !== activeRequest) {
+    activeRequest = current;
+    Array.from($("changes").children).forEach((e,i) => e.classList.toggle("active",i+1===current));
+  }
+  if (key !== selected) {
+    selected = key;
+    highlight($("moves"),key);
+  }
+  const old = tick.owner && tick.owner !== current;
+  text("owner", tick.owner ? t("控制 |Control ")+version(tick.owner) +
+    (old ? " → "+t("等待 |awaiting ")+version(current) : "") : t("初始状态|Initial state"));
+  $("owner").className = "label "+(old ? "wait" : "pass");
+  text("command",move?.line || t("尚未下发动作|No action applied"));
+  const source = ep.calls.find(c => c.seq === move?.seq && c.version === current);
+  const latest = ep.calls.reduce((c,next) =>
+    next.version === current && next.step<=n ? next : c,ep.calls[0]);
+  showQuery(pinned || source || latest,move);
+  if (ep.ticks) telemetry(tick,move);
+}
+function redraw() {
+  displayed = highlighted = selected = activeRequest = undefined;
+  heading();
+  timing();
+  lists();
+  playState();
+  render(frame);
+}
+
+function stop() {
+  if (callback == null) return;
+  if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(callback);
+  else cancelAnimationFrame(callback);
+  callback = null;
+}
+function follow() {
+  if (callback != null || video.paused || video.seeking || pending != null) return;
+  const onFrame = (_,metadata) => {
+    callback = null;
+    if (video.paused || video.seeking || pending != null) return;
+    const next = Math.min(ep.steps, Math.floor((metadata?.mediaTime ?? video.currentTime)*ep.hz+0.0001));
+    if (next !== frame) render(next);
+    follow();
+  };
+  callback = video.requestVideoFrameCallback ? video.requestVideoFrameCallback(onFrame) :
+    requestAnimationFrame(onFrame);
+}
+function seek(n,query=null) {
+  video.pause();
+  stop();
+  pinned = query;
+  pending = Math.max(0,Math.min(n,ep.steps));
+  render(pending);
+  if (video.readyState >= 1) video.currentTime = (pending+0.2)/ep.hz;
+}
+function playState() {
+  $("symbol").setAttribute("d",video.paused ? "M7 4v16l13-8Z" : "M6 4h4v16H6zM14 4h4v16h-4z");
+  $("toggle").title = video.paused ? t("播放|Play") : t("暂停|Pause");
+  $("toggle").setAttribute("aria-label",$("toggle").title);
+}
+function mediaError() {
+  video.pause();
+  $("warning").hidden = false;
+  text("warning", t("请检查视频时长与浏览器的 H.264 支持。|Check the video duration and H.264 support."));
+}
+async function toggle() {
+  if (!video.paused) { video.pause(); return; }
+  if (video.ended || frame === ep.steps) seek(0);
+  pinned = null;
+  render(frame);
+  try { await video.play(); }
+  catch (err) { if (err.name !== "AbortError") mediaError(); }
+}
+function videoSource(src) {
+  if (movieURL) {
+    URL.revokeObjectURL(movieURL);
+    movieURL = null;
+  }
+  const prefix = "data:video/mp4;base64,";
+  if (!src.startsWith(prefix)) return src;
+  const chunks = [];
+  for (let i=prefix.length; i<src.length; i+=65536) {
+    const binary = atob(src.slice(i,i+65536));
+    const bytes = new Uint8Array(binary.length);
+    for (let j=0; j<binary.length; j++) bytes[j] = binary.charCodeAt(j);
+    chunks.push(bytes);
+  }
+  movieURL = URL.createObjectURL(new Blob(chunks,{type:"video/mp4"}));
+  return movieURL;
+}
+function choose(i) {
+  video.pause();
+  stop();
+  pending = pinned = null;
+  ep = episodes[i];
+  frame = 0;
+  $("choice").selectedIndex = i;
+  $("prevEp").disabled = i === 0;
+  $("nextEp").disabled = i === episodes.length - 1;
+  $("seek").max = ep.steps;
+  $("warning").hidden = true;
+  video.src = videoSource(ep.video);
+  redraw();
+}
+$("selector").hidden = episodes.length < 2;
+episodes.forEach((e,i) => $("choice").add(new Option(
+  [String(i+1).padStart(2,"0"),e.scene,e.model || e.provider,e.format,e.case].filter(Boolean).join(" · ")
+)));
+$("choice").onchange = () => choose($("choice").selectedIndex);
+$("prevEp").onclick = () => choose($("choice").selectedIndex-1);
+$("nextEp").onclick = () => choose($("choice").selectedIndex+1);
+$("language").onclick = () => { en = !en; redraw(); };
+$("seek").oninput = () => seek(+$("seek").value);
+$("toggle").onclick = video.onclick = toggle;
+$("prev").onclick = () => seek(frame-1);
+$("next").onclick = () => seek(frame+1);
+$("speed").onchange = () => { video.playbackRate = parseFloat($("speed").value); };
+$("inputStep").onclick = () => selectQuery(displayed);
+$("follow").onclick = () => { pinned = null; render(frame); };
+$("precise").parentElement.ontoggle = () => render(frame);
+$("zoom").onclick = () => {
+  video.pause();
+  text("original",q(displayed)+" · "+f(displayed.step)+" · "+
+    $("input").naturalWidth+" × "+$("input").naturalHeight);
+  $("full").src = displayed.src;
+  $("large").showModal();
+};
+$("close").onclick = () => $("large").close();
+video.onplay = playState;
+video.onplaying = follow;
+video.onpause = () => { stop(); playState(); };
+video.onended = () => { render(ep.steps); playState(); };
+video.onloadedmetadata = () => {
+  if (Math.abs(video.duration*ep.hz-(ep.steps+1)) > 0.1) { mediaError(); return; }
+  $("speed").onchange();
+  if (pending != null) video.currentTime = (pending+0.2)/ep.hz;
+};
+video.onseeked = () => { pending = null; follow(); };
+video.onerror = mediaError;
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || $("large").open || e.target.matches("select,input,summary")) return;
+  if (e.code === "ArrowLeft") seek(frame-1);
+  else if (e.code === "ArrowRight") seek(frame+1);
+  else if (e.code === "Space" && !e.target.matches("button")) toggle();
+  else return;
+  e.preventDefault();
+});
+choose(0);
+</script>
+</body>
+</html>

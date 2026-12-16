@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGB-D · Skydive StreamRUA</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="camera.css">
+<script defer src="stream_chart.js"></script>
+<script defer src="camera_scaling.js"></script>
+<script defer src="camera_lanes.js"></script>
+<script defer src="camera.js"></script>
+</head>
+<body>
+<header>
+  <a class="wordmark" id="home" href="./"><img src="mark.svg" alt="" width="29" height="29">Skydive StreamRUA</a>
+  <nav><a id="stepThrough" href="handover.html" data-en="Slow replay">交接慢放</a><a id="compareOrders" href="choices.html" data-en="Same words">对话对照</a><a id="other" href="four.html" data-en="Assisted baseline">真值辅助基线</a><a href="#performance" data-en="Timing">实测延迟</a><a href="#models" data-en="Models">模型对照</a><a href="#points" data-en="Localization">定位对照</a><button id="lang">English</button></nav>
+</header>
+<main>
+  <section class="mast">
+    <h1 data-en="From camera to gripper">从相机画面到夹爪动作</h1>
+    <div id="cases"></div>
+  </section>
+  <p class="summary"><span id="intro" data-en="Reading the recording…">读取实测记录…</span>
+    <span id="multiFilms" hidden>　<a id="decisionView" href="handover.html" data-en="Follow the pipeline ↗">跟着流水线逐点看 ↗</a>　<a id="multiShort" href="media/camera-focus.mp4" data-en="4 × 9B · 18s with holds ↗">4 × 9B · 18 秒交接定格 ↗</a>　<a id="multiLong" href="media/camera-fleet.mp4" data-en="4 × 9B · 39s uncut ↗">4 × 9B · 39 秒实速 ↗</a></span>
+    <span id="singleFilms" hidden>　<a id="shortFilm" href="media/camera-live.mp4" data-en="Single GPU · 14s uncut ↗">单卡 · 14 秒实速 ↗</a>　<a id="orderFilm" href="media/camera-dialogue.mp4" data-en="Single GPU · 40s four turns ↗">单卡 · 40 秒四轮对话 ↗</a>　<a href="media/camera-inside.mp4" data-en="CPU · 34s with holds (Chinese) ↗">CPU · 34 秒定格 ↗</a></span>
+  </p>
+  <div id="notice" role="alert" hidden></div>
+  <section class="desk" id="desk" hidden>
+    <div class="flight">
+      <div class="film">
+        <video id="film" playsinline preload="auto" muted aria-label="MuJoCo agentview"></video>
+        <button id="surface" aria-label="Play or pause"></button>
+        <span id="stamp"></span>
+      </div>
+      <div class="controls">
+        <button id="play" aria-label="Play" data-en="Play">播放</button>
+        <input aria-label="Time" type="range" id="time" min="0" step="1" value="0">
+        <time id="watch"></time>
+        <button id="replay" data-en="Restart">重播</button>
+        <a id="download" download>MP4 ↓</a>
+      </div>
+      <div id="fullChart" hidden></div>
+      <div id="pointsBar" aria-label="Decisions"></div>
+      <div class="filmnote"><label><input type="checkbox" id="pause" checked><span data-en="Pause at decisions">逐点暂停</span></label><span id="clockNote"></span></div>
+    </div>
+    <div class="column">
+      <div class="request">
+        <div class="row"><small id="stage"></small><small id="history"></small></div>
+        <h2 id="user"></h2><div id="resolved"></div>
+      </div>
+      <div id="lanePanel" hidden>
+        <div class="row"><b id="laneTitle"></b><small id="laneCount"></small></div>
+        <div id="laneCards"></div>
+        <div class="row"><small data-en="Select a worker to inspect its last request.">点任一张卡，查看该次完整输入输出。</small><a href="#laneDetails" data-en="Overlap ↓">并行时序 ↓</a></div>
+      </div>
+      <div class="decision">
+        <div class="row"><b id="who"></b><a href="#raw" id="jump" data-en="Full input ↓">完整输入 ↓</a></div>
+        <div id="choices"></div>
+        <p id="intent"></p>
+        <div id="transfer"></div>
+      </div>
+      <div class="command">
+        <div class="row"><b id="motor"></b><small id="armStep"></small></div>
+        <div id="line"></div>
+        <p id="effect"></p><p id="joint"></p>
+      </div>
+      <div class="foot" id="outcome"></div>
+    </div>
+  </section>
+  <section class="detail" id="laneDetails" hidden>
+    <div class="caption">
+      <h2 id="peakLabel"></h2>
+      <button id="peakButton" data-en="Jump to the overlap ↑">定位到重叠时刻 ↑</button>
+    </div>
+    <p id="peakCopy"></p>
+    <div id="laneChart"></div>
+    <p id="laneFoot"></p>
+  </section>
+  <section class="elapsed" id="elapsed" hidden>
+    <div class="row"><h2 data-en="From correction to control">从改口到接手</h2><p id="bench"></p></div>
+    <div id="ticks"></div>
+    <p id="scope"></p>
+  </section>
+  <section id="failures" class="misses">
+    <div class="caption"><h2 data-en="When execution stops">哪些情况下会停下</h2><span data-en="Four unsuccessful runs from the same scene">同一场景里的四次失败记录</span></div>
+    <div class="failure-row">
+      <button id="bound"><b data-en="The next edit came too late ↗">生成旧动作占用了时间 ↗</b><p data-en="One worker finished the old program before starting the new request. The controller refused to lower the carton any further.">单卡一直在写已经过期的动作。新请求开始处理时，机械臂已经到了不允许继续下降的位置。</p></button>
+      <button id="lost"><b data-en="Which carton was first? ↗">最开始要的是哪一盒？ ↗</b><p data-en="On the fourth turn, the first visual answer and a later review selected different items. Both were wrong. Compare Four turns with the same dialogue.">第四句话里没说饮料名称，模型和后续复核选了两个不同的物品，都错了。可对照“四轮对话”。</p></button>
+      <button id="ambiguous"><b data-en="9B misunderstood a second edit ↗">9B 误解了第二次改口 ↗</b><p data-en="The user meant the first carton. The model changed the destination to its original spot. The empty gripper could not return it.">“还是最开始那盒”被理解成把橙汁放回原处。夹爪此时还是空的，控制器拒绝放回。</p></button>
+      <button id="conflict"><b data-en="9B changed its visual answer ↗">松爪前，9B 的复核变了 ↗</b><p data-en="A later review read G A instead of D A. The gripper stayed closed. The rollout ended without delivering the milk.">计划是把牛奶送进篮子。新画面复核却选了橙汁。夹爪保持闭合，这次没有完成任务。</p></button>
+    </div>
+  </section>
+  <section id="raw" class="detail">
+    <div class="caption"><div><h2 data-en="What the model received">模型实际收到的内容</h2><p data-en="Choose a request to inspect its exact image and prompts. This archive includes replies generated after the paused frame.">选择一次请求，查看送入模型的完整图文。这里保留了全部回答，包括暂停时还没生成的部分。</p></div>
+    <select id="calls" aria-label="Model request"></select></div>
+    <div class="evidence">
+      <div>
+        <img id="actual" width="640" height="736" alt="Fast-RUA RGB">
+        <p id="photoNote" data-en="The full view is current. A–G are details from the first depth exposure. The same locations are remembered when a carton moves. Names next to letters are viewer annotations.">全景随请求更新。A–G 是首帧深度分出的区域，物体移走后字母仍指向原位置。回放页在字母旁标注物品名，模型只看到字母与图片。</p>
+      </div>
+      <div id="excerpts"></div>
+    </div>
+    <details id="vectors"><summary data-en="Position, force and the 7 control values">当前位置、腕力与七维控制量</summary><div id="drive"></div></details>
+    <details><summary data-en="What came from simulation?">哪些信息来自仿真？</summary>
+      <div class="provenance">
+        <p data-en="During the run, MuJoCo provides an RGB-D camera with calibration, the gripper pose, finger width and wrist force. Depth above the table produces anonymous regions. The model sees the current image and all initial details. It receives no object poses, XY list, contact labels or success reward.">运行时从 MuJoCo 读取标定相机的 RGB 与深度、夹爪位姿、开度和腕力。程序按桌面上方的深度分出所有可见区域。模型看到当前相机图和最初的全部特写。输入中没有物体真值位姿、XY 清单、接触标签和成功奖励。</p>
+        <p data-en="The controller measures each letter’s XY using depth, limits motion, and stops a loaded descent on wrist force. The model chooses letters and writes heights and gripper commands, guided by fixed examples. A later replay checks contacts, final poses and simulated placement.">控制器用深度算出每个字母的平面位置，约束速度与范围，持物下降时遇到支撑力会停止下压。模型选字母，在固定动作示例的引导下写出高度和开合爪命令。运行结束后，另一次重放才读取物体位姿、接触和入篮判定。</p>
+        <p data-en="The address book is static. Obscured objects, moved items or merged regions can lead to errors. Scripted messages use simulation steps.">位置表在本轮开始时建立。物体被遮挡、被移走或区域粘连都可能导致错误。演示消息由脚本在指定仿真步发出。</p>
+        <a id="trace" download data-en="Download the full record ↓">下载完整记录 ↓</a>
+      </div>
+    </details>
+  </section>
+  <section class="detail" id="performance">
+    <div class="caption">
+      <h2 data-en="What changes with four GPUs?">换成四张卡，改口快在哪？</h2>
+      <span data-en="Fast-RUA-9B-SFT · 24 matched trials">Fast-RUA-9B-SFT · 24 轮同机对照</span>
+    </div>
+    <p data-en="After picking up the milk, the arm gets two edits three steps apart. We time the last one, “put the first carton in the basket”. Dispatch ends when a worker is assigned. Handover ends when the first control step of version 4 starts. Each row covers six runs.">机械臂拿起牛奶后，用户相隔三步连改两次。计时从收到最后一句“还是把最开始要的那盒放进篮子里”开始，分发算到分配工作进程，接手算到 v4 第一次控制机械臂。每行各测六轮。</p>
+    <div id="scaleTable"></div>
+    <p id="scaleConclusion"></p>
+    <div class="compareTrial">
+      <div class="caption">
+        <h3 data-en="Where a single run spent its time">逐轮看时间花在哪</h3>
+        <div class="scalePicker">
+          <select id="trialPhase" aria-label="Image and text order"></select>
+          <select id="trialPair" aria-label="Trial block"></select>
+        </div>
+      </div>
+      <div id="scaleKey"></div>
+      <div id="scaleSteps" aria-live="polite"></div>
+      <p data-en="Each bar uses one trial and the same time scale. Input runs from assignment to the first text inference. The next segment includes the image, planning and first full action line. Only the final segment reaches the arm.">上下两条使用同一时间尺度。准备输入从分配进程算到开始文字推理，生成阶段包含读图、规划和接收第一整行动作。最后一段结束时，机械臂才执行新动作。</p>
+    </div>
+    <details id="scaleProtocol">
+      <summary data-en="24 runs and a separate 12-run pilot">24 轮明细及另计的 12 轮预试</summary>
+      <p data-en="The groups ran separately, four GPUs first. Both used a fresh reset each time, the same seed, eight visual checks and edits at steps 146, 406 and 409. Each block alternates the order of the two input methods. The nearest-rank p95 equals the maximum with six runs. The four-way film deliberately used a different review cadence and let old generations finish.">四卡和单卡分批运行，先四卡，后单卡。每轮重置相同场景和种子，8 次指定复核，第 146、406、409 步改口。各组交替改变备图和读指令的先后顺序。分位数使用最近秩，六次观测的 p95 等于最大值。上方四路并行影片采用另一种复核频率，并让过期生成自然结束。</p>
+      <p data-en="Milliseconds from each respective edit. The columns show the first switch, then final dispatch, first received line and final switch. A cross records a failed run.">单位为毫秒。第一列从第一次改口算到接手，后三列从最后一次改口分别算到分发、首行返回和接手。× 表示未通过。</p>
+      <pre id="scaleRows"></pre>
+      <p id="pilotSummary"></p>
+      <a href="data/camera/scaling-1.json" download data-en="1 GPU ↓">单卡 ↓</a>　　
+      <a href="data/camera/scaling-4.json" download data-en="4 GPUs ↓">四卡 ↓</a>　　
+      <a href="data/camera/scaling-probe.json" download data-en="Pilot including failures ↓">含失败的预试 ↓</a>
+    </details>
+    <div class="caption">
+      <h2 data-en="What does a separate planning call cost?">单独做一次规划，影响有多大？</h2>
+      <span data-en="4 × 9B · 12 more trials">4 × 9B · 另测 12 轮</span>
+    </div>
+    <p data-en="Both paths start text resolution while the camera renders. In this separate test, one path asks the same 9B replica for a transfer plan. The other sends the visual answer directly to its motion prompt.">两条路径都在相机备图时读对话。读图选定目标后，一条路径让同一台 9B 先写搬运计划，另一条直接把目标字母交给 9B 写动作。</p>
+    <div id="routeRows"></div>
+    <p id="routeNote"></p>
+    <details><summary data-en="Individual handovers and scope">每一次接手与适用范围</summary>
+      <p data-en="We alternated the order of these two methods within six paired blocks, resetting the same scene. No checkpoints changed. Do not extend this result to the 4B actor. With the same voice correction, a 4B actor once attempted to carry the juice to the milk without returning it. The force check stopped that run.">同一场景重复重置，六组内交替运行顺序，模型权重相同。此结果仅限 9B 写动作。另测混合模式时，4B 直接写动作曾把橙汁带向牛奶，未先归还，触发受力检查中止。</p>
+      <pre id="routeRaw"></pre>
+      <a href="data/camera/scaling-route.json" download data-en="12 trial records ↓">12 轮记录 ↓</a>
+    </details>
+    <section id="prefill">
+      <div class="caption">
+        <h2 data-en="Same words, fresh view">同一句话，换一张图复核</h2>
+        <span data-en="4 × 9B · dialogue prefill">4 × 9B · 对话缓存</span>
+      </div>
+      <p id="prefillCount"></p>
+      <div id="historyTimes"></div>
+      <p data-en="Median times for matching text calls in separate batches. Each worker keeps one exact prefill for this turn. It still generates each reply and reads every new image. These measurements exclude image processing, motion and handover.">比较两个批次中输入相同的文字调用，显示中位数。每张卡只保留当前轮的一份完整文字预填充状态。模型仍要重新回答、读取新图。这些耗时只覆盖文字处理，未计入读图、写动作和控制交接。</p>
+      <details>
+        <summary data-en="Per-call reuse and decoding results">逐次复用与解码对照</summary>
+        <pre id="historyRaw"></pre>
+        <a href="data/camera/history.json" download data-en="Dialogue audit ↓">对话记录 ↓</a>
+        <p data-en="The optional lookup decoder verifies proposed motion tokens with the same model. In the separate dialogue test two of twelve prompts changed a height by 2 mm. Stream remains the default.">另一个可选解码器会用相同模型分块校验候选动作。在扩展对话里，12 次中有两次改变了 2 毫米的目标高度。默认保持逐词元生成。</p>
+        <a href="data/camera/lookup-dialogue.json" download data-en="Inspect changed answers ↓">核对两次不同的回答 ↓</a>
+      </details>
+    </section>
+    <div class="caption">
+      <h2 data-en="How soon does the next instruction take control?">改口多久后，新指令能接手？</h2>
+      <span data-en="Fast-RUA-9B-SFT · one RTX 4090 · 30 trials">Fast-RUA-9B-SFT · 单张 RTX 4090 · 30 回合</span>
+    </div>
+    <p data-en="The robot already holds orange juice. At step 146, the user asks for milk. Each row covers six attempts. Times run from receiving the text to the first control step of the new version.">夹爪已夹住橙汁。第 146 步，用户改拿牛奶。每组重复六次，从收到文字算到新版本第一次控制机械臂。</p>
+    <div id="carryPlot" class="timing-table"></div>
+    <p data-en="Preparing the image immediately shortened the median. The slowest run took longer. One planned trial stopped when a new image changed the review from milk to orange juice.">提前准备图片缩短了中位等待，最慢一次却更久。分步规划中有一次复核从牛奶变成橙汁，控制器拒绝松爪。</p>
+    <h3 data-en="A second correction arrives while the model is writing actions">模型还在生成动作，用户又改了一次</h3>
+    <p data-en="At step 156, the user asks to put the held carton back. The same six pairs alternate which method runs first. In both conditions version 2 controls zero steps.">第 156 步再说“先把手里的放回原处”。六组配对交替改变测试先后顺序。两种方式里，第 2 版都没有控制过机械臂。</p>
+    <div id="interruptPlot" class="timing-table"></div>
+    <p data-en="Without interruption the earlier program occupied the only worker until the controller reached a descent limit. With interruption it stopped at seven tokens and the final request could run. A dash means the new version never took control.">未截断时，旧动作生成一直占用单卡，机械臂到达下降边界时仍没有新动作。启用截断后，旧版在第七个词元处停止，模型可以接收最后一条指令。横线表示没有接手。</p>
+    <details>
+      <summary data-en="Every trial and the measurement protocol">逐次结果与测量口径</summary>
+      <p data-en="One scene, one seed, a warmed model, text submitted at fixed simulation steps. Each block uses a fresh reset. With six observations the nearest-rank p95 is the maximum. Successful grasps and placements are checked in a separate full-physics replay. These are not the four-GPU v0.1 timing trials.">同一场景和种子，模型预热，每回合重新初始化，固定仿真步送入文字。分位数使用最近秩，六次观测的 p95 等于最大值。另一次独立物理重放检查抓取和放置。这里与 v0.1 四卡性能验收分开统计。</p>
+      <pre id="trialDetails"></pre>
+      <a href="data/camera/series.json" download data-en="18 single corrections ↓">18 次单改口 ↓</a>　　
+      <a href="data/camera/interruptions.json" download data-en="12 double corrections ↓">12 次双改口 ↓</a>
+    </details>
+  </section>
+  <section class="detail" id="models">
+    <div class="caption"><div><h2 data-en="Same image, same question">同一张图，同一个问题</h2>
+      <p data-en="Fast-RUA 4B, 9B and Qwen4-35B-A3B each answered 23 questions. The pixels and wording are identical. Each model uses its own chat template. Six questions share two pictures of a loaded gripper.">Fast-RUA 4B、9B 和 Qwen4-35B-A3B 各答 23 道读图题。画面和问题相同，按各自的对话模板输入。6 道持物题来自两张不同画面。</p></div>
+      <select id="sample" aria-label="Question"></select>
+    </div>
+    <div class="evidence paired">
+      <img id="pairImage" width="640" height="736" alt="Input RGB">
+      <div>
+        <div id="pairContext"></div>
+        <div id="pairAnswers"></div>
+        <div id="pairStats"></div>
+        <p data-en="Two letters and a single space are required. Ignoring spaces raises 4B to 3/6 on the held views. Each model ran on CPU, 4B and 9B in FP32 and 35B in BF16. This is a small reading test, separate from control.">两个大写字母之间要求一个空格。忽略空格后，4B 在持物题中答对 3 组。均在 CPU 上运行，4B 和 9B 用 FP32，35B 用 BF16。小样本仅对比读图，未控制机械臂。</p>
+        <details><summary data-en="Chat templates and output tokens">各自的完整提示词与输出词元</summary><pre id="pairPrompt"></pre><a href="data/camera/pairs.json" download data-en="4B and 9B responses ↓">4B、9B 输出 ↓</a>　<a href="data/camera/qa35.json" download data-en="35B responses ↓">35B 输出 ↓</a></details>
+      </div>
+    </div>
+  </section>
+  <section class="detail" id="points">
+    <div class="caption"><div><h2 data-en="How accurate is a point?">直接让模型报位置，准吗？</h2><p id="study"></p></div>
+     <div class="row"><select id="seed" aria-label="Layout"></select>
+     <select id="drink" aria-label="Order"><option value="0" data-en="Milk">牛奶</option><option value="1" data-en="Orange juice">橙汁</option></select></div>
+    </div>
+    <div class="evidence">
+      <div>
+        <div class="still"><img id="scene" width="640" height="480" alt="LIBERO"><svg id="overlay" viewBox="0 0 640 480"></svg></div>
+        <div class="keys"><i class="dot"></i><span data-en="4B point">4B 预测点</span><i class="rect"></i><span data-en="Depth region chosen by 4B">4B 选中的深度区域</span>
+        <label><input type="checkbox" checked id="reveal"><span data-en="Show scoring references +">显示事后真值 ＋</span></label></div>
+      </div>
+      <div id="difference"></div>
+    </div>
+    <details><summary data-en="Both inputs, outputs and measurement definitions">两次输入、输出和误差定义</summary><div id="pointEvidence"></div></details>
+  </section>
+</main>
+<footer><a href="#desk" data-en="Return to recording ↑">回到视频 ↑</a><span>Skydive StreamRUA · LIBERO / MuJoCo</span><a id="manual" href="guide.html" data-en="Run locally ↗">本地运行 ↗</a></footer>
+</body>
+</html>

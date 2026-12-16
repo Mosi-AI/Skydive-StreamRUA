@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "defaults": {
+    "model": "astra", "policy": "actions", "cases": ["switch"],
+    "voice": true, "seed": 0, "trigger_mm": 6, "timeout": 150
+  },
+  "runs": [
+    {"scene": "libero", "provider": "chat", "model": "4b", "action_format": "rua", "rua_frame": "arm", "rua_prompt": "visual", "edit_seconds": 0},
+    {"scene": "robotwin", "edit_seconds": 11},
+    {"scene": "robodojo", "backend": "mujoco", "edit_seconds": 7}
+  ]
+}

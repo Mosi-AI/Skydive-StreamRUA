@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>GPU recordings · Skydive StreamRUA</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="gpu.css">
+<script defer src="gpu.js"></script>
+</head>
+<body>
+<header class="guideHead"><div>
+  <a id="back" href="index.html" class="brand"><img src="mark.svg" alt="" width="34" height="34"><strong>Skydive StreamRUA</strong></a>
+  <a href="reference.html#action/D05/2/1/143" id="four"><span lang="en">4B commands</span><span lang="zh-CN">4B 逐步记录</span> ↗</a>
+  <button type="button" id="switchLang">中文</button>
+</div></header>
+<main id="lab">
+  <div class="gpuTitle">
+    <div><p class="gpuKicker">LIBERO　/　MuJoCo　·　OSC_POSE</p>
+      <h1 data-zh="机械臂执行了哪一行？">Which line moved the arm?</h1>
+    </div>
+    <div id="models" role="group" aria-label="Fast-RUA"></div>
+  </div>
+  <p id="scope"></p>
+  <p id="err" role="alert" hidden></p>
+  <section id="session" hidden>
+    <div class="gpuTabs"><div id="tasks" role="group" aria-label="Cases"></div><span id="result"></span></div>
+    <div id="consoleGrid">
+      <figure>
+        <div class="screen"><video id="clip" playsinline preload="auto" muted width="640" height="480"></video>
+          <span id="frame"></span><span class="speed" data-zh="1× 实录">1× REPLAY</span>
+        </div>
+        <div id="transport">
+          <button id="play" type="button">▶</button>
+          <button id="minus" type="button">◂</button>
+          <input type="range" min="13" value="13" step="1" id="seek">
+          <button id="plus" type="button">▸</button>
+          <time id="clock"></time>
+        </div>
+        <figcaption><span data-zh="逐步查看时可用 ← 和 →">Step with ← and →</span><a id="movie">MP4 ↗</a><a id="record" download>JSON ↓</a></figcaption>
+      </figure>
+      <aside>
+        <div class="gpuRow"><strong data-zh="用户指令" id="orders">User request</strong><span id="version"></span></div>
+        <div id="taskText" role="group" aria-labelledby="orders"></div>
+        <div class="gpuRow"><strong id="owner"></strong><span id="lineNo"></span></div>
+        <div id="liveCall"></div>
+        <div id="armPos"></div>
+        <div id="waypoints"></div>
+        <div class="tokenPanel">
+          <div class="gpuRow"><strong id="generation"></strong><span id="nTokens"></span></div>
+          <div class="tokenTrack"><i id="decoded"></i></div>
+          <code id="prefix"></code>
+        </div>
+        <div class="gpuRow"><strong data-zh="七维控制值">Controller · 7 values</strong><span>OSC_POSE</span></div>
+        <div id="osc"></div>
+      </aside>
+    </div>
+    <div id="stats"></div>
+    <section id="tracePanel">
+      <h2 data-zh="逐次查看模型输入、输出和交接">Inputs, outputs and handovers</h2>
+      <p data-zh="展开查看相机原图、两张特写、提示词与动作原文。选中有控制步的动作，即可跳到实际执行画面。未交接的版本没有控制机械臂。">Expand a request for the full camera frame, its two crops, exact prompts and raw output. Select a line to jump to its first control step. A version with no handover never moved the arm.</p>
+      <div id="versions"></div>
+    </section>
+    <footer>
+      <p data-zh="脚本在运动中发送改口。仿真器提供候选框与位姿，Fast-RUA 读取实时画面和文字，生成毫米坐标及开合指令。控制器负责轨迹、安全校验和每步七维控制量。录像从首个主动控制步开始，保留原始时间间隔。">Scripts send edits during motion. The simulator supplies boxes and poses. Fast-RUA reads live images and text, then emits waypoints in millimetres and gripper commands. The controller checks and interpolates these calls into seven values per step. Video begins at the first active step and keeps the recorded intervals.</p>
+      <p data-zh="进度条按模型发送每个 token 的时间还原，只展示当前步开始前已经生成的文字。计数包含结束符。每种配置每例一次，单独统计，不计入 4B 正式对照或标准 LIBERO 成绩。">At each step the progress bar uses the recorded token timestamps. Only text already decoded at the start of that step appears here. Counts include the end token. Each configuration ran once per case, separate from the 4B benchmark and standard LIBERO scores.</p>
+      <a id="link"></a>
+    </footer>
+  </section>
+</main>
+</body>
+</html>

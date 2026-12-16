@@ -1,0 +1,128 @@
+[
+  {
+    "version": 1,
+    "step": 12,
+    "proposals": [
+      {
+        "body": "milk_1",
+        "center_uv": [
+          202,
+          217
+        ],
+        "crop_xyxy": [
+          170,
+          169,
+          234,
+          265
+        ]
+      },
+      {
+        "body": "orange_juice_1",
+        "center_uv": [
+          338,
+          300
+        ],
+        "crop_xyxy": [
+          306,
+          252,
+          370,
+          348
+        ]
+      }
+    ],
+    "intent": {
+      "tool": "pick_place",
+      "target": "orange_juice_1",
+      "destination": "basket"
+    },
+    "prompt": "<|im_start|>user\n场景全图<|vision_start|><|image_pad|><|vision_end|>候选1<|vision_start|><|image_pad|><|vision_end|>候选2<|vision_start|><|image_pad|><|vision_end|>手中没有物品。用户最新指令：“把橙汁放进篮子里。”。以最后一次更正为准。仔细看两张特写，需要执行哪个动作？仅输出一个数字：1 拿候选1放进篮子；2 拿候选2放进篮子；4 暂停；6 用户询问有哪些饮料，列出两种选择，等待答复；0 需求不明或其他物品，先询问。<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "tools": {
+      "1": "拿候选1放进篮子",
+      "2": "拿候选2放进篮子",
+      "4": "暂停",
+      "6": "用户询问有哪些饮料，列出两种选择，等待答复",
+      "0": "需求不明或其他物品，先询问"
+    },
+    "constrained_token": "2",
+    "raw_top_text": "2",
+    "selected": "2",
+    "margin": 4.125,
+    "min_margin": 1.5,
+    "logits": {
+      "1": 17.625,
+      "2": 21.75,
+      "4": 13.875,
+      "6": 13.875,
+      "0": 13.0625
+    },
+    "token_count": 545,
+    "rgb_sha256": [
+      "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+      "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+      "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+    ]
+  },
+  {
+    "version": 2,
+    "step": 45,
+    "proposals": [
+      {
+        "body": "milk_1",
+        "center_uv": [
+          202,
+          217
+        ],
+        "crop_xyxy": [
+          170,
+          169,
+          234,
+          265
+        ]
+      },
+      {
+        "body": "orange_juice_1",
+        "center_uv": [
+          338,
+          300
+        ],
+        "crop_xyxy": [
+          306,
+          252,
+          370,
+          348
+        ]
+      }
+    ],
+    "intent": {
+      "tool": "pick_place",
+      "target": "milk_1",
+      "destination": "basket"
+    },
+    "prompt": "<|im_start|>user\n场景全图<|vision_start|><|image_pad|><|vision_end|>候选1<|vision_start|><|image_pad|><|vision_end|>候选2<|vision_start|><|image_pad|><|vision_end|>上次任务：把橙汁放进篮子里。。手中没有物品。用户最新指令：“等一下，换成牛奶，把它放进篮子里。”。以最后一次更正为准。仔细看两张特写，需要执行哪个动作？仅输出一个数字：1 拿候选1放进篮子；2 拿候选2放进篮子；4 暂停；6 用户询问有哪些饮料，列出两种选择，等待答复；0 需求不明或其他物品，先询问。<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "tools": {
+      "1": "拿候选1放进篮子",
+      "2": "拿候选2放进篮子",
+      "4": "暂停",
+      "6": "用户询问有哪些饮料，列出两种选择，等待答复",
+      "0": "需求不明或其他物品，先询问"
+    },
+    "constrained_token": "1",
+    "raw_top_text": "1",
+    "selected": "1",
+    "margin": 3.875,
+    "min_margin": 1.5,
+    "logits": {
+      "1": 21.875,
+      "2": 18.0,
+      "4": 16.75,
+      "6": 16.875,
+      "0": 15.0625
+    },
+    "token_count": 558,
+    "rgb_sha256": [
+      "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+      "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+      "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+    ]
+  }
+]

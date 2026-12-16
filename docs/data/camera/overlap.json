@@ -1,0 +1,222 @@
+{
+  "relay": {
+    "cards": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "metric": "compute_ns",
+    "per_worker": [
+      33,
+      2,
+      11,
+      4
+    ],
+    "peak": {
+      "start": 30776068265,
+      "end": 30829753168,
+      "workers": [
+        {
+          "begin": 30663378209,
+          "end": 30829753168,
+          "worker": 0,
+          "seq": 12,
+          "version": 2,
+          "kind": "vision"
+        },
+        {
+          "begin": 30748569195,
+          "end": 30918301200,
+          "worker": 1,
+          "seq": 13,
+          "version": 2,
+          "kind": "vision"
+        },
+        {
+          "begin": 30776068265,
+          "end": 30945294566,
+          "worker": 2,
+          "seq": 14,
+          "version": 3,
+          "kind": "vision"
+        },
+        {
+          "begin": 30670245091,
+          "end": 30880766524,
+          "worker": 3,
+          "seq": 15,
+          "version": 4,
+          "kind": "resolve"
+        }
+      ]
+    },
+    "peak_ns": 53684903,
+    "frame": 413,
+    "checks": 17,
+    "conflicts": [],
+    "edits": [
+      {
+        "version": 2,
+        "source": 146,
+        "dispatch_ns": 238001,
+        "first": 163,
+        "latency_ns": 837441913,
+        "steps": 265
+      },
+      {
+        "version": 3,
+        "source": 406,
+        "dispatch_ns": 144723,
+        "first": null,
+        "latency_ns": null,
+        "steps": 0
+      },
+      {
+        "version": 4,
+        "source": 409,
+        "dispatch_ns": 133324,
+        "first": 428,
+        "latency_ns": 902407828,
+        "steps": 342
+      }
+    ]
+  },
+  "parallel": {
+    "cards": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "metric": "start_ns",
+    "per_worker": [
+      7,
+      3,
+      100,
+      3
+    ],
+    "peak": {
+      "start": 18819062493,
+      "end": 19024293869,
+      "workers": [
+        {
+          "begin": 18253423829,
+          "end": 19222562744,
+          "worker": 1,
+          "seq": 16,
+          "version": 2,
+          "kind": "motion"
+        },
+        {
+          "begin": 18819062493,
+          "end": 19024293869,
+          "worker": 2,
+          "seq": 17,
+          "version": 2,
+          "kind": "vision"
+        }
+      ]
+    },
+    "peak_ns": 205231376,
+    "frame": 176,
+    "checks": 55,
+    "conflicts": [
+      243,
+      257
+    ],
+    "edits": [
+      {
+        "version": 2,
+        "source": 146,
+        "dispatch_ns": 96142,
+        "first": 165,
+        "latency_ns": 914500422,
+        "steps": 272
+      },
+      {
+        "version": 3,
+        "source": 406,
+        "dispatch_ns": 128730,
+        "first": null,
+        "latency_ns": null,
+        "steps": 0
+      },
+      {
+        "version": 4,
+        "source": 416,
+        "dispatch_ns": 120479,
+        "first": 437,
+        "latency_ns": 1031242724,
+        "steps": 349
+      }
+    ]
+  },
+  "burst": {
+    "cards": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "metric": "start_ns",
+    "per_worker": [
+      7,
+      1,
+      3,
+      2
+    ],
+    "peak": {
+      "start": 17321566229,
+      "end": 17380534893,
+      "workers": [
+        {
+          "begin": 17193063395,
+          "end": 17380534893,
+          "worker": 0,
+          "seq": 5,
+          "version": 1,
+          "kind": "vision"
+        },
+        {
+          "begin": 17313231469,
+          "end": 17514564258,
+          "worker": 1,
+          "seq": 6,
+          "version": 1,
+          "kind": "vision"
+        },
+        {
+          "begin": 17321566229,
+          "end": 17516942624,
+          "worker": 2,
+          "seq": 7,
+          "version": 2,
+          "kind": "vision"
+        }
+      ]
+    },
+    "peak_ns": 58968664,
+    "frame": 152,
+    "checks": 6,
+    "conflicts": [],
+    "edits": [
+      {
+        "version": 2,
+        "source": 146,
+        "dispatch_ns": 153486,
+        "first": null,
+        "latency_ns": null,
+        "steps": 0
+      },
+      {
+        "version": 3,
+        "source": 149,
+        "dispatch_ns": 125470,
+        "first": 163,
+        "latency_ns": 652850811,
+        "steps": 116
+      }
+    ]
+  }
+}

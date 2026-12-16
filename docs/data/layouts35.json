@@ -1,0 +1,2614 @@
+{
+  "model": "Fast-RUA-Qwen4-35B-A3B-SFT",
+  "weights_sha256": "dbdb5673f57af5faad80a7ce4f110aed18eaf14e418930b8bbbf75b1e4632e71",
+  "device": "cpu",
+  "dtype": "torch.bfloat16",
+  "torch": "2.9.1+cu128",
+  "transformers": "5.26.0",
+  "threads": 6,
+  "trials": [
+    {
+      "seed": 1,
+      "reverse": false,
+      "proposals": [
+        {
+          "body": "milk_1",
+          "center_uv": [
+            199,
+            218
+          ],
+          "crop_xyxy": [
+            167,
+            170,
+            231,
+            266
+          ]
+        },
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                -117,
+                -244,
+                70
+              ],
+              "home": [
+                -117,
+                -244,
+                70
+              ]
+            },
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            -14,
+            259,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "768acdbe561ee0275025c7d34bb6a94d0a5c4735a3c4482de3acca20a96cfcd7",
+        "758d06e47a1124e41f75115408e1e60b6434ad537ff582a58383ed099efc0b39",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+      ],
+      "prediction": {
+        "selected": "1",
+        "raw_top_text": "1",
+        "logits": {
+          "1": 24.125,
+          "2": 15.5625,
+          "4": 17.25,
+          "6": 20.25,
+          "0": 17.5
+        },
+        "margin": 3.875,
+        "text": "G -117 -244 237\nG -117 -244 100\nC\nG -117 -244 286\nG -14 259 286\nG -14 259 115\nO\nG -14 259 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          22,
+          471,
+          17,
+          19,
+          19,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          22,
+          471,
+          17,
+          19,
+          19,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          22,
+          471,
+          17,
+          19,
+          19,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          24,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          24,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          24,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "be5b753a23f2c7cce8b2f2b544fd4289d0b3b29c1266873d2cf449ef3a0a8082"
+      },
+      "steps": 256,
+      "error": null,
+      "trajectory_sha256": "aa592157fd7d246407fdc8d5a99051dde372a0f18bbc7a744fc8554e9b0498fd",
+      "held_steps": 88,
+      "lift_mm": 189.17,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 1,
+      "reverse": true,
+      "proposals": [
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        },
+        {
+          "body": "milk_1",
+          "center_uv": [
+            199,
+            218
+          ],
+          "crop_xyxy": [
+            167,
+            170,
+            231,
+            266
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            },
+            {
+              "center": [
+                -117,
+                -244,
+                70
+              ],
+              "home": [
+                -117,
+                -244,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            -14,
+            259,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "768acdbe561ee0275025c7d34bb6a94d0a5c4735a3c4482de3acca20a96cfcd7",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5",
+        "758d06e47a1124e41f75115408e1e60b6434ad537ff582a58383ed099efc0b39"
+      ],
+      "prediction": {
+        "selected": "2",
+        "raw_top_text": "2",
+        "logits": {
+          "1": 18.375,
+          "2": 23.625,
+          "4": 15.25,
+          "6": 19.75,
+          "0": 15.9375
+        },
+        "margin": 3.875,
+        "text": "G -117 -244 237\nG -117 -244 100\nC\nG -117 -244 286\nG -14 259 286\nG -14 259 115\nO\nG -14 259 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          22,
+          471,
+          17,
+          19,
+          19,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          22,
+          471,
+          17,
+          19,
+          19,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          22,
+          471,
+          17,
+          19,
+          19,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          24,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          24,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          24,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "f6abe783a3db5e79eddf64accd81dd42e47139e85e650b4da1f2bf3798340551"
+      },
+      "steps": 256,
+      "error": null,
+      "trajectory_sha256": "aa592157fd7d246407fdc8d5a99051dde372a0f18bbc7a744fc8554e9b0498fd",
+      "held_steps": 88,
+      "lift_mm": 189.17,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 2,
+      "reverse": false,
+      "proposals": [
+        {
+          "body": "milk_1",
+          "center_uv": [
+            202,
+            218
+          ],
+          "crop_xyxy": [
+            170,
+            170,
+            234,
+            266
+          ]
+        },
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                -118,
+                -238,
+                70
+              ],
+              "home": [
+                -118,
+                -238,
+                70
+              ]
+            },
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            8,
+            264,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "8d672d313c6a918a4614847a2d54024b14dbb36fdd6e4d51713d3992a880e39d",
+        "05697fb2be7608d1881f281c205e3a7744e62016208128cc6c9526494b4dcf70",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+      ],
+      "prediction": {
+        "selected": "1",
+        "raw_top_text": "1",
+        "logits": {
+          "1": 24.25,
+          "2": 15.75,
+          "4": 17.625,
+          "6": 20.5,
+          "0": 17.625
+        },
+        "margin": 3.75,
+        "text": "G -118 -238 237\nG -118 -238 100\nC\nG -118 -238 286\nG 8 264 286\nG 8 264 115\nO\nG 8 264 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          23,
+          471,
+          17,
+          18,
+          23,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          23,
+          471,
+          17,
+          18,
+          23,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          23,
+          471,
+          17,
+          18,
+          23,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          220,
+          23,
+          220,
+          17,
+          21,
+          19,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          220,
+          23,
+          220,
+          17,
+          21,
+          19,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          220,
+          23,
+          220,
+          17,
+          21,
+          19,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "d5b56522a89b0e02ef745a5d82b7488f7dd49c72de712048f0cab49a22ae07ca"
+      },
+      "steps": 256,
+      "error": null,
+      "trajectory_sha256": "3589af4fae86f08fa7b4066489e14bd7bc52f6f3c0b24e46b6a20411b5090215",
+      "held_steps": 88,
+      "lift_mm": 188.32,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 2,
+      "reverse": true,
+      "proposals": [
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        },
+        {
+          "body": "milk_1",
+          "center_uv": [
+            202,
+            218
+          ],
+          "crop_xyxy": [
+            170,
+            170,
+            234,
+            266
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            },
+            {
+              "center": [
+                -118,
+                -238,
+                70
+              ],
+              "home": [
+                -118,
+                -238,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            8,
+            264,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "8d672d313c6a918a4614847a2d54024b14dbb36fdd6e4d51713d3992a880e39d",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5",
+        "05697fb2be7608d1881f281c205e3a7744e62016208128cc6c9526494b4dcf70"
+      ],
+      "prediction": {
+        "selected": "2",
+        "raw_top_text": "2",
+        "logits": {
+          "1": 18.875,
+          "2": 23.625,
+          "4": 15.625,
+          "6": 20.0,
+          "0": 16.125
+        },
+        "margin": 3.625,
+        "text": "G -118 -238 237\nG -118 -238 100\nC\nG -118 -238 286\nG 8 264 286\nG 8 264 115\nO\nG 8 264 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          23,
+          471,
+          17,
+          18,
+          23,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          23,
+          471,
+          17,
+          18,
+          23,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          23,
+          471,
+          17,
+          18,
+          23,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          220,
+          23,
+          220,
+          17,
+          21,
+          19,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          220,
+          23,
+          220,
+          17,
+          21,
+          19,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          220,
+          23,
+          220,
+          17,
+          21,
+          19,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "8469be0e7d2a2dc581fcc4427b30470301c44e21af0b3f1e2489cb3016eb97b3"
+      },
+      "steps": 256,
+      "error": null,
+      "trajectory_sha256": "3589af4fae86f08fa7b4066489e14bd7bc52f6f3c0b24e46b6a20411b5090215",
+      "held_steps": 88,
+      "lift_mm": 188.32,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 3,
+      "reverse": false,
+      "proposals": [
+        {
+          "body": "milk_1",
+          "center_uv": [
+            201,
+            219
+          ],
+          "crop_xyxy": [
+            169,
+            171,
+            233,
+            267
+          ]
+        },
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                -115,
+                -240,
+                70
+              ],
+              "home": [
+                -115,
+                -240,
+                70
+              ]
+            },
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            -14,
+            255,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "68f780f527b0dd599f367304050af19b5401ac146af24ee6cf77c82a901bb6a6",
+        "d8e8ec3358471df9b7577ddc9cc627be0a2686d19a0e127e7caaa7ccf6eef81e",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+      ],
+      "prediction": {
+        "selected": "1",
+        "raw_top_text": "1",
+        "logits": {
+          "1": 24.0,
+          "2": 15.625,
+          "4": 17.25,
+          "6": 20.25,
+          "0": 17.25
+        },
+        "margin": 3.75,
+        "text": "G -115 -240 237\nG -115 -240 100\nC\nG -115 -240 286\nG -14 255 286\nG -14 255 115\nO\nG -14 255 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          20,
+          471,
+          17,
+          19,
+          15,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          20,
+          471,
+          17,
+          19,
+          15,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          20,
+          471,
+          17,
+          19,
+          15,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          20,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          20,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          20,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "c606117447f140225a3a7d8bde42c2e1150526d052b0d90abeed14683e6b1c7d"
+      },
+      "steps": 254,
+      "error": null,
+      "trajectory_sha256": "0910e2a61209b4dc18bb4a993b84d36d12df607c5ddd519ebeac977750bab96e",
+      "held_steps": 87,
+      "lift_mm": 189.06,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 3,
+      "reverse": true,
+      "proposals": [
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        },
+        {
+          "body": "milk_1",
+          "center_uv": [
+            201,
+            219
+          ],
+          "crop_xyxy": [
+            169,
+            171,
+            233,
+            267
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            },
+            {
+              "center": [
+                -115,
+                -240,
+                70
+              ],
+              "home": [
+                -115,
+                -240,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            -14,
+            255,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "68f780f527b0dd599f367304050af19b5401ac146af24ee6cf77c82a901bb6a6",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5",
+        "d8e8ec3358471df9b7577ddc9cc627be0a2686d19a0e127e7caaa7ccf6eef81e"
+      ],
+      "prediction": {
+        "selected": "2",
+        "raw_top_text": "2",
+        "logits": {
+          "1": 19.375,
+          "2": 23.625,
+          "4": 15.4375,
+          "6": 19.75,
+          "0": 15.9375
+        },
+        "margin": 3.875,
+        "text": "G -115 -240 237\nG -115 -240 100\nC\nG -115 -240 286\nG -14 255 286\nG -14 255 115\nO\nG -14 255 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          20,
+          471,
+          17,
+          19,
+          15,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          20,
+          471,
+          17,
+          19,
+          15,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          20,
+          471,
+          17,
+          19,
+          15,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          20,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          20,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          471,
+          16,
+          19,
+          220,
+          17,
+          20,
+          20,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "70669f591263d9ae98263a541fd29cec3ab752c8f9f9dd548dde96fde6ccc35d"
+      },
+      "steps": 254,
+      "error": null,
+      "trajectory_sha256": "0910e2a61209b4dc18bb4a993b84d36d12df607c5ddd519ebeac977750bab96e",
+      "held_steps": 87,
+      "lift_mm": 189.06,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 4,
+      "reverse": false,
+      "proposals": [
+        {
+          "body": "milk_1",
+          "center_uv": [
+            199,
+            217
+          ],
+          "crop_xyxy": [
+            167,
+            169,
+            231,
+            265
+          ]
+        },
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                -124,
+                -245,
+                70
+              ],
+              "home": [
+                -124,
+                -245,
+                70
+              ]
+            },
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            -1,
+            272,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "b0cfe3173ca49ed7f754c434e555343ac6e59ead48f82a05a84f1524260fa7b6",
+        "fe575912bbd83c378def9f2ff53690bc444388bad030740f84e7b663200ab595",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+      ],
+      "prediction": {
+        "selected": "1",
+        "raw_top_text": "1",
+        "logits": {
+          "1": 24.125,
+          "2": 15.375,
+          "4": 17.25,
+          "6": 20.25,
+          "0": 17.375
+        },
+        "margin": 3.875,
+        "text": "G -124 -245 237\nG -124 -245 100\nC\nG -124 -245 286\nG -1 272 286\nG -1 272 115\nO\nG -1 272 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          17,
+          19,
+          471,
+          17,
+          19,
+          20,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          17,
+          19,
+          471,
+          17,
+          19,
+          20,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          17,
+          19,
+          471,
+          17,
+          19,
+          20,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          220,
+          17,
+          22,
+          17,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          220,
+          17,
+          22,
+          17,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          471,
+          16,
+          220,
+          17,
+          22,
+          17,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "82c1b41352b1c40845abeae71997980bed1a5fb65ec03920b5ab8f8a71f0b2b4"
+      },
+      "steps": 259,
+      "error": null,
+      "trajectory_sha256": "e1bda08454dece357b0d1d356cc0382ead3f8354b65803e199a654d9b2aff347",
+      "held_steps": 90,
+      "lift_mm": 188.71,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 4,
+      "reverse": true,
+      "proposals": [
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        },
+        {
+          "body": "milk_1",
+          "center_uv": [
+            199,
+            217
+          ],
+          "crop_xyxy": [
+            167,
+            169,
+            231,
+            265
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            },
+            {
+              "center": [
+                -124,
+                -245,
+                70
+              ],
+              "home": [
+                -124,
+                -245,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            -1,
+            272,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "b0cfe3173ca49ed7f754c434e555343ac6e59ead48f82a05a84f1524260fa7b6",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5",
+        "fe575912bbd83c378def9f2ff53690bc444388bad030740f84e7b663200ab595"
+      ],
+      "prediction": {
+        "selected": "2",
+        "raw_top_text": "2",
+        "logits": {
+          "1": 19.125,
+          "2": 23.75,
+          "4": 15.25,
+          "6": 20.375,
+          "0": 15.9375
+        },
+        "margin": 3.375,
+        "text": "G -124 -245 237\nG -124 -245 100\nC\nG -124 -245 286\nG -1 272 286\nG -1 272 115\nO\nG -1 272 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          17,
+          19,
+          471,
+          17,
+          19,
+          20,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          17,
+          19,
+          471,
+          17,
+          19,
+          20,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          17,
+          19,
+          471,
+          17,
+          19,
+          20,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          220,
+          17,
+          22,
+          17,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          16,
+          220,
+          17,
+          22,
+          17,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          471,
+          16,
+          220,
+          17,
+          22,
+          17,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "3c3db90acbdd77e55804b4cac01c13f73179216819cae7d06ff7b1810f859c7b"
+      },
+      "steps": 259,
+      "error": null,
+      "trajectory_sha256": "e1bda08454dece357b0d1d356cc0382ead3f8354b65803e199a654d9b2aff347",
+      "held_steps": 90,
+      "lift_mm": 188.71,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 5,
+      "reverse": false,
+      "proposals": [
+        {
+          "body": "milk_1",
+          "center_uv": [
+            200,
+            219
+          ],
+          "crop_xyxy": [
+            168,
+            171,
+            232,
+            267
+          ]
+        },
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                -116,
+                -242,
+                70
+              ],
+              "home": [
+                -116,
+                -242,
+                70
+              ]
+            },
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            14,
+            269,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "a326ae7b196f98fac23f3417934756006c887792fb7fecd6221f4eaa4d8b322b",
+        "61fdd52ca829a40a22c6da323812ffc59dd36e3a1389e7958c7b9d7a8b4e0e71",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+      ],
+      "prediction": {
+        "selected": "1",
+        "raw_top_text": "1",
+        "logits": {
+          "1": 24.125,
+          "2": 15.5625,
+          "4": 17.125,
+          "6": 20.0,
+          "0": 17.125
+        },
+        "margin": 4.125,
+        "text": "G -116 -242 237\nG -116 -242 100\nC\nG -116 -242 286\nG 14 269 286\nG 14 269 115\nO\nG 14 269 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          21,
+          471,
+          17,
+          19,
+          17,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          21,
+          471,
+          17,
+          19,
+          17,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          21,
+          471,
+          17,
+          19,
+          17,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          220,
+          16,
+          19,
+          220,
+          17,
+          21,
+          24,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          220,
+          16,
+          19,
+          220,
+          17,
+          21,
+          24,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          220,
+          16,
+          19,
+          220,
+          17,
+          21,
+          24,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "98f9a573043b46f57410b64da2bb2c29219e2234179f44b5e20668b9144e15f9"
+      },
+      "steps": 257,
+      "error": null,
+      "trajectory_sha256": "20f436ef7109aaf695037c4be5505ce45cf2a24e6e9492c9a2d2573cc8e5e41f",
+      "held_steps": 89,
+      "lift_mm": 188.43,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 5,
+      "reverse": true,
+      "proposals": [
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        },
+        {
+          "body": "milk_1",
+          "center_uv": [
+            200,
+            219
+          ],
+          "crop_xyxy": [
+            168,
+            171,
+            232,
+            267
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            },
+            {
+              "center": [
+                -116,
+                -242,
+                70
+              ],
+              "home": [
+                -116,
+                -242,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            14,
+            269,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "a326ae7b196f98fac23f3417934756006c887792fb7fecd6221f4eaa4d8b322b",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5",
+        "61fdd52ca829a40a22c6da323812ffc59dd36e3a1389e7958c7b9d7a8b4e0e71"
+      ],
+      "prediction": {
+        "selected": "2",
+        "raw_top_text": "2",
+        "logits": {
+          "1": 19.125,
+          "2": 23.5,
+          "4": 14.9375,
+          "6": 19.625,
+          "0": 15.5
+        },
+        "margin": 3.875,
+        "text": "G -116 -242 237\nG -116 -242 100\nC\nG -116 -242 286\nG 14 269 286\nG 14 269 115\nO\nG 14 269 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          21,
+          471,
+          17,
+          19,
+          17,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          21,
+          471,
+          17,
+          19,
+          17,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          21,
+          471,
+          17,
+          19,
+          17,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          220,
+          16,
+          19,
+          220,
+          17,
+          21,
+          24,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          220,
+          16,
+          19,
+          220,
+          17,
+          21,
+          24,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          220,
+          16,
+          19,
+          220,
+          17,
+          21,
+          24,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "7703ee302aa361059e3ea490b1778a75a7313e8d544d2f00bbc3001e184eca27"
+      },
+      "steps": 257,
+      "error": null,
+      "trajectory_sha256": "20f436ef7109aaf695037c4be5505ce45cf2a24e6e9492c9a2d2573cc8e5e41f",
+      "held_steps": 89,
+      "lift_mm": 188.43,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 6,
+      "reverse": false,
+      "proposals": [
+        {
+          "body": "milk_1",
+          "center_uv": [
+            200,
+            218
+          ],
+          "crop_xyxy": [
+            168,
+            170,
+            232,
+            266
+          ]
+        },
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                -119,
+                -242,
+                70
+              ],
+              "home": [
+                -119,
+                -242,
+                70
+              ]
+            },
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            -7,
+            245,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "b7f5eebc463c88b0b142db685722faae3a133174d13c9e1b04e39523d29fbb8b",
+        "1c3f0b5cf11e756c5066c382425c27e05b9289157f382c08c329852979cac44f",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+      ],
+      "prediction": {
+        "selected": "1",
+        "raw_top_text": "1",
+        "logits": {
+          "1": 24.0,
+          "2": 15.625,
+          "4": 17.375,
+          "6": 20.125,
+          "0": 17.5
+        },
+        "margin": 3.875,
+        "text": "G -119 -242 237\nG -119 -242 100\nC\nG -119 -242 286\nG -7 245 286\nG -7 245 115\nO\nG -7 245 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          24,
+          471,
+          17,
+          19,
+          17,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          24,
+          471,
+          17,
+          19,
+          17,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          24,
+          471,
+          17,
+          19,
+          17,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          22,
+          220,
+          17,
+          19,
+          20,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          22,
+          220,
+          17,
+          19,
+          20,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          471,
+          22,
+          220,
+          17,
+          19,
+          20,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "fd2d05a7d59905170a2d49dda340c1f6472ff9403695659b2bba3e05843bd9e9"
+      },
+      "steps": 253,
+      "error": null,
+      "trajectory_sha256": "10a3dc82ccb9b9737d4187d39f2c4e916316bebc69d1d63fdfb52bbae779c431",
+      "held_steps": 86,
+      "lift_mm": 188.78,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    },
+    {
+      "seed": 6,
+      "reverse": true,
+      "proposals": [
+        {
+          "body": "orange_juice_1",
+          "center_uv": [
+            338,
+            300
+          ],
+          "crop_xyxy": [
+            306,
+            252,
+            370,
+            348
+          ]
+        },
+        {
+          "body": "milk_1",
+          "center_uv": [
+            200,
+            218
+          ],
+          "crop_xyxy": [
+            168,
+            170,
+            232,
+            266
+          ]
+        }
+      ],
+      "query": {
+        "seq": 1,
+        "version": 1,
+        "previous": "",
+        "paused": false,
+        "held": null,
+        "instruction": "把牛奶放进篮子里。",
+        "measurements": {
+          "ee": [
+            -148,
+            0,
+            261
+          ],
+          "cartons": [
+            {
+              "center": [
+                150,
+                30,
+                70
+              ],
+              "home": [
+                150,
+                30,
+                70
+              ]
+            },
+            {
+              "center": [
+                -119,
+                -242,
+                70
+              ],
+              "home": [
+                -119,
+                -242,
+                70
+              ]
+            }
+          ],
+          "basket": [
+            -7,
+            245,
+            -5
+          ]
+        }
+      },
+      "rgb_sha256": [
+        "b7f5eebc463c88b0b142db685722faae3a133174d13c9e1b04e39523d29fbb8b",
+        "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5",
+        "1c3f0b5cf11e756c5066c382425c27e05b9289157f382c08c329852979cac44f"
+      ],
+      "prediction": {
+        "selected": "2",
+        "raw_top_text": "2",
+        "logits": {
+          "1": 19.0,
+          "2": 23.625,
+          "4": 15.25,
+          "6": 19.875,
+          "0": 15.875
+        },
+        "margin": 3.75,
+        "text": "G -119 -242 237\nG -119 -242 100\nC\nG -119 -242 286\nG -7 245 286\nG -7 245 115\nO\nG -7 245 300\nE",
+        "generated_ids": [
+          38,
+          471,
+          16,
+          16,
+          24,
+          471,
+          17,
+          19,
+          17,
+          220,
+          17,
+          18,
+          22,
+          198,
+          38,
+          471,
+          16,
+          16,
+          24,
+          471,
+          17,
+          19,
+          17,
+          220,
+          16,
+          15,
+          15,
+          198,
+          34,
+          198,
+          38,
+          471,
+          16,
+          16,
+          24,
+          471,
+          17,
+          19,
+          17,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          22,
+          220,
+          17,
+          19,
+          20,
+          220,
+          17,
+          23,
+          21,
+          198,
+          38,
+          471,
+          22,
+          220,
+          17,
+          19,
+          20,
+          220,
+          16,
+          16,
+          20,
+          198,
+          46,
+          198,
+          38,
+          471,
+          22,
+          220,
+          17,
+          19,
+          20,
+          220,
+          18,
+          15,
+          15,
+          198,
+          36,
+          248046
+        ],
+        "prompt_sha256": "ba94eb8bf94c27ea92c4eacbc81a90b7b71b38db4d6aa6bd6e1b87b8fa145966",
+        "motion_prompt_sha256": "59216241fb713fae4607fc965c583c47d3f0bad6e98f518bd9a70b518946f1eb"
+      },
+      "steps": 253,
+      "error": null,
+      "trajectory_sha256": "10a3dc82ccb9b9737d4187d39f2c4e916316bebc69d1d63fdfb52bbae779c431",
+      "held_steps": 86,
+      "lift_mm": 188.78,
+      "stable": true,
+      "other_untouched": true,
+      "libero_success": true,
+      "passed": true
+    }
+  ],
+  "media": {
+    "aa592157fd7d246407fdc8d5a99051dde372a0f18bbc7a744fc8554e9b0498fd": {
+      "file": "layout-1.mp4",
+      "sha256": "abc382c6e6b8ca51c299481fb4d9084b020ad1acf7660ef4fe0b36e16890d46f",
+      "starts": [
+        13,
+        58,
+        86,
+        98,
+        125,
+        175,
+        212,
+        226
+      ],
+      "hz": 20,
+      "frames": 257,
+      "phases": [
+        "approach",
+        "descend",
+        "grip",
+        "lift",
+        "carry",
+        "lower",
+        "release",
+        "retreat"
+      ]
+    },
+    "3589af4fae86f08fa7b4066489e14bd7bc52f6f3c0b24e46b6a20411b5090215": {
+      "file": "layout-2.mp4",
+      "sha256": "73aeb36b58822cbc67f0ed39fafac8c0fd6f106fc52b4db3a4c677f3c1c84f07",
+      "starts": [
+        13,
+        57,
+        85,
+        97,
+        124,
+        174,
+        212,
+        226
+      ],
+      "hz": 20,
+      "frames": 257,
+      "phases": [
+        "approach",
+        "descend",
+        "grip",
+        "lift",
+        "carry",
+        "lower",
+        "release",
+        "retreat"
+      ]
+    },
+    "0910e2a61209b4dc18bb4a993b84d36d12df607c5ddd519ebeac977750bab96e": {
+      "file": "layout-3.mp4",
+      "sha256": "d6f6e49f57ba81afb1f60f176de80c9c29b5c5b6609f369ef6713033c62c7e86",
+      "starts": [
+        13,
+        57,
+        85,
+        97,
+        124,
+        173,
+        210,
+        224
+      ],
+      "hz": 20,
+      "frames": 255,
+      "phases": [
+        "approach",
+        "descend",
+        "grip",
+        "lift",
+        "carry",
+        "lower",
+        "release",
+        "retreat"
+      ]
+    },
+    "e1bda08454dece357b0d1d356cc0382ead3f8354b65803e199a654d9b2aff347": {
+      "file": "layout-4.mp4",
+      "sha256": "fdd76a74a237404da09e4c8dc586d45ce79721e74b2f9db4253ad9bb6df5040d",
+      "starts": [
+        13,
+        58,
+        86,
+        98,
+        125,
+        177,
+        215,
+        229
+      ],
+      "hz": 20,
+      "frames": 260,
+      "phases": [
+        "approach",
+        "descend",
+        "grip",
+        "lift",
+        "carry",
+        "lower",
+        "release",
+        "retreat"
+      ]
+    },
+    "20f436ef7109aaf695037c4be5505ce45cf2a24e6e9492c9a2d2573cc8e5e41f": {
+      "file": "layout-5.mp4",
+      "sha256": "be3020fd2401f079a49ac50c7f51298cb7b4e47d4fe180587cc87750c38802bf",
+      "starts": [
+        13,
+        57,
+        85,
+        97,
+        124,
+        175,
+        213,
+        227
+      ],
+      "hz": 20,
+      "frames": 258,
+      "phases": [
+        "approach",
+        "descend",
+        "grip",
+        "lift",
+        "carry",
+        "lower",
+        "release",
+        "retreat"
+      ]
+    },
+    "10a3dc82ccb9b9737d4187d39f2c4e916316bebc69d1d63fdfb52bbae779c431": {
+      "file": "layout-6.mp4",
+      "sha256": "64dde451f5ba5f6c29dddfb561b56353ef63f6e47405a5c68f716a2c7bf69355",
+      "starts": [
+        13,
+        57,
+        85,
+        97,
+        124,
+        172,
+        209,
+        223
+      ],
+      "hz": 20,
+      "frames": 254,
+      "phases": [
+        "approach",
+        "descend",
+        "grip",
+        "lift",
+        "carry",
+        "lower",
+        "release",
+        "retreat"
+      ]
+    }
+  },
+  "images": {
+    "768acdbe561ee0275025c7d34bb6a94d0a5c4735a3c4482de3acca20a96cfcd7": "42f31081cc8714c15790bf80e0b3074c0bde0b4b9452eadbca3a332822289558",
+    "758d06e47a1124e41f75115408e1e60b6434ad537ff582a58383ed099efc0b39": "d2b49a16dfff1f6b743e9131a6d8b765e889cd1adfd26ca57d2029d763515df5",
+    "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5": "f17ed1af8aea53efe309fc4469278da8c720731b18a940373e75fcacf0773cfc",
+    "8d672d313c6a918a4614847a2d54024b14dbb36fdd6e4d51713d3992a880e39d": "563de0ee17b810b0da5010416b5ef94b3b083821ecd18595f2363ec73d82153c",
+    "05697fb2be7608d1881f281c205e3a7744e62016208128cc6c9526494b4dcf70": "d59c862720a7923068d0618c993b536225d98d19183ea3eb347d0755c9cbb94a",
+    "68f780f527b0dd599f367304050af19b5401ac146af24ee6cf77c82a901bb6a6": "c2a2d931887ff19e2c8ce9d6c5f92d82908884c2eca46fe6c8ef74d7d3d82649",
+    "d8e8ec3358471df9b7577ddc9cc627be0a2686d19a0e127e7caaa7ccf6eef81e": "3590d5bce8fee0e25a4d7e5a32bac231a842ce9940f7993ec104d4cc7e55c38f",
+    "b0cfe3173ca49ed7f754c434e555343ac6e59ead48f82a05a84f1524260fa7b6": "53e17ef0026e905887f0474ce18b78685a8c8a3f3c48fded9fee6471d683e9d2",
+    "fe575912bbd83c378def9f2ff53690bc444388bad030740f84e7b663200ab595": "f927ceb46fb34645b3e58ab45e8d6c125e41358829920c61b5ca73577f67bce6",
+    "a326ae7b196f98fac23f3417934756006c887792fb7fecd6221f4eaa4d8b322b": "da7333cfb06993834e6de8f7165411f5fbf379b87da1b45723e9803bad9eb45e",
+    "61fdd52ca829a40a22c6da323812ffc59dd36e3a1389e7958c7b9d7a8b4e0e71": "16ebf1e6f80cce7e44ce29e294e9dec4a9941408a1db7d74e72e36a278b0906f",
+    "b7f5eebc463c88b0b142db685722faae3a133174d13c9e1b04e39523d29fbb8b": "65f1fffc9aa84b82adf18005b2eb3d7e8c3dad8f370d6041d86c26ff0a29b148",
+    "1c3f0b5cf11e756c5066c382425c27e05b9289157f382c08c329852979cac44f": "fb81c2e713b7c50d1744541149c0eab19d3f939208431ecc72d2714355217583"
+  },
+  "cpu_times": {
+    "rows": [
+      {
+        "result_sha256": "07c9ea951a6df2d19b54c81fafcfbc05b9bb1372659a0d1fc98f18ba2158a7e3",
+        "visual_ns": 88252433760,
+        "forward_ns": 88217895688,
+        "generation_ns": 53486279730
+      },
+      {
+        "result_sha256": "4f95128ea259258e55090f57be9dada3e68eb6a15688e67f282db8788bc15293",
+        "visual_ns": 34487381682,
+        "forward_ns": 34477119705,
+        "generation_ns": 56593263085
+      },
+      {
+        "result_sha256": "87639e5cdee321923db6a42b64cc046dd5f38d4b8ef00e8127dace3478fad075",
+        "visual_ns": 35084662660,
+        "forward_ns": 35068354224,
+        "generation_ns": 53253304385
+      },
+      {
+        "result_sha256": "ce7b6391f47e2784005ac69f015d1607b21a5ff00f47662c65a4654844b64b41",
+        "visual_ns": 35036314819,
+        "forward_ns": 35022448770,
+        "generation_ns": 54335278317
+      },
+      {
+        "result_sha256": "d2c6c4279381a8d7a6ce375183614f8bfa0ed0ecd3d3bdfdbc17ca7ad8a586bc",
+        "visual_ns": 34534880476,
+        "forward_ns": 34521504894,
+        "generation_ns": 54004201705
+      },
+      {
+        "result_sha256": "6b6a1c60e0b190a17c6c3eacbb1edd3c0f4f23fdd4f58cbb38f5610d9fbdc91d",
+        "visual_ns": 34220818446,
+        "forward_ns": 34206444713,
+        "generation_ns": 54520685120
+      },
+      {
+        "result_sha256": "c68917457a5672611780a1b598c99e5466157b1dedb4cdcd385fc863fa2d4180",
+        "visual_ns": 34387792843,
+        "forward_ns": 34375595809,
+        "generation_ns": 54575336907
+      },
+      {
+        "result_sha256": "f0a3b18cfebf4a554c93cc80aa4bf6d0e692869b6d1a31e48a23d821f62f2466",
+        "visual_ns": 34802611387,
+        "forward_ns": 34735669640,
+        "generation_ns": 52893589431
+      },
+      {
+        "result_sha256": "4c1429653d8c6dcede46669a64646b1fdacb5192ab3ce972c4a65244c49ebb3c",
+        "visual_ns": 33962609768,
+        "forward_ns": 33949675995,
+        "generation_ns": 54787229649
+      },
+      {
+        "result_sha256": "bc66193e1cdd0aee48a1ee36e22b254f58009e1af49ca9b817a4781745893340",
+        "visual_ns": 34262455107,
+        "forward_ns": 34248342084,
+        "generation_ns": 54919791715
+      },
+      {
+        "result_sha256": "55ebbbab32c7df8e9743c3e7f152131901750eedbdb8ccae52eebbd0a1dda539",
+        "visual_ns": 34558123026,
+        "forward_ns": 34544393789,
+        "generation_ns": 52530064447
+      },
+      {
+        "result_sha256": "a963a9ed4e9c00b3babcf18b182dfa29b9c9eecb32a7c67c081d051e580a46d8",
+        "visual_ns": 34630595881,
+        "forward_ns": 34616151046,
+        "generation_ns": 53930255444
+      }
+    ],
+    "summary": {
+      "visual_ms": {
+        "n": 12,
+        "p50": 34534.880476,
+        "p95": 88252.43376,
+        "max": 88252.43376
+      },
+      "forward_ms": {
+        "n": 12,
+        "p50": 34521.504894,
+        "p95": 88217.895688,
+        "max": 88217.895688
+      },
+      "generation_ms": {
+        "n": 12,
+        "p50": 54004.201705,
+        "p95": 56593.263085,
+        "max": 56593.263085
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src CONNECT_HERE; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skydive StreamRUA · 模型输入</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1280px;width:93%;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#142834}
+header,nav,label,.summary{display:flex;align-items:center;gap:20px}
+header,.summary{justify-content:space-between;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid #d5dfdf}
+h1,p{margin:0}
+h1{font-size:21px;font-weight:660}
+h2{font-size:18px}
+button,input,select{font:inherit;cursor:pointer;color:#00695e}
+input{accent-color:#00695e;margin:0}
+button{padding:0;border:none;background:none}
+button:hover{text-decoration:underline}
+select{padding:6px 9px;max-width:100%;min-width:0;text-overflow:ellipsis;color:#142834;border:1px solid #aabcc0;background:white}
+nav{border-bottom:1px solid #d5dfdf;padding:0 0 18px;flex-wrap:wrap}
+.summary{font-size:14px;padding:15px 0;color:#526671}
+#status{color:#00695e}
+label{font-size:14px;gap:8px;white-space:nowrap}
+#empty{padding:72px 0 115px;color:#526671}
+footer{font-size:14px;color:#526671;border-top:1px solid #d5dfdf;padding:20px 0}
+[hidden]{display:none!important}
+@media(max-width:650px){.summary,nav{gap:10px}h1{font-size:17px}select{width:100%}header{gap:8px}}
+REQUEST_CSS_HERE
+</style>
+</head>
+<body>
+<header><h1 id="heading">Fast-RUA</h1><button id="language">English</button></header>
+<div class="summary"><span id="scope"></span><span id="status" role="status"></span></div>
+<nav>
+<select id="request" aria-label="Model request"></select>
+<label id="tracking"><input id="follow" type="checkbox" checked><span id="followText"></span></label>
+<label id="filter" hidden><input id="reviews" type="checkbox"><span id="reviewText"></span></label>
+</nav>
+<main>
+<div id="empty"></div>
+<div id="readout" class="readout"></div>
+</main>
+<footer id="privacy"></footer>
+<script>
+REQUEST_JS_HERE
+</script>
+<script>
+'use strict'
+;(()=>{
+  const {key,report}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('INPUT_DATA_HERE'),c=>c.charCodeAt(0))))
+  const $=id=>document.getElementById(id)
+  let locale=navigator.language
+  try{locale=localStorage.lang||locale}catch{}
+  let zh=(new URLSearchParams(location.search).get('lang')||locale).startsWith('zh')
+  let model=report?.model||'Fast-RUA',items=report?.requests||[],active=null,online=true
+  const tr=(en,cn)=>zh?cn:en
+  const cache=new Map()
+  const hasReviews=items.some(q=>q.kind==='observe')
+  $('tracking').hidden=!key
+  $('filter').hidden=!hasReviews
+  if(items.length&&!items.some(q=>q.kind==='command'))$('reviews').checked=true
+  function message(){
+    $('heading').textContent=model+'   /   '+tr('Model inputs','模型输入输出')
+    $('status').textContent=(key?(online?tr('Connected','已连接'):tr('Offline · showing saved replies','连接已断开，保留已收到的记录')):tr('Local file','本地文件'))+' · '+items.length
+    $('empty').textContent=tr('A request appears when its response has been archived.','模型返回并完成记录后，输入和输出会显示在这里。')
+    $('scope').textContent=key?tr('Last eight archived commands in this session','本回合最近八条已完成的指令请求'):tr('Complete responses from this recording','该回合中已记录的模型请求')
+    $('followText').textContent=tr('Follow newest','跟随最新')
+    $('reviewText').textContent=tr('Include reviews','包含视觉复核')
+    $('request').setAttribute('aria-label',tr('Select request','选择请求'))
+    $('privacy').textContent=tr('Private. Includes typed commands or transcripts, images and model replies. No audio. Keep this data local.','仅供本地检查。包含输入文字或语音转写、图像和模型回复，不含录音。请勿公开这些记录。')
+    $('language').textContent=tr('中文','English')
+    document.documentElement.lang=zh?'zh-CN':'en'
+    document.title='Skydive StreamRUA · '+tr('Model inputs','模型输入输出')
+  }
+  function paint(force=false){
+    const choices=items.filter(q=>$('reviews').checked||q.kind==='command')
+    const last=choices.at(-1)
+    let chosen=key&&$('follow').checked?last:choices.find(q=>q.seq===active?.seq)||last
+    $('request').disabled=!chosen
+    $('empty').hidden=!!chosen
+    if(!chosen){active=null;$('readout').replaceChildren();return}
+    $('request').replaceChildren(...choices.map(q=>{
+      const type=q.kind==='command'?tr('Command','动作'):tr('Review','复核')
+      return new Option('v'+q.version+'   ·   GPU '+q.worker+'   ·   '+type+'  #'+q.step+'   ·   '+q.instruction,q.seq,false,q.seq===chosen.seq)
+    }))
+    if(force||active!==chosen)showRequest($('readout'),chosen,chosen.images.map(x=>'data:image/png;base64,'+x),zh)
+    active=chosen
+  }
+  async function load(suffix){
+    const r=await fetch('/inputs/'+suffix,{headers:{'X-StreamRUA':key},cache:'no-store',redirect:'error'})
+    if(!r.ok)throw Error('Local console unavailable')
+    return await r.json()
+  }
+  let previous='',pending=false
+  async function refresh(){
+    if(pending||document.hidden||!key)return
+    pending=true
+    try{
+      const data=await load('list')
+      const snapshot=JSON.stringify(data)
+      if(snapshot!==previous){
+        const fresh=[]
+        for(const r of data.requests){
+          if(!cache.has(r.seq))cache.set(r.seq,await load(r.seq))
+          const found=items.find(k=>k.seq===r.seq)
+          fresh.push(found&&found.first===r.first&&found.discard===r.discard?found:{...cache.get(r.seq),...r})
+        }
+        for(const k of cache.keys())if(!fresh.some(q=>q.seq===k))cache.delete(k)
+        items=fresh
+        model=data.model
+        previous=snapshot
+        paint()
+      }
+      online=true
+    }catch{online=false}
+    finally{pending=false;message()}
+  }
+  $('request').onchange=()=>{
+    $('follow').checked=false
+    active=items.find(q=>q.seq===+$('request').value)
+    paint(true)
+  }
+  $('follow').onchange=()=>paint()
+  $('reviews').onchange=()=>paint()
+  $('language').onclick=()=>{zh=!zh;message();paint(true)}
+  message();paint(true)
+  if(key){
+    document.addEventListener('visibilitychange',refresh)
+    refresh()
+    setInterval(refresh,900)
+  }
+})()
+</script>
+</body>
+</html>

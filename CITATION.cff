@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this record and acknowledge the upstream model and simulator."
+title: "Skydive StreamRUA"
+type: software
+version: "0.1.0-rc.1"
+authors:
+  - name: "Skydive StreamRUA contributors"
+abstract: "An independent simulation study of multi-turn instructions, streaming model-generated waypoints and smooth motion handovers using Fast-RUA, LIBERO and MuJoCo."
+keywords:
+  - robot-use agents
+  - human-robot interaction
+  - streaming inference
+  - robot simulation
+references:
+  - title: "Fast-RUA"
+    type: software
+    authors:
+      - name: "Fast-RUA contributors"
+    repository-code: "https://github.com/roboterax/Fast-RUA"
+  - title: "LIBERO"
+    type: software
+    authors:
+      - name: "LIBERO contributors"
+    repository-code: "https://github.com/Lifelong-Robot-Learning/LIBERO"
+  - title: "MuJoCo"
+    type: software
+    authors:
+      - name: "MuJoCo contributors"
+    repository-code: "https://github.com/google-deepmind/mujoco"

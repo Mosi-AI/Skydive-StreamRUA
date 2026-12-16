@@ -1,0 +1,104 @@
+#lab{width:min(1060px,90%);margin:38px auto 86px}
+#lab h1{font-size:clamp(27px,3.2vw,40px);line-height:1.25;letter-spacing:-.04em;font-weight:660;margin:7px 0}
+#lab h2{font-size:clamp(21px,2.4vw,28px);letter-spacing:-.025em;font-weight:640}
+#lab p:not(.gpuKicker),#armPos{color:var(--body)}
+#lab a,.gpuKicker,#liveCall{color:var(--accent)}
+.gpuKicker{font:600 13px/1.6 var(--mono)}
+.gpuTitle,.gpuTabs,#models,#tasks,.gpuRow,#transport,#lab figcaption,#versions summary{display:flex;align-items:center;gap:10px}
+.gpuTitle,.gpuTabs,.gpuRow{justify-content:space-between}
+.gpuTitle,.gpuTabs,#models,#tasks,#versions summary{flex-wrap:wrap}
+.gpuTabs{margin:26px 0 18px;border-bottom:1px solid var(--line)}
+#tasks{gap:16px}
+#models button,#tasks button{font-size:15px;min-height:42px;font-weight:570}
+#models button{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:2px 12px}
+#models [aria-pressed=true]{color:var(--accent);border-color:currentColor;background:var(--soft)}
+#tasks button{border-bottom:2px solid transparent;padding:0 1px}
+#tasks [aria-pressed=true]{color:var(--accent);border-color:currentColor}
+#result{color:var(--secondary);font-weight:570;font-size:14px}
+#consoleGrid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:4%}
+.screen{background:var(--shade);border-radius:10px;position:relative;overflow:hidden}
+.screen span{position:absolute;top:12px;padding:3px 9px;color:#fff;border-radius:5px;font:13px/1.45 var(--mono);background:#141616b8;pointer-events:none}
+#frame{left:12px}.speed{right:12px}
+#clip{width:100%;height:auto;aspect-ratio:4/3;cursor:pointer}
+#transport{padding:12px 0 6px}
+#transport button{width:34px;height:34px;font-size:24px;flex:none;border-radius:6px}
+#transport #play{background:var(--ink);color:var(--bg);width:44px;font-size:14px}
+#seek{min-width:0;flex:1;height:22px;accent-color:var(--accent);cursor:pointer}
+#clock{font:13px var(--mono);font-variant-numeric:tabular-nums}
+#lab figcaption{font-size:13px;color:var(--muted)}
+#lab figcaption span{margin-right:auto}
+#lab aside{display:flex;flex-direction:column;min-width:0;gap:8px}
+.gpuRow{font-size:15px;font-weight:580}
+.gpuRow span{color:var(--muted);font:13px var(--mono)}
+#taskText{display:grid;gap:5px;margin-bottom:8px}
+#taskText button,#waypoints button{padding:9px 11px;line-height:1.36;justify-content:start;text-align:left;border-radius:5px;font-size:14px;gap:10px}
+#taskText button{background:var(--shade);border-left:3px solid transparent}
+#taskText button[aria-current=true]{background:var(--soft);border-color:var(--accent)}
+#taskText code{color:var(--accent);font-size:13px;flex:none}
+#taskText small{margin-left:auto;color:var(--muted);font-size:12px}
+#liveCall{font:600 25px/1.3 var(--mono)}
+#armPos{font:13px/1.45 var(--mono)}
+#waypoints{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0 4px}
+.tokenPanel{display:grid;gap:10px;margin:auto 0;padding:11px 0 6px;border-top:1px solid var(--line)}
+.tokenTrack{background:var(--line);height:4px;border-radius:3px;overflow:hidden}
+.tokenTrack i{display:block;height:100%;background:var(--secondary)}
+#prefix{font:13px/1.5 var(--mono);color:var(--secondary);min-height:39px;white-space:pre-wrap;overflow-wrap:anywhere}
+#taskText button:hover{color:var(--accent)}
+#waypoints button{border:1px solid var(--line);color:var(--secondary);min-height:34px;padding:5px 8px;font-size:13px}
+#osc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#osc div{background:var(--shade);text-align:center;padding:9px 0 6px;border-radius:5px}
+#osc small{display:block;font-size:12px;color:var(--muted)}
+#osc code{font-size:12px;font-variant-numeric:tabular-nums}
+#osc div:last-child{color:var(--secondary)}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:26px 0 35px;padding:16px 0;border-block:1px solid var(--line);gap:15px}
+#stats b{font-size:23px;font-weight:580;font-variant-numeric:tabular-nums}
+#stats span{display:block;color:var(--muted);font-size:14px}
+#versions{margin:18px 0}
+#versions details{margin-top:9px;background:var(--shade);border-radius:8px;padding:0 16px}
+#versions summary{cursor:pointer;padding:15px 0}
+#versions summary:before{content:"▸";color:var(--accent)}
+#versions details[open] summary:before{content:"▾"}
+#versions summary b{font-weight:590}#versions summary code{font-size:13px;color:var(--secondary);margin-left:auto}
+#versions .commands{padding:8px 0 16px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#versions .lines{display:grid;gap:2px;align-content:start}
+#versions .lines>*{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:6px 10px;text-align:left;border-radius:4px;font-size:14px}
+#versions .lines button:hover,#transport button:hover,#tasks button:hover,#versions .lines [aria-current=true]{color:var(--accent);background:var(--soft)}
+#versions .lines small{color:var(--muted);font-size:12px}
+#versions .proof{min-width:0;font-size:14px;line-height:1.6}
+.requestImages{display:grid;grid-template-columns:2.4fr 1fr 1fr;align-items:end;gap:9px;margin-bottom:15px}
+.requestImages img{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:5px}
+.requestImages a{min-width:0}
+.requestImages small{display:block;text-align:center}
+.requestTabs{display:flex;flex-wrap:wrap;gap:5px 10px}
+.requestTabs button{padding:4px 0;border-bottom:2px solid transparent;font-size:13px}
+.requestTabs [aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.proof pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;overflow:auto;max-height:19em;border:1px solid var(--line);background:var(--paper);margin:8px 0 14px;border-radius:6px;font:13px/1.55 var(--mono)}
+#versions .proof code{display:block;font-size:12px;overflow-wrap:anywhere;margin:5px 0 13px;color:var(--body)}
+#lab footer{font-size:14px;line-height:1.7;margin-top:32px}
+#lab footer p{margin-bottom:10px}
+@media(max-width:900px){
+  #consoleGrid{grid-template-columns:1fr 1fr;gap:22px}
+  #osc code{font-size:11px}
+}
+@media(max-width:800px){
+  #lab{width:min(92%,610px);margin-top:25px}
+  #consoleGrid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .gpuTitle{gap:7px;margin-bottom:10px}
+  .gpuTabs{margin:18px 0 12px;padding-bottom:8px}
+  #tasks{gap:11px}
+  #tasks button{font-size:14px}
+  #stats,#versions .commands{grid-template-columns:1fr 1fr}
+  #stats b{font-size:19px}
+  #transport{gap:5px}
+  #versions .commands{grid-template-columns:1fr}
+  #lab p:not(.gpuKicker){font-size:15px}
+  #versions summary code{margin-left:0}
+}
+@media(max-width:460px){
+  #clock{font-size:11px}
+  #tasks button{font-size:13px}
+  #four{display:none}
+  #taskText button,#versions details{padding-inline:8px}
+  #lab figcaption,#osc code{font-size:11px}
+  #stats span{font-size:13px}
+}

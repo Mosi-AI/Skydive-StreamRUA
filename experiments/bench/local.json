@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "defaults": {
+    "policy": "skills",
+    "provider": "hf",
+    "device": "cpu",
+    "timeout": 900,
+    "budget": 30000,
+    "trigger_mm": 12,
+    "cases": ["switch"]
+  },
+  "runs": [
+    {"scene": "libero", "model": "4b", "cases": ["reverse"]},
+    {"scene": "libero", "model": "9b", "cases": ["recall"]},
+    {"scene": "robotwin", "model": "35b", "review": false},
+    {"scene": "robotwin", "model": "27b-rl", "review": false},
+    {"scene": "robotwin", "model": "27b-sft", "review": false},
+    {"scene": "robotwin", "model": "27b-real", "review": false},
+    {"scene": "robotwin", "model": "internvl3.5-2b"},
+    {"scene": "robodojo", "model": "qwen3-vl-2b"},
+    {"scene": "robodojo", "model": "qwen3.5-0.8b"},
+    {"scene": "libero", "model": "qwen3.5-2b", "cases": ["rapid"]}
+  ]
+}

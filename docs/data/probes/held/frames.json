@@ -1,0 +1,80 @@
+{
+  "trajectory": "b3ab0e93538862eb9e08e2289d9d120e226be07b786ae5e93985c68be22f0982",
+  "captures": {
+    "request-121.png": {
+      "sha256": "efcc831312226ff8899068024a0a9b56ed13e705dd266b36dcc534519b24c3ab",
+      "rgb_sha256": "534dfdbe034fb8607e632546e55491c53596e1937027f9bccc6ed043408c95bf",
+      "step": 121,
+      "arm": {
+        "seq": 1,
+        "index": 3,
+        "call": {
+          "op": "goto",
+          "xyz_mm": [
+            -125,
+            -239,
+            286
+          ]
+        }
+      },
+      "version": 1,
+      "eef": [
+        -0.12749130929745497,
+        -0.23804917131533368,
+        0.2726644904274101
+      ],
+      "phase": "lift",
+      "state_sha256": "41b77938a768db7fdec661e5ff0710dfc5bb84adc94a1b217cef2fb8afb3d71f"
+    },
+    "before-switch-131.png": {
+      "sha256": "1fd3357bb7f7afd5bf25082cca3dcb58c31e6c09066c9e50f1d75d7d29e2dfec",
+      "rgb_sha256": "62e93b1984991a90a48bbcdb6ec457c609df419962f123bee523d5d8f3bf878b",
+      "step": 131,
+      "arm": {
+        "seq": 1,
+        "index": 4,
+        "call": {
+          "op": "goto",
+          "xyz_mm": [
+            -1,
+            263,
+            286
+          ]
+        }
+      },
+      "version": 1,
+      "eef": [
+        -0.10346057579191037,
+        -0.16469574315020222,
+        0.28844855279197773
+      ],
+      "phase": "carry",
+      "state_sha256": "d700e846b237b8b1466eafc40f5a2c757fe635344d330379e80b89fe7573ef69"
+    },
+    "final-231.png": {
+      "sha256": "1600763a6f9df8b882b612e50c30662c5da7c7d6bfe206036e2f8120ec61a7f1",
+      "rgb_sha256": "96f30f0865e143fb300f4ee897530de5b7dc45467cf60be03f981f592dbdeb08",
+      "step": 231,
+      "arm": {
+        "seq": 2,
+        "index": 3,
+        "call": {
+          "op": "goto",
+          "xyz_mm": [
+            -125,
+            -239,
+            300
+          ]
+        }
+      },
+      "version": 2,
+      "eef": [
+        -0.12388943619655665,
+        -0.23928620575558385,
+        0.30112553125931574
+      ],
+      "phase": "retreat",
+      "state_sha256": "8dc1e75a78fc90e2f55006960fdfc9f7cecaa0aff1a7b76e219eee1f6100d57f"
+    }
+  }
+}

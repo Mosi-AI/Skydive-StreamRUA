@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "defaults": {
+    "policy": "skills",
+    "scene": "robodojo", "backend": "isaac", "model": "astra",
+    "seed": 0, "trigger_mm": 10, "budget": 200, "review": true
+  },
+  "runs": [
+    {"cases": ["switch", "reverse", "rapid", "straight"]},
+    {"cases": ["switch"], "swap_labels": true, "pair": ["B", "A"]}
+  ]
+}

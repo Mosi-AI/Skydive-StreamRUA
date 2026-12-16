@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "defaults": {
+    "policy": "skills",
+    "scene": "robodojo", "backend": "isaac", "provider": "hf",
+    "device": "cpu", "seed": 0, "trigger_mm": 10, "timeout": 360,
+    "budget": 200, "review": true
+  },
+  "runs": [
+    {"model": "4b", "cases": ["switch"]},
+    {"model": "qwen3-vl-2b", "cases": ["reverse"]}
+  ]
+}

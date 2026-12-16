@@ -1,0 +1,5622 @@
+{
+  "D01": {
+    "run": "20261216-011300-D01-stream-4-uvboamz2",
+    "case": "D01",
+    "mode": "stream-4",
+    "steps": 296,
+    "motion_wall_s": 14.287279426,
+    "control_hz": 19.859306979698193,
+    "cameras_hz": 19.87782218937894,
+    "model_hz": 3.7795859092481083,
+    "review_hz": 3.639601245942623,
+    "distinct_review_frames": {
+      "1": 7,
+      "2": 45
+    },
+    "inferences": 55,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "approach_order": true,
+      "turns": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5530526469761927,
+        "untouched": false,
+        "lift_peak_m": 0.18840048018522004,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171523400976563,
+        "origin_z_m": 0.016996423018149576,
+        "tilt_deg": 0.00018021096885954824,
+        "drift_m": 9.367695753986936e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.961567473700287e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 4.940145514886751e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 296,
+      "min_speed": 0.002203886816770886,
+      "max_speed": 0.22201920093952734,
+      "max_acceleration": 2.065506956845732,
+      "max_jerk": 37.93973434843223,
+      "max_turn_deg": 66.89925295211503
+    },
+    "all_control_gaps_ms": {
+      "n": 283,
+      "p50": 49.994181,
+      "p95": 50.798128,
+      "max": 145.940968
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      252
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -346184258,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 346.184258,
+        "validation_ns": -1991869,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -346103637,
+        "assigned_ns": -345249485,
+        "snapshot_ns": -8228977866,
+        "forward_start_ns": -323270860,
+        "forward_end_ns": -220542039,
+        "returned_ns": -6264335,
+        "received_action_ns": -3189586,
+        "queue_ms": 0.854152,
+        "frame_ms": -7882.793608,
+        "forward_ms": 102.728821,
+        "worker": 2,
+        "returned_ms": 339.919923,
+        "ready_to_commit_ms": 6.264335,
+        "receipt_to_commit_ms": 3.189586,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          8423.077702,
+          64.592257,
+          50.960155,
+          42.379897,
+          57.84462,
+          40.690557
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 45,
+        "received_ns": 1739130524,
+        "input_sha256": "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+        "state_sha256": "82898fb189900e93716cb5ee51bea12df1aebdc34ca5a5aef76ccaf26c5cd096",
+        "committed": true,
+        "turn_ms": 694.880003,
+        "commit_step": 56,
+        "commit_ns": 2251098864,
+        "handover_ms": 511.96834,
+        "validation_ns": 2250142784,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 11,
+        "queued_ns": 1739186472,
+        "assigned_ns": 1739885731,
+        "snapshot_ns": 1834741243,
+        "forward_start_ns": 1872695731,
+        "forward_end_ns": 1981788669,
+        "returned_ns": 2222443074,
+        "received_action_ns": 2235988268,
+        "queue_ms": 0.699259,
+        "frame_ms": 95.610719,
+        "forward_ms": 109.092938,
+        "worker": 2,
+        "returned_ms": 483.31255,
+        "ready_to_commit_ms": 28.65579,
+        "receipt_to_commit_ms": 15.110596,
+        "steps_in_forward": [
+          49,
+          50
+        ],
+        "prior_steps": 10,
+        "turn_step": 59,
+        "turn_ns": 2434010527,
+        "control_gaps_ms": [
+          49.752844,
+          50.266977,
+          49.975014,
+          49.776685,
+          50.113991,
+          50.113958,
+          49.990674,
+          49.840784,
+          50.298018,
+          49.502949,
+          51.366071,
+          48.718828,
+          49.936158,
+          50.316514,
+          49.993191,
+          49.966304,
+          49.81091,
+          50.613765,
+          49.340754
+        ],
+        "window": {
+          "start": 45,
+          "end": 64,
+          "min_speed": 0.06433739075381081,
+          "max_speed": 0.16089355578634487,
+          "max_acceleration": 1.3939235355063937,
+          "max_jerk": 14.854727272641496,
+          "max_turn_deg": 58.71013826075635
+        },
+        "old_progress_before_receipt_m": 0.05480021137331134,
+        "extra_old_m": 0.064267250926841,
+        "old_at_handover_m": 0.05480021137331134,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.08049481261904864,
+            0.022051326368695816,
+            0.23605209088645543
+          ],
+          [
+            0.10787004350598178,
+            0.010952531927969217,
+            -0.006588426293469007
+          ],
+          [
+            -0.006471194139257008,
+            0.0013399307710923458,
+            0.005865387065207006
+          ]
+        ],
+        "end": [
+          [
+            0.08012667626673188,
+            0.00900746157675582,
+            0.23546415662241532
+          ],
+          [
+            -0.11133570055784076,
+            -0.1414358442064056,
+            0.0005135707508942856
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.08049481261904864,
+            0.022051326368695816,
+            0.23605209088645543
+          ],
+          [
+            0.10787004350598178,
+            0.010952531927969217,
+            -0.006588426293469007
+          ],
+          [
+            -0.003235597069628504,
+            0.0006699653855461729,
+            0.002932693532603503
+          ],
+          [
+            -5.45857295446471,
+            -3.8141758392630036,
+            0.15799863589173535
+          ],
+          [
+            13.65991404061858,
+            9.5326480757177,
+            -0.40721614611523504
+          ],
+          [
+            -6.505213034913018e-14,
+            9.757819552369527e-14,
+            1.463672932855429e-13
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.18,
+        "peak_acceleration": 2.00181403871961,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          5.204170427930421e-18,
+          4.163689257781154e-17,
+          1.3188105889735493e-15
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -217.417,
+        "ready_ms": -7.208,
+        "end_ms": 915.386,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 47.717,
+        "first_call_ms": 210.21,
+        "full_ms": 1132.804,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 11,
+        "version": 2,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 1985.381,
+        "ready_ms": 2221.861,
+        "end_ms": 3183.482,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 60.348,
+        "first_call_ms": 236.48,
+        "full_ms": 1198.101,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D02": {
+    "run": "20261216-011333-D02-stream-4-rgpf_6in",
+    "case": "D02",
+    "mode": "stream-4",
+    "steps": 285,
+    "motion_wall_s": 13.638211041,
+    "control_hz": 19.9878821862276,
+    "cameras_hz": 20.01728813106728,
+    "model_hz": 3.666169987374959,
+    "review_hz": 3.4461997881324615,
+    "distinct_review_frames": {
+      "1": 3,
+      "2": 2,
+      "3": 42
+    },
+    "inferences": 51,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "approach_order": true,
+      "turns": true,
+      "last_version": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "trigger_3": true,
+      "distance_3": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": false,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 1.9608342886411557e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 2.498001805406602e-16,
+        "origin_z_m": 1.960834272729528e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 0.0,
+        "at_origin": true
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 0.3339070409939601,
+        "untouched": false,
+        "lift_peak_m": 0.20168306388400034,
+        "held_steps": 69,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.2776226081368572,
+        "origin_z_m": 0.016996421443846527,
+        "tilt_deg": 0.00024461769692802433,
+        "drift_m": 1.0821457422763391e-12,
+        "at_origin": false
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 285,
+      "min_speed": 0.00271676908573435,
+      "max_speed": 0.22716597179071626,
+      "max_acceleration": 2.127756219623104,
+      "max_jerk": 37.48203765619024,
+      "max_turn_deg": 125.53328945259742
+    },
+    "all_control_gaps_ms": {
+      "n": 272,
+      "p50": 49.989602,
+      "p95": 51.051058,
+      "max": 63.772341
+    },
+    "voice": null,
+    "grasps": [
+      "orange_juice_1"
+    ],
+    "releases": [
+      241
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -371004799,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 371.004799,
+        "validation_ns": -617937,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -370966624,
+        "assigned_ns": -370459040,
+        "snapshot_ns": -427815066,
+        "forward_start_ns": -331372364,
+        "forward_end_ns": -221158256,
+        "returned_ns": -5516618,
+        "received_action_ns": -1738109,
+        "queue_ms": 0.507584,
+        "frame_ms": -56.810267,
+        "forward_ms": 110.214108,
+        "worker": 2,
+        "returned_ms": 365.488181,
+        "ready_to_commit_ms": 5.516618,
+        "receipt_to_commit_ms": 1.738109,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          609.811177,
+          50.763599,
+          49.973433,
+          51.051058,
+          48.852533,
+          50.047956
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 30,
+        "received_ns": 883180731,
+        "input_sha256": "3f846e946bb53369468a7060b98cb21aae69c935b95064d4e1050b10da4afe1c",
+        "state_sha256": "60f93e28c4c000a6cb399adf481ee2e20e7feb0331348159cc0b59a532dd755a",
+        "committed": true,
+        "turn_ms": 746.922911,
+        "commit_step": 42,
+        "commit_ns": 1451671348,
+        "handover_ms": 568.490617,
+        "validation_ns": 1451079897,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 7,
+        "queued_ns": 883227991,
+        "assigned_ns": 885540679,
+        "snapshot_ns": 999555364,
+        "forward_start_ns": 1071443979,
+        "forward_end_ns": 1177553994,
+        "returned_ns": 1404930754,
+        "received_action_ns": 1440801115,
+        "queue_ms": 2.312688,
+        "frame_ms": 116.374633,
+        "forward_ms": 106.110015,
+        "worker": 3,
+        "returned_ms": 521.750023,
+        "ready_to_commit_ms": 46.740594,
+        "receipt_to_commit_ms": 10.870233,
+        "steps_in_forward": [
+          35,
+          36
+        ],
+        "prior_steps": 11,
+        "turn_step": 45,
+        "turn_ns": 1630103642,
+        "control_gaps_ms": [
+          49.997218,
+          50.168876,
+          51.646543,
+          49.336967,
+          48.947633,
+          49.869217,
+          50.06148,
+          50.02439,
+          50.02497,
+          49.930067,
+          49.875982,
+          51.145019,
+          49.088622,
+          49.879522,
+          49.900659,
+          50.080047,
+          49.991295,
+          50.123258,
+          49.743394,
+          50.45224
+        ],
+        "window": {
+          "start": 30,
+          "end": 50,
+          "min_speed": 0.07656085661826867,
+          "max_speed": 0.17435650424318005,
+          "max_acceleration": 1.3987819875574978,
+          "max_jerk": 14.56716150911735,
+          "max_turn_deg": 50.810250673459684
+        },
+        "old_progress_before_receipt_m": 0.06173805550229661,
+        "extra_old_m": 0.07247788291420351,
+        "old_at_handover_m": 0.06173805550229661,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      },
+      {
+        "version": 3,
+        "step": 52,
+        "received_ns": 1984198738,
+        "input_sha256": "2a5537fddc9858a0cef5e4f67c350c71266eb8ff24c5b24fb27d61933098aa65",
+        "state_sha256": "b11df0f1a085d6a58c6e536e1ced9f0f95b366104c00af9ae14a5f15d50dda2a",
+        "committed": true,
+        "turn_ms": 648.747016,
+        "commit_step": 62,
+        "commit_ns": 2451950340,
+        "handover_ms": 467.751602,
+        "validation_ns": 2451373941,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 11,
+        "queued_ns": 1984239212,
+        "assigned_ns": 1984305828,
+        "snapshot_ns": 2069736503,
+        "forward_start_ns": 2108210732,
+        "forward_end_ns": 2209300850,
+        "returned_ns": 2423067477,
+        "received_action_ns": 2442107442,
+        "queue_ms": 0.066616,
+        "frame_ms": 85.537765,
+        "forward_ms": 101.090118,
+        "worker": 2,
+        "returned_ms": 438.868739,
+        "ready_to_commit_ms": 28.882863,
+        "receipt_to_commit_ms": 9.842898,
+        "steps_in_forward": [
+          56
+        ],
+        "prior_steps": 9,
+        "turn_step": 65,
+        "turn_ns": 2632945754,
+        "control_gaps_ms": [
+          50.002743,
+          50.161944,
+          49.841974,
+          49.953209,
+          49.999746,
+          49.938831,
+          50.384945,
+          49.781614,
+          49.958443,
+          51.261125,
+          48.709879,
+          50.031323,
+          51.294612,
+          48.979036,
+          49.710731,
+          50.079824,
+          49.898174,
+          50.086003
+        ],
+        "window": {
+          "start": 52,
+          "end": 70,
+          "min_speed": 0.04867651234209757,
+          "max_speed": 0.19173724382093446,
+          "max_acceleration": 2.127756219623104,
+          "max_jerk": 18.662521506184675,
+          "max_turn_deg": 103.61046412804149
+        },
+        "old_progress_before_receipt_m": 0.08475318932229423,
+        "extra_old_m": 0.105992595123739,
+        "old_at_handover_m": 0.08475318932229423,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.003829560132646495,
+            0.014610321617318525,
+            0.2416016390712153
+          ],
+          [
+            0.11110999183431133,
+            0.010386922018651192,
+            -0.008861605030119346
+          ],
+          [
+            -0.003925590498539688,
+            0.0003217998266309696,
+            0.0009660989383264429
+          ]
+        ],
+        "end": [
+          [
+            0.00677637782901034,
+            -0.0003959368263490466,
+            0.24042755141102834
+          ],
+          [
+            -0.0815109618540549,
+            -0.1604602331162146,
+            -0.0029114748696942084
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.003829560132646495,
+            0.014610321617318525,
+            0.2416016390712153
+          ],
+          [
+            0.11110999183431133,
+            0.010386922018651192,
+            -0.008861605030119346
+          ],
+          [
+            -0.001962795249269844,
+            0.0001608999133154848,
+            0.00048304946916322145
+          ],
+          [
+            -4.802438540547347,
+            -4.272251544460408,
+            0.14553292421618538
+          ],
+          [
+            12.014274664906948,
+            10.679958444845516,
+            -0.3658450166618691
+          ],
+          [
+            1.3010426069826036e-13,
+            6.505213034913018e-14,
+            -3.2322777267224056e-13
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.17999999999999997,
+        "peak_acceleration": 1.9308658815093647,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          9.550830415404176e-18,
+          8.673617379884035e-19,
+          3.6677362263138866e-16
+        ]
+      },
+      {
+        "start": [
+          [
+            -0.0514582158954859,
+            -0.12037792264256598,
+            0.24610888757346563
+          ],
+          [
+            -0.1094223515993234,
+            -0.1563588763253776,
+            -0.01848841347405983
+          ],
+          [
+            -0.003729603159532968,
+            0.0017545944605235064,
+            -0.005832373601200036
+          ]
+        ],
+        "end": [
+          [
+            -0.04713655738666087,
+            -0.126463502900405,
+            0.24295273948210439
+          ],
+          [
+            0.14415101980157083,
+            0.10760112616014356,
+            -0.0065177556901135575
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            -0.0514582158954859,
+            -0.12037792264256598,
+            0.24610888757346563
+          ],
+          [
+            -0.1094223515993234,
+            -0.1563588763253776,
+            -0.01848841347405983
+          ],
+          [
+            -0.001864801579766484,
+            0.0008772972302617532,
+            -0.002916186800600018
+          ],
+          [
+            4.067119550839724,
+            4.218681121206938,
+            0.2070835208130028
+          ],
+          [
+            -8.129266297466721,
+            -8.439701701694556,
+            -0.406390543491055
+          ],
+          [
+            -4.2632564145605935e-14,
+            -4.2632564145605935e-14,
+            -4.130029651605575e-14
+          ]
+        ],
+        "cycles": 5,
+        "peak_velocity": 0.19173724382093446,
+        "peak_acceleration": 2.197702261112821,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          6.938893903907228e-18,
+          1.3878058855710652e-16,
+          8.891536662303745e-16
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -217.821,
+        "ready_ms": -6.307,
+        "end_ms": 916.916,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 48.583,
+        "first_call_ms": 211.514,
+        "full_ms": 1134.737,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 7,
+        "version": 2,
+        "worker": 3,
+        "backend": "cuda_graph",
+        "prompt_tokens": 655,
+        "start_ms": 1181.897,
+        "ready_ms": 1403.786,
+        "end_ms": 2375.839,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 48.047,
+        "first_call_ms": 221.89,
+        "full_ms": 1193.942,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 11,
+        "version": 3,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 655,
+        "start_ms": 2212.734,
+        "ready_ms": 2422.36,
+        "end_ms": 3360.659,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 46.863,
+        "first_call_ms": 209.625,
+        "full_ms": 1147.924,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D03": {
+    "run": "20261216-011354-D03-stream-4-36xhtxbb",
+    "case": "D03",
+    "mode": "stream-4",
+    "steps": 288,
+    "motion_wall_s": 13.779252486,
+    "control_hz": 19.999164711250458,
+    "cameras_hz": 20.03011413575748,
+    "model_hz": 3.33835235595958,
+    "review_hz": 3.2657794786561105,
+    "distinct_review_frames": {
+      "1": 4,
+      "3": 41
+    },
+    "inferences": 47,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "grasp_count": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "pause": true,
+      "resume": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5530409204642059,
+        "untouched": false,
+        "lift_peak_m": 0.18839920289531026,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171528220794098,
+        "origin_z_m": 0.01699642301905964,
+        "tilt_deg": 0.00018020085640779263,
+        "drift_m": 9.36796888848759e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9615330135448856e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 4.8013676368086067e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 288,
+      "min_speed": 0.0021587577776978092,
+      "max_speed": 0.2220190232079497,
+      "max_acceleration": 2.065788519505513,
+      "max_jerk": 37.93945657000846,
+      "max_turn_deg": 130.18750495644298
+    },
+    "all_control_gaps_ms": {
+      "n": 275,
+      "p50": 49.99594,
+      "p95": 50.442775,
+      "max": 59.311624
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      244
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -367370296,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 367.370296,
+        "validation_ns": -941980,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -367320865,
+        "assigned_ns": -366623456,
+        "snapshot_ns": -427214044,
+        "forward_start_ns": -339457008,
+        "forward_end_ns": -232910951,
+        "returned_ns": -4513317,
+        "received_action_ns": -2117916,
+        "queue_ms": 0.697409,
+        "frame_ms": -59.843748,
+        "forward_ms": 106.546057,
+        "worker": 2,
+        "returned_ms": 362.856979,
+        "ready_to_commit_ms": 4.513317,
+        "receipt_to_commit_ms": 2.117916,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          627.100801,
+          59.311624,
+          41.116369,
+          50.21764,
+          50.064745,
+          50.009029
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.11463339629848303,
+          "max_acceleration": 1.1696564863535555,
+          "max_jerk": 23.393129727063958,
+          "max_turn_deg": 10.525229659131965
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 31,
+        "received_ns": 935142093,
+        "input_sha256": "980a52279f1121621d7b558ca8beb22a7fb693d5450fbfad04ab1069e3ca16eb",
+        "state_sha256": "f687194dd5eb04cc1b62117dc02b9e9ddbb9df6bffaff3593170f1d486b7edef",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 32,
+        "commit_ns": 950751290,
+        "handover_ms": 15.609197,
+        "validation_ns": 950193351,
+        "intent": {
+          "tool": "pause",
+          "target": null,
+          "destination": null
+        }
+      },
+      {
+        "version": 3,
+        "step": 58,
+        "received_ns": 2284640888,
+        "input_sha256": "ed3ba91c8ea4bc6d9518b15b811c708acfd3eb0d550e6cefdfac8299440fa650",
+        "state_sha256": "e99cd8c41bdf774bade35194ee1d3b5b2671788c47d121a2212186b26efb9af6",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 64,
+        "commit_ns": 2551070793,
+        "handover_ms": 266.429905,
+        "validation_ns": 2550248300,
+        "intent": {
+          "tool": "resume",
+          "target": null,
+          "destination": null
+        },
+        "seq": 7,
+        "queued_ns": 2284716930,
+        "assigned_ns": 2285031280,
+        "snapshot_ns": 2364988105,
+        "forward_start_ns": 2407880280,
+        "forward_end_ns": 2508815385,
+        "returned_ns": 2509676039,
+        "received_action_ns": 2531197566,
+        "queue_ms": 0.31435,
+        "frame_ms": 80.347217,
+        "forward_ms": 100.935105,
+        "worker": 2,
+        "returned_ms": 225.035151,
+        "ready_to_commit_ms": 41.394754,
+        "receipt_to_commit_ms": 19.873227,
+        "steps_in_forward": [
+          62
+        ],
+        "prior_steps": 5,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          49.787956,
+          49.976987,
+          49.995895,
+          50.564394,
+          49.50583,
+          50.403925,
+          49.63353,
+          49.97257,
+          50.239032,
+          49.76627,
+          50.101534
+        ],
+        "window": {
+          "start": 58,
+          "end": 69,
+          "min_speed": 1.0551133804520428e-05,
+          "max_speed": 0.11222429326122724,
+          "max_acceleration": 1.0059019952384758,
+          "max_jerk": 20.118167085356028,
+          "max_turn_deg": 2.6055265752661145
+        },
+        "old_progress_before_receipt_m": 2.5309399613315797e-06,
+        "extra_old_m": 0.0024962528810968387,
+        "old_at_handover_m": 2.5309399613315797e-06,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "paused"
+        ]
+      }
+    ],
+    "joins": [],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -229.343,
+        "ready_ms": -5.096,
+        "end_ms": 942.611,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 46.506,
+        "first_call_ms": 224.247,
+        "full_ms": 1171.954,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D04": {
+    "run": "20261216-011416-D04-stream-4-xsirb8py",
+    "case": "D04",
+    "mode": "stream-4",
+    "steps": 253,
+    "motion_wall_s": 12.034220505,
+    "control_hz": 19.99856196673775,
+    "cameras_hz": 20.026224374056373,
+    "model_hz": 3.6562401346824913,
+    "review_hz": 3.4900474012878324,
+    "distinct_review_frames": {
+      "1": 26,
+      "2": 16
+    },
+    "inferences": 45,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "grasp_count": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continuous_hold": true,
+      "return_action": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": false,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.2890461234235233,
+        "untouched": false,
+        "lift_peak_m": 0.18839802612323586,
+        "held_steps": 81,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 0.0004996073739437615,
+        "origin_z_m": 1.9608203949417202e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 0.0,
+        "at_origin": true
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9613937885005082e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 4.194214420216724e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 253,
+      "min_speed": 0.0030455082655495434,
+      "max_speed": 0.22234282692886848,
+      "max_acceleration": 2.5799595334249474,
+      "max_jerk": 37.93971311029085,
+      "max_turn_deg": 174.057485958452
+    },
+    "all_control_gaps_ms": {
+      "n": 240,
+      "p50": 49.996598,
+      "p95": 50.532896,
+      "max": 56.760915
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      207
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -370381990,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 370.38199,
+        "validation_ns": -641587,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -370333304,
+        "assigned_ns": -369150631,
+        "snapshot_ns": -439204805,
+        "forward_start_ns": -340711345,
+        "forward_end_ns": -232315516,
+        "returned_ns": -6221747,
+        "received_action_ns": -1079414,
+        "queue_ms": 1.182673,
+        "frame_ms": -68.822815,
+        "forward_ms": 108.395829,
+        "worker": 2,
+        "returned_ms": 364.160243,
+        "ready_to_commit_ms": 6.221747,
+        "receipt_to_commit_ms": 1.079414,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          574.830409,
+          56.635196,
+          45.126499,
+          50.197048,
+          48.6503,
+          50.308598
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.11463339629848303,
+          "max_acceleration": 1.1696564863535555,
+          "max_jerk": 23.393129727063958,
+          "max_turn_deg": 10.525229659131965
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 132,
+        "received_ns": 5984557474,
+        "input_sha256": "2c86afbbf0f105584944ffa207adbea06d57e12bf58412c2ce7be4da7b4b9608",
+        "state_sha256": "3eb86b28e749084103dcdcce198be83910b2084d88b2810ca6b8684f3263463a",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 143,
+        "commit_ns": 6501758754,
+        "handover_ms": 517.20128,
+        "validation_ns": 6501251916,
+        "intent": {
+          "tool": "return_held",
+          "target": "milk_1",
+          "destination": "origin"
+        },
+        "seq": 29,
+        "queued_ns": 5984605809,
+        "assigned_ns": 5984673548,
+        "snapshot_ns": 6058160437,
+        "forward_start_ns": 6117414895,
+        "forward_end_ns": 6227026736,
+        "returned_ns": 6453328268,
+        "received_action_ns": 6485396794,
+        "queue_ms": 0.067739,
+        "frame_ms": 73.602963,
+        "forward_ms": 109.611841,
+        "worker": 2,
+        "returned_ms": 468.770794,
+        "ready_to_commit_ms": 48.430486,
+        "receipt_to_commit_ms": 16.36196,
+        "steps_in_forward": [
+          136
+        ],
+        "prior_steps": 10,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          49.842184,
+          49.940346,
+          49.968351,
+          49.984898,
+          49.994958,
+          50.010097,
+          50.047992,
+          49.96815,
+          50.419083,
+          49.833623,
+          50.940896,
+          48.830817,
+          49.972562,
+          49.984623,
+          50.061977,
+          50.009765
+        ],
+        "window": {
+          "start": 132,
+          "end": 148,
+          "min_speed": 0.04699345016965508,
+          "max_speed": 0.22201868422257123,
+          "max_acceleration": 2.5799595334249474,
+          "max_jerk": 22.56309284331762,
+          "max_turn_deg": 174.057485958452
+        },
+        "old_progress_before_receipt_m": -0.000378649186496629,
+        "extra_old_m": 0.0,
+        "old_at_handover_m": -0.000378649186496629,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "carry"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            -0.07897976748747422,
+            -0.04547095714523117,
+            0.2855876731776653
+          ],
+          [
+            0.041467380493817596,
+            0.21641779367786537,
+            -0.008170588571063675
+          ],
+          [
+            0.0013732648809772208,
+            -0.005420801677957776,
+            -0.0016818199137347278
+          ]
+        ],
+        "end": [
+          [
+            -0.07986196117325906,
+            -0.043984801350982164,
+            0.2846120002265858
+          ],
+          [
+            -0.048582149350137056,
+            -0.20430268058729176,
+            0.00043528079216631087
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            -0.07897976748747422,
+            -0.04547095714523117,
+            0.2855876731776653
+          ],
+          [
+            0.041467380493817596,
+            0.21641779367786537,
+            -0.008170588571063675
+          ],
+          [
+            0.0006866324404886104,
+            -0.002710400838978888,
+            -0.0008409099568673639
+          ],
+          [
+            -1.4444545171858758,
+            -6.717072117101293,
+            0.1421787629149771
+          ],
+          [
+            2.887078014530431,
+            13.441371969773197,
+            -0.2821150992783268
+          ],
+          [
+            4.2632564145605935e-14,
+            0.0,
+            4.5297099404706305e-14
+          ]
+        ],
+        "cycles": 5,
+        "peak_velocity": 0.22050615316360617,
+        "peak_acceleration": 2.580768815028301,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          0.0,
+          1.3895229960698651e-16,
+          8.881784197001252e-16
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -228.88,
+        "ready_ms": -6.723,
+        "end_ms": 944.351,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 46.018,
+        "first_call_ms": 222.158,
+        "full_ms": 1173.232,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 29,
+        "version": 2,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 669,
+        "start_ms": 6230.687,
+        "ready_ms": 6452.766,
+        "end_ms": 6904.314,
+        "tokens": 45,
+        "lines": 5,
+        "first_token_ms": 46.163,
+        "first_call_ms": 222.079,
+        "full_ms": 673.628,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D05": {
+    "run": "20261216-011436-D05-stream-4-zala5b3s",
+    "case": "D05",
+    "mode": "stream-4",
+    "steps": 479,
+    "motion_wall_s": 23.334087187,
+    "control_hz": 19.999426885093033,
+    "cameras_hz": 20.01363911334733,
+    "model_hz": 3.7284509697242347,
+    "review_hz": 3.64273945317885,
+    "distinct_review_frames": {
+      "1": 26,
+      "2": 59
+    },
+    "inferences": 88,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "grasp_order": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "high_before_revision": true,
+      "continuous_hold": true,
+      "return_action": true,
+      "return_before_reach": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5529145471271989,
+        "untouched": false,
+        "lift_peak_m": 0.18837924494457642,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5169843972866753,
+        "origin_z_m": 0.016996422349626353,
+        "tilt_deg": 0.0001851409677547152,
+        "drift_m": 9.617778761892153e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 0.18325235342573662,
+        "untouched": false,
+        "lift_peak_m": 0.18324481257835015,
+        "held_steps": 42,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 0.00035572590807280417,
+        "origin_z_m": 1.960973050607606e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 0.0,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 479,
+      "min_speed": 0.0022167268923255715,
+      "max_speed": 0.22201930723909882,
+      "max_acceleration": 2.0650041828167005,
+      "max_jerk": 37.9395301874859,
+      "max_turn_deg": 160.50500053046764
+    },
+    "all_control_gaps_ms": {
+      "n": 466,
+      "p50": 49.999576,
+      "p95": 50.390495,
+      "max": 52.131228
+    },
+    "voice": null,
+    "grasps": [
+      "orange_juice_1",
+      "milk_1"
+    ],
+    "releases": [
+      187,
+      435
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -351683348,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 351.683348,
+        "validation_ns": -1159139,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -351616351,
+        "assigned_ns": -350735131,
+        "snapshot_ns": -651754291,
+        "forward_start_ns": -326866232,
+        "forward_end_ns": -220096927,
+        "returned_ns": -4873956,
+        "received_action_ns": -2310606,
+        "queue_ms": 0.88122,
+        "frame_ms": -300.070943,
+        "forward_ms": 106.769305,
+        "worker": 2,
+        "returned_ms": 346.809392,
+        "ready_to_commit_ms": 4.873956,
+        "receipt_to_commit_ms": 2.310606,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          865.983903,
+          50.549865,
+          50.150157,
+          50.138848,
+          49.883499,
+          49.907208
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 130,
+        "received_ns": 5880416326,
+        "input_sha256": "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+        "state_sha256": "e0a10b615e0ff693703724b68ccbe050f5d2d1d804ed84a353e2d7d25b91425b",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 140,
+        "commit_ns": 6351569197,
+        "handover_ms": 471.152871,
+        "validation_ns": 6351035662,
+        "intent": {
+          "tool": "return_then_pick",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 29,
+        "queued_ns": 5880455452,
+        "assigned_ns": 5880772705,
+        "snapshot_ns": 5963416522,
+        "forward_start_ns": 6007847183,
+        "forward_end_ns": 6116479958,
+        "returned_ns": 6330661899,
+        "received_action_ns": 6340639502,
+        "queue_ms": 0.317253,
+        "frame_ms": 83.000196,
+        "forward_ms": 108.632775,
+        "worker": 2,
+        "returned_ms": 450.245573,
+        "ready_to_commit_ms": 20.907298,
+        "receipt_to_commit_ms": 10.929695,
+        "steps_in_forward": [
+          134
+        ],
+        "prior_steps": 9,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          49.658829,
+          50.339333,
+          49.713808,
+          49.962742,
+          50.310527,
+          49.597132,
+          50.088902,
+          50.317347,
+          49.710884,
+          50.988242,
+          49.029166,
+          50.31293,
+          49.871347,
+          49.697459,
+          49.99161
+        ],
+        "window": {
+          "start": 130,
+          "end": 145,
+          "min_speed": 0.04540798959872636,
+          "max_speed": 0.17379487028688392,
+          "max_acceleration": 1.0142847412296656,
+          "max_jerk": 20.532615588971787,
+          "max_turn_deg": 1.4578274012675168
+        },
+        "old_progress_before_receipt_m": -2.2527371133576396e-05,
+        "extra_old_m": 0.0,
+        "old_at_handover_m": -2.2527371133576396e-05,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "lift"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.14707541661777565,
+            0.030060095077426185,
+            0.24100052674207847
+          ],
+          [
+            -0.001567559515407435,
+            0.00015093516507642957,
+            0.04538067314551031
+          ],
+          [
+            0.009162364895032304,
+            0.00014792987570177996,
+            -0.06182994889917248
+          ]
+        ],
+        "end": [
+          [
+            0.14831114889484578,
+            0.03004769606259113,
+            0.26628826472437667
+          ],
+          [
+            0.013619470122941263,
+            -0.00027985630928371527,
+            0.20955770497411083
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.14707541661777565,
+            0.030060095077426185,
+            0.24100052674207847
+          ],
+          [
+            -0.001567559515407435,
+            0.00015093516507642957,
+            0.04538067314551031
+          ],
+          [
+            0.004581182447516152,
+            7.396493785088998e-05,
+            -0.03091497444958624
+          ],
+          [
+            0.3491345246419134,
+            -0.011262886444676911,
+            4.310525625378859
+          ],
+          [
+            -0.8919245718026197,
+            0.027849028870650373,
+            -10.647501669906902
+          ],
+          [
+            -4.4316763800344933e-13,
+            -1.041850525122788e-14,
+            -9.107298248878225e-13
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.21,
+        "peak_acceleration": 1.251775278040198,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          0.0,
+          2.7809732887839817e-17,
+          9.174374713151685e-17
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -216.982,
+        "ready_ms": -5.456,
+        "end_ms": 916.762,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 46.072,
+        "first_call_ms": 211.525,
+        "full_ms": 1133.744,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 29,
+        "version": 2,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 679,
+        "start_ms": 6120.11,
+        "ready_ms": 6328.959,
+        "end_ms": 7841.649,
+        "tokens": 124,
+        "lines": 13,
+        "first_token_ms": 46.345,
+        "first_call_ms": 208.849,
+        "full_ms": 1721.539,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D06": {
+    "run": "20261216-011508-D06-stream-4-6o8efq_w",
+    "case": "D06",
+    "mode": "stream-4",
+    "steps": 301,
+    "motion_wall_s": 14.429396232,
+    "control_hz": 19.999216072394997,
+    "cameras_hz": 20.02855804590674,
+    "model_hz": 3.395845481831939,
+    "review_hz": 3.187936574781004,
+    "distinct_review_frames": {
+      "1": 3,
+      "3": 43
+    },
+    "inferences": 50,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "offer": true,
+      "clarification": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5530370137074133,
+        "untouched": false,
+        "lift_peak_m": 0.18840487554608754,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171327451226573,
+        "origin_z_m": 0.016996422924503485,
+        "tilt_deg": 0.00018087714065679667,
+        "drift_m": 9.492835639762127e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9615895095710787e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 5.0268816886855916e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 301,
+      "min_speed": 0.0021450086291386894,
+      "max_speed": 0.22201949242768185,
+      "max_acceleration": 2.065748793602616,
+      "max_jerk": 37.94005463961785,
+      "max_turn_deg": 150.33605928503812
+    },
+    "all_control_gaps_ms": {
+      "n": 288,
+      "p50": 49.995912,
+      "p95": 50.375774,
+      "max": 58.059254
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      257
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -361093320,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 361.09332,
+        "validation_ns": -685269,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -361035487,
+        "assigned_ns": -360074323,
+        "snapshot_ns": -558124599,
+        "forward_start_ns": -330309630,
+        "forward_end_ns": -223662564,
+        "returned_ns": -5860119,
+        "received_action_ns": -1549267,
+        "queue_ms": 0.961164,
+        "frame_ms": -197.031279,
+        "forward_ms": 106.647066,
+        "worker": 2,
+        "returned_ms": 355.233201,
+        "ready_to_commit_ms": 5.860119,
+        "receipt_to_commit_ms": 1.549267,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          756.035204,
+          50.509699,
+          50.375774,
+          49.699923,
+          50.07749,
+          50.032644
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 30,
+        "received_ns": 879728503,
+        "input_sha256": "3f846e946bb53369468a7060b98cb21aae69c935b95064d4e1050b10da4afe1c",
+        "state_sha256": "60f93e28c4c000a6cb399adf481ee2e20e7feb0331348159cc0b59a532dd755a",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 36,
+        "commit_ns": 1150679438,
+        "handover_ms": 270.950935,
+        "validation_ns": 1150217751,
+        "intent": {
+          "tool": "ask",
+          "target": null,
+          "destination": null
+        },
+        "seq": 7,
+        "queued_ns": 879758931,
+        "assigned_ns": 880752993,
+        "snapshot_ns": 959233759,
+        "forward_start_ns": 1012148192,
+        "forward_end_ns": 1123575786,
+        "returned_ns": 1126397385,
+        "received_action_ns": 1131352070,
+        "queue_ms": 0.994062,
+        "frame_ms": 79.505256,
+        "forward_ms": 111.427594,
+        "worker": 3,
+        "returned_ms": 246.668882,
+        "ready_to_commit_ms": 24.282053,
+        "receipt_to_commit_ms": 19.327368,
+        "steps_in_forward": [
+          34
+        ],
+        "prior_steps": 5,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          49.92522,
+          49.969075,
+          50.000757,
+          49.990561,
+          50.119217,
+          50.03351,
+          49.802509,
+          50.158952,
+          49.944081,
+          49.869545,
+          50.105024
+        ],
+        "window": {
+          "start": 30,
+          "end": 41,
+          "min_speed": 0.005062818059694805,
+          "max_speed": 0.11300276380513195,
+          "max_acceleration": 0.6880895063017513,
+          "max_jerk": 12.096525157856744,
+          "max_turn_deg": 18.51852152083815
+        },
+        "old_progress_before_receipt_m": 0.028124628221327552,
+        "extra_old_m": 0.032264338631855544,
+        "old_at_handover_m": 0.028124628221327552,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      },
+      {
+        "version": 3,
+        "step": 62,
+        "received_ns": 2481882522,
+        "input_sha256": "b11d92c4564876304d590f184a5717ad54fbed742cd1d51d990f22d37a90d985",
+        "state_sha256": "50bf4eef055d03c91d138888345470a278d4b04cd178b7fadee2d64e02137c54",
+        "committed": true,
+        "turn_ms": 497.926445,
+        "commit_step": 72,
+        "commit_ns": 2950878927,
+        "handover_ms": 468.996405,
+        "validation_ns": 2950351721,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 8,
+        "queued_ns": 2481923329,
+        "assigned_ns": 2482080097,
+        "snapshot_ns": 2574588965,
+        "forward_start_ns": 2599076580,
+        "forward_end_ns": 2701030639,
+        "returned_ns": 2930243340,
+        "received_action_ns": 2933928490,
+        "queue_ms": 0.156768,
+        "frame_ms": 92.706443,
+        "forward_ms": 101.954059,
+        "worker": 2,
+        "returned_ms": 448.360818,
+        "ready_to_commit_ms": 20.635587,
+        "receipt_to_commit_ms": 16.950437,
+        "steps_in_forward": [
+          65,
+          66
+        ],
+        "prior_steps": 9,
+        "turn_step": 72,
+        "turn_ns": 2979808967,
+        "control_gaps_ms": [
+          49.989415,
+          50.026474,
+          50.027011,
+          49.966877,
+          50.209313,
+          49.950155,
+          49.846642,
+          49.978756,
+          50.013765,
+          50.309144,
+          50.104441,
+          49.805034,
+          49.790231,
+          50.363915,
+          49.694862
+        ],
+        "window": {
+          "start": 62,
+          "end": 77,
+          "min_speed": 2.1429881230967874e-05,
+          "max_speed": 0.18195193408475321,
+          "max_acceleration": 1.598490086263928,
+          "max_jerk": 31.97003676200723,
+          "max_turn_deg": 2.856204277273692
+        },
+        "old_progress_before_receipt_m": 0.00013635592644656302,
+        "extra_old_m": 0.00013948720328119113,
+        "old_at_handover_m": 0.00013635592644656302,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "clarifying"
+        ]
+      }
+    ],
+    "joins": [],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -220.092,
+        "ready_ms": -6.462,
+        "end_ms": 917.13,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 47.125,
+        "first_call_ms": 213.63,
+        "full_ms": 1137.221,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 8,
+        "version": 3,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 2704.866,
+        "ready_ms": 2926.381,
+        "end_ms": 3879.19,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 45.525,
+        "first_call_ms": 221.515,
+        "full_ms": 1174.323,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D07": {
+    "run": "20261216-011530-D07-stream-4-8n14dto_",
+    "case": "D07",
+    "mode": "stream-4",
+    "steps": 402,
+    "motion_wall_s": 19.506576904,
+    "control_hz": 19.972371472017613,
+    "cameras_hz": 19.993256731786037,
+    "model_hz": 4.152445628909407,
+    "review_hz": 4.101180868058674,
+    "distinct_review_frames": {
+      "1": 35,
+      "2": 45
+    },
+    "inferences": 82,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "last_version": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "one_final": true,
+      "partial_only": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "audio_clock": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5530514221102829,
+        "untouched": false,
+        "lift_peak_m": 0.18840212151429447,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171519088747634,
+        "origin_z_m": 0.016996423013434972,
+        "tilt_deg": 0.0001802433248925508,
+        "drift_m": 9.367716426379251e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9621166809523495e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 6.778952399422167e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 402,
+      "min_speed": 0.0021881946439562786,
+      "max_speed": 0.222019182962471,
+      "max_acceleration": 2.065488438877166,
+      "max_jerk": 37.93952884807152,
+      "max_turn_deg": 122.01823353921425
+    },
+    "all_control_gaps_ms": {
+      "n": 389,
+      "p50": 50.001843,
+      "p95": 53.02432,
+      "max": 67.090338
+    },
+    "voice": {
+      "audio_ms": 4141.0625,
+      "chunks": 42,
+      "text": "还是橙汁不对改拿牛奶放进篮子",
+      "playback_ms": 4144.795565,
+      "end_to_final_ms": 156.657796,
+      "final_to_turn_ms": 634.565523,
+      "end_to_turn_ms": 791.223319,
+      "start_to_turn_ms": 4936.018884
+    },
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      358
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -380989992,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 380.989992,
+        "validation_ns": -862292,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -380943016,
+        "assigned_ns": -379906870,
+        "snapshot_ns": -471989514,
+        "forward_start_ns": -330368605,
+        "forward_end_ns": -221143408,
+        "returned_ns": -5287103,
+        "received_action_ns": -2323336,
+        "queue_ms": 1.036146,
+        "frame_ms": -90.999522,
+        "forward_ms": 109.225197,
+        "worker": 2,
+        "returned_ms": 375.702889,
+        "ready_to_commit_ms": 5.287103,
+        "receipt_to_commit_ms": 2.323336,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          687.286604,
+          50.726981,
+          50.222651,
+          50.621264,
+          49.057492,
+          49.932608
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.04821716296701387,
+          "max_acceleration": 0.7461466594546291,
+          "max_jerk": 14.922933189090564,
+          "max_turn_deg": 9.183992709941126
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 154,
+        "received_ns": 7092175787,
+        "input_sha256": "1e54ab2f6b0bfb2ba618074a8ac22938768790d07cff1fcb82cd742ec2ec25c5",
+        "state_sha256": "821177bf277b06a6d5ca6508180bc638610f38a85431a57f8920060f90c77781",
+        "committed": true,
+        "turn_ms": 634.46988,
+        "commit_step": 165,
+        "commit_ns": 7602042656,
+        "handover_ms": 509.866869,
+        "validation_ns": 7601458754,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 38,
+        "queued_ns": 7092297080,
+        "assigned_ns": 7092759804,
+        "snapshot_ns": 7173647061,
+        "forward_start_ns": 7223282778,
+        "forward_end_ns": 7332271549,
+        "returned_ns": 7575643425,
+        "received_action_ns": 7592520409,
+        "queue_ms": 0.462724,
+        "frame_ms": 81.471274,
+        "forward_ms": 108.988771,
+        "worker": 2,
+        "returned_ms": 483.467638,
+        "ready_to_commit_ms": 26.399231,
+        "receipt_to_commit_ms": 9.522247,
+        "steps_in_forward": [
+          158,
+          159
+        ],
+        "prior_steps": 10,
+        "turn_step": 167,
+        "turn_ns": 7726645667,
+        "control_gaps_ms": [
+          50.415597,
+          49.565256,
+          50.02546,
+          49.927517,
+          50.388276,
+          49.607329,
+          50.00387,
+          50.015796,
+          50.299062,
+          49.763096,
+          51.229823,
+          48.667462,
+          50.035622,
+          49.986664,
+          49.947185,
+          50.077757,
+          49.999161,
+          50.015464
+        ],
+        "window": {
+          "start": 154,
+          "end": 172,
+          "min_speed": 0.022604580261373974,
+          "max_speed": 0.16742305702837407,
+          "max_acceleration": 1.0733273063015618,
+          "max_jerk": 10.922224668494048,
+          "max_turn_deg": 68.8099555673383
+        },
+        "old_progress_before_receipt_m": 0.014370084402833216,
+        "extra_old_m": 0.015804079753182015,
+        "old_at_handover_m": 0.014370084402833216,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.07148267391884966,
+            0.017155845121391778,
+            0.23477037922195998
+          ],
+          [
+            0.028549811758266652,
+            0.003114670976305106,
+            -0.0018274225272030264
+          ],
+          [
+            -0.00034798412847369953,
+            0.0005079722559198085,
+            0.0007636781546471738
+          ]
+        ],
+        "end": [
+          [
+            0.0633815993300404,
+            0.0031870306659146142,
+            0.2347144951187398
+          ],
+          [
+            -0.10954895817541012,
+            -0.1428197479396074,
+            0.0012431255565129899
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.07148267391884966,
+            0.017155845121391778,
+            0.23477037922195998
+          ],
+          [
+            0.028549811758266652,
+            0.003114670976305106,
+            -0.0018274225272030264
+          ],
+          [
+            -0.00017399206423684976,
+            0.0002539861279599043,
+            0.0003818390773235869
+          ],
+          [
+            -3.45130930124701,
+            -3.650053713750873,
+            0.0742181082440655
+          ],
+          [
+            8.628998220051866,
+            9.124076008843993,
+            -0.18713626676562375
+          ],
+          [
+            -6.505213034913018e-14,
+            6.505213034913018e-14,
+            -1.6466320494623576e-13
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.18000000000000002,
+        "peak_acceleration": 1.5070920378208021,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          2.8028670759448284e-17,
+          2.7769124835677133e-17,
+          1.183963519929418e-15
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -217.546,
+        "ready_ms": -5.858,
+        "end_ms": 915.368,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 46.003,
+        "first_call_ms": 211.689,
+        "full_ms": 1132.914,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 38,
+        "version": 2,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 7336.679,
+        "ready_ms": 7574.571,
+        "end_ms": 8538.775,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 61.662,
+        "first_call_ms": 237.892,
+        "full_ms": 1202.096,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D08": {
+    "run": "20261216-011601-D08-stream-4-_55z4nav",
+    "case": "D08",
+    "mode": "stream-4",
+    "steps": 255,
+    "motion_wall_s": 12.133231411,
+    "control_hz": 19.998831230288594,
+    "cameras_hz": 20.027640763506408,
+    "model_hz": 3.708822363612298,
+    "review_hz": 3.461567539371478,
+    "distinct_review_frames": {
+      "1": 3,
+      "3": 39
+    },
+    "inferences": 46,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "receipts": true,
+      "discard": true,
+      "no_v2": true,
+      "concurrent_request": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": false,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 1.9608342886411557e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 2.498001805406602e-16,
+        "origin_z_m": 1.960834272729528e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 0.0,
+        "at_origin": true
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 0.33400815944649975,
+        "untouched": false,
+        "lift_peak_m": 0.20167046815362769,
+        "held_steps": 69,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.277862016260821,
+        "origin_z_m": 0.016996423007781855,
+        "tilt_deg": 0.0002343495908364164,
+        "drift_m": 1.0318510444090797e-12,
+        "at_origin": false
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 255,
+      "min_speed": 0.0027739730817192064,
+      "max_speed": 0.2271698758012326,
+      "max_acceleration": 1.9225348187827516,
+      "max_jerk": 37.37867849940255,
+      "max_turn_deg": 112.29159892696016
+    },
+    "all_control_gaps_ms": {
+      "n": 242,
+      "p50": 50.008093,
+      "p95": 50.668727,
+      "max": 52.531644
+    },
+    "voice": null,
+    "grasps": [
+      "orange_juice_1"
+    ],
+    "releases": [
+      211
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -392105400,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 392.1054,
+        "validation_ns": -762711,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -392038878,
+        "assigned_ns": -390690911,
+        "snapshot_ns": -506434935,
+        "forward_start_ns": -348011992,
+        "forward_end_ns": -237068057,
+        "returned_ns": -7300703,
+        "received_action_ns": -2298015,
+        "queue_ms": 1.347967,
+        "frame_ms": -114.329535,
+        "forward_ms": 110.943935,
+        "worker": 2,
+        "returned_ms": 384.804697,
+        "ready_to_commit_ms": 7.300703,
+        "receipt_to_commit_ms": 2.298015,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          675.766836,
+          50.511928,
+          50.126648,
+          50.102491,
+          50.319038,
+          49.628706
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 28,
+        "received_ns": 784022357,
+        "input_sha256": "bce4b19ef27b895f68389812408ae3c70914732d48462ff5fd3d4e975568e8af",
+        "state_sha256": "e61d4bad094eccb02b1e5a0c95916b0b754c99437b77f299dc7c8161f1ba5099",
+        "committed": false,
+        "turn_ms": null
+      },
+      {
+        "version": 3,
+        "step": 31,
+        "received_ns": 942057367,
+        "input_sha256": "9856b2c519e403780051d738ff72552425e82662a0224e8ebffca4af3b44d50e",
+        "state_sha256": "7ba2ab3b8ea1ac793f239f0df155f6427f4616d89f222b4de7efa0648ffbf0cc",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 42,
+        "commit_ns": 1451032651,
+        "handover_ms": 508.975284,
+        "validation_ns": 1450404276,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 7,
+        "queued_ns": 942171123,
+        "assigned_ns": 943086248,
+        "snapshot_ns": 1026978069,
+        "forward_start_ns": 1087986802,
+        "forward_end_ns": 1193535386,
+        "returned_ns": 1419682674,
+        "received_action_ns": 1448107797,
+        "queue_ms": 0.915125,
+        "frame_ms": 84.920702,
+        "forward_ms": 105.548584,
+        "worker": 2,
+        "returned_ms": 477.625307,
+        "ready_to_commit_ms": 31.349977,
+        "receipt_to_commit_ms": 2.924854,
+        "steps_in_forward": [
+          35,
+          36
+        ],
+        "prior_steps": 10,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          49.979776,
+          49.985161,
+          50.157324,
+          49.821717,
+          50.202114,
+          49.788776,
+          50.005963,
+          50.034938,
+          49.945006,
+          52.044178,
+          48.230284,
+          49.898836,
+          50.043422,
+          49.743558,
+          50.063139,
+          50.169145
+        ],
+        "window": {
+          "start": 31,
+          "end": 47,
+          "min_speed": 0.11073187363532375,
+          "max_speed": 0.11300276380513195,
+          "max_acceleration": 0.012374240572831296,
+          "max_jerk": 0.08977788851717759,
+          "max_turn_deg": 0.19691269544125098
+        },
+        "old_progress_before_receipt_m": 0.05612561420746143,
+        "extra_old_m": 0.061695208042156086,
+        "old_at_handover_m": 0.05612561420746143,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -232.742,
+        "ready_ms": -8.083,
+        "end_ms": 918.084,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 60.36,
+        "first_call_ms": 224.659,
+        "full_ms": 1150.826,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 6,
+        "version": 2,
+        "worker": 3,
+        "backend": "cuda_graph",
+        "prompt_tokens": 655,
+        "start_ms": 1052.531,
+        "ready_ms": 1296.869,
+        "end_ms": 1341.711,
+        "tokens": 14,
+        "lines": 1,
+        "first_token_ms": 64.622,
+        "first_call_ms": 244.338,
+        "full_ms": 289.18,
+        "superseded": true,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 7,
+        "version": 3,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 655,
+        "start_ms": 1198.138,
+        "ready_ms": 1418.935,
+        "end_ms": 2367.758,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 57.991,
+        "first_call_ms": 220.798,
+        "full_ms": 1169.62,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D09": {
+    "run": "20261216-011623-D09-stream-4-10gkx4ua",
+    "case": "D09",
+    "mode": "stream-4",
+    "steps": 306,
+    "motion_wall_s": 14.684765621,
+    "control_hz": 19.99868288128505,
+    "cameras_hz": 20.020748549065317,
+    "model_hz": 3.404889209024714,
+    "review_hz": 3.268693640663725,
+    "distinct_review_frames": {
+      "1": 2,
+      "2": 46
+    },
+    "inferences": 51,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "single_delay": true,
+      "progress_in_delay": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5529084405623285,
+        "untouched": false,
+        "lift_peak_m": 0.18837943957417397,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5169715994116854,
+        "origin_z_m": 0.016996422289835403,
+        "tilt_deg": 0.00018556176556905788,
+        "drift_m": 9.617843081136638e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9616119287138455e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 5.113617862484432e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 306,
+      "min_speed": 0.002201160002223437,
+      "max_speed": 0.2220193264102821,
+      "max_acceleration": 2.0649810028808604,
+      "max_jerk": 37.93927835254103,
+      "max_turn_deg": 66.9238640120571
+    },
+    "all_control_gaps_ms": {
+      "n": 293,
+      "p50": 49.997277,
+      "p95": 50.358331,
+      "max": 54.602386
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      262
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -353961837,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 353.961837,
+        "validation_ns": -574983,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -353922836,
+        "assigned_ns": -353109231,
+        "snapshot_ns": -424550413,
+        "forward_start_ns": -330317759,
+        "forward_end_ns": -224052369,
+        "returned_ns": -7019437,
+        "received_action_ns": -1852344,
+        "queue_ms": 0.813605,
+        "frame_ms": -70.588576,
+        "forward_ms": 106.26539,
+        "worker": 2,
+        "returned_ms": 346.9424,
+        "ready_to_commit_ms": 7.019437,
+        "receipt_to_commit_ms": 1.852344,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          557.678099,
+          50.547669,
+          50.161427,
+          54.602386,
+          45.282943,
+          50.110011
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 23,
+        "received_ns": 545749281,
+        "input_sha256": "7853357befbfe50f10bef286861885d30b040d145aa619c5703535055aa99359",
+        "state_sha256": "e8bb0a3d2e6b0c414e9d13a57a8619235215bb51f4cf94752a024cd5075b3f92",
+        "committed": true,
+        "turn_ms": 2133.071231,
+        "commit_step": 63,
+        "commit_ns": 2501477863,
+        "handover_ms": 1955.728582,
+        "validation_ns": 2500932247,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 6,
+        "queued_ns": 2050253575,
+        "assigned_ns": 2093836782,
+        "snapshot_ns": 2135980714,
+        "forward_start_ns": 2159779303,
+        "forward_end_ns": 2260006456,
+        "returned_ns": 2482647730,
+        "received_action_ns": 2487767095,
+        "queue_ms": 43.583207,
+        "frame_ms": 1590.231433,
+        "forward_ms": 100.227153,
+        "worker": 2,
+        "returned_ms": 1936.898449,
+        "ready_to_commit_ms": 18.830133,
+        "receipt_to_commit_ms": 13.710768,
+        "steps_in_forward": [
+          57
+        ],
+        "prior_steps": 39,
+        "turn_step": 66,
+        "turn_ns": 2678820512,
+        "control_gaps_ms": [
+          49.96586,
+          49.969886,
+          50.035187,
+          49.994492,
+          49.959304,
+          50.043684,
+          49.953579,
+          50.277778,
+          49.763787,
+          49.993251,
+          50.009144,
+          49.946035,
+          50.616293,
+          49.428837,
+          49.99041,
+          50.020036,
+          49.968776,
+          50.03082,
+          49.971943,
+          50.01624,
+          50.021442,
+          50.012834,
+          50.01786,
+          49.958768,
+          49.998258,
+          49.980983,
+          49.959797,
+          50.123387,
+          49.967314,
+          50.358331,
+          50.289421,
+          49.571635,
+          50.0333,
+          49.848084,
+          50.02934,
+          50.004916,
+          49.846876,
+          49.997123,
+          49.98016,
+          50.811822,
+          49.194707,
+          50.234408,
+          49.784116,
+          50.141961,
+          49.847366,
+          49.993723,
+          50.136132,
+          49.827005
+        ],
+        "window": {
+          "start": 23,
+          "end": 71,
+          "min_speed": 0.06018426334475821,
+          "max_speed": 0.15356767040872174,
+          "max_acceleration": 1.3667282294521523,
+          "max_jerk": 14.849931272183378,
+          "max_turn_deg": 62.8541164679876
+        },
+        "old_progress_before_receipt_m": 0.21434892424441146,
+        "extra_old_m": 0.2228359329354084,
+        "old_at_handover_m": 0.21434892424441146,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.11763672521613704,
+            0.026004874328973658,
+            0.23437071030732273
+          ],
+          [
+            0.10444760714524465,
+            0.011606857703188173,
+            -0.0028916555557551016
+          ],
+          [
+            -0.013299545251899136,
+            0.002373094442835455,
+            0.016668345911186044
+          ]
+        ],
+        "end": [
+          [
+            0.11588218060773188,
+            0.013897956481050886,
+            0.2342688211120521
+          ],
+          [
+            -0.12154973505423293,
+            -0.1327551393305104,
+            0.001317152072675975
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.11763672521613704,
+            0.026004874328973658,
+            0.23437071030732273
+          ],
+          [
+            0.10444760714524465,
+            0.011606857703188173,
+            -0.0028916555557551016
+          ],
+          [
+            -0.006649772625949568,
+            0.0011865472214177275,
+            0.008334172955593022
+          ],
+          [
+            -5.605601737480612,
+            -3.61696024065191,
+            0.04965903767348866
+          ],
+          [
+            14.041711729643007,
+            9.037456654873845,
+            -0.15887331483201877
+          ],
+          [
+            -6.505213034913018e-14,
+            6.505213034913018e-14,
+            -2.134523027080834e-14
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.18000000000000002,
+        "peak_acceleration": 2.0089810152686445,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          3.1080126089379415e-17,
+          6.505213034913027e-19,
+          5.490029743219221e-16
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -220.551,
+        "ready_ms": -7.644,
+        "end_ms": 916.685,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 46.494,
+        "first_call_ms": 212.906,
+        "full_ms": 1137.235,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 5,
+        "version": 2,
+        "worker": 3,
+        "backend": "cuda_graph",
+        "prompt_tokens": 655,
+        "start_ms": 774.811,
+        "ready_ms": 1001.223,
+        "end_ms": 1971.25,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 47.359,
+        "first_call_ms": 226.413,
+        "full_ms": 1196.44,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 6,
+        "version": 2,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 2262.939,
+        "ready_ms": 2481.993,
+        "end_ms": 3433.364,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 43.043,
+        "first_call_ms": 219.054,
+        "full_ms": 1170.425,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D10": {
+    "run": "01-D10-stream-4",
+    "case": "D10",
+    "mode": "stream-4",
+    "steps": 294,
+    "motion_wall_s": 14.087869372,
+    "control_hz": 19.998661883128136,
+    "cameras_hz": 20.017221380578825,
+    "model_hz": 3.833084945217222,
+    "review_hz": 3.691118836135103,
+    "distinct_review_frames": {
+      "1": 7,
+      "2": 45
+    },
+    "inferences": 55,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "approach_order": true,
+      "turns": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.553043443747316,
+        "untouched": false,
+        "lift_peak_m": 0.18839991849358312,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171467700989048,
+        "origin_z_m": 0.01699642299594234,
+        "tilt_deg": 0.00018037875274193736,
+        "drift_m": 9.456488045955178e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9615587666710244e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 4.905451045367215e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 294,
+      "min_speed": 0.0022042876678755835,
+      "max_speed": 0.22201900778215766,
+      "max_acceleration": 2.065501055050887,
+      "max_jerk": 37.93950383166112,
+      "max_turn_deg": 66.89974420633169
+    },
+    "all_control_gaps_ms": {
+      "n": 281,
+      "p50": 49.997765,
+      "p95": 50.372114,
+      "max": 51.378874
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      250
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -340795658,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 340.795658,
+        "validation_ns": -819277,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -340744305,
+        "assigned_ns": -340426287,
+        "snapshot_ns": -11188003811,
+        "forward_start_ns": -326011244,
+        "forward_end_ns": -218266763,
+        "returned_ns": -3946619,
+        "received_action_ns": -1761038,
+        "queue_ms": 0.318018,
+        "frame_ms": -10847.208153,
+        "forward_ms": 107.744481,
+        "worker": 2,
+        "returned_ms": 336.849039,
+        "ready_to_commit_ms": 3.946619,
+        "receipt_to_commit_ms": 1.761038,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          11406.321748,
+          50.753066,
+          49.948453,
+          49.85223,
+          50.08406,
+          50.059453
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 45,
+        "received_ns": 1633896684,
+        "input_sha256": "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+        "state_sha256": "82898fb189900e93716cb5ee51bea12df1aebdc34ca5a5aef76ccaf26c5cd096",
+        "committed": true,
+        "turn_ms": 643.243674,
+        "commit_step": 55,
+        "commit_ns": 2101552515,
+        "handover_ms": 467.655831,
+        "validation_ns": 2100966780,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 11,
+        "queued_ns": 1633951686,
+        "assigned_ns": 1634025575,
+        "snapshot_ns": 1719983139,
+        "forward_start_ns": 1753167628,
+        "forward_end_ns": 1855311131,
+        "returned_ns": 2080192283,
+        "received_action_ns": 2090998861,
+        "queue_ms": 0.073889,
+        "frame_ms": 86.086455,
+        "forward_ms": 102.143503,
+        "worker": 2,
+        "returned_ms": 446.295599,
+        "ready_to_commit_ms": 21.360232,
+        "receipt_to_commit_ms": 10.553654,
+        "steps_in_forward": [
+          49
+        ],
+        "prior_steps": 9,
+        "turn_step": 58,
+        "turn_ns": 2277140358,
+        "control_gaps_ms": [
+          49.738666,
+          50.393371,
+          49.894224,
+          49.720272,
+          49.991319,
+          50.209283,
+          49.793843,
+          50.247822,
+          50.349384,
+          50.294662,
+          49.382682,
+          49.809723,
+          49.931858,
+          49.996916,
+          49.835046,
+          50.002021,
+          50.110079,
+          50.134836
+        ],
+        "window": {
+          "start": 45,
+          "end": 63,
+          "min_speed": 0.06503340684274807,
+          "max_speed": 0.16195729037697892,
+          "max_acceleration": 1.3960181023386298,
+          "max_jerk": 14.842975590194069,
+          "max_turn_deg": 58.162601298861595
+        },
+        "old_progress_before_receipt_m": 0.04937938187798868,
+        "extra_old_m": 0.058945997349237694,
+        "old_at_handover_m": 0.04937938187798868,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.07510131044374956,
+            0.021503699772297356,
+            0.23638151220112888
+          ],
+          [
+            0.10819360321294463,
+            0.0108855353894146,
+            -0.006881695646729358
+          ],
+          [
+            -0.005954278196901308,
+            0.0012387721508910765,
+            0.005288611113307695
+          ]
+        ],
+        "end": [
+          [
+            0.07493590265428972,
+            0.008321601662041803,
+            0.23574486252029053
+          ],
+          [
+            -0.10964920516764638,
+            -0.1427478088969998,
+            0.00033891180123564555
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.07510131044374956,
+            0.021503699772297356,
+            0.23638151220112888
+          ],
+          [
+            0.10819360321294463,
+            0.0108855353894146,
+            -0.006881695646729358
+          ],
+          [
+            -0.002977139098450654,
+            0.0006193860754455383,
+            0.0026443055566538476
+          ],
+          [
+            -5.426222615525085,
+            -3.8449628476633264,
+            0.16288648248809723
+          ],
+          [
+            13.577961285056169,
+            9.609826343843949,
+            -0.41823414603962317
+          ],
+          [
+            2.602085213965207e-13,
+            3.252606517456509e-14,
+            -3.252606517456509e-14
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.17999999999999997,
+        "peak_acceleration": 1.9989233769436392,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          6.938893903907228e-18,
+          3.92776086461826e-17,
+          5.53361767211545e-16
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -215.3,
+        "ready_ms": -4.649,
+        "end_ms": 916.859,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 48.076,
+        "first_call_ms": 210.651,
+        "full_ms": 1132.159,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 11,
+        "version": 2,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 1858.321,
+        "ready_ms": 2079.64,
+        "end_ms": 3036.754,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 45.175,
+        "first_call_ms": 221.319,
+        "full_ms": 1178.432,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D01-late": {
+    "run": "20261216-011645-D01-late-stream-4-1oeioa4r",
+    "case": "D01-late",
+    "mode": "stream-4",
+    "steps": 462,
+    "motion_wall_s": 22.526667597,
+    "control_hz": 19.96181146394872,
+    "cameras_hz": 19.97632353131224,
+    "model_hz": 4.261615686679944,
+    "review_hz": 4.172832026540779,
+    "distinct_review_frames": {
+      "1": 48,
+      "2": 46
+    },
+    "inferences": 97,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "approach_order": true,
+      "turns": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5529112087626279,
+        "untouched": false,
+        "lift_peak_m": 0.1883805664106296,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5169848406448674,
+        "origin_z_m": 0.016996422348053056,
+        "tilt_deg": 0.00018514293632378075,
+        "drift_m": 9.617729912565613e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9625038487032865e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 7.819786485008251e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 462,
+      "min_speed": 0.0022166403180619255,
+      "max_speed": 0.22201938014896386,
+      "max_acceleration": 2.0650105981916163,
+      "max_jerk": 37.939658534410114,
+      "max_turn_deg": 82.17266409713515
+    },
+    "all_control_gaps_ms": {
+      "n": 449,
+      "p50": 50.006286,
+      "p95": 50.721409,
+      "max": 83.008902
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      418
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -360640195,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 360.640195,
+        "validation_ns": -1387534,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -360591995,
+        "assigned_ns": -359591595,
+        "snapshot_ns": -597715714,
+        "forward_start_ns": -328368794,
+        "forward_end_ns": -221243937,
+        "returned_ns": -7052658,
+        "received_action_ns": -2389905,
+        "queue_ms": 1.0004,
+        "frame_ms": -237.075519,
+        "forward_ms": 107.124857,
+        "worker": 2,
+        "returned_ms": 353.587537,
+        "ready_to_commit_ms": 7.052658,
+        "receipt_to_commit_ms": 2.389905,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          719.527192,
+          59.214943,
+          50.812379,
+          40.536512,
+          50.170551,
+          50.239861
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.04821716296701387,
+          "max_acceleration": 0.7461466594546291,
+          "max_jerk": 14.922933189090564,
+          "max_turn_deg": 9.183992709941126
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 208,
+        "received_ns": 9778834764,
+        "input_sha256": "5d5d8d3520879484cb47cdb5b2a2998a4ae7159f8f619f83a5af7bac7d770cb0",
+        "state_sha256": "c24220f7ee6afd15dc120384a0100be82b086a838a0a30428539a0b9a47889a8",
+        "committed": true,
+        "turn_ms": 596.993488,
+        "commit_step": 218,
+        "commit_ns": 10251893613,
+        "handover_ms": 473.058849,
+        "validation_ns": 10251265735,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 51,
+        "queued_ns": 9778880045,
+        "assigned_ns": 9778936137,
+        "snapshot_ns": 9863091385,
+        "forward_start_ns": 9908745861,
+        "forward_end_ns": 10016162385,
+        "returned_ns": 10243959619,
+        "received_action_ns": 10248983289,
+        "queue_ms": 0.056092,
+        "frame_ms": 84.256621,
+        "forward_ms": 107.416524,
+        "worker": 2,
+        "returned_ms": 465.124855,
+        "ready_to_commit_ms": 7.933994,
+        "receipt_to_commit_ms": 2.910324,
+        "steps_in_forward": [
+          212
+        ],
+        "prior_steps": 9,
+        "turn_step": 220,
+        "turn_ns": 10375828252,
+        "control_gaps_ms": [
+          49.962399,
+          50.041423,
+          50.07339,
+          50.211785,
+          50.027327,
+          49.741916,
+          51.564423,
+          48.457604,
+          50.15394,
+          51.028111,
+          48.799114,
+          49.920464,
+          50.218421,
+          50.097817,
+          49.806645,
+          49.918638,
+          50.359157
+        ],
+        "window": {
+          "start": 208,
+          "end": 225,
+          "min_speed": 0.0183247024400198,
+          "max_speed": 0.1532626722577099,
+          "max_acceleration": 1.0296504385053913,
+          "max_jerk": 10.85903527108528,
+          "max_turn_deg": 82.17266409713515
+        },
+        "old_progress_before_receipt_m": 0.012020313268894387,
+        "extra_old_m": 0.013072680744211685,
+        "old_at_handover_m": 0.012020313268894387,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.14457144478902534,
+            0.028381361649239285,
+            0.23518806646958146
+          ],
+          [
+            0.025461763641722035,
+            0.006190467370428901,
+            0.004788699384393746
+          ],
+          [
+            -0.004323985203735781,
+            0.0033018447464186473,
+            0.010563335740287894
+          ]
+        ],
+        "end": [
+          [
+            0.13432362392693334,
+            0.0163356559495663,
+            0.23578804593033312
+          ],
+          [
+            -0.12779583942251768,
+            -0.126757585858706,
+            0.00085898403178002
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.14457144478902534,
+            0.028381361649239285,
+            0.23518806646958146
+          ],
+          [
+            0.025461763641722035,
+            0.006190467370428901,
+            0.004788699384393746
+          ],
+          [
+            -0.0021619926018678903,
+            0.0016509223732093237,
+            0.005281667870143947
+          ],
+          [
+            -3.817026792593511,
+            -3.3347074798830985,
+            -0.13345400294964843
+          ],
+          [
+            9.551575283991419,
+            8.329889856486028,
+            0.3116280579152496
+          ],
+          [
+            4.2283884726934617e-13,
+            3.252606517456509e-14,
+            -1.8499199568033894e-13
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.18000000000000002,
+        "peak_acceleration": 1.5217152662801523,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          0.0,
+          5.551284527130373e-17,
+          8.394250461649786e-16
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -217.669,
+        "ready_ms": -7.547,
+        "end_ms": 916.984,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 46.066,
+        "first_call_ms": 210.122,
+        "full_ms": 1134.653,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 51,
+        "version": 2,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 657,
+        "start_ms": 10019.907,
+        "ready_ms": 10243.222,
+        "end_ms": 11195.506,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 46.805,
+        "first_call_ms": 223.316,
+        "full_ms": 1175.599,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "straight": {
+    "run": "20261216-011716-straight-stream-4-dcrv1kv5",
+    "case": "straight",
+    "mode": "stream-4",
+    "steps": 255,
+    "motion_wall_s": 12.1344429,
+    "control_hz": 19.998912168263022,
+    "cameras_hz": 20.025641226594754,
+    "model_hz": 3.8732721713989853,
+    "review_hz": 3.8732721713989853,
+    "distinct_review_frames": {
+      "1": 47
+    },
+    "inferences": 48,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "all_commands": true,
+      "owners": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": false,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 1.9608342886411557e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 2.498001805406602e-16,
+        "origin_z_m": 1.960834272729528e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 0.0,
+        "at_origin": true
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 0.33400815944649975,
+        "untouched": false,
+        "lift_peak_m": 0.20167046815362769,
+        "held_steps": 69,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.277862016260821,
+        "origin_z_m": 0.016996423007781855,
+        "tilt_deg": 0.0002343495908364164,
+        "drift_m": 1.0318510444090797e-12,
+        "at_origin": false
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 255,
+      "min_speed": 0.0027739730817192064,
+      "max_speed": 0.2271698758012326,
+      "max_acceleration": 1.9225348187827516,
+      "max_jerk": 37.37867849940255,
+      "max_turn_deg": 112.29159892696016
+    },
+    "all_control_gaps_ms": {
+      "n": 242,
+      "p50": 49.998916,
+      "p95": 50.775509,
+      "max": 58.05982
+    },
+    "voice": null,
+    "grasps": [
+      "orange_juice_1"
+    ],
+    "releases": [
+      211
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -357738781,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 357.738781,
+        "validation_ns": -701894,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -357696998,
+        "assigned_ns": -356732476,
+        "snapshot_ns": -423252946,
+        "forward_start_ns": -327867345,
+        "forward_end_ns": -221647239,
+        "returned_ns": -4796825,
+        "received_action_ns": -1298064,
+        "queue_ms": 0.964522,
+        "frame_ms": -65.514165,
+        "forward_ms": 106.220106,
+        "worker": 2,
+        "returned_ms": 352.941956,
+        "ready_to_commit_ms": 4.796825,
+        "receipt_to_commit_ms": 1.298064,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          633.085691,
+          54.809471,
+          45.960732,
+          52.919928,
+          47.583362,
+          49.679089
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      }
+    ],
+    "joins": [],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -218.202,
+        "ready_ms": -5.602,
+        "end_ms": 916.846,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 46.003,
+        "first_call_ms": 212.6,
+        "full_ms": 1135.048,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "cut": {
+    "run": "20261216-011736-cut-stream-4-z840s7du",
+    "case": "cut",
+    "mode": "stream-4",
+    "steps": 292,
+    "motion_wall_s": 13.981274967,
+    "control_hz": 19.99891174810672,
+    "cameras_hz": 20.02678587331155,
+    "model_hz": 3.8623087041386563,
+    "review_hz": 3.7192602336150022,
+    "distinct_review_frames": {
+      "1": 7,
+      "2": 45
+    },
+    "inferences": 55,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "approach_order": true,
+      "turns": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5530515309486561,
+        "untouched": false,
+        "lift_peak_m": 0.18840197187745955,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171610771711852,
+        "origin_z_m": 0.016996423055640572,
+        "tilt_deg": 0.0001799357076669006,
+        "drift_m": 9.367729274291079e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9615501209681633e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 4.870756575847679e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 292,
+      "min_speed": 0.0022042802430933873,
+      "max_speed": 0.22201979571820976,
+      "max_acceleration": 2.198568843805553,
+      "max_jerk": 43.87868914667998,
+      "max_turn_deg": 122.32908237432743
+    },
+    "all_control_gaps_ms": {
+      "n": 279,
+      "p50": 49.993153,
+      "p95": 50.386359,
+      "max": 58.692493
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      248
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -358276277,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 358.276277,
+        "validation_ns": -963437,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -358230277,
+        "assigned_ns": -357915088,
+        "snapshot_ns": -569657505,
+        "forward_start_ns": -327244061,
+        "forward_end_ns": -220557559,
+        "returned_ns": -6674849,
+        "received_action_ns": -1895443,
+        "queue_ms": 0.315189,
+        "frame_ms": -211.381228,
+        "forward_ms": 106.686502,
+        "worker": 2,
+        "returned_ms": 351.601428,
+        "ready_to_commit_ms": 6.674849,
+        "receipt_to_commit_ms": 1.895443,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          746.596974,
+          58.692493,
+          43.68667,
+          48.215639,
+          52.470043,
+          47.529609
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 45,
+        "received_ns": 1632528876,
+        "input_sha256": "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+        "state_sha256": "82898fb189900e93716cb5ee51bea12df1aebdc34ca5a5aef76ccaf26c5cd096",
+        "committed": true,
+        "turn_ms": 546.08155,
+        "commit_step": 55,
+        "commit_ns": 2101118775,
+        "handover_ms": 468.589899,
+        "validation_ns": 2100480071,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 11,
+        "queued_ns": 1632580852,
+        "assigned_ns": 1632653342,
+        "snapshot_ns": 1714438304,
+        "forward_start_ns": 1757416585,
+        "forward_end_ns": 1860139793,
+        "returned_ns": 2090023255,
+        "received_action_ns": 2095220046,
+        "queue_ms": 0.07249,
+        "frame_ms": 81.909428,
+        "forward_ms": 102.723208,
+        "worker": 2,
+        "returned_ms": 457.494379,
+        "ready_to_commit_ms": 11.09552,
+        "receipt_to_commit_ms": 5.898729,
+        "steps_in_forward": [
+          49
+        ],
+        "prior_steps": 9,
+        "turn_step": 56,
+        "turn_ns": 2178610426,
+        "control_gaps_ms": [
+          50.176931,
+          49.854476,
+          50.263205,
+          49.795279,
+          49.895603,
+          50.372672,
+          50.067431,
+          49.677069,
+          50.097448,
+          50.303286,
+          49.515453,
+          50.004538,
+          50.254293,
+          49.990818,
+          49.826208,
+          49.930512
+        ],
+        "window": {
+          "start": 45,
+          "end": 61,
+          "min_speed": 0.06196351503039319,
+          "max_speed": 0.16405575742238637,
+          "max_acceleration": 2.198568843805553,
+          "max_jerk": 43.87868914667998,
+          "max_turn_deg": 74.41866758395952
+        },
+        "old_progress_before_receipt_m": 0.04937938187798868,
+        "extra_old_m": 0.050148350827168606,
+        "old_at_handover_m": 0.04937938187798868,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -216.913,
+        "ready_ms": -7.305,
+        "end_ms": 916.964,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 46.328,
+        "first_call_ms": 209.608,
+        "full_ms": 1133.877,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 11,
+        "version": 2,
+        "worker": 2,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 1863.987,
+        "ready_ms": 2089.061,
+        "end_ms": 3041.647,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 48.883,
+        "first_call_ms": 225.074,
+        "full_ms": 1177.66,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D10-serial-1": {
+    "run": "01-D10-serial-1",
+    "case": "D10",
+    "mode": "serial-1",
+    "steps": 281,
+    "motion_wall_s": 14.448873346,
+    "control_hz": 18.594437877671847,
+    "cameras_hz": 18.617368535136997,
+    "model_hz": 0.06920954845775835,
+    "review_hz": 0.0,
+    "distinct_review_frames": {},
+    "inferences": 2,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "approach_order": true,
+      "turns": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5530426918572167,
+        "untouched": false,
+        "lift_peak_m": 0.1884031128396193,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171498662116485,
+        "origin_z_m": 0.016996423002180544,
+        "tilt_deg": 0.00018031812598173796,
+        "drift_m": 9.37773470427585e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9615036658478117e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 4.67993699349023e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 281,
+      "min_speed": 0.0022026895034536905,
+      "max_speed": 0.22201946202901482,
+      "max_acceleration": 2.0655710780463084,
+      "max_jerk": 37.93968426603645,
+      "max_turn_deg": 135.09623127204773
+    },
+    "all_control_gaps_ms": {
+      "n": 268,
+      "p50": 50.009607,
+      "p95": 50.326806,
+      "max": 600.002984
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      237
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -333943360,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 333.94336,
+        "validation_ns": -1209281,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -333863322,
+        "assigned_ns": -333598402,
+        "snapshot_ns": -8030932064,
+        "forward_start_ns": -317583030,
+        "forward_end_ns": -218097933,
+        "returned_ns": -6122728,
+        "received_action_ns": -1966897,
+        "queue_ms": 0.26492,
+        "frame_ms": -7696.988704,
+        "forward_ms": 99.485097,
+        "worker": 0,
+        "returned_ms": 327.820632,
+        "ready_to_commit_ms": 6.122728,
+        "receipt_to_commit_ms": 1.966897,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          8228.925491,
+          54.970319,
+          45.905637,
+          49.751929,
+          49.9383,
+          50.089267
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 45,
+        "received_ns": 2226709185,
+        "input_sha256": "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+        "state_sha256": "82898fb189900e93716cb5ee51bea12df1aebdc34ca5a5aef76ccaf26c5cd096",
+        "committed": true,
+        "turn_ms": 623.007137,
+        "commit_step": 46,
+        "commit_ns": 2666598386,
+        "handover_ms": 439.889201,
+        "validation_ns": 2665637911,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 2,
+        "queued_ns": 2226756063,
+        "assigned_ns": 2226820691,
+        "snapshot_ns": 2316558667,
+        "forward_start_ns": 2336437988,
+        "forward_end_ns": 2436999900,
+        "returned_ns": 2661960381,
+        "received_action_ns": 2663873842,
+        "queue_ms": 0.064628,
+        "frame_ms": 89.849482,
+        "forward_ms": 100.561912,
+        "worker": 0,
+        "returned_ms": 435.251196,
+        "ready_to_commit_ms": 4.638005,
+        "receipt_to_commit_ms": 2.724544,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": 49,
+        "turn_ns": 2849716322,
+        "control_gaps_ms": [
+          478.222554,
+          55.55441,
+          46.910816,
+          43.775118,
+          50.014369,
+          51.278693,
+          48.921177,
+          49.773388,
+          50.014092
+        ],
+        "window": {
+          "start": 45,
+          "end": 54,
+          "min_speed": 0.07247887778053098,
+          "max_speed": 0.17086426273064384,
+          "max_acceleration": 1.402173413264283,
+          "max_jerk": 14.68021998356755,
+          "max_turn_deg": 53.20073501746749
+        },
+        "old_progress_before_receipt_m": 0.0,
+        "extra_old_m": 0.010363483392302655,
+        "old_at_handover_m": 0.0,
+        "prior_same_owner": true,
+        "prior_phases": []
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.025952705922973145,
+            0.016698418549067468,
+            0.2398654059076484
+          ],
+          [
+            0.11031906704738144,
+            0.010478365947711663,
+            -0.008544749343917801
+          ],
+          [
+            -0.003959064473731122,
+            0.0005449000222049194,
+            0.002017381112173755
+          ]
+        ],
+        "end": [
+          [
+            0.027821086829109203,
+            0.0022483517539011607,
+            0.23884396272147346
+          ],
+          [
+            -0.09150328917022982,
+            -0.15499719723344824,
+            -0.001736928554903998
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.025952705922973145,
+            0.016698418549067468,
+            0.2398654059076484
+          ],
+          [
+            0.11031906704738144,
+            0.010478365947711663,
+            -0.008544749343917801
+          ],
+          [
+            -0.001979532236865561,
+            0.0002724500111024597,
+            0.0010086905560868775
+          ],
+          [
+            -5.032362023861175,
+            -4.138705412936337,
+            0.16347091601808236
+          ],
+          [
+            12.589153110639877,
+            10.345628323961206,
+            -0.4128801673621505
+          ],
+          [
+            0.0,
+            1.3010426069826036e-13,
+            -2.5207700510287943e-13
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.17999999999999997,
+        "peak_acceleration": 1.9573796117316433,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          8.420559318810146e-18,
+          6.938893903907228e-17,
+          1.4310624999535214e-16
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 0,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -215.037,
+        "ready_ms": -6.937,
+        "end_ms": 915.389,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 45.669,
+        "first_call_ms": 208.1,
+        "full_ms": 1130.425,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 2,
+        "version": 2,
+        "worker": 0,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 2439.994,
+        "ready_ms": 2661.596,
+        "end_ms": 3608.42,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 45.677,
+        "first_call_ms": 221.603,
+        "full_ms": 1168.426,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D10-event-1": {
+    "run": "01-D10-event-1",
+    "case": "D10",
+    "mode": "event-1",
+    "steps": 294,
+    "motion_wall_s": 14.084851603,
+    "control_hz": 19.99887921441296,
+    "cameras_hz": 20.02151019751855,
+    "model_hz": 0.0709982631117679,
+    "review_hz": 0.0,
+    "distinct_review_frames": {},
+    "inferences": 2,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "approach_order": true,
+      "turns": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.553043443747316,
+        "untouched": false,
+        "lift_peak_m": 0.18839991849358312,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171467700989048,
+        "origin_z_m": 0.01699642299594234,
+        "tilt_deg": 0.00018037875274193736,
+        "drift_m": 9.456488045955178e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.9615587666710244e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 4.905451045367215e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 294,
+      "min_speed": 0.0022042876678755835,
+      "max_speed": 0.22201900778215766,
+      "max_acceleration": 2.065501055050887,
+      "max_jerk": 37.93950383166112,
+      "max_turn_deg": 66.89974420633169
+    },
+    "all_control_gaps_ms": {
+      "n": 281,
+      "p50": 50.001938,
+      "p95": 50.311636,
+      "max": 51.206321
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      250
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -344976231,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 344.976231,
+        "validation_ns": -738436,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -344919466,
+        "assigned_ns": -344629261,
+        "snapshot_ns": -569632445,
+        "forward_start_ns": -323106392,
+        "forward_end_ns": -217516097,
+        "returned_ns": -3864063,
+        "received_action_ns": -1532585,
+        "queue_ms": 0.290205,
+        "frame_ms": -224.656214,
+        "forward_ms": 105.590295,
+        "worker": 0,
+        "returned_ms": 341.112168,
+        "ready_to_commit_ms": 3.864063,
+        "receipt_to_commit_ms": 1.532585,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          748.212996,
+          50.754007,
+          49.974272,
+          49.971626,
+          49.965688,
+          50.2345
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 45,
+        "received_ns": 1632127041,
+        "input_sha256": "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+        "state_sha256": "82898fb189900e93716cb5ee51bea12df1aebdc34ca5a5aef76ccaf26c5cd096",
+        "committed": true,
+        "turn_ms": 648.483235,
+        "commit_step": 55,
+        "commit_ns": 2101907131,
+        "handover_ms": 469.78009,
+        "validation_ns": 2101265132,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 2,
+        "queued_ns": 1632174991,
+        "assigned_ns": 1632286254,
+        "snapshot_ns": 1706894113,
+        "forward_start_ns": 1754160064,
+        "forward_end_ns": 1854153083,
+        "returned_ns": 2075907899,
+        "received_action_ns": 2085863798,
+        "queue_ms": 0.111263,
+        "frame_ms": 74.767072,
+        "forward_ms": 99.993019,
+        "worker": 0,
+        "returned_ms": 443.780858,
+        "ready_to_commit_ms": 25.999232,
+        "receipt_to_commit_ms": 16.043333,
+        "steps_in_forward": [
+          49
+        ],
+        "prior_steps": 9,
+        "turn_step": 58,
+        "turn_ns": 2280610276,
+        "control_gaps_ms": [
+          49.353884,
+          50.091659,
+          49.830139,
+          50.01221,
+          50.224443,
+          49.726219,
+          50.106701,
+          50.153668,
+          49.760256,
+          51.206321,
+          48.761824,
+          50.229674,
+          49.828537,
+          50.098542,
+          50.019277,
+          49.997242,
+          49.8584,
+          49.970685
+        ],
+        "window": {
+          "start": 45,
+          "end": 63,
+          "min_speed": 0.06503340684274807,
+          "max_speed": 0.16195729037697892,
+          "max_acceleration": 1.3960181023386298,
+          "max_jerk": 14.842975590194069,
+          "max_turn_deg": 58.162601298861595
+        },
+        "old_progress_before_receipt_m": 0.04937938187798868,
+        "extra_old_m": 0.058945997349237694,
+        "old_at_handover_m": 0.04937938187798868,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.07510131044374956,
+            0.021503699772297356,
+            0.23638151220112888
+          ],
+          [
+            0.10819360321294463,
+            0.0108855353894146,
+            -0.006881695646729358
+          ],
+          [
+            -0.005954278196901308,
+            0.0012387721508910765,
+            0.005288611113307695
+          ]
+        ],
+        "end": [
+          [
+            0.07493590265428972,
+            0.008321601662041803,
+            0.23574486252029053
+          ],
+          [
+            -0.10964920516764638,
+            -0.1427478088969998,
+            0.00033891180123564555
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.07510131044374956,
+            0.021503699772297356,
+            0.23638151220112888
+          ],
+          [
+            0.10819360321294463,
+            0.0108855353894146,
+            -0.006881695646729358
+          ],
+          [
+            -0.002977139098450654,
+            0.0006193860754455383,
+            0.0026443055566538476
+          ],
+          [
+            -5.426222615525085,
+            -3.8449628476633264,
+            0.16288648248809723
+          ],
+          [
+            13.577961285056169,
+            9.609826343843949,
+            -0.41823414603962317
+          ],
+          [
+            2.602085213965207e-13,
+            3.252606517456509e-14,
+            -3.252606517456509e-14
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.17999999999999997,
+        "peak_acceleration": 1.9989233769436392,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          6.938893903907228e-18,
+          3.92776086461826e-17,
+          5.53361767211545e-16
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 0,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -214.449,
+        "ready_ms": -4.356,
+        "end_ms": 916.029,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 45.994,
+        "first_call_ms": 210.094,
+        "full_ms": 1130.478,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 2,
+        "version": 2,
+        "worker": 0,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 1856.841,
+        "ready_ms": 2075.579,
+        "end_ms": 3030.63,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 43.008,
+        "first_call_ms": 218.738,
+        "full_ms": 1173.789,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  },
+  "D10-stream-1": {
+    "run": "01-D10-stream-1",
+    "case": "D10",
+    "mode": "stream-1",
+    "steps": 296,
+    "motion_wall_s": 14.182614468,
+    "control_hz": 19.999231930557738,
+    "cameras_hz": 20.02451668137666,
+    "model_hz": 2.1857747081784384,
+    "review_hz": 2.115265846624295,
+    "distinct_review_frames": {
+      "1": 2,
+      "2": 28
+    },
+    "inferences": 32,
+    "stalls": [],
+    "version_errors": [],
+    "review_conflicts": 0,
+    "checks": {
+      "complete": true,
+      "one_reset": true,
+      "clock": true,
+      "no_boundary": true,
+      "ownership": true,
+      "continuous_review": true,
+      "basket": true,
+      "physical_lift": true,
+      "release_count": true,
+      "supported": true,
+      "only_intended": true,
+      "origin": true,
+      "never_in_basket": true,
+      "approach_order": true,
+      "turns": true,
+      "all_commands": true,
+      "owners": true,
+      "trigger_2": true,
+      "distance_2": true,
+      "continued": true,
+      "forward_overlap": true,
+      "turned": true,
+      "motion": true,
+      "no_placeholder": true,
+      "handover": true,
+      "joined": true,
+      "hardware": true
+    },
+    "case_pass": true,
+    "final_libero_success": true,
+    "objects": {
+      "milk_1": {
+        "max_displacement_m": 0.5530526469761927,
+        "untouched": false,
+        "lift_peak_m": 0.18840048018522004,
+        "held_steps": 88,
+        "lift_ok": true,
+        "release_free": true,
+        "stable_in_basket": true,
+        "ever_in_basket": true,
+        "origin_xy_m": 0.5171523400976563,
+        "origin_z_m": 0.016996423018149576,
+        "tilt_deg": 0.00018021096885954824,
+        "drift_m": 9.367695753986936e-13,
+        "at_origin": false
+      },
+      "orange_juice_1": {
+        "max_displacement_m": 1.961567473700287e-12,
+        "untouched": true,
+        "lift_peak_m": 0.0,
+        "held_steps": 0,
+        "lift_ok": false,
+        "release_free": true,
+        "stable_in_basket": false,
+        "ever_in_basket": false,
+        "origin_xy_m": 4.940145514886751e-14,
+        "origin_z_m": 1.9609452950319906e-12,
+        "tilt_deg": 0.0,
+        "drift_m": 1.5612511283791264e-15,
+        "at_origin": true
+      }
+    },
+    "movement": {
+      "start": 13,
+      "end": 296,
+      "min_speed": 0.002203886816770886,
+      "max_speed": 0.22201920093952734,
+      "max_acceleration": 2.065506956845732,
+      "max_jerk": 37.93973434843223,
+      "max_turn_deg": 66.89925295211503
+    },
+    "all_control_gaps_ms": {
+      "n": 283,
+      "p50": 49.998409,
+      "p95": 50.342421,
+      "max": 50.985937
+    },
+    "voice": null,
+    "grasps": [
+      "milk_1"
+    ],
+    "releases": [
+      252
+    ],
+    "source_sha256": "c6d35c3c5ca7651ec69479d392976ce3af8cad3c3497262d0a6e805e35913b77",
+    "policy": "arm",
+    "changes": [
+      {
+        "version": 1,
+        "step": 12,
+        "received_ns": -340703218,
+        "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+        "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+        "committed": true,
+        "turn_ms": null,
+        "commit_step": 13,
+        "commit_ns": 0,
+        "handover_ms": 340.703218,
+        "validation_ns": -687980,
+        "intent": {
+          "tool": "pick_place",
+          "target": "orange_juice_1",
+          "destination": "basket"
+        },
+        "seq": 1,
+        "queued_ns": -340670573,
+        "assigned_ns": -340626133,
+        "snapshot_ns": -390206557,
+        "forward_start_ns": -322491525,
+        "forward_end_ns": -216484788,
+        "returned_ns": -3619783,
+        "received_action_ns": -1593475,
+        "queue_ms": 0.04444,
+        "frame_ms": -49.503339,
+        "forward_ms": 106.006737,
+        "worker": 0,
+        "returned_ms": 337.083435,
+        "ready_to_commit_ms": 3.619783,
+        "receipt_to_commit_ms": 1.593475,
+        "steps_in_forward": [],
+        "prior_steps": 0,
+        "turn_step": null,
+        "turn_ns": null,
+        "control_gaps_ms": [
+          527.122575,
+          50.811788,
+          49.819644,
+          50.055246,
+          50.03258,
+          50.137147
+        ],
+        "window": {
+          "start": 12,
+          "end": 18,
+          "min_speed": 8.267179473005593e-14,
+          "max_speed": 0.10570711859825611,
+          "max_acceleration": 1.2885941157717042,
+          "max_jerk": 25.7718823154318,
+          "max_turn_deg": 11.319138058161164
+        },
+        "old_progress_before_receipt_m": null,
+        "extra_old_m": null,
+        "old_at_handover_m": null,
+        "prior_same_owner": true,
+        "prior_phases": []
+      },
+      {
+        "version": 2,
+        "step": 45,
+        "received_ns": 1635353146,
+        "input_sha256": "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+        "state_sha256": "82898fb189900e93716cb5ee51bea12df1aebdc34ca5a5aef76ccaf26c5cd096",
+        "committed": true,
+        "turn_ms": 688.449573,
+        "commit_step": 56,
+        "commit_ns": 2151843915,
+        "handover_ms": 516.490769,
+        "validation_ns": 2151208189,
+        "intent": {
+          "tool": "pick_place",
+          "target": "milk_1",
+          "destination": "basket"
+        },
+        "seq": 8,
+        "queued_ns": 1635397826,
+        "assigned_ns": 1635676697,
+        "snapshot_ns": 1713022737,
+        "forward_start_ns": 1755559841,
+        "forward_end_ns": 1857232733,
+        "returned_ns": 2097062177,
+        "received_action_ns": 2138886068,
+        "queue_ms": 0.278871,
+        "frame_ms": 77.669591,
+        "forward_ms": 101.672892,
+        "worker": 0,
+        "returned_ms": 461.709031,
+        "ready_to_commit_ms": 54.781738,
+        "receipt_to_commit_ms": 12.957847,
+        "steps_in_forward": [
+          49
+        ],
+        "prior_steps": 10,
+        "turn_step": 59,
+        "turn_ns": 2323802719,
+        "control_gaps_ms": [
+          50.425961,
+          49.34427,
+          49.951024,
+          50.090576,
+          50.467684,
+          49.521433,
+          49.919437,
+          50.1555,
+          50.137695,
+          49.935799,
+          50.985937,
+          48.780429,
+          50.01488,
+          50.002482,
+          50.587863,
+          49.413909,
+          50.137298,
+          50.153065,
+          49.709584
+        ],
+        "window": {
+          "start": 45,
+          "end": 64,
+          "min_speed": 0.06433739075381081,
+          "max_speed": 0.16089355578634487,
+          "max_acceleration": 1.3939235355063937,
+          "max_jerk": 14.854727272641496,
+          "max_turn_deg": 58.71013826075635
+        },
+        "old_progress_before_receipt_m": 0.05480021137331134,
+        "extra_old_m": 0.064267250926841,
+        "old_at_handover_m": 0.05480021137331134,
+        "prior_same_owner": true,
+        "prior_phases": [
+          "approach"
+        ]
+      }
+    ],
+    "joins": [
+      {
+        "start": [
+          [
+            0.08049481261904864,
+            0.022051326368695816,
+            0.23605209088645543
+          ],
+          [
+            0.10787004350598178,
+            0.010952531927969217,
+            -0.006588426293469007
+          ],
+          [
+            -0.006471194139257008,
+            0.0013399307710923458,
+            0.005865387065207006
+          ]
+        ],
+        "end": [
+          [
+            0.08012667626673188,
+            0.00900746157675582,
+            0.23546415662241532
+          ],
+          [
+            -0.11133570055784076,
+            -0.1414358442064056,
+            0.0005135707508942856
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "coefficients": [
+          [
+            0.08049481261904864,
+            0.022051326368695816,
+            0.23605209088645543
+          ],
+          [
+            0.10787004350598178,
+            0.010952531927969217,
+            -0.006588426293469007
+          ],
+          [
+            -0.003235597069628504,
+            0.0006699653855461729,
+            0.002932693532603503
+          ],
+          [
+            -5.45857295446471,
+            -3.8141758392630036,
+            0.15799863589173535
+          ],
+          [
+            13.65991404061858,
+            9.5326480757177,
+            -0.40721614611523504
+          ],
+          [
+            -6.505213034913018e-14,
+            9.757819552369527e-14,
+            1.463672932855429e-13
+          ]
+        ],
+        "cycles": 4,
+        "peak_velocity": 0.18,
+        "peak_acceleration": 2.00181403871961,
+        "start_errors": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "end_errors": [
+          5.204170427930421e-18,
+          4.163689257781154e-17,
+          1.3188105889735493e-15
+        ]
+      }
+    ],
+    "arm_programs": [
+      {
+        "seq": 1,
+        "version": 1,
+        "worker": 0,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": -213.482,
+        "ready_ms": -4.019,
+        "end_ms": 916.965,
+        "tokens": 81,
+        "lines": 9,
+        "first_token_ms": 47.016,
+        "first_call_ms": 209.464,
+        "full_ms": 1130.447,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      },
+      {
+        "seq": 8,
+        "version": 2,
+        "worker": 0,
+        "backend": "cuda_graph",
+        "prompt_tokens": 656,
+        "start_ms": 1861.755,
+        "ready_ms": 2096.41,
+        "end_ms": 3093.687,
+        "tokens": 84,
+        "lines": 9,
+        "first_token_ms": 49.32,
+        "first_call_ms": 234.655,
+        "full_ms": 1231.932,
+        "superseded": false,
+        "prefix_tokens": 512,
+        "reused_tokens": 512,
+        "hit": true
+      }
+    ]
+  }
+}
