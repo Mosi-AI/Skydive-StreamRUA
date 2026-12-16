@@ -8,7 +8,7 @@ const locale=tr('zh','en')
 const q='?lang='+locale
 document.documentElement.lang=tr('zh-CN','en')
 if(!zh)document.querySelectorAll('[data-en]').forEach(node=>node.textContent=node.dataset.en)
-$('home').href='./'+q+'#inside'
+$('home').href='./'+q
 $('full').href='camera.html'+q+'#relay/peak'
 $('compare').href='choices.html'+q+'#original/7'
 $('guide').href='guide.html'+q

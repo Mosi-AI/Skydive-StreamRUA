@@ -70,6 +70,7 @@ try{
   }
 
   await visit('D02/cue/6')
+  assert.equal(await el('#home').getAttribute('href'),'reference.html?lang=zh')
   assert.equal(await el('#cueList option').count(),18)
   assert.equal(await el('#cueList').inputValue(),'5')
   assert.ok(await el('#autoCue').isChecked())

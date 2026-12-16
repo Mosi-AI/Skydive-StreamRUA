@@ -33,6 +33,8 @@ try{
     const url=new URL('inside.html?lang='+lang+'#c',base)
     await page.goto(url.href,{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>document.documentElement.dataset.ready&&document.querySelector('video').readyState>=2)
+    assert.equal(await page.locator('#home').getAttribute('href'),'reference.html?lang='+lang)
+    assert.ok((await page.locator('#inspect').getAttribute('href')).startsWith('reference.html?lang='+lang+'#action/'))
     plan=await page.evaluate(async()=>(await fetch('data/inside.json')).json())
     assert.equal(await page.locator('#chapters button').count(),11)
     assert.equal(await page.locator('#pictures img').count(),3)

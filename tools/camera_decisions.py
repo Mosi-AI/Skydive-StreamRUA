@@ -5,28 +5,28 @@ and the complete image are available from the same frame in the web player.
 """
 
 from __future__ import annotations
+
 import argparse
 from hashlib import sha256
 from pathlib import Path
 
 import av
 from PIL import Image
-
 from streamrua.camera.audit import require
 from tools.camera_fleet import Fleet
 from tools.camera_live import (
-    MEDIA,
-    Movie,
-    label,
-    bar,
     BLUE,
-    SKY,
-    NAVY,
-    SOFT,
-    MINT,
     JADE,
+    MEDIA,
+    MINT,
+    NAVY,
+    SKY,
+    SOFT,
+    Movie,
+    bar,
+    label,
 )
-from tools.decision_clock import verify, CUES
+from tools.decision_clock import CUES, verify
 from tools.inside.render import disk
 
 PAPER = "#fbfcfa"
@@ -623,13 +623,75 @@ def render(output, lang, stills=False):
         print(filename, len(times), times[-1], sha256(path.read_bytes()).hexdigest())
 
 
+def preview(output, lang):
+    """Downsample the rendered film for Markdown, retaining all decision times."""
+    import json
+
+    source = MEDIA / ("camera-decisions" + ("-en" if lang == "en" else "") + ".mp4")
+    timing = json.loads((MEDIA.parent / "data/camera/pacing.json").read_bytes())
+    times = [f["at"] for f in timing["frames"]]
+    cues = {c["at"] for c in timing["cues"]}
+    end = times[-1] + 50
+    stamps, frames = [], []
+    with av.open(str(source)) as film:
+        for f, t in zip(film.decode(video=0), times, strict=True):
+            require(round(f.time * 1000) == t, "Preview frame clock")
+            # Thin fast transport only. Never borrow a frame from a later call.
+            if (
+                stamps
+                and t not in cues
+                and (
+                    t - stamps[-1] < 125
+                    or min(s for s in cues | {end} if s > t) - t < 60
+                )
+            ):
+                continue
+            stamps.append(t)
+            frames.append(f.to_image().resize((1088, 612), Image.Resampling.LANCZOS))
+    require(cues.issubset(stamps), "Missing decision")
+    durations = [b - a for a, b in zip(stamps, stamps[1:] + [end])]
+    output.mkdir(exist_ok=False, parents=True)
+    path = output / source.with_suffix(".webp").name
+    frames[0].save(
+        path,
+        save_all=True,
+        append_images=frames[1:],
+        quality=85,
+        loop=0,
+        method=3,
+        duration=durations,
+        allow_mixed=True,
+    )
+    with Image.open(path) as webp:
+        elapsed = 0
+        seen = set()
+        for i in range(webp.n_frames):
+            webp.seek(i)
+            webp.load()
+            seen.add(elapsed)
+            elapsed += webp.info["duration"]
+        require(elapsed == end and cues <= seen, "Changed decision timing")
+        print(
+            path.name, webp.n_frames, "frames,", elapsed, "ms,", len(cues), "decisions"
+        )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
     p.add_argument("--lang", choices=("zh", "en"), default="zh")
-    p.add_argument("--stills", action="store_true")
+    choice = p.add_mutually_exclusive_group()
+    choice.add_argument("--stills", action="store_true")
+    choice.add_argument(
+        "--preview",
+        action="store_true",
+        help="Make a Markdown loop from the bundled film",
+    )
     a = p.parse_args()
-    render(a.output, a.lang, a.stills)
+    if a.preview:
+        preview(a.output, a.lang)
+    else:
+        render(a.output, a.lang, a.stills)
 
 
 if __name__ == "__main__":

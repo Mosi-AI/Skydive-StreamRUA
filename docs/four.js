@@ -282,7 +282,7 @@
     document.documentElement.lang=zh?'zh-CN':'en'
     document.title=tr('Four workers','四路输入输出')+' · Skydive StreamRUA'
     $('language').textContent=tr('中文','English')
-    $('home').href='./?lang='+tr('en','zh')
+    $('home').href='reference.html?lang='+tr('en','zh')
     for(const el of all('[data-en]')){
       if(!el.dataset.zh)el.dataset.zh=el.textContent
       el.textContent=tr(el.dataset.en,el.dataset.zh)

@@ -1,449 +1,106 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="description" content="Fast-RUA-4B generates Cartesian waypoints and gripper commands in MuJoCo. Watch it change course mid-grasp, inspect its exact outputs and replay every control step.">
-<title>Skydive StreamRUA · Revise a robot task in motion</title>
+<title>Skydive StreamRUA · Local streaming robot control built on Fast-RUA</title>
+<meta name="description" content="Four local Fast-RUA-9B-SFT replicas stream robot actions in LIBERO and MuJoCo. Watch each input, reply and handover.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="site.css">
-<link rel="preload" href="fonts/DM-Sans.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="overview.css">
-<link rel="stylesheet" href="decisions.css">
-<link rel="stylesheet" href="branches.css">
-<link rel="stylesheet" href="pairs.css">
-<script src="data/decisions.js" defer></script>
-<script src="control.js" defer></script>
-<script src="decisions.js" defer></script>
-<script src="data/probes/attribution.js" defer></script>
-<script src="attribution.js" defer></script>
-<script src="data/branches.js" defer></script>
-<script src="branches.js" defer></script>
-<script src="data/layouts.js" defer></script>
-<script src="data/layouts9.js" defer></script>
-<script src="data/layouts35.js" defer></script>
-<script src="layouts.js" defer></script>
-<script src="data/viewer.js" defer></script>
-<script src="data/films.js" defer></script>
-<script src="data/results.js" defer></script>
-<script src="data/motion.js" defer></script>
-<script src="data/seek.js" defer></script>
-<script src="seek.js" defer></script>
-<script src="data/stage.js" defer></script>
-<script src="stage.js" defer></script>
-<script src="pairs.js" defer></script>
-<script src="data/presentation.js" defer></script>
-<script src="display.js" defer></script>
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="camera.css">
+<link rel="stylesheet" href="home.css">
+<script>
+  // Links saved before the streaming homepage still resolve to the original recordings.
+  const archived = /^#(D\d\d|action|step|display|long|inside|demos|decisions|probe|branches|layouts|results|setup|boomerang|story|inspection|cut|straight|trial|case|compare|chapter|film|runs|motion|branch|layout)(?:[-/]|$)/i
+  const oldRoute = () => {
+    if (archived.test(location.hash)) location.replace('reference.html'+location.search+location.hash)
+  }
+  oldRoute()
+  addEventListener('hashchange',oldRoute)
+</script>
+<script defer src="stream_chart.js"></script>
+<script defer src="home.js"></script>
 </head>
 <body>
-<svg width="0" height="0" class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
-  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8q0-2 1.8-1l12.4 7.3q1.8 1 0 2L7.8 20.3q-1.8 1-1.8-1z" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
-  <symbol id="prev" viewBox="0 0 24 24"><path d="M5 5v14m14.3 0L9 12l10.3-7z"/></symbol>
-  <symbol id="next" viewBox="0 0 24 24"><path d="M19 5v14M4.7 5 15 12 4.7 19z"/></symbol>
-  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6l-5 4H3m13 0 5 5m0-5-5 5"/></symbol>
-  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4h4l5 4V6l-5 4H3m13-1a5 5 0 0 1 0 6m3-9a10 10 0 0 1 0 12"/></symbol>
-  <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 5l-4 14"/></symbol>
-  <symbol id="diagonal" viewBox="0 0 24 24"><path d="M5 19 19 5m-12 0h12v12"/></symbol>
-  <symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-1-1H5Q3 3 3 5v10q0 1 2 1"/></symbol>
-  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
-  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
-  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14a9 9 0 1 1-11-11 7.8 7.8 0 0 0 11 11Z"/></symbol>
-  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
-  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
-  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
-  <symbol id="vision" viewBox="0 0 24 24"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4m0 8v4a1 1 0 0 1-1 1h-4m-8 0H4a1 1 0 0 1-1-1v-4M2 12c6-8 14-8 20 0-6 8-14 8-20 0z"/><circle cx="12" cy="12" r="2.25"/></symbol>
-  <symbol id="chip" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3M9 9h6v6H9z"/></symbol>
-  <symbol id="flow" viewBox="0 0 24 24"><path d="M2 18h5c5 0 4-12 10-12h5m-3-3 3 3-3 3M2 6h4c4 0 6 12 11 12h5m-3-3 3 3-3 3"/></symbol>
-  <symbol id="cache" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 4 18 4 18 0V5M3 12c0 4 18 4 18 0"/></symbol>
-</defs></svg>
-<a class="skip" href="#demos" data-zh="跳到案例">Skip to demos</a>
-<header class="sitehead">
-  <div class="wrap navrow">
-    <a class="brand" href="#top" aria-label="Skydive StreamRUA"><img src="mark.svg" width="35" height="35" alt=""><strong>Skydive StreamRUA</strong></a>
-    <nav id="nav">
-      <a href="#top" data-zh="演示">Replay</a>
-      <a href="#long" data-zh="长程任务">Long takes</a>
-      <a href="#inside" data-zh="技术">System</a>
-      <a href="#demos" data-zh="十项实验">Experiments</a>
-      <a href="#results" data-zh="对照">Results</a>
-      <a href="#setup" data-zh="本地运行">Run locally</a>
-    </nav>
-    <div class="options">
-      <button id="lang" class="bare" aria-label="Language / 语言">中文</button>
-      <button id="theme" class="bare" aria-label="Theme"><svg><use href="#moon"/></svg></button>
-      <a class="pill repo fourLink" href="four.html"><svg><use href="#play"/></svg><span data-zh="决策慢放">Decisions</span> 0:49</a>
-      <button id="mobile" class="bare" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
-    </div>
+<header>
+  <div class="identity">
+    <a class="wordmark" href="#top"><img src="mark.svg" alt="" width="30" height="30">Skydive StreamRUA</a>
+    <a class="built" href="https://github.com/roboterax/Fast-RUA"><span data-en="Built on">基于</span> Fast-RUA ↗</a>
   </div>
+  <nav>
+    <a href="#io" data-en="Model I/O">模型输入输出</a>
+    <a href="#run" data-en="Run locally">本地运行</a>
+    <button id="lang" type="button">English</button>
+  </nav>
 </header>
 <main id="top">
-<section class="feature" aria-label="Interactive replay">
-  <div class="wrap deck" id="deck">
-    <figure class="stage">
-      <div class="camera">
-        <div class="viewInfo"><span id="featureID">D05</span><span id="featureName"></span></div>
-        <div id="views" role="group" aria-label="Camera view" hidden>
-          <button id="studioView" aria-pressed="true" data-zh="展示视角">Studio</button>
-          <button id="modelView" aria-pressed="false" data-zh="模型视角">Model view</button>
-        </div>
-        <div class="clock">1× <span data-zh="实速重放">REPLAY</span></div>
-        <div class="viewport">
-          <video id="heroVideo" preload="auto" muted playsinline aria-label="MuJoCo replay"></video>
-          <canvas id="stage" hidden aria-hidden="true"></canvas>
-          <img id="stageCover" alt="" hidden>
-          <svg id="projection" aria-hidden="true" viewBox="0 0 960 768" hidden>
-            <path id="trail" />
-            <circle id="trailEnd" r="6"/>
-          </svg>
-        </div>
-        <span id="stepSpeed"></span>
-      </div>
-      <figcaption>
-        <button id="heroToggle" aria-label="Pause replay"><svg><use href="#pause"/></svg></button>
-        <div class="featureSeek">
-          <div id="ticks"></div>
-          <input type="range" aria-label="Replay" id="heroScrub" min="0" max="1" value="0" step="1">
-        </div>
-        <time id="heroTime"></time>
-        <button id="listen" hidden><svg><use href="#mute"/></svg></button>
-        <button id="showPath" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 18h8a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h8"/></svg><span data-zh="轨迹">Path</span></button>
-      </figcaption>
-    </figure>
+  <section id="demo">
     <div class="intro">
-      <div class="eyebrow"><span>Fast-RUA-4B-SFT</span><i></i><span data-zh="仿真真值辅助">Simulator-assisted</span></div>
-      <h1 id="headline">Change the order, mid-motion.</h1>
-      <p id="challenge"></p>
-      <div id="dialogue" role="group" aria-label="Requests"></div>
-      <div class="owner"><i></i><span id="heroPhase"></span><span id="heroCommand"></span></div>
-      <a class="modelLine" id="heroAction" href="#decisions"><b>Fast-RUA</b><code id="heroCall"></code><svg><use href="#diagonal"/></svg></a>
-      <div class="buttonrow">
-        <button class="pill" id="watch"><svg><use href="#play"/></svg><span data-zh="播放展示片">Watch film</span><small class="reelLength"></small></button>
-        <a class="pill" id="inspect" href="#D05"><span data-zh="逐步查看">Inspect steps</span><svg><use href="#diagonal"/></svg></a>
-      </div>
-      <a id="insideFilm" class="fourLink" href="four.html"><span data-zh="看四个模型副本怎样交接">See the four replicas at work</span><span data-zh="逐点看输入和输出 · 0:49 ↗">Step through the inputs · 0:49 ↗</span></a>
-      <a class="handoverLink" href="handover.html#410" data-zh="四卡并行 · 查看每张卡的输入输出 ↗">Four GPUs · inspect the inputs and outputs ↗</a>
-    </div>
-    <div class="scenes">
-      <div id="tabs" role="group" aria-label="Featured cases"></div>
-      <a class="all" href="#demos"><span data-zh="全部 10 项实验">All 10 experiments</span><svg><use href="#right"/></svg></a>
-    </div>
-    <div class="credits">
-      <span><b data-zh="演示脚本">Demo script</b><span data-zh="按物理事件发出指令">sends timed requests</span></span>
-      <svg><use href="#right"/></svg>
-      <span><b>Fast-RUA</b><a href="#decisions" data-zh="选目标，用仿真坐标写动作 ↗">selects a target and uses simulator coordinates ↗</a></span>
-      <svg><use href="#right"/></svg>
-      <span><b data-zh="控制器">Controller</b><span data-zh="依据仿真位姿和接触执行七维控制">uses simulated poses and contacts for 7-D control</span></span>
-    </div>
-  </div>
-  <div class="band"><div class="wrap capabilities">
-    <button><svg><use href="#vision"/></svg><span><strong data-zh="持续多模态输入">Continuous input</strong><small id="sampleRates"></small></span></button>
-    <button><svg><use href="#chip"/></svg><span><strong data-zh="低延迟推理">Low-latency inference</strong><small data-zh="4 × 4090 · 常驻预热">4 × RTX 4090 · prewarmed</small></span></button>
-    <button><svg><use href="#flow"/></svg><span><strong data-zh="流式动作下发">Streaming actions</strong><small data-zh="逐行生成 · 20 Hz 控制">Line by line · 20 Hz control</small></span></button>
-    <button><svg><use href="#cache"/></svg><span><strong data-zh="KV 缓存复用">KV cache reuse</strong><small id="cacheBlurb"></small></span></button>
-  </div></div>
-</section>
-<section class="section wrap" id="long">
-  <div class="divider"><span>01</span><strong data-zh="一镜到底">LONG TAKES</strong></div>
-  <h2 data-zh="上一条还没想完，就又改了主意">Changing your mind twice in a row</h2>
-  <p class="lede" data-zh="三段独立的加测，每段只重置一次。选一条指令直接看当时的画面。步号表示首次接管，划掉的指令从未执行。">Each of these three extra runs starts with a single reset. Select a request to see it arrive. Step numbers mark the first action under that request. Crossed-out requests never took control.</p>
-  <div id="takeList" role="group" aria-label="Long takes"></div>
-  <div class="takeBody">
-    <div class="takePlayer">
-      <video id="take" controls playsinline preload="none"></video>
-      <a id="takeAction" class="modelLine" href="#decisions"><b>Fast-RUA</b><code id="takeCall"></code><svg><use href="#diagonal"/></svg></a>
-      <div class="takeMeta">
-        <span id="takeSpecs"></span>
-        <a id="takeFile" download>MP4 ↓</a>
-        <a id="takeTrace" download data-zh="重放 ↓">Trace ↓</a>
-        <a id="takeEvents" data-zh="事件 ↗">Events ↗</a>
+      <h1 data-en="Four local replicas, one robot arm">四路本地推理，一只机械臂</h1>
+      <div class="modes" role="group" aria-label="Playback">
+        <button id="slow" aria-pressed="true" data-en="Handover · 52s">交接慢放 · 52 秒</button>
+        <button id="real" aria-pressed="false" data-en="Real time · 39s">实速全程 · 39 秒</button>
       </div>
     </div>
-    <div class="takeDetail">
-      <p id="takeDescription"></p>
-      <div id="takeChapters"></div>
-    </div>
-  </div>
-  <p class="under"><span data-zh="三段均由脚本在物理事件处发出指令。第一段含合成普通话，经独立本地识别后提交。长程结果不计入十项基线。">Scripted physical triggers send the requests. The first take includes synthetic Mandarin through local speech recognition. These extra runs are separate from the ten experiments.</span></p>
-</section>
-<div class="techbg">
-<section class="section wrap" id="inside">
-  <div class="divider"><span>02</span><strong data-zh="控制与推理">CONTROL &amp; INFERENCE</strong></div>
-  <article class="explainFilm cameraStudy">
-    <video id="cameraMini" class="chart" muted playsinline controls preload="metadata" width="1920" height="1080" aria-label="Fast-RUA-9B-SFT · RGB-D · MuJoCo"></video>
-    <div>
-      <h2><a class="handoverLink" href="handover.html#410" data-zh="“还是把最开始要的那盒放进篮子里。” ↗">“Actually, put the first carton in the basket.” ↗</a></h2>
-      <p data-zh="机械臂正拿着牛奶。两张卡还在复核，第三张在读图，第四张根据四轮对话认出“最开始那盒”指橙汁。四个 Fast-RUA 9B 副本各自推理，只有最新通过检查的动作能接手。位置来自深度图。">The arm holds the milk. Two GPUs are checking earlier frames, a third is reading an image and a fourth resolves “the first carton” to juice. Four independent Fast-RUA 9B replicas run in parallel. Only the newest validated move can take control. Depth supplies locations.</p>
-      <div class="filmStops">
-        <a class="handoverLink" href="handover.html#410"><time>05.90s</time><span data-zh="再次改口">Another edit</span></a>
-        <a class="handoverLink" href="handover.html#413"><time>09.74s</time><span data-zh="四路同时推理">Four calls overlap</span></a>
-        <a class="handoverLink" href="handover.html#425"><time>26.55s</time><span data-zh="先归还牛奶">Return milk first</span></a>
-        <a class="handoverLink" href="handover.html#428"><time>36.25s</time><span data-zh="新动作接手">Hand over control</span></a>
-      </div>
-      <div class="cameraStudies">
-        <a class="blueLink" id="cameraShort" href="handover.html" data-zh="跟着流水线看完整输入输出 ↗">Explore each input and output ↗</a>
-        <a class="cameraLink blueLink" href="camera.html#relay/peak" data-zh="39 秒四卡实速 ↗">39s in real time ↗</a>
-        <a class="blueLink" id="ordersSide" href="choices.html#original/7" data-zh="同一句话，两种结果 ↗">Same words, two outcomes ↗</a>
-        <a class="cameraLink blueLink" href="camera.html#parallel/peak" data-zh="9B 决策，4B 写动作 ↗">9B plans, 4B acts ↗</a>
-        <a class="cameraLink blueLink" href="camera.html#rapid/4" data-zh="14 秒单卡实速 ↗">14s on one GPU ↗</a>
-        <a class="cameraLink blueLink" href="camera.html#performance" data-zh="延迟实测 ↗">Timing trials ↗</a>
-        <a class="cameraLink blueLink" href="camera.html#prefill" data-zh="对话缓存实测 ↗">Dialogue cache timings ↗</a>
-        <a class="cameraLink blueLink" href="camera.html#models" data-zh="模型对照 ↗">Model answers ↗</a>
-        <a class="cameraLink blueLink" href="camera.html#points" data-zh="7 个布局的定位对照 ↗">7 layouts ↗</a>
+    <div id="player">
+      <video id="film" muted playsinline preload="auto" aria-label="Four local Fast-RUA 9B replicas, LIBERO and MuJoCo"></video>
+      <button id="surface" aria-label="Play or pause"></button>
+      <div class="transport">
+        <button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg></button>
+        <input type="range" id="seek" min="0" max="1" value="0" step="1" aria-label="Playback position">
+        <time id="timer">0:00 / 0:52</time>
+        <button id="expand" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
       </div>
     </div>
-  </article>
-  <article class="explainFilm">
-    <a class="fourLink chart" href="four.html">
-      <img src="media/decisions.webp" width="1920" height="1080" alt="D02 · Fast-RUA-4B-SFT" loading="lazy">
-      <span><svg><use href="#play"/></svg> 00:49</span>
-    </a>
-    <div>
-      <h2><a class="fourLink" href="four.html" data-zh="一句“换成牛奶”，机械臂怎么转向？ ↗">How does a change of mind reach the arm? ↗</a></h2>
-      <p data-zh="模型先看图选盒，再用仿真给出的坐标写动作。两路复核分别看新的画面。点视频右侧的任一行，就能看到当时的三张图、完整提示词和模型输出。">The model chooses a carton from images, then writes motions using simulator coordinates. Two workers check fresh views. Select any worker to see all three images, its full prompt and its reply.</p>
-      <div class="filmStops">
-        <a class="fourLink" href="four.html#D02/cue/6"><time>00:13</time><span data-zh="改口后的输入">New input</span></a>
-        <a class="fourLink" href="four.html#D02/cue/7"><time>00:17</time><span data-zh="编号变成目标">ID to goal</span></a>
-        <a class="fourLink" href="four.html#D02/cue/9"><time>00:23</time><span data-zh="交接生效">Handover</span></a>
-        <a class="fourLink" href="four.html#D02/cue/10"><time>00:26</time><span data-zh="两路复核">Two checks</span></a>
+    <p id="error" hidden role="alert"></p>
+    <div class="waypoints">
+      <div id="points">
+        <button data-key="410" data-en="New request">再次改口</button>
+        <button data-key="413" data-en="Four calls">四路并行</button>
+        <button data-key="line" data-en="First move">首行动作</button>
+        <button data-key="428" data-en="Handover">机械臂接手</button>
       </div>
-      <a class="fourLink blueLink" href="four.html#D02/step/42" data-zh="查看动作空间与真实控制量 ↗">Explore the action space and control vector ↗</a>
-      <a class="insideLink blueLink" href="inside.html#time/D05/448543" data-zh="核对 D05 的六条时序 ↗">Inspect the six D05 tracks ↗</a>
+      <a id="inspect" href="handover.html?lang=zh&amp;pause=1#413" data-en="Inspect all four inputs ↗">逐帧看四路输入输出 ↗</a>
     </div>
-  </article>
-  <div class="summary">
-    <article>
-      <h2 data-zh="看一次完整改口">See a correction in motion</h2>
-      <button id="watchCover">
-        <img src="media/cover.png" width="1280" height="720" loading="lazy" alt="D05 · MuJoCo">
-        <span><svg><use href="#play"/></svg><b data-zh="看展示片">Watch film</b> <time class="reelLength"></time></span>
-      </button>
-      <p data-zh="语音换目标、抓起后换物、串行和四卡对照，三段实测按原始时间播放。首屏是从额外机位重放的物理轨迹，模型输入见下方。">Three recordings at wall-clock speed show a spoken correction, a swap in hand and a matched comparison. The overview replays the motion from a separate camera. See the actual model inputs below.</p>
-      <a class="blueLink" href="media/streamrua.mp4" download data-zh="下载 1× 影片 ↓">Download the 1× film ↓</a>
-    </article>
-    <article>
-      <h2 data-zh="Skydive StreamRUA 的工作原理">How Skydive StreamRUA works</h2>
-      <p data-zh="改口时，机械臂还在动。用户更新的是请求，控制器继续走当前可逆路径，直到最新模型动作通过时效、可达性和夹持检查。">A correction updates the request while the arm keeps moving. The current reversible plan stays in control until the latest model action passes checks for freshness, reachability and grip.</p>
-      <ol class="principles">
-        <li><b data-zh="持续输入">Continuous input</b><span data-zh="相机持续采样。运动中新画面触发复核，文字和本地语音定稿走优先通道。">The camera keeps sampling. Motion triggers visual reviews. Text and final local transcripts get priority.</span></li>
-        <li><b data-zh="低延迟推理">Inference</b><span data-zh="四份 Fast-RUA-4B-SFT 预热常驻。两份复核画面，两份处理改口。">Four warm Fast-RUA-4B-SFT replicas divide visual checks and new requests between two pairs of GPUs.</span></li>
-        <li><b data-zh="流式动作">Action stream</b><span data-zh="模型逐行发出航点和夹爪指令。首个完整航点通过检查后，控制器按当前位置、速度和加速度平滑交接。">Fast-RUA sends one line at a time. After the first valid waypoint, motion continues from the measured position, velocity and acceleration.</span></li>
-        <li><b data-zh="KV 缓存">KV cache</b><span id="cacheSummary" data-zh="每张卡复用动作提示词中固定的系统前缀与递归状态。图像、指令和实测坐标每次重新计算。">Each worker reuses the fixed motion prompt’s KV and recurrent states. New images, instructions and measurements are processed afresh.</span></li>
-      </ol>
-      <p class="scope" data-zh="单场景仿真。模型先看图选目标，再依据仿真坐标、标定高度和异场景示例生成动作。控制器检查安全条件，计算七维 OSC 指令。项目独立于 OpenAI。">One simulated scene. The model picks a visual goal, then writes commands with simulator coordinates, calibrated heights and examples from another layout. A controller checks and executes them through 7-D OSC. Independent of OpenAI.</p>
-    </article>
-  </div>
-  <div id="evidence" class="focus">
-    <div id="methodList" class="methodList"></div>
-    <div class="schematic" id="methodFigure"></div>
-  </div>
-  <div class="under">
-    <span data-zh="末端速度、控制和模型调用频率分开计量。图中 D01 与 D08 来自各自的原始记录。">D01 and D08 use their own recorded timings. Control and model inference rates are measured separately.</span>
-    <a id="architecture" href="architecture.svg" data-zh="架构图 ↗">Architecture ↗</a>
-  </div>
-</section>
-</div>
-<div class="wrap">
-<section class="section" id="demos">
-  <div class="divider"><span>03</span><strong data-zh="案例库">EXPERIMENT LIBRARY</strong></div>
-  <div class="titleline"><h2 data-zh="十个实测案例">Explore the ten experiments</h2><a class="blueLink" href="data/episodes.json" data-zh="全部数据 ↗">Episode data ↗</a></div>
-  <p class="lede" data-zh="点选一段录像，跳到改口、交接或转向。用左右键逐帧检查控制权和末端速度。">Pick a recording. Jump to the request, the handover or the physical turn. Use the arrow keys to check ownership and speed frame by frame.</p>
-  <div id="tiles" class="tiles"></div>
-  <div class="theater">
-    <div class="choices" id="choices" role="group" aria-label="Demos"></div>
-    <div class="film">
-      <div class="scene">
-        <video id="demoVideo" muted playsinline preload="metadata" aria-label="Selected simulation replay"></video>
-        <canvas id="still" aria-hidden="true" hidden></canvas>
-        <div class="glass" id="stepLabel"></div>
-        <button id="overlayPlay" aria-label="Play"><svg><use href="#play"/></svg></button>
-      </div>
-      <div class="controls">
-        <div class="scrub"><div id="markers"></div><input type="range" id="scrub" aria-label="Step" min="0" max="100" value="0" step="1"></div>
-        <div class="buttons">
-          <button id="demoToggle" aria-label="Play"><svg><use href="#play"/></svg></button>
-          <button id="previous" aria-label="Previous frame"><svg><use href="#prev"/></svg></button>
-          <button id="nextFrame" aria-label="Next frame"><svg><use href="#next"/></svg></button>
-          <time id="demoTime"></time>
-          <button id="volume" aria-label="Audio"><svg><use href="#mute"/></svg></button>
-          <button id="fullscreen" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
-        </div>
+    <div id="flow"></div>
+    <div class="caption"><p id="clock"></p><a id="download" href="media/camera-decisions.mp4" download data-en="Save MP4 ↓">下载视频 ↓</a></div>
+  </section>
+  <section id="io">
+    <p class="kicker" data-en="GPU 7   /   Fourth request">GPU 7　/　第 4 条指令</p>
+    <h2 data-en="What did Fast-RUA see and return?">Fast-RUA 收到了什么，输出了什么？</h2>
+    <p class="summary" data-en="With milk in the gripper, the user asks for the carton they ordered first. The same local Fast-RUA-9B-SFT replica makes four calls.">夹爪里是牛奶。用户又改口说“还是把最开始要的那盒放进篮子里。”同一份本地 Fast-RUA-9B-SFT 分四次调用完成这次修改。</p>
+    <div class="ioGrid">
+      <figure>
+        <a id="input" href="data/camera/relay/15.webp" target="_blank" rel="noopener"><img src="data/camera/relay/15.webp" alt="Fast-RUA RGB input, step 409" loading="lazy" width="640" height="736"></a>
+        <figcaption data-en="Actual RGB input to the visual call. The current camera view sits above lettered crops from the first frame. Open full size ↗">看图时的模型输入。上面是第 409 步的彩色画面，下面是首帧的编号特写。点击放大 ↗</figcaption>
+      </figure>
+      <div>
+        <div id="calls"></div>
+        <details id="raw"><summary data-en="Full prompts and unedited replies">展开四次完整提示词和输出</summary><div></div></details>
       </div>
     </div>
-    <aside class="detail">
-      <div><span id="chosenID"></span><h3 id="demoName"></h3><p id="demoDesc"></p></div>
-      <div><div id="requests"></div><div id="jumps"></div></div>
-      <div class="readout">
-        <div id="ownership"></div>
-        <a class="modelLine" id="demoAction" href="#decisions"><b>Fast-RUA</b><code id="demoCall"></code><svg><use href="#diagonal"/></svg></a>
-        <div class="measure"><span id="measureLabel"></span><b id="speed"></b></div>
-        <svg id="plot" viewBox="0 0 280 58" role="img" aria-label="Recorded motion"></svg>
-      </div>
-      <div class="outcome"><strong id="outcome"></strong><span id="native"></span></div>
-    </aside>
-    <div class="tape"><code id="runID"></code><a id="trace" download><span data-zh="下载控制记录">Control trace</span> ↓</a></div>
-  </div>
-  <div class="under"><span data-zh="画面速度为原始墙钟时间。实测结果针对修订后的目标，原生判据仅判断牛奶是否入篮。">Playback uses the wall clock. Task outcomes follow the revised request. The native predicate checks milk in the basket.</span><a href="data/episodes.json" data-zh="全部案例数据 ↗">Episode data ↗</a></div>
-</section>
-</div>
-<section class="section wrap" id="decisions"></section>
-<section class="wrap" id="probe" aria-labelledby="probeTitle"></section>
-<section class="wrap" id="branches" aria-labelledby="branchTitle" hidden>
-  <div class="titleline">
-    <h3 id="branchTitle" data-zh="夹着同一盒饮料，只换一句话">Same grip, three instructions</h3>
-    <a class="blueLink" href="data/branches.json" data-zh="六次独立运行 ↗">Six independent runs ↗</a>
-  </div>
-  <p class="branchIntro" data-zh="每组三次运行的位姿、全图和两张特写一致，只有文字不同。Fast-RUA-4B 分别生成动作。旧轨迹再走 10 个仿真步后，新程序接管。">Same pose, same three views. Only the words change. Fast-RUA-4B writes each program independently. The arm follows its previous path for ten more steps before switching.</p>
-  <div class="branchTop">
-    <div class="picks" id="branchSelect" role="group" aria-labelledby="branchTitle">
-      <button type="button" data-held="juice" data-zh="手里是橙汁">Holding juice</button>
-      <button type="button" data-held="milk" data-zh="手里是牛奶">Holding milk</button>
+    <div class="source">
+      <h3 data-en="Where do the coordinates come from?">位置是怎么来的？</h3>
+      <p data-en="The MuJoCo camera renders a color image and a depth map. Fast-RUA receives the color image and text. At the start, the program uses depth to find regions, shuffles their letters and stores each XY position. The prompt includes tool examples. Fast-RUA selects the letters and heights.">MuJoCo 的虚拟相机渲染彩色图和深度图。看图时，Fast-RUA 收到的是彩色图和文字。程序用首帧深度图划分区域，随机分配字母并记下每个区域的 XY。提示词包含工具用法示例。模型选择字母和高度。</p>
+      <p data-en="For MOVE D 270 the controller looks up D’s initial XY, then uses the model’s height of 270 mm. It reads simulated gripper pose, finger width and wrist force to track the command at 20 Hz. Object poses are checked separately after the run.">例如模型输出 MOVE D 270，控制器查到 D 的初始 XY，再用模型给出的高度 270 毫米。控制器读取仿真的末端位姿、夹爪宽度和腕力，按 20 Hz 跟踪动作。物体真实位姿在回合结束后单独核对。</p>
     </div>
-    <a class="blueLink" id="branchRef"></a>
-  </div>
-  <div class="branchGrid" id="branchCards"></div>
-  <div class="branchBar">
-    <button type="button" id="branchPlay"><svg aria-hidden="true"><use href="#play"/></svg><span></span></button>
-    <button type="button" id="branchPrev"><svg aria-hidden="true"><use href="#prev"/></svg></button>
-    <input id="branchRange" type="range" min="0" max="1" value="0" step="1">
-    <button type="button" id="branchNext"><svg aria-hidden="true"><use href="#next"/></svg></button>
-    <output id="branchCount" for="branchRange"></output>
-  </div>
-  <div class="branchLinks">
-    <button type="button" id="branchOrigin"></button><button type="button" id="branchTransfer"></button>
-    <span id="branchVersion"></span>
-    <span class="branchClock" data-zh="仿真时间 · 20 Hz · 不含 CPU 推理耗时">Simulation time · 20 Hz · CPU inference excluded</span>
-  </div>
-  <p id="branchNote"></p>
-  <details class="branchMore">
-    <summary data-zh="查看逐行动作和真实 CPU 耗时">Inspect each program and its CPU time</summary>
-    <p data-zh="点一行跳到该动作开始执行的物理步。G 后的三个数是毫米坐标，C 和 O 控制闭爪、开爪，E 标记程序结束。每列下方分别列出改口后的视觉选择和整段动作生成耗时。">Choose a line to jump to its first control step. G takes millimetre coordinates, C closes the gripper, O opens it and E ends a program. Times below each column cover visual selection and full program generation for the revision.</p>
-    <div class="branchGrid" id="branchPrograms"></div>
-  </details>
-</section>
-<section class="wrap" id="layouts" aria-labelledby="layoutTitle">
-  <div class="titleline">
-    <h3 id="layoutTitle" data-zh="同一句话，六个不同的摆位">One instruction, six starting positions</h3>
-    <span class="layoutLinks"><a class="blueLink" href="data/layouts.json">4B ↗</a><a class="blueLink" href="data/layouts9.json">9B ↗</a><a class="blueLink" href="data/layouts35.json">35B ↗</a></span>
-  </div>
-  <p data-zh="“把牛奶放进篮子里。” 让 LIBERO 改变牛奶和篮子的位置，橙汁保持原位。4B、9B 和 35B 各跑两遍，第二遍交换两张特写和相应坐标的顺序。每次都由模型先选目标，再依据仿真坐标写出整段动作，最后在 MuJoCo 里执行。">“Put the milk in the basket.” LIBERO moves the milk and basket between seeds. The juice stays in place. We ran 4B, 9B and 35B twice each per seed, swapping the two crops and their coordinates on the second run. Each model chose a target and wrote the complete program using simulator coordinates before MuJoCo executed it.</p>
-  <div class="layoutToolbar">
-    <div class="picks" id="layoutSeeds" role="group" aria-labelledby="layoutTitle"></div>
-    <strong id="layoutTotal"></strong>
-  </div>
-  <div class="layoutGrid">
-    <figure>
-      <video id="layoutVideo" width="640" height="480" playsinline controls preload="auto" muted></video>
-      <figcaption><span data-zh="仿真时间 · 每步 50 ms · 不计 CPU 推理时间">Simulation time · 50 ms per step · CPU inference excluded</span><b id="layoutStep"></b></figcaption>
-    </figure>
-    <div class="layoutMonitor">
-      <div class="layoutTop"><b data-zh="三个模型的输出 · 毫米">Shared output · mm</b><span data-zh="点一行看执行位置">Select a line to seek</span></div>
-      <div id="layoutLines"></div>
-      <div id="layoutPair" role="group" aria-labelledby="layoutTitle"></div>
-      <div id="layoutResult" role="status"></div>
+    <div class="more">
+      <a id="choices" href="choices.html?lang=zh#original/7" data-en="Swap the first two requests ↗">对调前两句话，看选择怎么变 ↗</a>
+      <a href="data/camera/relay/trace.json" download data-en="Recording log ↓">本次运行日志 ↓</a>
     </div>
-  </div>
-  <div class="layoutProof">
-    <div>
-      <div id="layoutInputs"></div>
-      <small data-zh="仿真器提供篮子和两盒饮料的 XY 坐标，单位为毫米。看模型选中的特写，再对照上面第一行 G 的前两个数。">The simulator supplies XY in millimetres. Compare the selected crop’s coordinates with the first two numbers on the first G line.</small>
-    </div>
-    <div>
-      <table class="layoutScores">
-        <thead>
-          <tr>
-            <th scope="col" data-zh="模型">Model</th><th scope="col" data-zh="选择">Choice</th>
-            <th scope="col" data-zh="第二名">Runner-up</th><th scope="col" data-zh="分差">Gap</th>
-          </tr>
-        </thead>
-        <tbody id="layoutScores"></tbody>
-      </table>
-      <small data-zh="若前两名分差低于 1.5，系统会请用户确认。不同模型的分差不能直接比较。">A gap below 1.5 triggers a question. Each model has its own score scale.</small>
-    </div>
-  </div>
-  <p class="layoutNote" data-zh="三个模型在 CPU 上独立推理，视觉分数各有不同。每个模型的 1,026 个动作 token（含结束标记）、3,070 个物理步及录像哈希完全一致，所以上面共用六段录像。此处不计入四卡延迟结果。">The three models ran independently on CPU and scored the visual choices differently. All 1,026 motion tokens including end markers, 3,070 simulation steps and video hashes matched across models, so all three experiments share these six films. The four-GPU timing results exclude this test.</p>
-  <details id="layoutTiming">
-    <summary data-zh="执行这段动作前，模型算了多久？">How long did the models think before this run?</summary>
-    <p data-zh="每次运行使用 6 个 CPU 线程。视觉耗时含图像处理，动作耗时覆盖整段程序的生成。两者都发生在上方录像中的机械臂开始运动之前。">Each run used six CPU threads. Vision includes image processing. Generation covers the complete program. Both intervals ended before the first arm movement in the clip above.</p>
-    <table>
-      <thead><tr><th scope="col" data-zh="模型">Model</th><th scope="col" data-zh="精度">Type</th><th scope="col" data-zh="视觉">Vision</th><th scope="col" data-zh="动作生成">Generation</th><th scope="col">Tokens</th></tr></thead>
-      <tbody id="layoutTimes"></tbody>
-    </table>
-  </details>
-  <p class="layoutNote"><span data-zh="查看独立 GPU 实录、模型输入和每一步动作">Inspect the inputs and control steps from separate GPU recordings</span>　<a class="gpuLink" href="gpu.html#event9/D05/143" data-zh="9B 单卡 ↗">9B · one GPU ↗</a>　<a class="gpuLink" href="gpu.html#event35/D05/146" data-zh="35B 四卡分片 ↗">35B · four shards ↗</a></p>
-</section>
-<div class="wrap">
-<section class="section" id="results">
-  <div class="divider"><span>05</span><strong data-zh="同机对照">BENCHMARKS</strong></div>
-
-  <h2 data-zh="从收到指令到真正转向">When did the arm actually turn?</h2>
-  <p class="lede" data-zh="这里比较真值辅助模式下的调度延迟。四组都用仿真坐标裁图和生成路点，执行时检查仿真接触。转向指在一个物理步内接近新目标超过 1 毫米，同时远离旧目标。">All four schedules use simulator poses to crop images and supply waypoint coordinates, plus contact flags during execution. A turn requires a step that moves over 1 mm closer to the new target and away from the old one.</p>
-  <p id="pairProgress" hidden role="status"></p>
-  <div id="experiment"></div>
-  <div class="under" id="sources" hidden><span id="pairCoverage"></span>
-    <div class="dataLinks"><a href="data/trials.csv" download data-zh="逐次 CSV ↓">Trials CSV ↓</a><a href="data/intervals.json.gz" download data-zh="每步时钟 ↓">Step clocks ↓</a><a href="data/results.json" data-zh="统计结果 ↗">Metrics ↗</a></div></div>
-  <article id="pairs" hidden></article>
-  <article id="displayTiming" hidden></article>
-  <article id="motionLab" class="motionLab">
-    <div class="titleline"><h3 data-zh="转向有多平滑？">How smooth was the turn?</h3><a class="blueLink" href="data/motion.json" data-zh="三条轨迹 ↗">Motion data ↗</a></div>
-    <p class="motionText" id="motionText"></p>
-    <div class="motionGrid">
-      <div class="motionPlot">
-        <div class="metricRow">
-          <div class="picks" role="group" id="motionMetric"></div>
-          <code id="motionUnit"></code>
-        </div>
-        <div id="motionChart"></div>
-        <div class="motionRange">
-          <span id="motionFirst"></span>
-          <input id="motionSlider" type="range" aria-label="Step" step="1">
-          <span id="motionLast"></span>
-        </div>
-      </div>
-      <div class="motionNumbers">
-        <div class="motionStep"><span id="motionReadout"></span><b id="motionStep"></b></div>
-        <div id="motionValues"></div>
-        <p id="motionNote"></p>
-      </div>
-    </div>
-  </article>
-</section>
-<section class="section setup" id="setup">
-  <div class="guide">
-
-    <h2 data-zh="在本机运行">Run it on your machine</h2>
-    <p class="lede" id="setupNote"></p>
-    <div class="picks" id="setupPicker"></div>
-    <a class="guideLink" id="guideLink" href="guide.html" data-zh="安装说明与故障排查 ↗">Installation &amp; troubleshooting ↗</a>
-  </div>
-  <div class="terminal">
-    <div><span id="terminalTitle"></span><button id="copy" aria-label="Copy"><svg><use href="#copy"/></svg><span data-zh="复制">Copy</span></button></div>
-    <pre><code id="commands"></code></pre>
-  </div>
-</section>
-</div>
+  </section>
+  <section id="run">
+    <h2 data-en="Run Fast-RUA locally">在本地运行 Fast-RUA</h2>
+    <p class="summary" data-en="One Panda arm in LIBERO and MuJoCo. Four idle RTX 4090s run one 9B replica each. The demo sends four messages at recorded steps. Live mode accepts your own text and optional local speech transcription. Inference needs no cloud API.">LIBERO 和 MuJoCo 中的一台 Panda 机械臂，四张空闲 RTX 4090 各运行一份 9B。演示按步发送四句话，实时模式可以自己打字或选用本地语音转写。推理无需云端 API。</p>
+    <details><summary data-en="First-time installation · Ubuntu 22.04">首次安装 · Ubuntu 22.04</summary>
+      <pre>./run.sh setup sim
+./run.sh setup model
+python3 experiments/models/download.py 9b --download
+./run.sh doctor</pre>
+    </details>
+    <div id="commands"></div>
+    <p class="hint" data-en="Set STREAMRUA_GPUS to the idle devices you may use. Add --gpus 1 to run one replica. Only the preview works without a GPU.">用 STREAMRUA_GPUS 选择获准使用的空闲卡。加 --gpus 1 可用一张卡运行。仅查看录像时无需 GPU。</p>
+  </section>
 </main>
-<footer><div class="wrap footer">
-  <a class="brand" href="#top" aria-label="Skydive StreamRUA"><img src="mark.svg" width="35" height="35" alt=""><strong>Skydive StreamRUA</strong></a>
-  <p data-zh="独立研究项目。灵感来自 Skydive 和 Opensky。仅限仿真，未连接真实机械臂。">Independent research inspired by Skydive and Opensky. Simulation only. No physical robot connection.</p>
-  <a href="https://github.com/roboterax/Fast-RUA">Fast-RUA ↗</a>
-  <a href="runs.html" data-zh="逐次实验 ↗">Run log ↗</a>
-</div></footer>
-<dialog id="player">
-  <div class="reelhead"><span>Skydive StreamRUA &nbsp; / &nbsp; <span data-zh="实速展示片">Real-time film</span></span><button id="closeFilm" aria-label="Close"><svg><use href="#close"/></svg></button></div>
-  <video id="reel" src="media/streamrua.mp4" preload="none" controls playsinline poster="media/cover.png">
-    <track kind="captions" srclang="en" label="English" src="media/film.en.vtt">
-    <track kind="captions" srclang="zh" label="简体中文" src="media/film.zh.vtt">
-  </video>
-  <div class="chapterbar">
-    <button data-start="0" data-zh="01　语音换目标">01　Voice</button>
-    <button data-start="0" data-zh="02　放回换物">02　Swap</button>
-    <button data-start="0" data-zh="03　同屏对比">03　Compare</button>
-    <a href="media/streamrua.mp4" download data-zh="下载 ↓">MP4 ↓</a>
-  </div>
-</dialog>
+<footer><span>Skydive StreamRUA</span><a href="https://github.com/roboterax/Fast-RUA">Fast-RUA ↗</a></footer>
 </body>
 </html>

@@ -5,7 +5,7 @@ import { buffer } from 'node:stream/consumers'
 import { gunzipSync } from 'node:zlib'
 import {launch} from './launch.mjs'
 
-const url = new URL(process.argv[2] || 'http://127.0.0.1:8080/')
+const url = new URL('reference.html', process.argv[2] || 'http://127.0.0.1:8080/')
 assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname))
 const errors = []
 const browser = await launch()
@@ -347,6 +347,54 @@ try {
     await page.keyboard.press('Escape')
     await page.waitForFunction(() => !document.querySelector('#player').open && document.querySelector('#reel').paused)
   }
+  const localHome=async()=>{
+    const trace=await (await fetch(new URL('data/camera/relay/trace.json',url))).json()
+    const ready=()=>page.waitForFunction(()=>{
+      const v=document.querySelector('#film')
+      return v&&v.readyState>=2&&!v.seeking&&document.querySelectorAll('#calls article').length===4
+    })
+    for(const lang of ['zh','en']){
+      await page.goto(new URL('./?lang='+lang+'&at=413',url).href)
+      await ready()
+      const suffix=(lang==='en'?'-en':'')+'.mp4'
+      const film=page.locator('#film')
+      assert.equal(await film.getAttribute('src'),'media/camera-decisions'+suffix)
+      assert.equal(await page.locator('.built').getAttribute('href'),'https://github.com/roboterax/Fast-RUA')
+      assert.equal(await page.locator('#flow button.now[data-seq]').count(),4)
+      assert.equal(await page.locator('#flow .stream-track').count(),6)
+      assert.equal(await page.locator('#flow [data-kind=arm][data-version="3"]').count(),0)
+      assert.equal(await page.locator('#input img').getAttribute('src'),'data/camera/relay/15.webp')
+      const replies=trace.events.filter(e=>e.seq===15&&e.prompt)
+      assert.deepEqual(await page.locator('#raw pre').allTextContents(),replies.map(e=>e.prompt))
+      assert.deepEqual(await page.locator('#raw code').allTextContents(),replies.map(e=>e.text))
+      assert.doesNotMatch(await page.locator('main').textContent(),/4B-SFT|D05|D10/)
+      for(const [width,height] of [[320,710],[390,844],[1440,900],[1280,720]]){
+        await page.setViewportSize({width,height})
+        await noOverflow()
+        if(width>=1200)assert.ok(await page.locator('#flow').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight))
+      }
+      for(const [point,v] of [['line','2'],['428','4']]){
+        await click('#points [data-key="'+point+'"]')
+        await ready()
+        assert.equal(await page.locator('#flow .now[data-kind=arm]').getAttribute('data-version'),v)
+        assert.ok((await page.locator('#inspect').getAttribute('href')).endsWith('#'+point))
+      }
+      await click('#real')
+      await ready()
+      assert.equal(await film.getAttribute('src'),'media/camera-fleet'+suffix)
+      await click('#points [data-key="413"]')
+      await ready()
+      assert.ok((await page.locator('#clock').textContent()).includes('413'))
+      assert.equal(await page.locator('#flow .now[data-kind=arm]').getAttribute('data-version'),'2')
+      await click('#points [data-key="line"]')
+      await ready()
+      assert.equal(await film.getAttribute('src'),'media/camera-decisions'+suffix)
+      assert.equal(await page.locator('#flow .now[data-kind=arm]').getAttribute('data-version'),'2')
+    }
+    await page.setViewportSize({width:1440,height:920})
+    console.log('Local Fast-RUA landing page, four active calls, real time and slow replay, inputs and handover OK')
+  }
+  await localHome()
   await page.goto(url.href, {waitUntil: 'domcontentloaded'})
   await page.waitForFunction(() => document.querySelector('#heroVideo').currentTime > 0.05)
   assert.equal(await page.locator('#insideFilm').getAttribute('href'),'four.html?lang=en')
@@ -777,6 +825,8 @@ try {
   const guide = await page.locator('#guideLink').getAttribute('href')
   assert.equal(guide,'guide.html?lang=en')
   await page.goto(new URL(guide,url).href)
+  assert.equal(await page.locator('a.return').getAttribute('href'),'reference.html')
+  assert.equal(await page.locator('a[href="reference.html#action/D05/2/1/187"]').count(),1)
   assert.equal(await page.locator('html').getAttribute('lang'),'en')
   for(const lang of ['zh-CN','en']){
     await click('#switchLang')

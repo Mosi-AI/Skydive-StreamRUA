@@ -13,7 +13,7 @@
 <body>
 <header class="guideHead"><div>
   <a href="index.html" class="brand"><img src="mark.svg" alt="" width="34" height="34"><strong>Skydive StreamRUA</strong></a>
-  <a href="index.html#demos"><span lang="en">10 experiments</span><span lang="zh-CN">10 项实验</span> ↗</a>
+  <a href="reference.html#demos"><span lang="en">10 experiments</span><span lang="zh-CN">10 项实验</span> ↗</a>
   <button id="switchLang" type="button">中文</button>
 </div></header>
 <div class="reader">
@@ -37,17 +37,17 @@
     <p lang="zh-CN">打开<a href="camera.html?lang=zh#relay/peak">四卡回放的第 413 步</a>。两张卡复核早先画面，一张处理“放回原处”，另一张收到更新的改口。点击每张卡可读完整输入。到<a href="camera.html?lang=zh#relay/19">第 428 步</a>，机械臂从第 2 版直接转到第 4 版。还可以看<a href="media/camera-focus.mp4">定格短片</a>或<a href="media/camera-fleet.mp4">39 秒实速全程</a>。</p>
     <p lang="en">Try the <a href="camera.html?lang=en#rapid/4">14-second RGB-D recording</a>. The first correction asks for milk. Half a second later the second one asks to put the held carton back. Step through the handover and open Full input for each call. The D05 example below uses object positions from the simulator throughout.</p>
     <p lang="zh-CN">再看<a href="camera.html?lang=zh#rapid/4">14 秒 RGB-D 实录</a>。第一次改口换成牛奶，半秒后又要求放回手里的橙汁。逐次点开交接过程，点击“完整输入”查看每次模型请求。下方的 D05 示例全程使用仿真物体真值。</p>
-    <p lang="en">The gallery works offline after checkout. Open <a href="index.html#D05">D05</a> and choose the second instruction. Use the arrow keys in the player to step through the recording. Click the line next to Fast-RUA to inspect the actual prompts and output.</p>
-    <p lang="zh-CN">下载仓库后即可离线观看。打开 <a href="index.html#D05">D05</a>，点第二条指令，在播放器内用左右方向键逐步前进和后退。点击 Fast-RUA 旁的动作行，查看两轮输入与原始输出。</p>
+    <p lang="en">The gallery works offline after checkout. Open <a href="reference.html#D05">D05</a> and choose the second instruction. Use the arrow keys in the player to step through the recording. Click the line next to Fast-RUA to inspect the actual prompts and output.</p>
+    <p lang="zh-CN">下载仓库后即可离线观看。打开 <a href="reference.html#D05">D05</a>，点第二条指令，在播放器内用左右方向键逐步前进和后退。点击 Fast-RUA 旁的动作行，查看两轮输入与原始输出。</p>
     <pre><code>./run.sh preview
 # http://127.0.0.1:8080/</code></pre>
     <div class="sequence">
-      <a href="index.html#action/D05/2/1/140"><code>#140　G 150 30 286</code><span lang="en">Handover</span><span lang="zh-CN">首个动作接管</span></a>
-      <a href="index.html#action/D05/2/1/187"><code>#187　O</code><span lang="en">Start opening</span><span lang="zh-CN">开始松爪</span></a>
-      <a href="index.html#action/D05/2/1/308"><code>#308　C</code><span lang="en">Start closing</span><span lang="zh-CN">开始闭爪</span></a>
+      <a href="reference.html#action/D05/2/1/140"><code>#140　G 150 30 286</code><span lang="en">Handover</span><span lang="zh-CN">首个动作接管</span></a>
+      <a href="reference.html#action/D05/2/1/187"><code>#187　O</code><span lang="en">Start opening</span><span lang="zh-CN">开始松爪</span></a>
+      <a href="reference.html#action/D05/2/1/308"><code>#308　C</code><span lang="en">Start closing</span><span lang="zh-CN">开始闭爪</span></a>
     </div>
-    <p lang="en">At <a href="index.html#action/D05/1/1/139">step 139</a>, v2 has been requested and v1 still controls the gripper. Focus the slider and press → once to see the first v2 control. Try the same at <a href="index.html#action/D08/1/1/41">D08 step 41</a>. The gripper goes straight to v3.</p>
-    <p lang="zh-CN">在<a href="index.html#action/D05/1/1/139">第 139 步</a>，请求已变为 v2，夹爪仍由 v1 控制。选中滑块，按一次 → 就能看见 v2 的第一次提交。再看 <a href="index.html#action/D08/1/1/41">D08 第 41 步</a>，下一步直接切换到 v3。</p>
+    <p lang="en">At <a href="reference.html#action/D05/1/1/139">step 139</a>, v2 has been requested and v1 still controls the gripper. Focus the slider and press → once to see the first v2 control. Try the same at <a href="reference.html#action/D08/1/1/41">D08 step 41</a>. The gripper goes straight to v3.</p>
+    <p lang="zh-CN">在<a href="reference.html#action/D05/1/1/139">第 139 步</a>，请求已变为 v2，夹爪仍由 v1 控制。选中滑块，按一次 → 就能看见 v2 的第一次提交。再看 <a href="reference.html#action/D08/1/1/41">D08 第 41 步</a>，下一步直接切换到 v3。</p>
     <p lang="en"><a href="four.html?lang=en&amp;pause=1#D02/cue/6">Pause at each decision</a>. D01–D10 use simulator ground truth for close-ups, waypoint prompts and grip checks throughout. Click a worker for its model inputs and outputs. <a href="four.html?lang=en#D02/step/42">See the action space</a>.</p>
     <p lang="zh-CN"><a href="four.html?lang=zh&amp;pause=1#D02/cue/6">按决策点逐个看</a>。D01–D10 全程使用仿真真值定位特写、提供坐标和核验夹持。点任一模型行查看输入输出，或<a href="four.html?lang=zh#D02/step/42">看交接当步的动作空间</a>。</p>
     <p lang="en">In this one simulated scene, Fast-RUA chooses the task from a restricted menu and then generates the arm's XYZ waypoints in millimetres and its gripper commands. The simulator supplies the crops and measurements. The controller checks each line and sends seven values to MuJoCo at 20 Hz. A preview runs entirely from saved data.</p>
@@ -101,13 +101,13 @@ STREAMRUA_FUSED_DELTA=on ./run.sh camera --port 0 --clock wall \
   --gpus 4 --vision 9b --actor 9b --clock wall --strategy planned \
   --early-text --review-every 42 --check 404 --check 405 --budget 1100</code></pre>
     <h3><span lang="en">Regenerate the arm commands</span><span lang="zh-CN">让模型从输入重新生成机械臂指令</span></h3>
-    <p lang="en">The first command runs stock Transformers on one idle GPU. It compares visual decisions and every recorded motion token with a fresh generation. Omit <code>D05</code> to check all 19 recordings. The second command runs the <a href="index.html#probe">input experiments</a> on the CPU in FP32. It swaps the crops and changes measured coordinates. Neither check drives the arm. Choose new output paths for each attempt.</p>
-    <p lang="zh-CN">第一条命令在一张空闲卡上使用原版 Transformers，重新推理并逐个核对视觉选择和动作 token。去掉 <code>D05</code> 可核对全部 19 段记录。第二条命令在 CPU 上用 FP32 执行<a href="index.html#probe">输入实验</a>，交换两张特写、改变测量坐标。两项检查都不控制机械臂。每次运行请使用新目录。</p>
+    <p lang="en">The first command runs stock Transformers on one idle GPU. It compares visual decisions and every recorded motion token with a fresh generation. Omit <code>D05</code> to check all 19 recordings. The second command runs the <a href="reference.html#probe">input experiments</a> on the CPU in FP32. It swaps the crops and changes measured coordinates. Neither check drives the arm. Choose new output paths for each attempt.</p>
+    <p lang="zh-CN">第一条命令在一张空闲卡上使用原版 Transformers，重新推理并逐个核对视觉选择和动作 token。去掉 <code>D05</code> 可核对全部 19 段记录。第二条命令在 CPU 上用 FP32 执行<a href="reference.html#probe">输入实验</a>，交换两张特写、改变测量坐标。两项检查都不控制机械臂。每次运行请使用新目录。</p>
     <pre><code>./run.sh reproduce D05 --output runs/check-d05
 ./run.sh attribution --output runs/input-test</code></pre>
     <h3><span lang="en">Try six new starting positions</span><span lang="zh-CN">换六组新摆位</span></h3>
-    <p lang="en">The first command checks the <a href="./?lang=en#layouts">recorded trials</a> without a model. The second uses the installed weights on CPU to generate and execute fresh programs. Allow 24 GB of available RAM. Each clip follows simulation time.</p>
-    <p lang="zh-CN">第一条命令无需模型即可复核<a href="./?lang=zh#layouts">已有试验</a>。第二条使用本地权重，在 CPU 上重新生成并执行动作。建议至少留出 24 GB 可用主存。影片按物理仿真时间播放。</p>
+    <p lang="en">The first command checks the <a href="reference.html?lang=en#layouts">recorded trials</a> without a model. The second uses the installed weights on CPU to generate and execute fresh programs. Allow 24 GB of available RAM. Each clip follows simulation time.</p>
+    <p lang="zh-CN">第一条命令无需模型即可复核<a href="reference.html?lang=zh#layouts">已有试验</a>。第二条使用本地权重，在 CPU 上重新生成并执行动作。建议至少留出 24 GB 可用主存。影片按物理仿真时间播放。</p>
     <pre><code>./run.sh layouts --verify docs/data/layouts.json
 ./run.sh layouts --output runs/new-layouts</code></pre>
     <p lang="en">The 9B and 35B experiments use the same physical scene and two input orders per seed. Check their recorded commands and RGB inputs with the simulation environment alone.</p>
@@ -148,7 +148,7 @@ STREAMRUA_FUSED_DELTA=on ./run.sh camera --port 0 --clock wall \
 ./run.sh verify "$RUN" --physics --all-frames</code></pre>
     <p lang="en">Set <code>RUN</code> to the new directory printed after “Recording”. Preserve the whole directory, including failures. Look for exactly one reset, zero stale commits, uninterrupted progress during an ordinary correction and supported release. The native success flag only checks milk in the basket.</p>
     <p lang="zh-CN">把终端中 Recording 后的新目录赋给 <code>RUN</code>。保留完整目录，包括失败。核查单次 reset、过时提交数为零、普通改口期间持续前进、松爪时有支撑。原生成功条件只判断牛奶是否入篮。</p>
-    <p><a href="index.html#action/D08/2/1">D08 · <span lang="en">Superseded answer</span><span lang="zh-CN">过时的回答</span></a>　<a href="index.html#action/D09/2/2">D09 · <span lang="en">Fresh retry</span><span lang="zh-CN">过期后重试</span></a></p>
+    <p><a href="reference.html#action/D08/2/1">D08 · <span lang="en">Superseded answer</span><span lang="zh-CN">过时的回答</span></a>　<a href="reference.html#action/D09/2/2">D09 · <span lang="en">Fresh retry</span><span lang="zh-CN">过期后重试</span></a></p>
   </section>
   <section id="help">
     <div class="tag">07　/　Support</div>
@@ -162,7 +162,7 @@ STREAMRUA_FUSED_DELTA=on ./run.sh camera --port 0 --clock wall \
     <details><summary><span lang="en">Replay reports a pixel mismatch.</span><span lang="zh-CN">重放提示像素不一致。</span></summary>
       <p lang="en">Check the locked packages and OSMesa with <code>./run.sh doctor</code>. Use the recorded viewport and unmodified assets. Keep the original hashes. An exact pixel check can depend on the CPU and rendering stack.</p><p lang="zh-CN">用 <code>./run.sh doctor</code> 检查依赖锁与 OSMesa。保持原视口和场景素材，保留原始哈希。逐像素一致性可能受 CPU 和渲染栈影响。</p></details>
   </section>
-  <a class="return" href="index.html"><span lang="en">← Back to the experiments</span><span lang="zh-CN">← 返回演示</span></a>
+  <a class="return" href="reference.html"><span lang="en">← Back to the experiments</span><span lang="zh-CN">← 返回演示</span></a>
 </main>
 </div>
 </body>

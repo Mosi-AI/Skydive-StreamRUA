@@ -6,7 +6,7 @@
   const zh = params.get('lang') !== 'en'
   const lang = zh ? 'zh' : 'en'
   const t = (en,cn) => zh ? cn : en
-  const main = './?lang='+lang
+  const main = 'reference.html?lang='+lang
   if(!zh){
     document.documentElement.lang='en'
     document.title='The first 471 milliseconds · Skydive StreamRUA'

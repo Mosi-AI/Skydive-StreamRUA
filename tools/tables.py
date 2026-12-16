@@ -426,7 +426,7 @@ def refresh(check=True):
         trials = list(csv.DictReader(f))
     for zh in (False, True):
         suffix = ".zh-CN.md" if zh else ".md"
-        page = ROOT / ("README" + suffix)
+        page = ROOT / ("REFERENCE" + suffix)
         first, rest = page.read_text().split("<!-- summary:start -->")
         _, last = rest.split("<!-- summary:end -->")
         text = (

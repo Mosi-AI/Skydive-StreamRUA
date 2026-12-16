@@ -61,7 +61,7 @@
     if(row.selected_trace){
       const a=el('a',t('Open this model output ↗','打开本回合的模型输出 ↗'))
       const version=row.command_steps.includes('|')&&row.case!=='D03'?2:1
-      a.href='index.html#action/'+row.selected_trace+'/'+version+'/1'
+      a.href='reference.html#action/'+row.selected_trace+'/'+version+'/1'
       host.append(a)
     }
   }

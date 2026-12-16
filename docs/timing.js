@@ -185,7 +185,7 @@ window.createLaneViewer=function(plan,details,t,showInput){
     set('clockOwner',t('Arm ','机械臂 ')+'v'+active.owner+' · #'+active.step+' · L'+(active.index+1))
     set('clockLine',text+'   ·   '+active.speed.toFixed(1)+' mm/s')
     const inspect=$('clockInspect')
-    inspect.href='./?lang='+t('en','zh')+'#action/'+name+'/'+active.owner+'/'+command.attempt+'/'+active.step
+    inspect.href='reference.html?lang='+t('en','zh')+'#action/'+name+'/'+active.owner+'/'+command.attempt+'/'+active.step
     if($('kinematics').open){
       const xyz=values=>values.map(v=>(1000*v).toFixed(3)).join('   ')
       set('pointXYZ',xyz(active.pose))
