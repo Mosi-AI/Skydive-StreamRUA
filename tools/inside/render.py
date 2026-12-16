@@ -316,7 +316,7 @@ def assemble(clips, plan, dst):
 
 class Movie:
     def __init__(self, path):
-        self.file = av.open(str(path), "w")
+        self.file = av.open(str(path), "w", options={"movflags": "+faststart"})
         self.stream = self.file.add_stream("libx264", rate=20)
         self.stream.width, self.stream.height = W, H
         self.stream.pix_fmt = "yuv420p"

@@ -75,7 +75,7 @@
     <div class="options">
       <button id="lang" class="bare" aria-label="Language / 语言">中文</button>
       <button id="theme" class="bare" aria-label="Theme"><svg><use href="#moon"/></svg></button>
-      <a class="pill repo insideLink" href="inside.html"><svg><use href="#play"/></svg><span data-zh="讲解片">Inside</span> 5:15</a>
+      <a class="pill repo fourLink" href="four.html"><svg><use href="#play"/></svg><span data-zh="决策慢放">Decisions</span> 0:49</a>
       <button id="mobile" class="bare" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
     </div>
   </div>
@@ -114,7 +114,7 @@
       </figcaption>
     </figure>
     <div class="intro">
-      <div class="eyebrow"><span>Fast-RUA-4B-SFT</span><i></i>LIBERO / MuJoCo</div>
+      <div class="eyebrow"><span>Fast-RUA-4B-SFT</span><i></i><span data-zh="仿真真值辅助">Simulator-assisted</span></div>
       <h1 id="headline">Change the order, mid-motion.</h1>
       <p id="challenge"></p>
       <div id="dialogue" role="group" aria-label="Requests"></div>
@@ -124,7 +124,8 @@
         <button class="pill" id="watch"><svg><use href="#play"/></svg><span data-zh="播放展示片">Watch film</span><small class="reelLength"></small></button>
         <a class="pill" id="inspect" href="#D05"><span data-zh="逐步查看">Inspect steps</span><svg><use href="#diagonal"/></svg></a>
       </div>
-      <a id="insideFilm" class="insideLink" href="inside.html"><span data-zh="从模型输入到机械臂交接">From model input to arm control</span><span data-zh="中文讲解 · 5:15 ↗">Film · 5:15 ↗</span></a>
+      <a id="insideFilm" class="fourLink" href="four.html"><span data-zh="看四个模型副本怎样交接">See the four replicas at work</span><span data-zh="逐点看输入和输出 · 0:49 ↗">Step through the inputs · 0:49 ↗</span></a>
+      <a class="handoverLink" href="handover.html#410" data-zh="四卡并行 · 查看每张卡的输入输出 ↗">Four GPUs · inspect the inputs and outputs ↗</a>
     </div>
     <div class="scenes">
       <div id="tabs" role="group" aria-label="Featured cases"></div>
@@ -133,7 +134,7 @@
     <div class="credits">
       <span><b data-zh="演示脚本">Demo script</b><span data-zh="按物理事件发出指令">sends timed requests</span></span>
       <svg><use href="#right"/></svg>
-      <span><b>Fast-RUA</b><a href="#decisions" data-zh="选目标，用给定坐标写动作 ↗">selects a target and uses supplied coordinates ↗</a></span>
+      <span><b>Fast-RUA</b><a href="#decisions" data-zh="选目标，用仿真坐标写动作 ↗">selects a target and uses simulator coordinates ↗</a></span>
       <svg><use href="#right"/></svg>
       <span><b data-zh="控制器">Controller</b><span data-zh="依据仿真位姿和接触执行七维控制">uses simulated poses and contacts for 7-D control</span></span>
     </div>
@@ -171,21 +172,46 @@
 <div class="techbg">
 <section class="section wrap" id="inside">
   <div class="divider"><span>02</span><strong data-zh="控制与推理">CONTROL &amp; INFERENCE</strong></div>
+  <article class="explainFilm cameraStudy">
+    <video id="cameraMini" class="chart" muted playsinline controls preload="metadata" width="1920" height="1080" aria-label="Fast-RUA-9B-SFT · RGB-D · MuJoCo"></video>
+    <div>
+      <h2><a class="handoverLink" href="handover.html#410" data-zh="“还是把最开始要的那盒放进篮子里。” ↗">“Actually, put the first carton in the basket.” ↗</a></h2>
+      <p data-zh="机械臂正拿着牛奶。两张卡还在复核，第三张在读图，第四张根据四轮对话认出“最开始那盒”指橙汁。四个 Fast-RUA 9B 副本各自推理，只有最新通过检查的动作能接手。位置来自深度图。">The arm holds the milk. Two GPUs are checking earlier frames, a third is reading an image and a fourth resolves “the first carton” to juice. Four independent Fast-RUA 9B replicas run in parallel. Only the newest validated move can take control. Depth supplies locations.</p>
+      <div class="filmStops">
+        <a class="handoverLink" href="handover.html#410"><time>05.90s</time><span data-zh="再次改口">Another edit</span></a>
+        <a class="handoverLink" href="handover.html#413"><time>09.74s</time><span data-zh="四路同时推理">Four calls overlap</span></a>
+        <a class="handoverLink" href="handover.html#425"><time>26.55s</time><span data-zh="先归还牛奶">Return milk first</span></a>
+        <a class="handoverLink" href="handover.html#428"><time>36.25s</time><span data-zh="新动作接手">Hand over control</span></a>
+      </div>
+      <div class="cameraStudies">
+        <a class="blueLink" id="cameraShort" href="handover.html" data-zh="跟着流水线看完整输入输出 ↗">Explore each input and output ↗</a>
+        <a class="cameraLink blueLink" href="camera.html#relay/peak" data-zh="39 秒四卡实速 ↗">39s in real time ↗</a>
+        <a class="blueLink" id="ordersSide" href="choices.html#original/7" data-zh="同一句话，两种结果 ↗">Same words, two outcomes ↗</a>
+        <a class="cameraLink blueLink" href="camera.html#parallel/peak" data-zh="9B 决策，4B 写动作 ↗">9B plans, 4B acts ↗</a>
+        <a class="cameraLink blueLink" href="camera.html#rapid/4" data-zh="14 秒单卡实速 ↗">14s on one GPU ↗</a>
+        <a class="cameraLink blueLink" href="camera.html#performance" data-zh="延迟实测 ↗">Timing trials ↗</a>
+        <a class="cameraLink blueLink" href="camera.html#prefill" data-zh="对话缓存实测 ↗">Dialogue cache timings ↗</a>
+        <a class="cameraLink blueLink" href="camera.html#models" data-zh="模型对照 ↗">Model answers ↗</a>
+        <a class="cameraLink blueLink" href="camera.html#points" data-zh="7 个布局的定位对照 ↗">7 layouts ↗</a>
+      </div>
+    </div>
+  </article>
   <article class="explainFilm">
-    <a class="insideLink chart" href="inside.html#c">
-      <img src="media/inside-lanes.webp" width="1920" height="1080" alt="D05 · 4 × RTX 4090" loading="lazy">
-      <span><svg><use href="#play"/></svg> 05:15</span>
+    <a class="fourLink chart" href="four.html">
+      <img src="media/decisions.webp" width="1920" height="1080" alt="D02 · Fast-RUA-4B-SFT" loading="lazy">
+      <span><svg><use href="#play"/></svg> 00:49</span>
     </a>
     <div>
-      <h2><a class="insideLink" href="inside.html" data-zh="改口后的 471 毫秒 ↗">The first 471 milliseconds ↗</a></h2>
-      <p data-zh="D05 中，机械臂多走了九步才交接。沿着六条时间线，跟踪一句话、一帧画面和一行模型输出。">In D05 the arm took nine more steps before control changed hands. Follow a request, a camera frame and one generated line across six parallel timelines.</p>
+      <h2><a class="fourLink" href="four.html" data-zh="一句“换成牛奶”，机械臂怎么转向？ ↗">How does a change of mind reach the arm? ↗</a></h2>
+      <p data-zh="模型先看图选盒，再用仿真给出的坐标写动作。两路复核分别看新的画面。点视频右侧的任一行，就能看到当时的三张图、完整提示词和模型输出。">The model chooses a carton from images, then writes motions using simulator coordinates. Two workers check fresh views. Select any worker to see all three images, its full prompt and its reply.</p>
       <div class="filmStops">
-        <a class="insideLink" href="inside.html#b"><time>00:23</time><span data-zh="三张输入图">Three input images</span></a>
-        <a class="insideLink" href="inside.html#c"><time>00:50</time><span data-zh="四卡分工">Four workers</span></a>
-        <a class="insideLink" href="inside.html#e"><time>01:42</time><span data-zh="模型写动作">Motion prompt</span></a>
-        <a class="insideLink" href="inside.html#f"><time>02:33</time><span data-zh="交接慢放">Slow handover</span></a>
+        <a class="fourLink" href="four.html#D02/cue/6"><time>00:13</time><span data-zh="改口后的输入">New input</span></a>
+        <a class="fourLink" href="four.html#D02/cue/7"><time>00:17</time><span data-zh="编号变成目标">ID to goal</span></a>
+        <a class="fourLink" href="four.html#D02/cue/9"><time>00:23</time><span data-zh="交接生效">Handover</span></a>
+        <a class="fourLink" href="four.html#D02/cue/10"><time>00:26</time><span data-zh="两路复核">Two checks</span></a>
       </div>
-      <a class="insideLink blueLink" href="inside.html#time/D05/448543" data-zh="拖动时钟，逐步核对六条轨道 ↗">Scrub the six tracks together ↗</a>
+      <a class="fourLink blueLink" href="four.html#D02/step/42" data-zh="查看动作空间与真实控制量 ↗">Explore the action space and control vector ↗</a>
+      <a class="insideLink blueLink" href="inside.html#time/D05/448543" data-zh="核对 D05 的六条时序 ↗">Inspect the six D05 tracks ↗</a>
     </div>
   </article>
   <div class="summary">
@@ -354,7 +380,7 @@
   <div class="divider"><span>05</span><strong data-zh="同机对照">BENCHMARKS</strong></div>
 
   <h2 data-zh="从收到指令到真正转向">When did the arm actually turn?</h2>
-  <p class="lede" data-zh="同一场景、相同指令、轮换顺序。转向指在一个物理步内接近新目标超过 1 毫米，同时远离旧目标。">Same scene and requests, rotating the order of the modes. A turn needs a physical step that moves over 1 mm closer to the new target and away from the old one.</p>
+  <p class="lede" data-zh="这里比较真值辅助模式下的调度延迟。四组都用仿真坐标裁图和生成路点，执行时检查仿真接触。转向指在一个物理步内接近新目标超过 1 毫米，同时远离旧目标。">All four schedules use simulator poses to crop images and supply waypoint coordinates, plus contact flags during execution. A turn requires a step that moves over 1 mm closer to the new target and away from the old one.</p>
   <p id="pairProgress" hidden role="status"></p>
   <div id="experiment"></div>
   <div class="under" id="sources" hidden><span id="pairCoverage"></span>

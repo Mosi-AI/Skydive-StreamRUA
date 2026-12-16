@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .evidence import encode, now
+from .input_viewer import Recent, html
 
 
 def terminal(gate):
@@ -36,13 +37,14 @@ def terminal(gate):
 
 
 class Server:
-    def __init__(self, gate, port, voice):
+    def __init__(self, gate, port, voice, *, camera=False):
         self.g = gate
         self.voice = voice
         self.cv = threading.Condition()
         self.frames = deque(maxlen=8)
         self.closed = False
         self.key = secrets.token_urlsafe(24)
+        self.recent = Recent()
         app = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -105,13 +107,43 @@ class Server:
             def do_GET(self):
                 if not self.trusted():
                     return self.reply({}, 403)
+                if camera and self.path.startswith("/inputs"):
+                    if self.headers.get_all("X-StreamRUA") != [app.key]:
+                        return self.reply({}, 403)
+                    suffix = self.path.removeprefix("/inputs/")
+                    if suffix == "list":
+                        return self.reply(gate.recent())
+                    seq, _, ext = suffix.partition(".")
+                    if seq.isascii() and seq.isdecimal() and len(seq) <= 10:
+                        item = gate.lookup(int(seq))
+                        if item and ext == "png":
+                            return self.reply(item[0], mime="image/png")
+                        if item and not ext:
+                            return self.reply(item[1])
+                    return self.reply({}, 404)
+                if self.path == "/inputs":
+                    return self.reply(html(key=app.key), mime="text/html; charset=utf-8")
+                if self.path.startswith("/inputs/"):
+                    if self.headers.get_all("X-StreamRUA") != [app.key]:
+                        return self.reply({}, 403)
+                    suffix = self.path[8:]
+                    if suffix == "list":
+                        return self.reply(
+                            dict(
+                                model=gate.checkpoint,
+                                requests=app.recent.index(
+                                    tuple(getattr(gate.log, "events", ()))
+                                ),
+                            )
+                        )
+                    if suffix.isascii() and suffix.isdecimal() and len(suffix) <= 10:
+                        entry = app.recent.get(int(suffix))
+                        if entry is not None:
+                            return self.reply(entry)
+                    return self.reply({}, 404)
                 if self.path == "/":
-                    content = (
-                        Path(__file__)
-                        .with_name("live.html")
-                        .read_text()
-                        .replace("SESSION_TOKEN", app.key)
-                    )
+                    page = "camera/console.html" if camera else "live.html"
+                    content = (Path(__file__).parent / page).read_text().replace("SESSION_TOKEN", app.key)
                     return self.reply(content.encode(), mime="text/html; charset=utf-8")
                 if self.path == "/fonts/SkydiveHan.ttf":
                     font = (
@@ -231,10 +263,16 @@ class Server:
                 length=len(jpeg),
             )
         ).encode()
+        return self._packet(row["step"], header, jpeg)
+
+    def publish_camera(self, state, jpeg):
+        fields = ("step", "active", "requested", "phase", "current", "hand")
+        header = encode({k: state[k] for k in fields} | {"length": len(jpeg)}).encode()
+        return self._packet(state["step"], header, jpeg)
+
+    def _packet(self, step, header, jpeg):
         with self.cv:
-            self.frames.append(
-                (row["step"], struct.pack("!I", len(header)) + header + jpeg)
-            )
+            self.frames.append((step, struct.pack("!I", len(header)) + header + jpeg))
             self.cv.notify_all()
             return now()
 

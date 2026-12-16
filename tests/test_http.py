@@ -84,13 +84,46 @@ def test_console_only_accepts_loopback_and_same_origin(console, gate):
         {"Origin": "null"},
         {"Origin": ""},
     ):
-        for path in ("/", "/state", "/frames"):
+        for path in ("/", "/state", "/frames", "/inputs"):
             status, response, body = request(console.http, path, headers=headers)
             assert status == 403 and console.key.encode() not in body
             assert "Access-Control-Allow-Origin" not in response
         headers["X-StreamRUA"] = console.key
         assert request(console.http, "/command", headers=headers, body=b"")[0] == 403
+        for path in ("/inputs/list", "/inputs/7"):
+            assert request(console.http, path, headers=headers)[0] == 403
     assert not gate.commands and not gate.dispatcher.offers
+
+
+def test_private_inputs_require_one_session_token(console, gate, monkeypatch):
+    status, headers, page = request(console.http, "/inputs")
+    assert status == 200 and headers["Content-Type"].startswith("text/html")
+    assert headers["Cache-Control"] == "no-store"
+    assert headers["X-Frame-Options"] == "DENY"
+    assert b"connect-src 'self'" in page and b"INPUT_DATA_HERE" not in page
+    auth = {"X-StreamRUA": console.key}
+    for bad in ({}, {"X-StreamRUA": "wrong"}, {**auth, "x-streamrua": console.key}):
+        for path in ("/inputs/list", "/inputs/7"):
+            status, headers, body = request(console.http, path, headers=bad)
+            assert status == 403 and json.loads(body) == {}
+            assert "Access-Control-Allow-Origin" not in headers
+    for suffix in ("7", "-1", "1.5", "00000000007", "list/7", "7?seq=8", "../"):
+        assert request(console.http, "/inputs/" + suffix, headers=auth)[0] == 404
+
+    # Isolate HTTP routing. The archive and its disclosure rules are tested separately.
+    gate.log.events = [{"event": "handover", "seq": 7, "step": 41}]
+    console.recent.add(dict(seq=7, kind="command"), {}, ())
+    monkeypatch.setattr(console.recent, "get", lambda seq: dict(seq=seq, text="牛奶"))
+    for path, expected in (
+        ("/inputs/list", dict(model=gate.checkpoint, requests=[dict(seq=7, first=42)])),
+        ("/inputs/7", dict(seq=7, text="牛奶")),
+    ):
+        status, headers, body = request(console.http, path, headers=auth)
+        assert status == 200 and json.loads(body) == expected
+        assert console.key.encode() not in body
+        assert headers["Cache-Control"] == "no-store"
+        assert headers["Content-Type"] == "application/json"
+        assert "Access-Control-Allow-Origin" not in headers
 
 
 def test_voice_binds_utterance_to_the_version_at_press(gate):

@@ -1,6 +1,23 @@
 # Following an arm command · 追踪一条机械臂指令
 
+D01–D10 use object poses throughout. The [camera route](CAMERA.md) uses letters from a depth image. D01–D10 全程使用物体位姿。[相机路线](CAMERA.zh-CN.md)中的字母是根据深度图得到的位置编号。
+
 [Home](../README.md) · [中文首页](../README.zh-CN.md) · [D05 input and output](http://127.0.0.1:8080/?lang=zh#action/D05/2/1) · [Replay record](data/traces/D05.json.gz)
+
+## Camera, measurement and control · 图像、测量与控制
+
+In the assisted D02, D05 and D08 viewer, 185 requests cover eight plan requests and 177 observations. Seven plans took control. One plan and three observations expired. Among 174 evaluated checks, 150 agreed and 24 were inconclusive. No direct conflict was observed. In the wider 19-recording archive, 166 of 268 generated `G` lines reached the arm, 95 were replaced and seven were discarded before takeover. Every XY pair came from a prompt and all six heights were specified. No image-only coordinate accuracy can be inferred from those actions.
+
+真值辅助模式下，四路视频的 185 条记录包含 8 个动作请求和 177 次观察。7 个计划接手，1 个计划和 3 次观察过期。实际参与复核的 174 次中，150 次一致，24 次无法确认，未出现直接冲突。全部 19 段录像中，268 条 `G` 里 166 条参与控制，95 条被替换，7 条在交接前淘汰。XY 复用了提示词所列的坐标，高度取自固定的六个值。这批动作不能证明仅凭图像就能定位。
+
+```bash
+./run.sh four-data --verify docs/data
+./run.sh inputs "$RUN_DIR" --output "$PRIVATE_DIR/inputs.html" --reviews
+```
+
+The first command checks the public data and image pixels. The second writes an offline report for one **private raw** run. Choose a new filename. Omit `--reviews` for commands alone. Keep it private as it contains the typed or transcribed instructions. During a live assisted run, the loopback console also links to `/inputs` for recent commands.
+
+第一条命令核对公开记录与图像像素。第二条从单个**私有原始回合**导出独立 HTML，输出文件必须是新文件。去掉 `--reviews` 只保留用户指令。文件含用户输入和语音转写，请勿公开。真值辅助交互期间，控制台也可以通过 `/inputs` 查看最近的用户请求。
 
 ## From token to control · 从 token 核对到控制步
 

@@ -1,6 +1,6 @@
 # Skydive StreamRUA
 
-[English](README.md) · [49 秒实速短片](docs/media/streamrua.mp4) · [5 分 15 秒讲解片](docs/media/inside.mp4) · [本地运行指南](docs/guide.html) · [测量方法](docs/MEASUREMENTS.zh-CN.md) · [逐次记录](docs/data/attempts.md)
+[English](README.md) · [四卡交接慢放](docs/media/camera-decisions.mp4) · [39 秒实速全程](docs/media/camera-fleet.mp4) · [RGB-D 运行指南](docs/CAMERA.zh-CN.md) · [49 秒无声决策慢放](docs/media/decisions.mp4) · [14 秒实速](docs/media/four-D02.mp4) · [本地运行指南](docs/guide.html) · [测量方法](docs/MEASUREMENTS.zh-CN.md) · [逐次记录](docs/data/attempts.md)
 
 **机械臂已经举起橙汁，你忽然想喝牛奶。** Fast-RUA 一边控制机械臂运动，一边写出放回、松爪、再抓取和送入篮子的动作。上一次改口还在推理时，你还可以再改。
 
@@ -8,7 +8,22 @@
 
 **v0.1 本地候选** · LIBERO 和 MuJoCo 中的一张桌子、一台 Panda 机械臂和两盒饮料。固定 Fast-RUA-4B-SFT，免训练。参考模式在四张 RTX 4090 上各运行一个副本。支持多轮中文文字和可选本地语音转写。[9B 与 35B 适配实验](experiments/models/README.md) 单独列出。
 
-录像来自真实物理仿真。Fast-RUA 输出毫米级笛卡尔路点和显式夹爪指令。仿真器提供特写定位、物体位置和接触状态，提示词给出标定高度。控制器检查每条指令，以 20 Hz 跟踪执行。十个演示共用固定布局。补充实验仅在同一场景小幅改变初始位置。结果只反映这个场景中的修订目标，不能外推到真实硬件，也不代表标准 LIBERO 任务集得分。
+## 目标位置怎么来的？
+
+| 运行方式 | Fast-RUA 做什么 | 系统提供什么 |
+| --- | --- | --- |
+| [RGB-D 相机实验](docs/CAMERA.zh-CN.md) | 从对话和图像选出物品与目的地，生成移动和开合爪指令，用新画面复核目标。 | 标定相机、初始深度图分区、夹持估计和工具示例。控制器由深度计算 XY，跟踪每条动作。物体位姿和接触真值留到独立重放评分。 |
+| [v0.1 参考实验](docs/PROTOCOL.md) | 看图选盒，写笛卡尔路点和夹爪命令，复核新画面。 | 用真值定位的特写、物体坐标、接触状态、任务模板和标定高度。 |
+
+两组都使用真实 MuJoCo 轨迹、20 Hz 控制循环和原始模型权重。十个参考演示共用固定布局，定位实验另测了不同的初始摆位。结果只反映这张仿真桌上的自定义目标，未测试实体硬件或完整 LIBERO 基准。
+
+**想看模型究竟读到了什么？** [52 秒无声慢放](docs/media/camera-decisions.mp4)把仿真放在左边，四个副本的输入输出放在右边。底部上行跟踪最新要求，下行显示实际执行的动作。32.5 秒时，GPU 7 收到的计划是 `BACK D, SEND G A`，它已经写出 `MOVE D 270`。到 36.2 秒，机械臂才从蓝色 v2 切到绿色 v4。两个画面对应的实测间隔约 2.4 毫秒。末段搬运为 4 倍速。
+
+**四张卡，一只机械臂。** [四轮对话实录](docs/media/camera-fleet.mp4)里，两张卡在复核牛奶的目标，第三张在处理“放回原处”，第四张已收到“最开始要的那盒”。每张卡独立运行一个 Fast-RUA 9B。[第 413 步](http://127.0.0.1:8080/camera.html?lang=zh#relay/peak)落在四路推理重叠的 53.68 毫秒内，机械臂仍执行 v2。最后一次改口 902 毫秒后，[v4 在第 428 步接手](http://127.0.0.1:8080/camera.html?lang=zh#relay/19)。v3 一步都没执行。牛奶放回，橙汁入篮。[短片](docs/media/camera-focus.mp4)在九个时刻定格，方便读清输入输出。[另一段四卡实录](http://127.0.0.1:8080/camera.html?lang=zh#parallel/peak)由三个 9B 决策和复核，一个 4B 写动作。
+
+**半秒内两次改口。** [9B 单卡实速录像](docs/media/camera-live.mp4)中，用户先说“换成牛奶”，随后要求把手里的橙汁放回原处。牛奶动作只生成七个词元就被截断，最后一次改口 615 毫秒后，新动作接手。可查看[每次请求的完整输入](http://127.0.0.1:8080/camera.html?lang=zh#rapid/4)和[30 次单卡延迟试验](http://127.0.0.1:8080/camera.html?lang=zh#performance)，其中包括未交接和复核出错的记录。这里的结果与四卡对照分开统计。
+
+**仿真真值辅助基线**　D01–D10 全程用真值。每次复核都会用仿真物体位置裁图。程序根据模型选的编号和夹持情况生成英文任务，附上物体位置。已录 45 段动作中的 268 条 `G` 全部使用输入里出现的 XY 和系统指定的六种高度之一。其中 166 条实际参与控制，其余被替换或丢弃。[查看第一次改拿牛奶的完整输入](http://127.0.0.1:8080/four.html?lang=zh#D02/7)。
 
 ## 先看录像
 
@@ -20,6 +35,12 @@
 
 打开[中文网页](http://127.0.0.1:8080/?lang=zh)。预览不需要安装 Python 依赖、模型或 GPU。交互演示使用实测墙钟时间，三种改口对照和六个[摆位测试](http://127.0.0.1:8080/?lang=zh#layouts)用仿真时间。首页短片标注了不同回合的剪辑点，三部长片各自只重置一次场景。
 
+- [跟随四卡流水线逐步看](http://127.0.0.1:8080/handover.html?lang=zh&pause=1#410)。点时间轴上的色块看正在计算的输入，点 GPU 看该行最近的输入输出。可展开固定示例、原始图像和提交给 MuJoCo 的七维控制量。
+- [调换最初两句，保持最后两句不变](http://127.0.0.1:8080/choices.html?lang=zh#original/7)。两次“最开始要的那盒”指向不同物品。还可以重新打乱图像编号。
+- [比较单卡与四卡](http://127.0.0.1:8080/camera.html?lang=zh#performance)。分开查看指令入队、生成首行和接手时间，以及独立规划、加速解码的代价。
+- [选中任意一张卡](http://127.0.0.1:8080/camera.html?lang=zh#relay/peak)，查看那次推理的相机图、完整提示词、输出和词元。大画面是当前机械臂，小图是这次请求真正使用的画面，两者可能有时间差。
+- [看单卡 9B 相机实验](http://127.0.0.1:8080/camera.html?lang=zh#rapid/4)。从[再次改口](http://127.0.0.1:8080/camera.html?lang=zh#rapid/6)到[旧输出被截断](http://127.0.0.1:8080/camera.html?lang=zh#rapid/7)，再到[第 169 步](http://127.0.0.1:8080/camera.html?lang=zh#rapid/9)。也可以看[9B 决策、4B 执行](http://127.0.0.1:8080/camera.html?lang=zh#swap/3)的仿真步进版和[同图同问的模型回答](http://127.0.0.1:8080/camera.html?lang=zh#models)。
+- [在用户改口时暂停](http://127.0.0.1:8080/four.html?lang=zh&pause=1#D02/cue/6)，查看[程序如何生成英文任务](http://127.0.0.1:8080/four.html?lang=zh#D02/cue/7)和[第 42 步控制权交接](http://127.0.0.1:8080/four.html?lang=zh#D02/step/42)。点右侧四个副本中的任一行，核对原始输入、回答和七维控制量。也可以看[一次未能确认的复核](http://127.0.0.1:8080/four.html?lang=zh#D05/42)。
 - [看中文讲解片](http://127.0.0.1:8080/inside.html?lang=zh)，直接跳到[三张输入图](http://127.0.0.1:8080/inside.html?lang=zh#b)、[四卡分工](http://127.0.0.1:8080/inside.html?lang=zh#c)、[模型收到的坐标](http://127.0.0.1:8080/inside.html?lang=zh#e)或[新动作接手](http://127.0.0.1:8080/inside.html?lang=zh#g)。下方可跟随影片切换请求，也可以固定一条提示词仔细看。支持在 CPU 上[重建讲解片](tools/inside/README.md)。
 - [拖动六轨时钟](http://127.0.0.1:8080/inside.html?lang=zh#time/D05/448543)。在模型刚写完首行时按 **+1**，同一个路点从 v1 第 4 行交给 v2 第 1 行。也可直接看[连续改口时第二版被丢弃的瞬间](http://127.0.0.1:8080/inside.html?lang=zh#time/D08/664311)。
 - 点第二条指令停在改口处，再切换**展示视角**和**模型视角**。前者用相同物理状态换机位和灯光重绘，后者播放原始 `agentview` 相机录像。两者停在同一步。模型每次还会看到两张特写。

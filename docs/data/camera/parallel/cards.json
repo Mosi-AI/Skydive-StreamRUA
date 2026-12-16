@@ -1,0 +1,25 @@
+{
+  "source": "observed CUDA_VISIBLE_DEVICES mapped to local GPU indices at launch",
+  "workers": [
+    {
+      "index": 4,
+      "role": "decide",
+      "model": "9b"
+    },
+    {
+      "index": 5,
+      "role": "act",
+      "model": "4b"
+    },
+    {
+      "index": 6,
+      "role": "check",
+      "model": "9b"
+    },
+    {
+      "index": 7,
+      "role": "decide",
+      "model": "9b"
+    }
+  ]
+}

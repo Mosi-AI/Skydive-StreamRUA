@@ -12,6 +12,8 @@ Start with the [install guide](README.md). Most checks need only a CPU. Run the 
 ./run.sh test
 ./run.sh decisions --verify docs/data
 ./run.sh replay D01 --all-frames
+./run.sh score-camera --public rapid
+./run.sh score-camera --public conflict --expect-failure
 ./run.sh playback
 python3 tools/check_release.py
 ```
@@ -24,6 +26,9 @@ node tools/browser/console.mjs
 ./run.sh preview
 # In a second terminal
 node tools/browser/site.mjs
+node tools/browser/inside.mjs
+node tools/browser/four.mjs
+node tools/browser/camera.mjs
 ```
 
 The console test stubs HTTP to test competing edits. Gallery tests decode the actual recordings. For a new simulation use the [real run instructions](README.md) on idle GPUs you control. Check every motion change in MuJoCo. A passing mocked test does not establish a new task result.
@@ -31,6 +36,7 @@ The console test stubs HTTP to test competing edits. Gallery tests decode the ac
 ## Changes to control or inference
 
 - Keep scenario triggers separate from inference and from the motion controller. Only send the current user input. Do not route on a case number or future goal.
+- For the [camera route](docs/CAMERA.md), preserve the sensor boundary. Keep poses, object labels, contact predicates and scoring goals outside the policy. Check every input image and the exact prompts, counters and control vectors in the browser. Report step-clock and wall-clock runs separately.
 - A text revision may replace a pending request. Only a checked action from the newest request may replace the active plan, at a control boundary. Include tests for a second revision, pause, rejected output, stale inference and a late irreversible boundary.
 - Preserve all raw model output locally, including partial or rejected generations. Compare original and accelerated inference on the same inputs. Identify the exact checkpoint and the backend. Label simulation measurements and other assistance.
 - Start a new directory for every run, including failures. Preserve earlier evidence. Compare timing only on matched inputs, retain timeouts and report full-run gaps separately. Use `./run.sh inspect` and `./run.sh verify` on your recordings.

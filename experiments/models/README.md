@@ -6,6 +6,23 @@ This is an opt-in adapter for two additional [Fast-RUA checkpoints](https://gith
 
 选配适配器共用主版本的场景、动作语法与释放检查。参考实验固定 4B。每种模型分别记录身份、权重哈希、适配源码摘要与设备绑定。D10 仅供 4B 正式对照使用。
 
+## RGB-D decisions and checks · 相机决策与复核
+
+The [camera interface](../../docs/CAMERA.md) also supports independent 9B replicas or a 9B decision model plus a 4B action writer. [Compare the three checkpoints](http://127.0.0.1:8080/camera.html?lang=en#models) on the same 23 image-and-text questions. The required output is two letters separated by a space. Exact scores were 19/23 for 4B, 23/23 for 9B and 19/23 for 35B. These are CPU calls, FP32 for the dense models and BF16 for the sparse model, with checkpoint-specific chat templates. Six questions use just two views of a held carton. This is a small test of recognition and instruction following. The 35B checkpoint did not drive the RGB-D recordings. The four-card 35B experiment below shards a **single** checkpoint.
+
+[相机模式](../../docs/CAMERA.zh-CN.md)支持多个独立 9B 副本，也可用 9B 做决策与复核、4B 写动作。[三种模型对比](http://127.0.0.1:8080/camera.html?lang=zh#models)使用同样的 23 张图文问答记录，要求两个大写字母之间保留一个空格。4B、9B、35B 严格匹配分别为 19、23、19。稠密模型在 CPU 用 FP32，稀疏模型用 BF16，保留各自的对话模板。6 道持物问题只用了两幅不同的持物画面。这个小实验检验视觉选择和遵循指令，不能推导抓取成功率。35B 没有控制本次 RGB-D 回合。下文的四卡 35B 是一份模型分片。
+
+After the optional 35B setup and weight download below, run from the project root with sufficient CPU memory. 完成下方 35B 独立环境安装与权重下载后，从仓库根目录执行。请预留足够主存。
+
+```bash
+(
+  source tools/env.sh
+  "$STREAMRUA_HOME/q4/bin/python" -Bu -m experiments.models.camera_qa --output camera-qa-35b
+)
+```
+
+[4B and 9B records](../../docs/data/camera/pairs.json) · [35B records](../../docs/data/camera/qa35.json) · [Question checker](camera_qa.py)
+
 | Profile | Pinned files | Device layout |
 | --- | --- | --- |
 | Fast-RUA-9B-SFT | [Manifest](9b.json) · 18,819,722,392 weight bytes | One RTX 4090 per copy. One or four copies. 每张卡一个完整副本，可选单卡或四卡。 |

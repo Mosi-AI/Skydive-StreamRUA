@@ -1,6 +1,6 @@
 # Skydive StreamRUA
 
-[简体中文](README.zh-CN.md) · [49 s film](docs/media/streamrua.mp4) · [5:15 walkthrough](docs/media/inside.mp4) · [Local guide](docs/guide.html) · [Measurements](docs/MEASUREMENTS.md) · [Run ledger](docs/data/attempts.md)
+[简体中文](README.zh-CN.md) · [Four-worker slow replay](docs/media/camera-decisions-en.mp4) · [39 s uncut](docs/media/camera-fleet-en.mp4) · [RGB-D guide](docs/CAMERA.md) · [49 s silent close-up](docs/media/decisions.mp4) · [14 s real time](docs/media/four-D02.mp4) · [Local guide](docs/guide.html) · [Measurements](docs/MEASUREMENTS.md) · [Run ledger](docs/data/attempts.md)
 
 **Change a robot's instructions while it is moving.** The gripper has lifted orange juice. You ask for milk. Fast-RUA generates the return, release, second grasp and delivery as the arm moves. The same model can revise that plan again before the previous answer is finished.
 
@@ -8,7 +8,22 @@
 
 **v0.1 local candidate** · One LIBERO table in MuJoCo, one Panda, two cartons. Fast-RUA-4B-SFT runs without training. The reference mode uses four independent RTX 4090 replicas. Mandarin text and optional local transcription share the same command path. [9B and 35B experiments](experiments/models/README.md) have separate results.
 
-The videos show real simulation runs. Fast-RUA emits Cartesian waypoints in millimetres and explicit gripper calls. The simulator supplies crop locations, object positions, contact state and calibration. A controller checks the calls and tracks them at 20 Hz. The ten demos use one fixed layout. A separate test varies the starting positions slightly. It makes no claim about physical hardware, unrestricted robot skills or a standard LIBERO score.
+## Where do the targets come from?
+
+| Route | What Fast-RUA does | What the system supplies |
+| --- | --- | --- |
+| [RGB-D experiment](docs/CAMERA.md) | Reads the dialogue and image, chooses an item and destination, writes movement and finger commands, checks the goal again on fresh images. | A calibrated camera, shuffled regions from the initial depth image, a load estimate and tool examples. The controller measures XY from depth and tracks each command. Object poses and contact predicates are used in a separate scoring run. |
+| [v0.1 reference](docs/PROTOCOL.md) | Chooses the carton, writes Cartesian waypoints and gripper commands and reviews updated images. | Privileged crops, measured object positions, contact state, task templates and calibrated heights. |
+
+Both use real MuJoCo trajectories, a 20 Hz control loop and unchanged model weights. All results are for this simulated table and custom goals. The ten reference demos use a fixed layout. Separate localization tests vary the reset. No robot hardware or full LIBERO suite was tested.
+
+**What did the model actually see?** The [52-second silent replay](docs/media/camera-decisions-en.mp4) places the simulator on the left and each replica’s inputs and outputs on the right. The lower tracks distinguish the latest request from the arm’s current move. At 32.5 s GPU 7 has turned `BACK D, SEND G A` into the first move `MOVE D 270`. At 36.2 s control passes from blue v2 to green v4. Those two frames are about 2.4 ms apart on the control clock. The last transport plays at 4×.
+
+**Four independent GPUs, one arm.** In the [four-turn recording](docs/media/camera-fleet-en.mp4) two Fast-RUA 9B workers are reviewing the milk order, a third is looking at the request to put it down, and the fourth has just heard “the first carton.” [At step 413](http://127.0.0.1:8080/camera.html?lang=en#relay/peak) all four generation calls overlap for 53.68 ms. Version 2 still controls the arm. [Version 4 takes over at step 428](http://127.0.0.1:8080/camera.html?lang=en#relay/19), 902 ms after receipt. Version 3 controls zero steps. The milk goes back and the juice ends in the basket. The [short cut](docs/media/camera-focus-en.mp4) holds nine frames for reading. [A second run](http://127.0.0.1:8080/camera.html?lang=en#parallel/peak) uses three 9B replicas for decisions and checks, plus a 4B replica to write motions.
+
+**Two edits, half a second apart.** In the [uncut 9B recording](docs/media/camera-live-en.mp4) the user switches to milk, then asks to return the held carton. On one RTX 4090, generation of the milk program stopped after seven tokens. The final request took control 615 ms after receipt. [See the actual inputs](http://127.0.0.1:8080/camera.html?lang=en#rapid/4) and [30 single-GPU timing trials](http://127.0.0.1:8080/camera.html?lang=en#performance), including missed changes and a wrong visual check. This experiment is separate from the four-GPU measurements.
+
+**Simulator-assisted baseline.** D01–D10 use object poses throughout. The simulator locates close-ups on every visual check. Code combines the model’s selected ID with a task template, measured positions and the contact state. All 268 generated MOVE waypoints (the `G` rows across 45 recorded programs) use XY pairs present in the prompt and one of six specified heights. Only 166 of those rows reached the controller. The rest were superseded or discarded. [Inspect the first milk request](http://127.0.0.1:8080/four.html?lang=en#D02/7).
 
 ## Watch first
 
@@ -20,6 +35,12 @@ From a local checkout with Bash and Python 3.10+, run
 
 Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally without weights, GPUs or a Python package install. The interactive demos follow the measured wall clock. The three-instruction comparison and six extra [layout checks](http://127.0.0.1:8080/?lang=en#layouts) use simulation time. The featured film cuts between episodes. The long takes each use one reset.
 
+- [Step through the running calls](http://127.0.0.1:8080/handover.html?lang=en&pause=1#410). Select a timeline block for the computation in progress or a GPU for the last displayed input and output. Inspect full prompts, unmodified images and the seven controls sent to MuJoCo.
+- [Reverse the first two orders](http://127.0.0.1:8080/choices.html?lang=en#original/7). Two identical final messages lead to two different cartons. Repeat with a different assignment of letters.
+- [Compare one GPU and four](http://127.0.0.1:8080/camera.html?lang=en#performance). Separate dispatch, the first complete move and the actual handover. Inspect the cost of an extra planning call.
+- [Select a GPU](http://127.0.0.1:8080/camera.html?lang=en#relay/peak) to inspect its camera frame, prompt, tokens and response. The large video follows the current arm. The smaller image belongs to the model call, which may refer to an earlier frame.
+- [Follow the 9B camera run](http://127.0.0.1:8080/camera.html?lang=en#rapid/4) from [a second edit](http://127.0.0.1:8080/camera.html?lang=en#rapid/6) to [cutting the old generation](http://127.0.0.1:8080/camera.html?lang=en#rapid/7) and [step 169](http://127.0.0.1:8080/camera.html?lang=en#rapid/9). Compare [9B decisions with a 4B actor](http://127.0.0.1:8080/camera.html?lang=en#swap/3) on the simulation clock, or [model answers to identical images](http://127.0.0.1:8080/camera.html?lang=en#models).
+- [Pause at the change of mind](http://127.0.0.1:8080/four.html?lang=en&pause=1#D02/cue/6). Step from the [generated goal](http://127.0.0.1:8080/four.html?lang=en#D02/cue/7) to [control step 42](http://127.0.0.1:8080/four.html?lang=en#D02/step/42). Select a worker to inspect its exact images and text, including [an inconclusive check](http://127.0.0.1:8080/four.html?lang=en#D05/42). The browser also shows the action space and all seven control values.
 - [Watch the narrated handover](http://127.0.0.1:8080/inside.html?lang=en) with English subtitles. Inspect the [three RGB inputs](http://127.0.0.1:8080/inside.html?lang=en#b), [four workers](http://127.0.0.1:8080/inside.html?lang=en#c), [supplied coordinates](http://127.0.0.1:8080/inside.html?lang=en#e) and [first applied command](http://127.0.0.1:8080/inside.html?lang=en#g). The player follows the film or lets you pin an exact prompt. [Rebuild the film](tools/inside/README.md) on CPU.
 - [Scrub six synchronized tracks](http://127.0.0.1:8080/inside.html?lang=en#time/D05/448543). Try **+1** at the first complete line. The program changes from v1 line 4 to v2 line 1 at the same waypoint. Or inspect the [discarded second answer](http://127.0.0.1:8080/inside.html?lang=en#time/D08/664311).
 - Click the second request to pause at the correction. Switch between **Studio** and **Model view** at the same step. Studio renders the verified physics from a different angle with new lighting. Model view plays the recorded `agentview` camera. Each model call also gets two close-ups.

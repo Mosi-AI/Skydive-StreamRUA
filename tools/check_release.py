@@ -106,6 +106,9 @@ def check_links(path, text):
 
 
 def reviewed_binary(path):
+    if path.is_relative_to(DATA/"camera"):
+        from tools.check_camera import webp
+        return webp(path)
     if path.parent == MEDIA:
         return path.suffix in (".png", ".mp4", ".webp")
     if path.parent == DATA / "probes/held":
@@ -116,6 +119,8 @@ def reviewed_binary(path):
         }
     if path.parent in (DATA / "inputs", DATA / "layout-inputs", DATA / "gpu-inputs"):
         return path.suffix == ".png" and bool(re.fullmatch("[0-9a-f]{64}", path.stem))
+    if path.parent == DATA / "review":
+        return path.suffix == ".webp" and bool(re.fullmatch("[0-9a-f]{64}", path.stem))
     if path.parent == DATA / "traces":
         return path.name in {label + ".json.gz" for label in LABELS}
     return path in {
@@ -889,6 +894,8 @@ def late_frames(example):
 
 
 def evidence():
+    from tools.check_camera import audit as camera_check
+    from tools.inside.four_data import audit_four
     from tools.inside.story import audit as narrated_check
     from tools.inside.lanes import audit as lane_check
     from tools.replay_series import report as replay_report
@@ -934,6 +941,8 @@ def evidence():
         "Missing offline input perturbations",
     )
     require(embedded("decisions.js", "DECISIONS") == data, "Decision viewer")
+    four = read("four.json")
+    require(embedded("four.js", "FOUR") == four, "Four-worker viewer")
     require(embedded("motion.js", "MOTION") == read("motion.json"), "Motion viewer")
     require(
         embedded("presentation.js", "PRESENTATION") == presentation(DATA / "browser"),
@@ -973,6 +982,8 @@ def evidence():
     )
     return dict(
         traces=trace_check(data),
+        four=audit_four(four, data),
+        camera=camera_check(),
         narrated=narrated_check(read("inside.json")),
         timeline=lane_check(read("handover.json")),
         paired_replay=replay_report(read("paired-replay.json")),

@@ -2,6 +2,8 @@
 
 [首页](../README.zh-CN.md) · [English](MEASUREMENTS.md) · [同机四模式数据表](data/schedules.zh-CN.md) · [独立尝试](data/attempts.md) · [案例配置](../cases.json)
 
+下文记录 v0.1 真值辅助实验。另见 [RGB-D 相机实验](CAMERA.zh-CN.md)，包括[四个 9B 并行](http://127.0.0.1:8080/camera.html?lang=zh#relay/peak)、[9B 决策和 4B 动作](http://127.0.0.1:8080/camera.html?lang=zh#parallel/peak)、视觉问答和[单卡与四卡对照](http://127.0.0.1:8080/camera.html?lang=zh#performance)。两组输入和统计口径不同。
+
 ## 一个固定场景
 
 使用 LIBERO 的 `libero_object/pick_up_the_milk_and_place_it_in_the_basket.bddl`，种子 0。只有一个线程推进物理，每个回合重置一次，静置 12 步，再以目标 20 Hz 向仿真 Panda 提交七维 OSC_POSE 控制量。第 0 帧为重置，第 13 步开始主动控制。模型接收 640 × 480 的 `agentview` 全图与两张特写。关闭离屏多重采样。网页近景用已核对的物理状态从另一机位渲染，不进入模型输入。

@@ -349,8 +349,11 @@ try {
   }
   await page.goto(url.href, {waitUntil: 'domcontentloaded'})
   await page.waitForFunction(() => document.querySelector('#heroVideo').currentTime > 0.05)
-  assert.equal(await page.locator('#insideFilm').getAttribute('href'),'inside.html?lang=en')
-  assert.equal(await page.locator('.filmStops a').count(),4)
+  assert.equal(await page.locator('#insideFilm').getAttribute('href'),'four.html?lang=en')
+  assert.equal(await page.locator('.explainFilm:not(.cameraStudy) .filmStops a').count(),4)
+  assert.equal(await page.locator('.cameraStudy .filmStops a').count(),4)
+  assert.equal(await page.locator('#cameraMini').getAttribute('src'),'media/camera-decisions-en.mp4')
+  assert.equal(await page.locator('.cameraStudy .filmStops a').last().getAttribute('href'),'handover.html?lang=en&pause=1#428')
   await noOverflow()
   await enter('en')
   const views = new Set()

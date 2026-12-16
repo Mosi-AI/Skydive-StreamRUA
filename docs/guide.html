@@ -31,6 +31,12 @@
   <section id="watch">
     <div class="tag">01　/　Python 3</div>
     <h1><span lang="en">Try a mid-grasp revision</span><span lang="zh-CN">从抓起后的改口开始</span></h1>
+    <p lang="en">Open <a href="camera.html?lang=en#relay/peak">the four-GPU run at step 413</a>. Two 9B workers review earlier images, one handles “put it back” and a fourth receives a newer edit. Select a worker to read its prompt. At <a href="camera.html?lang=en#relay/19">step 428</a> the arm switches from version 2 to 4. Watch the <a href="media/camera-focus-en.mp4">short cut with reading holds</a> or <a href="media/camera-fleet-en.mp4">the full 39 seconds</a>.</p>
+    <p lang="zh-CN"><a href="handover.html?lang=zh&amp;pause=1#410">先看四卡交接慢放</a>。点“下一个”看改口、读图、生成动作和控制权切换。底部流水线可以拖动定位。点击 GPU 查看该次输入输出，再看<a href="choices.html?lang=zh#original/7">对调最初两句之后的结果</a>。</p>
+    <p lang="en"><a href="handover.html?lang=en&amp;pause=1#410">Start with the slow replay.</a> Use Next to follow an edit from the dialogue through vision and motion to the actual switch. Select a GPU to read its inputs and outputs. Then <a href="choices.html?lang=en#original/7">reverse the first two messages</a>.</p>
+    <p lang="zh-CN">打开<a href="camera.html?lang=zh#relay/peak">四卡回放的第 413 步</a>。两张卡复核早先画面，一张处理“放回原处”，另一张收到更新的改口。点击每张卡可读完整输入。到<a href="camera.html?lang=zh#relay/19">第 428 步</a>，机械臂从第 2 版直接转到第 4 版。还可以看<a href="media/camera-focus.mp4">定格短片</a>或<a href="media/camera-fleet.mp4">39 秒实速全程</a>。</p>
+    <p lang="en">Try the <a href="camera.html?lang=en#rapid/4">14-second RGB-D recording</a>. The first correction asks for milk. Half a second later the second one asks to put the held carton back. Step through the handover and open Full input for each call. The D05 example below uses object positions from the simulator throughout.</p>
+    <p lang="zh-CN">再看<a href="camera.html?lang=zh#rapid/4">14 秒 RGB-D 实录</a>。第一次改口换成牛奶，半秒后又要求放回手里的橙汁。逐次点开交接过程，点击“完整输入”查看每次模型请求。下方的 D05 示例全程使用仿真物体真值。</p>
     <p lang="en">The gallery works offline after checkout. Open <a href="index.html#D05">D05</a> and choose the second instruction. Use the arrow keys in the player to step through the recording. Click the line next to Fast-RUA to inspect the actual prompts and output.</p>
     <p lang="zh-CN">下载仓库后即可离线观看。打开 <a href="index.html#D05">D05</a>，点第二条指令，在播放器内用左右方向键逐步前进和后退。点击 Fast-RUA 旁的动作行，查看两轮输入与原始输出。</p>
     <pre><code>./run.sh preview
@@ -42,6 +48,8 @@
     </div>
     <p lang="en">At <a href="index.html#action/D05/1/1/139">step 139</a>, v2 has been requested and v1 still controls the gripper. Focus the slider and press → once to see the first v2 control. Try the same at <a href="index.html#action/D08/1/1/41">D08 step 41</a>. The gripper goes straight to v3.</p>
     <p lang="zh-CN">在<a href="index.html#action/D05/1/1/139">第 139 步</a>，请求已变为 v2，夹爪仍由 v1 控制。选中滑块，按一次 → 就能看见 v2 的第一次提交。再看 <a href="index.html#action/D08/1/1/41">D08 第 41 步</a>，下一步直接切换到 v3。</p>
+    <p lang="en"><a href="four.html?lang=en&amp;pause=1#D02/cue/6">Pause at each decision</a>. D01–D10 use simulator ground truth for close-ups, waypoint prompts and grip checks throughout. Click a worker for its model inputs and outputs. <a href="four.html?lang=en#D02/step/42">See the action space</a>.</p>
+    <p lang="zh-CN"><a href="four.html?lang=zh&amp;pause=1#D02/cue/6">按决策点逐个看</a>。D01–D10 全程使用仿真真值定位特写、提供坐标和核验夹持。点任一模型行查看输入输出，或<a href="four.html?lang=zh#D02/step/42">看交接当步的动作空间</a>。</p>
     <p lang="en">In this one simulated scene, Fast-RUA chooses the task from a restricted menu and then generates the arm's XYZ waypoints in millimetres and its gripper commands. The simulator supplies the crops and measurements. The controller checks each line and sends seven values to MuJoCo at 20 Hz. A preview runs entirely from saved data.</p>
     <p lang="zh-CN">这个演示只有一张仿真桌。Fast-RUA 从受限选项中选择任务，再生成毫米级 XYZ 路点和夹爪命令。仿真器提供裁剪和测量值。控制器逐行校验，每秒向 MuJoCo 提交 20 次七维控制量。预览只读取已保存的数据。</p>
     <p lang="en">Use the standard Python library to find the original model line behind any recorded step. In this example token 46 opens the gripper and 198 ends the line. The fingers still touch the carton when the opening starts.</p>
@@ -60,6 +68,8 @@ export PATH="$HOME/.local/bin:$PATH"
 ./run.sh test
 ./run.sh playback
 ./run.sh replay D05 --all-frames
+./run.sh score-camera --public rapid
+./run.sh score-camera --public conflict --expect-failure
 ./run.sh decisions --verify docs/data</code></pre>
     <p lang="en">Replay recomputes controls and physics from recorded model calls. The last command checks saved prompts, decisions and images. Both run with no GPU. The replay does not generate new model predictions.</p>
     <p lang="zh-CN">重放从保存的模型指令重新计算控制量与物理状态。最后一条命令核对提示词、决策与输入图。两项均无需 GPU，重放不会重新调用模型。</p>
@@ -76,6 +86,20 @@ export STREAMRUA_GPUS=0,1,2,3
 ./run.sh doctor --model --gpus 4</code></pre>
     <p lang="en">Choose only devices you have permission to use. The launcher checks for idle RTX 4090s again at startup. With just one free card, use <code>--gpus 1</code> for the check and <code>--mode stream-1</code> when running.</p>
     <p lang="zh-CN">只填写获准使用的卡号。启动时会再次检查 RTX 4090 是否空闲。只有一张卡时，自检使用 <code>--gpus 1</code>，启动时使用 <code>--mode stream-1</code>。</p>
+    <h3><span lang="en">Camera control with 9B</span><span lang="zh-CN">用 9B 看图控制机械臂</span></h3>
+    <p lang="en">This optional experiment needs one free RTX 4090 and about 19 GB of additional weight files. Run the commands below to open a loopback console. Type “把橙汁放进篮子里。” and then “换成牛奶。” while the arm moves. Inspect the <a href="camera.html?lang=en#rapid/4">recording</a> or the <a href="CAMERA.md">sensor and timing protocol</a>.</p>
+    <p lang="zh-CN">选配实验需要一张空闲 RTX 4090 和约 19 GB 的额外权重。运行下列命令打开本机控制台，输入“把橙汁放进篮子里。”，运动中再输入“换成牛奶。”。可对照<a href="camera.html?lang=zh#rapid/4">实测回放</a>或查看<a href="CAMERA.zh-CN.md">传感器与测量协议</a>。</p>
+    <pre><code>python3 experiments/models/download.py 9b --download
+STREAMRUA_FUSED_DELTA=on ./run.sh camera --port 0 --clock wall \
+  --gpus 1 --vision 9b --actor 9b --strategy direct \
+  --review-every 36 --preempt</code></pre>
+    <p lang="en">With four authorized idle cards, try the dialogue from the full film. The CLI prints a new directory. Pass that path to <code>./run.sh score-camera PATH --expect juice</code> after the run.</p>
+    <p lang="zh-CN">用四张获准的空闲卡可运行影片里的四轮对话。命令行会打印新目录。回合结束后把该路径传给 <code>./run.sh score-camera 路径 --expect juice</code> 独立评分。</p>
+    <pre><code>STREAMRUA_FUSED_DELTA=on ./run.sh camera '把橙汁放进篮子里。' \
+  --turn 146 '换成牛奶。' --turn 406 '先把手里的放回原处。' \
+  --turn 409 '还是把最开始要的那盒放进篮子里。' \
+  --gpus 4 --vision 9b --actor 9b --clock wall --strategy planned \
+  --early-text --review-every 42 --check 404 --check 405 --budget 1100</code></pre>
     <h3><span lang="en">Regenerate the arm commands</span><span lang="zh-CN">让模型从输入重新生成机械臂指令</span></h3>
     <p lang="en">The first command runs stock Transformers on one idle GPU. It compares visual decisions and every recorded motion token with a fresh generation. Omit <code>D05</code> to check all 19 recordings. The second command runs the <a href="index.html#probe">input experiments</a> on the CPU in FP32. It swaps the crops and changes measured coordinates. Neither check drives the arm. Choose new output paths for each attempt.</p>
     <p lang="zh-CN">第一条命令在一张空闲卡上使用原版 Transformers，重新推理并逐个核对视觉选择和动作 token。去掉 <code>D05</code> 可核对全部 19 段记录。第二条命令在 CPU 上用 FP32 执行<a href="index.html#probe">输入实验</a>，交换两张特写、改变测量坐标。两项检查都不控制机械臂。每次运行请使用新目录。</p>

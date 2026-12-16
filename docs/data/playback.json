@@ -162,6 +162,330 @@
       ],
       "audio": null
     },
+    "camera-ambiguous": {
+      "frames": 25,
+      "last_pts_ms": 1200,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-bound": {
+      "frames": 173,
+      "last_pts_ms": 9131,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-burst": {
+      "frames": 267,
+      "last_pts_ms": 13914,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-change": {
+      "frames": 261,
+      "last_pts_ms": 13000,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-conflict": {
+      "frames": 232,
+      "last_pts_ms": 12380,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-decisions": {
+      "frames": 371,
+      "last_pts_ms": 52163,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-decisions-en": {
+      "frames": 371,
+      "last_pts_ms": 52163,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-dialogue": {
+      "frames": 772,
+      "last_pts_ms": 39541,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-dialogue-en": {
+      "frames": 772,
+      "last_pts_ms": 39541,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-fast": {
+      "frames": 518,
+      "last_pts_ms": 26544,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-fleet": {
+      "frames": 758,
+      "last_pts_ms": 38937,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-fleet-en": {
+      "frames": 758,
+      "last_pts_ms": 38937,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-focus": {
+      "frames": 76,
+      "last_pts_ms": 17628,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-focus-en": {
+      "frames": 76,
+      "last_pts_ms": 17628,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-inside": {
+      "frames": 495,
+      "last_pts_ms": 34100,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-juiceagain": {
+      "frames": 756,
+      "last_pts_ms": 38393,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-juicefirst": {
+      "frames": 760,
+      "last_pts_ms": 38740,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-live": {
+      "frames": 276,
+      "last_pts_ms": 14341,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-live-en": {
+      "frames": 276,
+      "last_pts_ms": 14341,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "camera-lost": {
+      "frames": 507,
+      "last_pts_ms": 26002,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-milkagain": {
+      "frames": 764,
+      "last_pts_ms": 38815,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-milkfirst": {
+      "frames": 764,
+      "last_pts_ms": 38653,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-online": {
+      "frames": 540,
+      "last_pts_ms": 27834,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-order": {
+      "frames": 772,
+      "last_pts_ms": 39541,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-parallel": {
+      "frames": 774,
+      "last_pts_ms": 40853,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-rapid": {
+      "frames": 276,
+      "last_pts_ms": 14341,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-relay": {
+      "frames": 758,
+      "last_pts_ms": 38937,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-repeat": {
+      "frames": 251,
+      "last_pts_ms": 12500,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-return": {
+      "frames": 236,
+      "last_pts_ms": 11750,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-rush": {
+      "frames": 271,
+      "last_pts_ms": 14064,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-single": {
+      "frames": 276,
+      "last_pts_ms": 14287,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "camera-swap": {
+      "frames": 494,
+      "last_pts_ms": 24650,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "decisions": {
+      "frames": 289,
+      "last_pts_ms": 48984,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "four-D02": {
+      "frames": 289,
+      "last_pts_ms": 14356,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "four-D05": {
+      "frames": 478,
+      "last_pts_ms": 24114,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
+    "four-D08": {
+      "frames": 259,
+      "last_pts_ms": 13171,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": null
+    },
     "gpu-event35-D01": {
       "frames": 290,
       "last_pts_ms": 14451,
@@ -369,6 +693,6 @@
       }
     }
   },
-  "frames": 15453,
+  "frames": 31444,
   "audio_tracks": 5
 }

@@ -1,3 +1,18 @@
+# Four replicas · 四路输入与切换
+
+[Real time](../../docs/media/four-D02.mp4) · [逐点暂停](http://127.0.0.1:8080/four.html?lang=zh&pause=1#D02/cue/6) · [English](http://127.0.0.1:8080/four.html?lang=en)
+
+The silent films use the actual camera frames and timestamps from three simulator-assisted runs. The guided D02 cut stretches time at 18 decisions. It does not measure latency. The real-time cuts use the original clock. Playback inspection includes complete visual and motion prompts. The independent audit checks all 185 requests against public traces and repeats the RGB crops.
+
+无声片使用三个真值辅助回合的相机画面和实测时钟。D02 慢放延长了 18 个决策点的停留时间，不能用它测延迟。实速版保留实际时钟。可在网页查看完整提示词，审计会按公开轨迹核对所有 185 条请求并从全景重裁特写。
+
+```bash
+./run.sh four-data --verify docs/data
+# To rebuild from a matching private run, use a new output location.
+./run.sh four "$RAW_D02" "$OUT_REAL"
+./run.sh four "$RAW_D02" "$OUT_GUIDED" --guided
+```
+
 # Inside a handover · 改口后的 471 毫秒
 
 [Narrated film · 中文讲解片](../../docs/media/inside.mp4) · [Chapters in English](http://127.0.0.1:8080/inside.html?lang=en) · [中文章节与模型输入](http://127.0.0.1:8080/inside.html?lang=zh) · [Shot timings](../../docs/data/inside.json) · [Bilingual script](narration.txt)

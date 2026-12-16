@@ -174,6 +174,7 @@ def episode(
             from .live import Server
 
             server = Server(gate, port, voice)
+            ledger.recent = server.recent
         rec = Recorder(
             world, ledger, server.publish if server else None, display_ms=display_ms
         )

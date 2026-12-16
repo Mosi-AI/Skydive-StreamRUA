@@ -116,6 +116,42 @@ def expected():
         story.schedule(plan["clips"]), story.traces()
     )
     voice["inside"] = story.cue_of(plan, "voice")["start"] * 48
+    four = json.loads((ROOT / "docs/data/four.json").read_text())
+    for name, episode in four["episodes"].items():
+        timestamps["four-" + name] = [frame[0] for frame in episode["frames"]]
+    timestamps["decisions"] = four["pacing"]["times"]
+    from tools.camera_film import schedule
+    from tools.check_camera import RECORDINGS
+    from streamrua.camera.audit import load_public
+
+    for label in RECORDINGS:
+        d = load_public(label)
+        timestamps["camera-" + label] = d["times"]
+        if label == "swap":
+            timestamps["camera-inside"] = [t for _, t in schedule(d)]
+        if label == "rapid":
+            from tools.camera_live import validate
+
+            validate(d)
+            for film in ("camera-live", "camera-live-en"):
+                timestamps[film] = d["times"]
+        if label == "relay":
+            from tools.camera_fleet import schedule as fleet_schedule
+            from tools.decision_clock import verify as verify_decisions
+
+            edited = [f["at"] for f in verify_decisions(d)["frames"]]
+            for suffix in ("", "-en"):
+                timestamps["camera-decisions" + suffix] = edited
+                timestamps["camera-fleet" + suffix] = d["times"]
+                timestamps["camera-focus" + suffix] = [
+                    t for _, t in fleet_schedule(d, True)
+                ]
+        if label == "order":
+            from tools.camera_live import OrderView
+
+            OrderView.validate(d)
+            for film in ("camera-dialogue", "camera-dialogue-en"):
+                timestamps[film] = d["times"]
     return timestamps, voice
 
 

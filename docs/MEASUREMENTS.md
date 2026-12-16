@@ -2,6 +2,8 @@
 
 [Home](../README.md) · [简体中文](MEASUREMENTS.zh-CN.md) · [Four-mode tables](data/schedules.md) · [Individual attempts](data/attempts.md) · [Case specification](../cases.json)
 
+This protocol covers the assisted v0.1 runs. The [RGB-D experiments](CAMERA.md) cover [four parallel 9B replicas](http://127.0.0.1:8080/camera.html?lang=en#relay/peak), [9B decisions with a 4B actor](http://127.0.0.1:8080/camera.html?lang=en#parallel/peak), visual questions and [one- versus four-GPU trials](http://127.0.0.1:8080/camera.html?lang=en#performance) with separate inputs and timing definitions.
+
 ## One fixed scene
 
 The reference task uses LIBERO's `libero_object/pick_up_the_milk_and_place_it_in_the_basket.bddl` with seed 0. A single owner resets the world once, settles it for 12 steps and drives a simulated Panda through seven-dimensional OSC_POSE actions at a target 20 Hz. Frame zero is the reset. Active motion starts at step 13. The agent uses a 640 × 480 `agentview` image and two crops. Offscreen multisampling is disabled. The gallery's closer view is a second rendering of the verified states, never a policy input.

@@ -42,24 +42,59 @@ def contact_flags(pairs, cartons, groups):
     return contacts
 
 
+def make_scene(seed):
+    """The same LIBERO installation, task and controller in both input modes."""
+    from libero.libero import get_libero_path
+    from libero.libero.envs import OffScreenRenderEnv
+
+    bddl = Path(get_libero_path("bddl_files")) / TASK
+    random.seed(seed)
+    np.random.seed(seed)
+    env = OffScreenRenderEnv(
+        bddl_file_name=str(bddl),
+        camera_names=[CAMERA],
+        use_camera_obs=False,
+        hard_reset=False,
+        control_freq=HZ,
+        controller="OSC_POSE",
+        ignore_done=True,
+    )
+    env.seed(seed)
+    return bddl, env
+
+
+def stream_camera(sim):
+    # Change only the offscreen antialiasing. Physics, textures and meshes stay intact.
+    ctx = sim._render_context_offscreen
+    sim.model._model.vis.quality.offsamples = 0
+    ctx.con.free()
+    ctx._set_mujoco_context_and_buffers()
+
+
+def detach_scene(sim, scene=None):
+    """Detach the current agentview geometry. Render threads never see live MjData."""
+    import mujoco
+
+    ctx = sim._render_context_offscreen
+    ctx.cam.fixedcamid = sim.model.camera_name2id(CAMERA)
+    ctx.cam.type = mujoco.mjtCamera.mjCAMERA_FIXED
+    model = sim.model._model
+    if scene is None:
+        scene = mujoco.MjvScene(model, maxgeom=1000)
+    mujoco.mjv_updateScene(
+        model,
+        sim.data._data,
+        ctx.vopt,
+        ctx.pert,
+        ctx.cam,
+        mujoco.mjtCatBit.mjCAT_ALL,
+        scene,
+    )
+    return scene
+
 class World:
     def __init__(self, *, stream=False, seed=SEED):
-        from libero.libero import get_libero_path
-        from libero.libero.envs import OffScreenRenderEnv
-
-        self.bddl = Path(get_libero_path("bddl_files")) / TASK
-        random.seed(seed)
-        np.random.seed(seed)
-        self.env = OffScreenRenderEnv(
-            bddl_file_name=str(self.bddl),
-            camera_names=[CAMERA],
-            use_camera_obs=False,
-            hard_reset=False,
-            control_freq=HZ,
-            controller="OSC_POSE",
-            ignore_done=True,
-        )
-        self.env.seed(seed)
+        self.bddl, self.env = make_scene(seed)
         self.obs = self.env.reset()
         self.step_count = 0
         self.reward, self.done = 0.0, False
@@ -68,11 +103,7 @@ class World:
         self.objects = list(self.env.env.objects_dict)
         self._cartons, self._groups = self._contact_groups()
         if stream:
-            # Change only the offscreen antialiasing. Physics, textures and meshes stay intact.
-            ctx = self.sim._render_context_offscreen
-            self.sim.model._model.vis.quality.offsamples = 0
-            ctx.con.free()
-            ctx._set_mujoco_context_and_buffers()
+            stream_camera(self.sim)
 
     def _contact_groups(self):
         # Geometry identifiers are fixed after the single reset. Contact
@@ -95,25 +126,7 @@ class World:
         )
 
     def scene(self, scene=None):
-        """Detach the current agentview geometry. Render threads never see live MjData."""
-        import mujoco
-
-        ctx = self.sim._render_context_offscreen
-        ctx.cam.fixedcamid = self.sim.model.camera_name2id(CAMERA)
-        ctx.cam.type = mujoco.mjtCamera.mjCAMERA_FIXED
-        model = self.sim.model._model
-        if scene is None:
-            scene = mujoco.MjvScene(model, maxgeom=1000)
-        mujoco.mjv_updateScene(
-            model,
-            self.sim.data._data,
-            ctx.vopt,
-            ctx.pert,
-            ctx.cam,
-            mujoco.mjtCatBit.mjCAT_ALL,
-            scene,
-        )
-        return scene
+        return detach_scene(self.sim, scene)
 
     def close(self):
         self.env.close()
@@ -208,6 +221,10 @@ class Waypoint:
 
 def servo(world, delta, grip):
     current = world.sim.data.get_site_xmat("gripper0_grip_site")
+    return servo_action(current, delta, grip)
+
+
+def servo_action(current, delta, grip):
     rot = Rotation.from_matrix(DOWN @ current.T).as_rotvec()
     # robosuite OSC_POSE normalizes translations by 5 cm and rotations by 0.5 rad.
     return np.clip(np.r_[delta / 0.05, rot / 0.5, grip], -1.0, 1.0).tolist()

@@ -109,6 +109,12 @@ class ActorCache:
         # recurrent states from the resumed multi-token forward pass.
         return result
 
+    def _matches(self,ids,fixed_tokens):
+        # A separate role must start immediately after the system turn.
+        start=fixed_tokens[0]
+        return (fixed_tokens.count(start)==1 and fixed_tokens.count(fixed_tokens[-2])==1
+                and tuple(ids[0,:len(fixed_tokens)+1].tolist())==(*fixed_tokens,start))
+
     @torch.inference_mode()
     def prefill(self, batch, fixed_tokens):
         if self.model.training or set(batch) - {"input_ids", "attention_mask"}:
@@ -126,15 +132,7 @@ class ActorCache:
         # Recompute the trailing fragment together with the user turn.
         fixed = len(fixed_tokens)
         n = fixed // 64 * 64
-        start = fixed_tokens[0]
-        # A separate role must start immediately after this one. Never extend
-        # the retained prefix by matching incidental overlap with a new request.
-        if (
-            not n
-            or fixed_tokens.count(start) != 1
-            or fixed_tokens.count(fixed_tokens[-2]) != 1
-            or tuple(ids[0, : fixed + 1].tolist()) != (*fixed_tokens, start)
-        ):
+        if not n or not self._matches(ids,fixed_tokens):
             self.reset()
             reason = "mismatch" if n else "short"
             n = 0

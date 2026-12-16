@@ -16,7 +16,7 @@ jobs:
   physics:
     name: Control and MuJoCo replay
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,6 +32,7 @@ jobs:
       - run: ./run.sh doctor
       - run: ./run.sh test
       - run: ./run.sh decisions --verify docs/data
+      - run: ./run.sh four-data --verify docs/data
       - name: Check 9B and 35B control steps, camera inputs and coordinates
         run: |
           ./run.sh rollouts --verify docs/data/event9.json --physics
@@ -54,6 +55,25 @@ jobs:
           ./run.sh late --verify docs/data/probes/late.json
           ./run.sh late --verify experiments/models/results/late9.json
           ./run.sh late --verify experiments/models/results/late35.json
+  camera:
+    name: RGB-D model records and complete MuJoCo replays
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare CPU runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential linux-libc-dev libllvm15 libgl1 libglib2.0-0 fonts-dejavu-core wget
+          python3 -m pip install uv==0.13.13
+          ./run.sh setup sim
+      - run: ./run.sh grounding verify --physics
+      - run: ./run.sh vision-pairs
+      - run: ./run.sh camera-parallel
+      - name: Check actual frames, controls, inputs and retained failures
+        run: ./run.sh verify-cameras --physics
   gallery:
     name: Local website in headless Chromium
     runs-on: ubuntu-22.04
@@ -76,3 +96,5 @@ jobs:
           trap 'kill "$server" || true' EXIT
           node tools/browser/site.mjs
           node tools/browser/inside.mjs http://127.0.0.1:8080/
+          node tools/browser/four.mjs http://127.0.0.1:8080/
+          node tools/browser/camera.mjs http://127.0.0.1:8080/

@@ -59,6 +59,7 @@ class Ledger:
         Image.new("RGB", (1, 1)).save(io.BytesIO(), format="PNG", compress_level=1)
         self.folder = folder
         self.events = []
+        self.recent = None
         self.log = (folder / "events.jsonl").open("x", encoding="utf8", buffering=65536)
         self.archive_file = zipfile.ZipFile(folder / "inference.zip", "x")
         self.disk = ThreadPoolExecutor(1, thread_name_prefix="events")
@@ -79,14 +80,21 @@ class Ledger:
 
     def archive(self, seq, images, req, output):
         prefix = f"{seq:05}/"
+        keep = self.recent is not None and req["kind"] == "command"
+        pngs = [] if keep else None
         for i, img in enumerate(images):
             buf = io.BytesIO()
             img.save(buf, format="PNG", compress_level=1)
+            data = buf.getvalue()
             self.archive_file.writestr(
-                prefix + (f"crop-{i}.png" if i else "scene.png"), buf.getvalue()
+                prefix + (f"crop-{i}.png" if i else "scene.png"), data
             )
+            if keep:
+                pngs.append(data)
         self.archive_file.writestr(prefix + "input.json", encode(req))
         self.archive_file.writestr(prefix + "output.json", encode(output))
+        if keep:
+            self.recent.add(req, output, tuple(pngs))
 
     def close(self):
         self.disk.shutdown()
