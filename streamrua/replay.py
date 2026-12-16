@@ -15,6 +15,7 @@ from PIL import Image
 from .audit import FIRST, evaluate, records
 from .evidence import inputs, pixels_sha
 from .motion import Intent, Motion, decode, held_object, kinematics
+from .replay_profile import Series
 from .physics import CARTONS, SETTLE, TASK, World
 from .arm import Arm, Stream
 from .program import measure, motion_goal, parse, prefix_checkpoint, prompt
@@ -366,6 +367,8 @@ def reexecute(folder, rows, events, frames, full=False):
     )
     event = next(pending, None)
     protocol = meta.get("arm_protocol", 1)
+
+    states = Series("Closed-loop replay")
     world = World(stream=True)
     hands = {x["step"] + 1: x for x in events if x["event"] == "handover"}
     count = 0
@@ -396,7 +399,7 @@ def reexecute(folder, rows, events, frames, full=False):
                         h["version"],
                         **({"stream": streams.get(h["seq"])} if generated else {}),
                     )
-                    require(meta_join == h["join"], f"Join mismatch at {i}")
+                    states.append(h["join"], meta_join)
                     require(h["held"] == held_object(previous), f"Grip mismatch at {i}")
                 if (
                     r["phase"] == "boundary"
@@ -445,8 +448,7 @@ def reexecute(folder, rows, events, frames, full=False):
                 world.step(r["action"])
             state = world.state()
             state.update(kinematics(state["eef"], previous))
-            for key, value in state.items():
-                require(r[key] == value, f"Simulation mismatch {i} {key}")
+            states.append({k: r[k] for k in state}, state)
             if i == SETTLE:
                 driver = Arm if generated else Motion
                 motion = driver(
@@ -466,6 +468,7 @@ def reexecute(folder, rows, events, frames, full=False):
                 )
                 count += 1
             previous = state
+        states.verify()
     finally:
         world.close()
     return dict(

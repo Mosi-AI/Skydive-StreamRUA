@@ -25,6 +25,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from streamrua.replay_profile import check as check_profile
 from streamrua.program import compile_text, measure, motion_goal, parse
 
 INSTRUCTION = "把牛奶放进篮子里。"
@@ -531,8 +532,11 @@ def main():
                 else None
             )
             result = trial(seed, reverse, replay=recorded, film=film)
-            require(
-                result == recorded, f"Replay mismatch at seed {seed}, reverse {reverse}"
+            check_profile(
+                "Layout replay",
+                recorded,
+                result,
+                detail=f" at seed {seed}, reverse {reverse}",
             )
             print(seed, reverse, "reproduced", result["steps"], result["passed"])
             trials.append(result)

@@ -2,7 +2,7 @@
 
 D01–D10 use object poses throughout. The [camera route](CAMERA.md) uses letters from a depth image. D01–D10 全程使用物体位姿。[相机路线](CAMERA.zh-CN.md)中的字母是根据深度图得到的位置编号。
 
-[Home](../README.md) · [中文首页](../README.zh-CN.md) · [D05 input and output](http://127.0.0.1:8080/reference.html?lang=zh#action/D05/2/1) · [Replay record](data/traces/D05.json.gz)
+[Home](../README.md) · [中文首页](../README.zh-CN.md) · [CPU replay · 物理回放校验](REPLAY.md) · [D05 input and output](http://127.0.0.1:8080/reference.html?lang=zh#action/D05/2/1) · [Replay record](data/traces/D05.json.gz)
 
 ## Camera, measurement and control · 图像、测量与控制
 

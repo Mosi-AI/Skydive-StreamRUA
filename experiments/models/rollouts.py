@@ -456,9 +456,12 @@ def main_inputs():
 def simulate(episode, full):
     """Replay the exported seven-value commands from one fresh reset."""
     from streamrua.physics import World, SETTLE
+    from streamrua.replay_profile import Series
     from streamrua.program import measure
     from streamrua.evidence import inputs, pixels_sha
 
+    states = Series("Model trajectory")
+    images = Series("Model inputs")
     require(SETTLE + 1 == FIRST, "Reset duration")
     requests = {}
     for req in episode["requests"]:
@@ -475,27 +478,21 @@ def simulate(episode, full):
                 )
                 world.step(command)
             state = world.state()
-            require(
-                state["step"] == i and state["state_sha256"] == state_hash,
-                f"Physical state at {i}",
-            )
+            require(state["step"] == i, f"Physical step at {i}")
+            states.append(state_hash, state["state_sha256"])
             if i == SETTLE:
                 origin = {k: v["pos"] for k, v in state["objects"].items()}
             if i >= FIRST:
-                require(
-                    state["eef"] == episode["controls"][i - FIRST]["eef"],
-                    f"End effector at {i}",
-                )
+                states.append(episode["controls"][i - FIRST]["eef"], state["eef"])
             if full or i in requests or i == episode["steps"]:
                 frame = world.camera()
-                require(pixels_sha(frame) == frame_hash, f"Camera at {i}")
+                images.append(frame_hash, pixels_sha(frame))
                 rendered += 1
                 for req in requests.get(i, []):
                     boxes = world.candidates()
-                    require(
-                        [pixels_sha(im) for im in inputs(frame, boxes)]
-                        == req["rgb_sha256"],
-                        f"Model crops at {i}",
+                    images.append(
+                        req["rgb_sha256"],
+                        [pixels_sha(im) for im in inputs(frame, boxes)],
                     )
                     require(
                         i >= SETTLE
@@ -503,6 +500,8 @@ def simulate(episode, full):
                         == req["query"]["measurements"],
                         f"Measured inputs at {i}",
                     )
+        states.verify()
+        images.verify()
         require(
             state["libero_success"] == episode["final_libero_success"],
             "Final LIBERO predicate",

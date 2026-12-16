@@ -18,6 +18,7 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from streamrua.replay_profile import check as check_profile
 from tools.late import decode_stream, request
 from tools.layouts import cpu_times, predictor, require
 
@@ -136,9 +137,8 @@ def trial(held, edit, *, folder=None, infer=None, source=None):
                     )
                     arm.supersede()
                     intent, stream = predict(2)
-                    require(
-                        row["rgb_sha256"] == requests[1]["rgb_sha256"][0],
-                        "Changed camera",
+                    check_profile(
+                        "Branch camera", requests[1]["rgb_sha256"][0], row["rgb_sha256"]
                     )
                 if step <= n <= step + LAG:
                     require(
@@ -281,11 +281,10 @@ def main():
                     r = trial(held, edit, source=source, folder=path)
                     if "media" in doc:
                         expected = doc["media"][f"{held}-{edit}"]
-                        require(
-                            digest(path / "sim.mp4") == expected["sha256"],
-                            "Re-rendered film differs",
+                        check_profile(
+                            "Branch video", expected["sha256"], digest(path / "sim.mp4")
                         )
-                require(r == source, "Control, state or camera replay mismatch")
+                check_profile("Branch replay", source, r)
             results.append(r)
             print(held, edit, r["steps"], r.get("error", "pass"), flush=True)
     if args.output:

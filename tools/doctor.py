@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from streamrua.devices import allocate
+from streamrua.replay_profile import check as check_profile
 from streamrua.evidence import pixels_sha
 from streamrua.integrity import verify_weights
 from streamrua.physics import World, WIDTH, HEIGHT
@@ -88,8 +89,11 @@ def simulation():
                 "The initial camera differs. Check the pinned Mesa libraries and LP_NUM_THREADS."
             )
         state.step([0.0] * 6 + [-1.0])
-        if state.state()["state_sha256"] != trace["steps"][1]["state_sha256"]:
-            raise ValueError("First step differs from the recording")
+        check_profile(
+            "First step",
+            trace["steps"][1]["state_sha256"],
+            state.state()["state_sha256"],
+        )
     finally:
         state.close()
     from PIL import ImageFont

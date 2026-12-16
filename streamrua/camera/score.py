@@ -12,6 +12,7 @@ import numpy as np
 from PIL import Image
 
 from ..evidence import save, pixels_sha
+from ..replay_profile import Series, check
 from ..physics import BASKET, CARTONS, SETTLE, World
 from ..motion import kinematics
 from .control import Drive, Refused
@@ -32,6 +33,7 @@ def read(folder):
 
 def replay(d, expected=None, verify_camera=True, folder=None):
     """Score after execution. Replay all effects before making any judgement."""
+    readings = Series("Camera proprioception")
     jobs, commits = streams(d)
     by_step = defaultdict(list)
     reached_rows = {e["step"]: e for e in d["events"] if e["event"] == "reached"}
@@ -56,13 +58,11 @@ def replay(d, expected=None, verify_camera=True, folder=None):
                 c = step["control"]
                 if index in commits:
                     joined = controls.handover(step["version"], c["line"], prior)
-                    require(
-                        joined == commits[index]["join"], "Changed handover boundary"
-                    )
+                    readings.append(commits[index]["join"], joined)
                 elif controls.call is None:
                     controls.accept(c["line"], prior)
                 replayed = controls.command(prior, step["version"] != step["requested"])
-                require(c == replayed, f"Control mismatch at {index}")
+                readings.append(c, replayed)
                 world.step(c["action"])
             ee = world.ee.tolist()
             expected_reading = dict(
@@ -73,10 +73,7 @@ def replay(d, expected=None, verify_camera=True, folder=None):
                 rotation=world.sim.data.get_site_xmat("gripper0_grip_site").tolist(),
                 wrench=world.env.robots[0].ee_force.tolist(),
             )
-            require(
-                all(step[k] == v for k, v in expected_reading.items()),
-                f"Proprioception at {index}",
-            )
+            readings.append({k: step[k] for k in expected_reading}, expected_reading)
             if prior is not None:
                 try:
                     reached = controls.observe(step)
@@ -106,7 +103,7 @@ def replay(d, expected=None, verify_camera=True, folder=None):
                     )
             if verify_camera or index in by_step or prior is None:
                 rgb = world.camera()
-                require(pixels_sha(rgb) == step["rgb"], f"RGB at {index}")
+                readings.append(step["rgb"], pixels_sha(rgb))
                 checks += 1
                 if details is None:
                     from .plant import expose
@@ -132,7 +129,7 @@ def replay(d, expected=None, verify_camera=True, folder=None):
                         )
                 for job in by_step[index]:
                     image = observation(rgb, details)
-                    require(pixels_sha(image) == job["rgb"], "Visual model input")
+                    readings.append(job["rgb"], pixels_sha(image))
                     require(
                         job["hand"] == controls.hand(),
                         "Hand observation in model input",
@@ -162,6 +159,7 @@ def replay(d, expected=None, verify_camera=True, folder=None):
                 )
             )
             prior = step
+    readings.verify()
     report = {}
     for k in CARTONS:
         final = state["contacts"][k]
@@ -233,11 +231,11 @@ def public_replay(code):
         with Image.open(folder / f"{seq}.webp") as pic:
             require(pixels_sha(pic.convert("RGB")) == j["rgb"], "Public input image")
     report, frames = replay(d, d["summary"]["expected"])
-    require(report == d["summary"], "Recorded score differs from replay")
-    require(
-        [{k: r[k] for k in ("step", "pos", "contacts")} for r in frames]
-        == d["scoring"],
-        "Replayed object poses or contacts differ",
+    check("Camera score", d["summary"], report)
+    check(
+        "Camera contacts",
+        d["scoring"],
+        [{k: r[k] for k in ("step", "pos", "contacts")} for r in frames],
     )
     return report, frames
 

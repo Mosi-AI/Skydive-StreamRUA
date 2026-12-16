@@ -55,6 +55,9 @@ def summarize(records):
 def compare(label):
     from streamrua.physics import World
     from tools.traces import TRACE_DIR, load
+    from streamrua.replay_profile import Series
+
+    states = Series("Contact trajectory")
 
     rows = load(label, TRACE_DIR)["steps"]
     times = []
@@ -71,11 +74,9 @@ def compare(label):
                 require(
                     flags == row["contacts"], f"Contact mismatch on {label} step {step}"
                 )
-            require(
-                world.state()["state_sha256"] == row["state_sha256"],
-                f"Physics mismatch on {label} step {step}",
-            )
+            states.append(row["state_sha256"], world.state()["state_sha256"])
             times.append(pair)
+    states.verify()
     return times
 
 

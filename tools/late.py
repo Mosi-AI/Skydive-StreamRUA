@@ -19,6 +19,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from streamrua.replay_profile import check as check_profile
 from tools.layouts import predictor, require
 from streamrua.program import measure, parse
 
@@ -76,7 +77,7 @@ def request(world, row, arm, events, version, folder, infer, source):
     )
     if source is not None:
         old = source["requests"][version - 1]
-        require(all(old[k] == v for k, v in item.items()), "Changed scene or query")
+        check_profile("Replan input", {k: old[k] for k in item}, item)
         return old
     files = []
     for i, im in enumerate(frames):
@@ -329,7 +330,7 @@ def main():
                 if frames:
                     frames.mkdir()
                 r = trial(case, phase, limit, source=source, frames=frames)
-                require(r == source, "Replay mismatch")
+                check_profile("Late edit", source, r)
             else:
                 r = trial(
                     case,

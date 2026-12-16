@@ -148,8 +148,27 @@ def audit(study, physics=False):
         "Localization metrics",
     )
     if physics:
+        from streamrua.replay_profile import check
+
+        measured = []
         for seed, view in enumerate(study["views"]):
-            require(geometry(seed)[0] == view, "Projection or depth measurement")
+            actual, _ = geometry(seed)
+            changed = sorted(
+                key
+                for key in view.keys() | actual.keys()
+                if view.get(key) != actual.get(key)
+            )
+            check(
+                "Projection or depth measurement",
+                view,
+                actual,
+                detail=f" at seed {seed} in {', '.join(changed)}",
+            )
+            measured.append(actual)
+        require(
+            measure(measured, study["pixels"], study["pairs"]) == study["report"],
+            "Recomputed localization metrics",
+        )
     return {k: v for k, v in study["report"].items() if k != "rows"}
 
 
