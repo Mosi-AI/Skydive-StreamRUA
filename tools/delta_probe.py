@@ -1,4 +1,4 @@
-"""Compare original and fused DeltaNet graphs on all published policy inputs.
+"""Compare DeltaNet graphs or greedy motion decoders on all recorded policy inputs.
 
 Run with the model interpreter and one idle card. Both paths use fresh images,
 separate motion prefix caches, and identical greedy stopping rules. The
@@ -23,6 +23,7 @@ from streamrua.graph import DeltaGraph
 
 
 NAMES = ("reference", "fused")
+DECODERS = ("greedy", "lookup")
 
 
 def statistics(rows, name):
@@ -43,11 +44,12 @@ def statistics(rows, name):
     )
 
 
-def audit(studies, data, stock):
+def audit(studies, data, stock, *, lookup=0):
     """Audit the two counterbalanced runs, including the original timing-only log."""
     from tools.reproduce import align
 
     checks = align(data, stock)
+    names = DECODERS if lookup else NAMES
     require(len(studies) == 2, "Missing reverse order")
     reports = []
     for order, study in enumerate(studies):
@@ -58,10 +60,11 @@ def audit(studies, data, stock):
             and summary["weights_sha256"] == data["weights_sha256"]
             and summary["hardware"] == "NVIDIA GeForce RTX 4090"
             and summary["torch"] == "2.7.1+cu128"
-            and (rich or not order)
+            and summary.get("lookup_width", 0) == lookup
+            and (rich or not (order or lookup))
             and (
                 not rich
-                or (summary["layers"] == 24 and summary["first"] == NAMES[order])
+                or (summary["layers"] == 24 and summary["first"] == names[order])
             ),
             "DeltaNet experiment setup",
         )
@@ -69,10 +72,10 @@ def audit(studies, data, stock):
             require(
                 row["case"] == case
                 and all(row[k] == cmd[k] for k in ("version", "seq", "attempt"))
-                and (not rich or row["first"] == NAMES[(order + i) % 2]),
+                and (not rich or row["first"] == names[(order + i) % 2]),
                 "DeltaNet experiment order",
             )
-            for name in NAMES:
+            for name in names:
                 value = row[name]
                 require(
                     all(
@@ -86,7 +89,7 @@ def audit(studies, data, stock):
                 )
                 if rich:
                     require(
-                        value["fused"] is (name == "fused")
+                        value["fused"] is (bool(lookup) or name == "fused")
                         and value["visual_graph_calls"] == summary["layers"]
                         and value["inputs"] == cmd["rgb_sha256"]
                         and value["prompt_sha256"]
@@ -118,19 +121,34 @@ def audit(studies, data, stock):
                         and value["ids"] == pair["saved_ids"],
                         "DeltaNet motion evidence",
                     )
-        for name in NAMES:
+                if name == "lookup":
+                    stats = value["lookup"]
+                    require(
+                        stats["width"] == lookup
+                        and 0 < stats["blocks"] <= value["tokens"] - 1
+                        and 0
+                        <= stats["matched"]
+                        <= stats["proposed"]
+                        <= stats["blocks"] * (lookup - 1)
+                        and stats["matched"] + stats["blocks"] == stats["confirmed"]
+                        and value["tokens"] - 1
+                        <= stats["confirmed"]
+                        < value["tokens"] - 1 + lookup,
+                        "Lookup verification counts",
+                    )
+        for name in names:
             require(summary[name] == statistics(pairs, name), "DeltaNet summary")
         reports.append(
             dict(
-                first=NAMES[order],
+                first=names[order],
                 raw=rich,
-                **{name: summary[name]["vision_and_xyz_ms"] for name in NAMES},
+                **{name: summary[name]["vision_and_xyz_ms"] for name in names},
             )
         )
     return reports
 
 
-def measure(output, fused_first=False):
+def measure(output, fused_first=False, lookup=0):
     from tools.reproduce import DATA, align, images
 
     output.mkdir(parents=True, exist_ok=False)
@@ -159,10 +177,19 @@ def measure(output, fused_first=False):
         m for m in model.modules() if getattr(m, "chunk_gated_delta_rule", None) is ref
     ]
     require(modules, "No DeltaNet layers")
-    backends = {
-        "reference": (ref, Decoder(model)),
-        "fused": (DeltaGraph(ref.original, fused=True), Decoder(model)),
-    }
+    fused = DeltaGraph(ref.original, fused=True)
+    if lookup:
+        from streamrua.lookahead import LookupDecoder
+
+        backends = {
+            "greedy": (fused, Decoder(model)),
+            "lookup": (fused, LookupDecoder(model, lookup)),
+        }
+    else:
+        backends = {
+            "reference": (ref, Decoder(model)),
+            "fused": (fused, Decoder(model)),
+        }
 
     def run(mode, cmd, example, frames):
         graph, decoder = backends[mode]
@@ -197,7 +224,7 @@ def measure(output, fused_first=False):
             )
             require(
                 code["backend"] == "cuda_graph" and not code["fallback"],
-                "Unexpected decoder",
+                f"Unexpected decoder {code['backend']} {code['fallback']}",
             )
 
             def elapsed(n):
@@ -215,12 +242,14 @@ def measure(output, fused_first=False):
                 same_program=code["ids"] == example["saved_ids"],
             )
             row["vision_and_xyz_ms"] = row["visual_ms"] + row["first_xyz_ms"]
+            if mode == "lookup":
+                row["lookup"] = code["lookup"]
         row["passed"] = all(row[k] for k in row if k.startswith("same_"))
         return row
 
     rows = []
     with torch.inference_mode(), (output / "pairs.jsonl").open("x", buffering=1) as out:
-        order = NAMES[::-1] if fused_first else NAMES
+        order = tuple(reversed(backends)) if fused_first else tuple(backends)
         for name in order + order[::-1]:
             _, cmd, pair = checks[0]
             run(name, cmd, pair, images(cmd))
@@ -251,6 +280,8 @@ def measure(output, fused_first=False):
         "torch": torch.__version__,
     }
     summary["first"] = order[0]
+    if lookup:
+        summary["lookup_width"] = lookup
     summary["layers"] = len(modules)
     for name in backends:
         summary[name] = statistics(rows, name)
@@ -263,7 +294,17 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
     p.add_argument(
-        "--fused-first", action="store_true", help="Reverse warm-up and paired order"
+        "--fused-first",
+        "--reverse",
+        action="store_true",
+        help="Reverse warm-up and paired order",
+    )
+    p.add_argument(
+        "--lookup",
+        type=int,
+        choices=range(2, 9),
+        default=0,
+        help="Compare single-token and verified blocks, both with fused prefill",
     )
     args = p.parse_args()
-    raise SystemExit(0 if measure(args.output, args.fused_first) else 1)
+    raise SystemExit(0 if measure(args.output, args.fused_first, args.lookup) else 1)

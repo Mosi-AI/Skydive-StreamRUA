@@ -48,6 +48,8 @@ def comparison(meta, traces):
 
 
 def expected():
+    from experiments.models.rollouts import COLLECTION
+
     film = json.loads((ROOT / "docs/data/film.json").read_text())
     timestamps, voice = {}, {}
     for name in [f"D{i:02d}" for i in range(1, 10)] + [
@@ -101,6 +103,11 @@ def expected():
         times = [50 * (k - first) for k in range(first, r["steps"] + 1)]
         require(len(times) == movie["frames"], "Branch clip length")
         timestamps[Path(movie["file"]).stem] = times
+    for group in COLLECTION:
+        batch = json.loads((ROOT / "docs/data" / (group + ".json")).read_text())
+        for episode in batch["episodes"]:
+            key = f"gpu-{group}-{episode['case']}"
+            timestamps[key] = [round(s["start_ns"] / 1e6) for s in episode["controls"]]
     return timestamps, voice
 
 

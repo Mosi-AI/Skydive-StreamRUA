@@ -34,6 +34,37 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
         assert controls["held"]["matched"] == controls["held"]["total"] == 16
 
 
+def test_gpu_runs_retain_discarded_predictions_and_bind_each_control():
+    from tools.check_release import ROOT, optional_gpu_runs
+    from experiments.models.rollouts import audit, read
+
+    events = optional_gpu_runs()["event9"]
+    assert all(r["passed"] for r in events)
+    assert sum(r["tokens"] for r in events) == 546
+    assert sum(r["steps"] for r in events) == 1001
+    data = read(ROOT / "docs/data/event9.json")
+    latest = data["episodes"][2]
+    assert latest["requests"][1]["program"]["stop_reason"] == "superseded"
+    assert not any(r["version"] == 2 for r in latest["controls"])
+    for path, value in (
+        (("controls", 0, "seq"), 2),
+        (("controls", -1, "version"), 1),
+        (("controls", 5, "action", 2), 3),
+        (("requests", 1, "program", "ids", 0), 34),
+        (("requests", 1, "program", "lines", 0, "ready_ns"), 0),
+        (("changes", 2, "commit_step"), 1),
+        (("workers", 0, "weights_sha256"), "invalid"),
+        (("replay", "rendered"), 3),
+    ):
+        edited = deepcopy(data)
+        node = edited["episodes"][2]
+        for part in path[:-1]:
+            node = node[part]
+        node[path[-1]] = value
+        with pytest.raises(ValueError):
+            audit(edited)
+
+
 def test_delta_audit_checks_measurements_and_raw_outputs():
     from tools.delta_probe import audit
     from tools.check_release import read

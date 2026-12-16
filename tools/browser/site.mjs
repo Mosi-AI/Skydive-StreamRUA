@@ -28,6 +28,7 @@ try {
       const controls = [
         '.navrow', '.stage figcaption', '#tabs', '#dialogue', '.capabilities',
         '#takeList', '#takeChapters', '.buttons',
+        '#taskText', '#osc', '#versions', '.proof', '.lines', '#transport',
       ]
       return {
         context: [innerWidth, root.lang, root.dataset.theme].join(' / '),
@@ -795,6 +796,43 @@ try {
   for(const width of [320,390,420,768,895,930,1280]){
     await page.setViewportSize({width,height:844})
     await noOverflow()
+  }
+  await page.goto(new URL('gpu.html?lang=zh#event9/D05/143',url).href)
+  const armStep=n=>page.waitForFunction(n=>{
+    const v=document.getElementById('clip')
+    return v.readyState>=2&&!v.seeking&&Number(document.querySelector('#seek').value)===n
+  },n)
+  await armStep(143)
+  assert.match(await page.locator('#liveCall').textContent(),/G 150 30 286/)
+  assert.equal(await page.locator('#nTokens').textContent(),'13 / 124 tokens')
+  assert.equal(await page.locator('#prefix').textContent(),'G 150 30 286')
+  await click('#minus')
+  await armStep(142)
+  assert.match(await page.locator('#owner').textContent(),/v1/)
+  await click('#plus')
+  await armStep(143)
+  assert.match(await page.locator('#owner').textContent(),/v2/)
+  await click('#tasks button',2)
+  await armStep(61)
+  await click('#taskText button',1)
+  await armStep(29)
+  assert.match(await page.locator('#version').textContent(),/v2/)
+  assert.match(await page.locator('#owner').textContent(),/v1/)
+  await click('#versions summary',1)
+  assert.equal(await page.locator('#versions details[open] .lines button').count(),0)
+  await click('#tasks button',0)
+  await armStep(59)
+  await click('#waypoints button',3)
+  await armStep(62)
+  for(const lang of ['zh-CN','en']){
+    if(lang==='en')await click('#switchLang')
+    assert.equal(await page.locator('html').getAttribute('lang'),lang)
+    for(const width of [320,390,720,805,900,1280]){
+      await page.setViewportSize({width,height:866})
+      await noOverflow()
+    }
+    await page.reload()
+    await armStep(62)
   }
   assert.deepEqual(errors, [])
   console.log('Gallery OK · 3 camera previews, 3 long takes, 10 demos, 4 system panels, both languages and themes')

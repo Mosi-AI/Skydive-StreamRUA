@@ -1042,6 +1042,27 @@ def check_table35(probe):
     return probe["fixture_rows"]
 
 
+def optional_gpu_runs():
+    from experiments.models.rollouts import COLLECTION, audit as check_rollout
+
+    report = {}
+    for filename, (key, mode, cases) in COLLECTION.items():
+        data = read(f"{filename}.json")
+        require(
+            data["key"] == key
+            and tuple(row["case"] for row in data["episodes"]) == cases
+            and all(row["mode"] == mode for row in data["episodes"]),
+            "Optional GPU coverage",
+        )
+        for row in data["episodes"]:
+            require(
+                sha(MEDIA / f"gpu-{filename}-{row['case']}.mp4") == row["movie_sha256"],
+                "Optional GPU recording",
+            )
+        report[filename] = check_rollout(data)
+    return report
+
+
 def optional_model_inputs():
     from experiments.models.check_prefix import summary as prefix_summary
     from experiments.models.prompt_report import report
@@ -1106,6 +1127,7 @@ def main():
         media=media_check(),
         **evidence(),
         additional_cpu_probes=optional_model_inputs(),
+        additional_gpu_runs=optional_gpu_runs(),
         **acceptance(),
     )
     print(json.dumps(result, indent=2))

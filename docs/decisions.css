@@ -307,3 +307,4 @@
 @media(max-width:790px){.layoutGrid{grid-template-columns:1fr;gap:21px}#layoutSeeds{width:100%;justify-content:space-between}#layoutSeeds button{padding:7px 4px;flex-grow:1}#layoutLines button,#layoutLines .layoutEnd{grid-template-columns:28px 1fr auto}}
 @media(max-width:510px){#layoutSeeds button{font-size:13px}.layoutToolbar .picks{gap:1px}#layoutLines button,#layoutLines .layoutEnd{font-size:13px}#layoutLines code{font-size:13px}.layoutGrid figcaption{font-size:12px}}
 @media(max-width:380px){#layoutSeeds{display:grid;grid-template-columns:repeat(3,1fr)}#layoutSeeds button{min-height:39px}}
+.layoutNote .gpuLink{color:var(--accent);font-weight:600}

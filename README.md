@@ -26,6 +26,7 @@ Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally withou
 - **[Same grip, three instructions](http://127.0.0.1:8080/?lang=en#branch/juice/141)**. Select **Play all** to compare delivery, return and a swap. Then start [with milk in hand](http://127.0.0.1:8080/?lang=en#branch/milk/143). All six runs use fresh predictions. The clips use simulation time. Expand the programs for CPU timings.
 - [Compare two crop orders](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6). The highlighted crop and the basket have measured XY coordinates. Check those numbers against lines 1 and 6 of the model output.
 - [Compare 4B, 9B and 35B](experiments/models/README.md) in 12 fresh CPU simulations per model. Each model wrote its own program. All three placed the milk in the basket on all 12 attempts.
+- [Step through a 9B handover](http://127.0.0.1:8080/gpu.html?lang=en#event9/D05/143) or [watch its MP4](docs/media/gpu-event9-D05.mp4). At step 143 the first waypoint takes over with just 13 of 124 motion tokens decoded.
 - [Inspect one trial](http://127.0.0.1:8080/?lang=en#trial/D10/1) to compare four schedules. Each control mark uses a measured step start. [D08 trial 2](http://127.0.0.1:8080/?lang=en#trial/D08/2) includes a failed timing check.
 - [Browse the ledger](http://127.0.0.1:8080/runs.html?lang=en) to see the failed attempts and the exact runs used for the videos.
 

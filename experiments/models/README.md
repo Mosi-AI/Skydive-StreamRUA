@@ -27,6 +27,32 @@ This is an opt-in adapter for two additional [Fast-RUA checkpoints](https://gith
 - **35B** · [八次持物晚改口](results/late35.json)使用 Qwen4 模板和 CPU BF16 全量权重。15 次视觉分数均与 4B 不同，选择、1,212 个动作 token 与 2,954 个物理步全部相同。7 次触发并成功。D05 在抬升还剩 8 毫米时跨过触发区，计一次失败。
 - No closed-loop or latency claims for these profiles are included in the 4B tables. 选配模型的闭环、性能和 4B 结果始终分开。
 
+## 9B in real time · 9B 实时仿真
+
+[D01 · Switch to milk](../../docs/media/gpu-event9-D01.mp4) · [D05 · 抓起后换物](../../docs/media/gpu-event9-D05.mp4) · [D08 · 连续改口](../../docs/media/gpu-event9-D08.mp4) · [Step viewer](http://127.0.0.1:8080/gpu.html?lang=en#event9/D05/143) · [逐步查看](http://127.0.0.1:8080/gpu.html?lang=zh#event9/D05/143)
+
+[Three fresh episodes](../../docs/data/event9.json) used one 4090, BF16 weights and event-driven inference. D01 turned toward milk 847.8 ms after the edit. In D05 the arm took the revised program while holding juice, returned it within 0.29 mm horizontally of its initial position and placed the milk in the basket. D08 decoded 14 tokens for version 2, then superseded it without a single control step. Scripted edits, simulator-assisted measurements and a 20 Hz Cartesian controller were used throughout.
+
+[三次独立实跑](../../docs/data/event9.json)使用单张 4090、BF16 权重和事件驱动推理。D01 在改口 847.8 毫秒后转向牛奶。D05 拿着橙汁接手新程序，把橙汁放回原处，水平误差 0.29 毫米，再将牛奶送进篮子。D08 的第二版指令生成了 14 个 token，随后被替换，没有接管任何控制步。三次实验都由脚本触发改口，使用仿真位姿辅助和 20 Hz 笛卡尔控制器。
+
+| Case | Handover for final edit (ms) · 最后一次交接 | Longest interval (ms) · 整段最长间隔 | Controls · 控制步 | Frames rerendered · 重渲染帧 |
+| --- | ---: | ---: | ---: | ---: |
+| D01 | 671.2 | 134.1 | 288 | 301 |
+| D05 | 615.6 | 68.5 | 470 | 483 |
+| D08 | 915.7 | 63.5 | 243 | 256 |
+
+Each case ran once with this configuration. These are observations from the 9B experiment only. The portable file stores input hashes, scores, original motion token IDs, per-token arrival times, command ownership and all seven controller values at every active step. The first command below checks that file without weights. The second exports a fresh batch after full physics and RGB replay.
+
+该配置每例只跑一次。耗时仅描述本次 9B 实验。记录中包含输入哈希、视觉分数、动作 token、逐 token 到达时间、控制归属及每步七维控制值。第一条命令无需权重。第二条在完整物理及 RGB 重放后导出新批次。
+
+```bash
+python3 -B experiments/models/rollouts.py --verify docs/data/event9.json
+source tools/env.sh
+"$SIM_PY" -Bu experiments/models/rollouts.py --key 9b --batch "$BATCH" --output "$BATCH/event9.json"
+```
+
+Use the directory printed after `Experimental batch` by `experiments/models/run.sh 9b D01 D05 D08 --mode event-1` as `BATCH`. 将该命令输出的批次目录赋给 `BATCH`。
+
 ## Setup · 安装
 
 Begin in the checkout root with the [prerequisites](../../README.md). Choose assigned, idle GPUs. The commands default to the checkout's `.local` directory. To put model files elsewhere, pass the same absolute `--folder` to download and run. A `--metadata` download checks the small files only. Rerunning a full download reuses complete parts. Leave room for both the final weights and the current temporary shard.

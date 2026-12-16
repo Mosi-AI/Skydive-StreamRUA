@@ -162,6 +162,33 @@
       ],
       "audio": null
     },
+    "gpu-event9-D01": {
+      "frames": 288,
+      "last_pts_ms": 14428,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "gpu-event9-D05": {
+      "frames": 470,
+      "last_pts_ms": 23460,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "gpu-event9-D08": {
+      "frames": 243,
+      "last_pts_ms": 12106,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
     "inspection": {
       "frames": 542,
       "last_pts_ms": 27051,
@@ -298,6 +325,6 @@
       }
     }
   },
-  "frames": 10243,
+  "frames": 11244,
   "audio_tracks": 4
 }
