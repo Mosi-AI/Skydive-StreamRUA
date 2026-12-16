@@ -6,10 +6,32 @@ import io
 
 import pytest
 from PIL import Image, PngImagePlugin
+
 from streamrua.evidence import encode, inputs, pixels_sha
 from streamrua.model import prompt_for
 from tools import decisions as d
 from tools.traces import REPLAYS, TRACE_DIR, load
+
+
+def test_archive_encoder_is_ready_before_first_tick(tmp_path, monkeypatch):
+    from streamrua.evidence import Ledger
+
+    saved = []
+    original = Image.Image.save
+
+    def save(image, destination, **kw):
+        saved.append((image.size, kw))
+        return original(image, destination, **kw)
+
+    monkeypatch.setattr(Image.Image, "save", save)
+    writer = Ledger(tmp_path)
+    try:
+        assert saved == [((1, 1), dict(format="PNG", compress_level=1))]
+        # The warm-up must never add a frame or a synthetic model request.
+        assert writer.archive_file.namelist() == []
+        assert writer.events == []
+    finally:
+        writer.close()
 
 
 @pytest.mark.parametrize("label", REPLAYS)

@@ -874,6 +874,7 @@ def late_frames(example):
 
 
 def evidence():
+    from tools.delta_probe import audit as delta_check
     from tools.transfer import REPEATS, summarize
     from tools.preempt import verify as preempt_check
     from tools.display_probe import CASES, SHORT_BUFFERS, summarize as display_check
@@ -961,6 +962,7 @@ def evidence():
             display_check(run, CASES, SHORT_BUFFERS) for run in faster
         ],
         preemption=preempt_check(read("probes/preempt.json")),
+        delta=delta_check(read("probes/fused-delta.json"), data, read("stock.json")),
         images=len(data["images"]),
         inference=stock_check(data),
         runs=ledger_check(),
@@ -1041,6 +1043,7 @@ def check_table35(probe):
 
 
 def optional_model_inputs():
+    from experiments.models.check_prefix import summary as prefix_summary
     from experiments.models.prompt_report import report
     from experiments.models.phrasing import audit as check_wording
 
@@ -1058,6 +1061,9 @@ def optional_model_inputs():
         layouts=compare_layouts(layouts, "9b"),
         layouts35=compare_layouts(layouts35, "35b"),
         table35=check_table35(table),
+        prefix35=prefix_summary(
+            json.loads((folder / "prefix35.json").read_text(encoding="utf8"))
+        ),
         phrasing=check_wording(),
         late9=compare_late(study, "9b"),
         late35=compare_late(

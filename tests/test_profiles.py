@@ -23,6 +23,8 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
     )
     assert counts["late9"] == dict(starts=8, passed=7, untriggered=1, requests=15)
     assert counts["late35"] == counts["late9"]
+    assert counts["prefix35"]["matched"] == counts["prefix35"]["complete"] == 9
+    assert counts["prefix35"]["warm_pairs"] == 8
     assert counts["layouts35"] == counts["layouts"]
     assert counts["phrasing"]["4b"]["initial"]["asked"] == 3
     assert counts["phrasing"]["9b"]["initial"]["asked"] == 5
@@ -30,6 +32,32 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
         controls = counts["phrasing"][model]
         assert not set(controls["resume"]["misses"]).intersection((3, 4, 5))
         assert controls["held"]["matched"] == controls["held"]["total"] == 16
+
+
+def test_delta_audit_checks_measurements_and_raw_outputs():
+    from tools.delta_probe import audit
+    from tools.check_release import read
+
+    studies = read("probes/fused-delta.json")
+    data, stock = read("decisions.json"), read("stock.json")
+    stats = audit(studies, data, stock)
+    assert [s["first"] for s in stats] == ["reference", "fused"]
+    assert all(s["fused"]["n"] == s["reference"]["n"] == 45 for s in stats)
+    for path, wrong in (
+        ((0, "pairs", 0, "fused", "first_token_ms"), -1),
+        ((0, "summary", "reference", "visual_ms", "p95"), 0),
+        ((1, "pairs", 0, "first"), "reference"),
+        ((1, "pairs", 0, "fused", "ids", 0), -1),
+        ((1, "pairs", 0, "reference", "inputs", 0), "unknown"),
+        ((1, "pairs", 1, "fused", "visual_graph_calls"), 0),
+    ):
+        edited = deepcopy(studies)
+        node = edited
+        for key in path[:-1]:
+            node = node[key]
+        node[path[-1]] = wrong
+        with pytest.raises(ValueError, match="DeltaNet"):
+            audit(edited, data, stock)
 
 
 def test_qwen4_uses_a_distinct_template_around_the_same_user_content():

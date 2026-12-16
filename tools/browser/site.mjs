@@ -778,7 +778,7 @@ try {
     assert.equal(await page.locator('details[open] p:visible').count(), lang==='en'?0:1)
   }
   await page.goto(new URL('runs.html?lang=en',url).href)
-  assert.equal(await page.locator('#all button').count(),48)
+  assert.equal(await page.locator('#all button').count(),await page.evaluate(() => window.RUN_LOG.totals.started))
   assert.match(await page.locator('#focus h2').textContent(),/D05/)
   await page.locator('#outcomes button').nth(3).click()
   assert.equal(await page.locator('#all button').count(),2)

@@ -7,13 +7,14 @@ measurement is per-request inference time, never a physical reaction time.
 
 import argparse
 import json
+import hashlib
+import math
 import os
 from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.reproduce import DATA, align, images, require
-from tools.vision_probe import latency
+from tools.check_pairs import require, ranks
 from streamrua.model import load_model, decide
 from streamrua.program import generate
 from streamrua.devices import allocate
@@ -21,7 +22,117 @@ from streamrua.integrity import verify_weights
 from streamrua.graph import DeltaGraph
 
 
-def measure(output):
+NAMES = ("reference", "fused")
+
+
+def statistics(rows, name):
+    items = [r[name] for r in rows]
+    fields = (
+        "visual_ms",
+        "first_token_ms",
+        "first_xyz_ms",
+        "full_ms",
+        "vision_and_xyz_ms",
+    )
+    return dict(
+        n=len(items),
+        passed=sum(r["passed"] for r in items),
+        matched=sum(r.get("matched", 0) for r in items),
+        tokens=sum(r.get("tokens", 0) for r in items),
+        **{k: ranks(r[k] for r in items if k in r) for k in fields},
+    )
+
+
+def audit(studies, data, stock):
+    """Audit the two counterbalanced runs, including the original timing-only log."""
+    from tools.reproduce import align
+
+    checks = align(data, stock)
+    require(len(studies) == 2, "Missing reverse order")
+    reports = []
+    for order, study in enumerate(studies):
+        summary, pairs = study["summary"], study["pairs"]
+        rich = "layers" in summary
+        require(
+            len(pairs) == len(checks)
+            and summary["weights_sha256"] == data["weights_sha256"]
+            and summary["hardware"] == "NVIDIA GeForce RTX 4090"
+            and summary["torch"] == "2.7.1+cu128"
+            and (rich or not order)
+            and (
+                not rich
+                or (summary["layers"] == 24 and summary["first"] == NAMES[order])
+            ),
+            "DeltaNet experiment setup",
+        )
+        for i, (row, (case, cmd, pair)) in enumerate(zip(pairs, checks)):
+            require(
+                row["case"] == case
+                and all(row[k] == cmd[k] for k in ("version", "seq", "attempt"))
+                and (not rich or row["first"] == NAMES[(order + i) % 2]),
+                "DeltaNet experiment order",
+            )
+            for name in NAMES:
+                value = row[name]
+                require(
+                    all(
+                        value[k] is True
+                        for k in ("passed", "same_logits", "same_raw", "same_choice")
+                    )
+                    and 0 < value["visual_ms"] < math.inf
+                    and ("tokens" in value) == ("saved_ids" in pair)
+                    and ("ids" in value) == (rich and "saved_ids" in pair),
+                    "DeltaNet decision or coverage",
+                )
+                if rich:
+                    require(
+                        value["fused"] is (name == "fused")
+                        and value["visual_graph_calls"] == summary["layers"]
+                        and value["inputs"] == cmd["rgb_sha256"]
+                        and value["prompt_sha256"]
+                        == hashlib.sha256(cmd["prompt"].encode()).hexdigest()
+                        and all(
+                            value[k] == cmd[k]
+                            for k in ("selected", "logits", "raw_top_id")
+                        ),
+                        "DeltaNet visual evidence",
+                    )
+                if "saved_ids" not in pair:
+                    continue
+                require(
+                    value["same_program"] is True
+                    and value["matched"] == value["tokens"] == len(pair["saved_ids"])
+                    and 0
+                    < value["first_token_ms"]
+                    <= value["first_xyz_ms"]
+                    <= value["full_ms"]
+                    < math.inf
+                    and value["vision_and_xyz_ms"]
+                    == value["visual_ms"] + value["first_xyz_ms"],
+                    "DeltaNet program or timing",
+                )
+                if rich:
+                    require(
+                        value["motion_graph_calls"] == summary["layers"]
+                        and value["motion_sha256"] == pair["prompt_sha256"]
+                        and value["ids"] == pair["saved_ids"],
+                        "DeltaNet motion evidence",
+                    )
+        for name in NAMES:
+            require(summary[name] == statistics(pairs, name), "DeltaNet summary")
+        reports.append(
+            dict(
+                first=NAMES[order],
+                raw=rich,
+                **{name: summary[name]["vision_and_xyz_ms"] for name in NAMES},
+            )
+        )
+    return reports
+
+
+def measure(output, fused_first=False):
+    from tools.reproduce import DATA, align, images
+
     output.mkdir(parents=True, exist_ok=False)
     sha = verify_weights(os.environ["STREAMRUA_WEIGHTS"])
     os.environ.update(
@@ -59,9 +170,18 @@ def measure(output):
             layer.chunk_gated_delta_rule = graph
         model.streamrua_graph = graph
         model.arm_decoder = decoder
+        count = graph.calls
         result = decide(model, proc, ids, cmd, frames)
+        vision_calls = graph.calls - count
         row = dict(
             visual_ms=result["inference_ms"],
+            visual_graph_calls=vision_calls,
+            fused=bool(graph.fused),
+            inputs=result["rgb_sha256"],
+            prompt_sha256=hashlib.sha256(result["prompt"].encode()).hexdigest(),
+            raw_top_id=result["raw_top_id"],
+            selected=result["selected"],
+            logits=result["logits"],
             same_logits=result["logits"] == cmd["logits"],
             same_raw=result["raw_top_id"] == cmd["raw_top_id"],
             same_choice=result["selected"] == cmd["selected"],
@@ -84,6 +204,9 @@ def measure(output):
                 return (n - code["start_ns"]) / 1e6
 
             row.update(
+                motion_graph_calls=graph.calls - count - vision_calls,
+                motion_sha256=hashlib.sha256(code["prompt"].encode()).hexdigest(),
+                ids=code["ids"],
                 first_token_ms=elapsed(code["t_ns"][0]),
                 first_xyz_ms=elapsed(code["lines"][0]["decoded_ns"]),
                 full_ms=elapsed(code["end_ns"]),
@@ -97,7 +220,8 @@ def measure(output):
 
     rows = []
     with torch.inference_mode(), (output / "pairs.jsonl").open("x", buffering=1) as out:
-        for name in ("reference", "fused", "fused", "reference"):
+        order = NAMES[::-1] if fused_first else NAMES
+        for name in order + order[::-1]:
             _, cmd, pair = checks[0]
             run(name, cmd, pair, images(cmd))
         for n, (case, cmd, pair) in enumerate(checks):
@@ -108,9 +232,9 @@ def measure(output):
                 version=cmd["version"],
                 attempt=cmd["attempt"],
             )
-            for name in (
-                ("reference", "fused") if n % 2 == 0 else ("fused", "reference")
-            ):
+            current = order if n % 2 == 0 else order[::-1]
+            row["first"] = current[0]
+            for name in current:
                 row[name] = run(name, cmd, pair, frames)
             print(json.dumps(row), file=out)
             print(
@@ -126,22 +250,10 @@ def measure(output):
         "hardware": torch.cuda.get_device_name(0),
         "torch": torch.__version__,
     }
+    summary["first"] = order[0]
+    summary["layers"] = len(modules)
     for name in backends:
-        items = [r[name] for r in rows]
-        fields = (
-            "visual_ms",
-            "first_token_ms",
-            "first_xyz_ms",
-            "full_ms",
-            "vision_and_xyz_ms",
-        )
-        summary[name] = dict(
-            n=len(items),
-            passed=sum(r["passed"] for r in items),
-            matched=sum(r.get("matched", 0) for r in items),
-            tokens=sum(r.get("tokens", 0) for r in items),
-            **{k: latency([r[k] for r in items if k in r]) for k in fields},
-        )
+        summary[name] = statistics(rows, name)
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
     return all(summary[k]["passed"] == len(rows) for k in backends)
@@ -150,4 +262,8 @@ def measure(output):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    raise SystemExit(0 if measure(p.parse_args().output) else 1)
+    p.add_argument(
+        "--fused-first", action="store_true", help="Reverse warm-up and paired order"
+    )
+    args = p.parse_args()
+    raise SystemExit(0 if measure(args.output, args.fused_first) else 1)

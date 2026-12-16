@@ -16,7 +16,6 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -34,6 +33,8 @@ def require(condition, message):
 
 
 def images(cmd, directory=DATA):
+    from PIL import Image
+
     refs = cmd["rgb_sha256"]
     require(len(refs) == 3, "Expected three images")
     result = []

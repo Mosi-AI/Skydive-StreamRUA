@@ -4,12 +4,12 @@
   "scope": "All standalone 4B arm episodes outside live tests and matched campaigns. No inference on these files is required to read the scores. Counts include launcher failures.",
   "by_case": {
     "D01": {
-      "started": 4,
-      "pass": 3,
+      "started": 5,
+      "pass": 4,
       "fail": 0,
       "untriggered": 0,
       "startup": 1,
-      "native": 3
+      "native": 4
     },
     "D02": {
       "started": 2,
@@ -36,12 +36,12 @@
       "native": 0
     },
     "D05": {
-      "started": 5,
-      "pass": 4,
+      "started": 6,
+      "pass": 5,
       "fail": 0,
       "untriggered": 0,
       "startup": 1,
-      "native": 4
+      "native": 5
     },
     "D06": {
       "started": 2,
@@ -60,20 +60,20 @@
       "native": 2
     },
     "D08": {
-      "started": 7,
-      "pass": 5,
+      "started": 8,
+      "pass": 6,
       "fail": 1,
       "untriggered": 0,
       "startup": 1,
       "native": 0
     },
     "D09": {
-      "started": 3,
-      "pass": 3,
+      "started": 4,
+      "pass": 4,
       "fail": 0,
       "untriggered": 0,
       "startup": 0,
-      "native": 3
+      "native": 4
     },
     "D10": {
       "started": 3,
@@ -133,12 +133,12 @@
     }
   },
   "totals": {
-    "started": 48,
-    "pass": 42,
+    "started": 52,
+    "pass": 46,
     "fail": 2,
     "untriggered": 0,
     "startup": 4,
-    "native": 26
+    "native": 29
   },
   "episodes": {
     "20261216-005007-D01-stream-4-3hvg1t8i": {
@@ -13593,6 +13593,1088 @@
         "raw": 755,
         "realtime": 742,
         "max_pts_error_ms": 0.4996849999988626
+      }
+    },
+    "20261216-075937-D01-event-1-rjrp_p6y": {
+      "case": "D01",
+      "case_pass": true,
+      "checks": {
+        "complete": true,
+        "one_reset": true,
+        "clock": true,
+        "no_boundary": true,
+        "ownership": true,
+        "basket": true,
+        "physical_lift": true,
+        "release_count": true,
+        "supported": true,
+        "only_intended": true,
+        "origin": true,
+        "never_in_basket": true,
+        "approach_order": true,
+        "turns": true,
+        "all_commands": true,
+        "owners": true,
+        "trigger_2": true,
+        "distance_2": true,
+        "continued": true,
+        "forward_overlap": true,
+        "turned": true,
+        "motion": true,
+        "no_placeholder": true,
+        "handover": true,
+        "joined": true,
+        "hardware": true
+      },
+      "mode": "event-1",
+      "final_libero_success": true,
+      "steps": 293,
+      "sim_seconds": 14.650000000001562,
+      "motion_wall_s": 14.102757241,
+      "cameras_hz": 19.925181664693735,
+      "control_hz": 19.89414606947006,
+      "model_hz": 0.07090811980318054,
+      "all_control_gaps_ms": {
+        "n": 280,
+        "p50": 50.003527,
+        "p95": 50.390976,
+        "max": 125.500372
+      },
+      "distinct_review_frames": {},
+      "review_hz": 0.0,
+      "review_conflicts": 0,
+      "inferences": 2,
+      "cold": true,
+      "boot_ms": 16151.070752,
+      "cold_forward_ms": [
+        1303.47539
+      ],
+      "warm_forward_ms": [
+        100.970344
+      ],
+      "peak_mib": 10488.74560546875,
+      "targets": [
+        "orange_juice_1",
+        "milk_1"
+      ],
+      "grasps": [
+        "milk_1"
+      ],
+      "releases": [
+        249
+      ],
+      "objects": {
+        "milk_1": {
+          "max_displacement_m": 0.5530554528965302,
+          "untouched": false,
+          "lift_peak_m": 0.18840134878066234,
+          "held_steps": 88,
+          "lift_ok": true,
+          "release_free": true,
+          "stable_in_basket": true,
+          "ever_in_basket": true,
+          "origin_xy_m": 0.5171500416650009,
+          "origin_z_m": 0.016996423007223274,
+          "tilt_deg": 0.00018028982651669347,
+          "drift_m": 9.367707550578751e-13,
+          "at_origin": false
+        },
+        "orange_juice_1": {
+          "max_displacement_m": 1.961554436153743e-12,
+          "untouched": true,
+          "lift_peak_m": 0.0,
+          "held_steps": 0,
+          "lift_ok": false,
+          "release_free": true,
+          "stable_in_basket": false,
+          "ever_in_basket": false,
+          "origin_xy_m": 4.888103810607447e-14,
+          "origin_z_m": 1.9609452950319906e-12,
+          "tilt_deg": 0.0,
+          "drift_m": 1.5612511283791264e-15,
+          "at_origin": true
+        }
+      },
+      "stalls": [],
+      "movement": {
+        "start": 13,
+        "end": 293,
+        "min_speed": 0.00220643157399555,
+        "max_speed": 0.22201954451621989,
+        "max_acceleration": 2.0655203214247257,
+        "max_jerk": 37.939790225009006,
+        "max_turn_deg": 66.89934532655083
+      },
+      "voice": null,
+      "changes": [
+        {
+          "version": 1,
+          "step": 12,
+          "committed": true,
+          "intent": {
+            "tool": "pick_place",
+            "target": "orange_juice_1",
+            "destination": "basket"
+          },
+          "seq": 1,
+          "commit_step": 13,
+          "turn_step": null,
+          "prior_same_owner": true,
+          "prior_steps": 0,
+          "steps_in_forward": [],
+          "window": {
+            "start": 12,
+            "end": 18,
+            "min_speed": 8.267179473005593e-14,
+            "max_speed": 0.10570711859825611,
+            "max_acceleration": 1.2885941157717042,
+            "max_jerk": 25.7718823154318,
+            "max_turn_deg": 11.319138058161164
+          },
+          "prior_phases": [],
+          "worker": 0,
+          "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+          "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+          "control_gaps_ms": [
+            6731.096365,
+            51.462553,
+            49.201989,
+            49.84802,
+            50.209248,
+            50.255756
+          ],
+          "relative_to_request_ms": {
+            "received": 0.0,
+            "commit": 312.3372,
+            "validation": 311.1646,
+            "queued": 0.0695,
+            "assigned": 0.6003,
+            "snapshot": -6194.3535,
+            "forward_start": 16.4733,
+            "forward_end": 103.2806,
+            "returned": 309.511,
+            "received_action": 310.1317
+          },
+          "turn_ms": null,
+          "handover_ms": 312.3372,
+          "queue_ms": 0.5308,
+          "frame_ms": -6194.3535,
+          "forward_ms": 86.8073,
+          "returned_ms": 309.511,
+          "ready_to_commit_ms": 2.8262,
+          "receipt_to_commit_ms": 2.2055,
+          "old_progress_before_receipt_m": null,
+          "extra_old_m": null,
+          "old_at_handover_m": null
+        },
+        {
+          "version": 2,
+          "step": 45,
+          "committed": true,
+          "intent": {
+            "tool": "pick_place",
+            "target": "milk_1",
+            "destination": "basket"
+          },
+          "seq": 2,
+          "commit_step": 54,
+          "turn_step": 57,
+          "prior_same_owner": true,
+          "prior_steps": 8,
+          "steps_in_forward": [
+            48
+          ],
+          "window": {
+            "start": 45,
+            "end": 62,
+            "min_speed": 0.06575388856554873,
+            "max_speed": 0.16301026943975114,
+            "max_acceleration": 1.3978164535438071,
+            "max_jerk": 14.830637550215716,
+            "max_turn_deg": 57.62095173843345
+          },
+          "prior_phases": [
+            "approach"
+          ],
+          "worker": 0,
+          "input_sha256": "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+          "state_sha256": "82898fb189900e93716cb5ee51bea12df1aebdc34ca5a5aef76ccaf26c5cd096",
+          "control_gaps_ms": [
+            49.793426,
+            49.958553,
+            50.010699,
+            50.246643,
+            49.837917,
+            50.011209,
+            50.179136,
+            49.968701,
+            50.938527,
+            49.056129,
+            49.82211,
+            50.162334,
+            49.792453,
+            50.183096,
+            50.300023,
+            49.743205,
+            49.754842
+          ],
+          "relative_to_request_ms": {
+            "received": 0.0,
+            "commit": 414.3396,
+            "validation": 413.6683,
+            "queued": 0.0514,
+            "assigned": 0.5745,
+            "snapshot": 77.3235,
+            "forward_start": 98.8829,
+            "forward_end": 185.3739,
+            "returned": 405.8176,
+            "received_action": 406.0955,
+            "turn": 602.706
+          },
+          "turn_ms": 602.706,
+          "handover_ms": 414.3396,
+          "queue_ms": 0.5231,
+          "frame_ms": 77.3235,
+          "forward_ms": 86.4909,
+          "returned_ms": 405.8176,
+          "ready_to_commit_ms": 8.522,
+          "receipt_to_commit_ms": 8.2441,
+          "old_progress_before_receipt_m": 0.0439,
+          "extra_old_m": 0.0536,
+          "old_at_handover_m": 0.0439
+        }
+      ],
+      "replay": {
+        "steps": 293,
+        "rendered": 294,
+        "recomputed_controls": 281
+      },
+      "videos": {
+        "raw": 294,
+        "realtime": 281,
+        "max_pts_error_ms": 0.49997000000075786
+      }
+    },
+    "20261216-080008-D05-event-1-7nez9s16": {
+      "case": "D05",
+      "case_pass": true,
+      "checks": {
+        "complete": true,
+        "one_reset": true,
+        "clock": true,
+        "no_boundary": true,
+        "ownership": true,
+        "basket": true,
+        "physical_lift": true,
+        "release_count": true,
+        "supported": true,
+        "only_intended": true,
+        "origin": true,
+        "never_in_basket": true,
+        "grasp_order": true,
+        "all_commands": true,
+        "owners": true,
+        "trigger_2": true,
+        "high_before_revision": true,
+        "continuous_hold": true,
+        "return_action": true,
+        "return_before_reach": true,
+        "motion": true,
+        "no_placeholder": true,
+        "handover": true,
+        "joined": true,
+        "hardware": true
+      },
+      "mode": "event-1",
+      "final_libero_success": true,
+      "steps": 475,
+      "sim_seconds": 23.749999999997716,
+      "motion_wall_s": 23.142308669,
+      "cameras_hz": 20.00664698678944,
+      "control_hz": 19.99939038741311,
+      "model_hz": 0.04321090061941564,
+      "all_control_gaps_ms": {
+        "n": 462,
+        "p50": 49.998835,
+        "p95": 50.314905,
+        "max": 51.449751
+      },
+      "distinct_review_frames": {},
+      "review_hz": 0.0,
+      "review_conflicts": 0,
+      "inferences": 2,
+      "cold": false,
+      "boot_ms": 7140.061298,
+      "cold_forward_ms": [
+        1303.47539
+      ],
+      "warm_forward_ms": [
+        100.970344
+      ],
+      "peak_mib": 10488.74560546875,
+      "targets": [
+        "orange_juice_1",
+        "milk_1"
+      ],
+      "grasps": [
+        "orange_juice_1",
+        "milk_1"
+      ],
+      "releases": [
+        183,
+        431
+      ],
+      "objects": {
+        "milk_1": {
+          "max_displacement_m": 0.5529145064437102,
+          "untouched": false,
+          "lift_peak_m": 0.18837935839156472,
+          "held_steps": 88,
+          "lift_ok": true,
+          "release_free": true,
+          "stable_in_basket": true,
+          "ever_in_basket": true,
+          "origin_xy_m": 0.5169784507423562,
+          "origin_z_m": 0.016996422322995544,
+          "tilt_deg": 0.00018533182159774638,
+          "drift_m": 9.61782331917109e-13,
+          "at_origin": false
+        },
+        "orange_juice_1": {
+          "max_displacement_m": 0.18971272051998841,
+          "untouched": false,
+          "lift_peak_m": 0.18969436328150965,
+          "held_steps": 39,
+          "lift_ok": true,
+          "release_free": true,
+          "stable_in_basket": false,
+          "ever_in_basket": false,
+          "origin_xy_m": 0.0003325023316745786,
+          "origin_z_m": 1.9608065171539124e-12,
+          "tilt_deg": 8.537736462515939e-07,
+          "drift_m": 1.5612511283791264e-15,
+          "at_origin": true
+        }
+      },
+      "stalls": [],
+      "movement": {
+        "start": 13,
+        "end": 475,
+        "min_speed": 0.0022011165995031896,
+        "max_speed": 0.22201930854574387,
+        "max_acceleration": 2.0650027838115643,
+        "max_jerk": 37.939608887318656,
+        "max_turn_deg": 138.11435558004652
+      },
+      "voice": null,
+      "changes": [
+        {
+          "version": 1,
+          "step": 12,
+          "committed": true,
+          "intent": {
+            "tool": "pick_place",
+            "target": "orange_juice_1",
+            "destination": "basket"
+          },
+          "seq": 1,
+          "commit_step": 13,
+          "turn_step": null,
+          "prior_same_owner": true,
+          "prior_steps": 0,
+          "steps_in_forward": [],
+          "window": {
+            "start": 12,
+            "end": 18,
+            "min_speed": 8.267179473005593e-14,
+            "max_speed": 0.10570711859825611,
+            "max_acceleration": 1.2885941157717042,
+            "max_jerk": 25.7718823154318,
+            "max_turn_deg": 11.319138058161164
+          },
+          "prior_phases": [],
+          "worker": 0,
+          "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+          "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+          "control_gaps_ms": [
+            639.209721,
+            50.806839,
+            49.83956,
+            49.828614,
+            50.46523,
+            49.730275
+          ],
+          "relative_to_request_ms": {
+            "received": 0.0,
+            "commit": 327.1635,
+            "validation": 326.2969,
+            "queued": 0.0601,
+            "assigned": 0.125,
+            "snapshot": -56.0704,
+            "forward_start": 25.2308,
+            "forward_end": 115.4344,
+            "returned": 325.0289,
+            "received_action": 325.3409
+          },
+          "turn_ms": null,
+          "handover_ms": 327.1635,
+          "queue_ms": 0.0649,
+          "frame_ms": -56.0704,
+          "forward_ms": 90.2036,
+          "returned_ms": 325.0289,
+          "ready_to_commit_ms": 2.1346,
+          "receipt_to_commit_ms": 1.8226,
+          "old_progress_before_receipt_m": null,
+          "extra_old_m": null,
+          "old_at_handover_m": null
+        },
+        {
+          "version": 2,
+          "step": 130,
+          "committed": true,
+          "intent": {
+            "tool": "return_then_pick",
+            "target": "milk_1",
+            "destination": "basket"
+          },
+          "seq": 2,
+          "commit_step": 139,
+          "turn_step": null,
+          "prior_same_owner": true,
+          "prior_steps": 8,
+          "steps_in_forward": [
+            133,
+            134
+          ],
+          "window": {
+            "start": 130,
+            "end": 144,
+            "min_speed": 0.007915716122579103,
+            "max_speed": 0.14077928788315106,
+            "max_acceleration": 2.010053393591717,
+            "max_jerk": 34.72919437879384,
+            "max_turn_deg": 138.11435558004652
+          },
+          "prior_phases": [
+            "lift"
+          ],
+          "worker": 0,
+          "input_sha256": "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+          "state_sha256": "e0a10b615e0ff693703724b68ccbe050f5d2d1d804ed84a353e2d7d25b91425b",
+          "control_gaps_ms": [
+            50.232493,
+            50.029221,
+            49.716343,
+            49.910472,
+            50.113563,
+            50.070164,
+            49.87857,
+            50.019671,
+            50.95357,
+            48.909614,
+            50.291382,
+            50.45311,
+            49.327988,
+            49.911021
+          ],
+          "relative_to_request_ms": {
+            "received": 0.0,
+            "commit": 419.8675,
+            "validation": 419.2416,
+            "queued": 0.0597,
+            "assigned": 0.5467,
+            "snapshot": 79.5273,
+            "forward_start": 108.21,
+            "forward_end": 201.258,
+            "returned": 409.2452,
+            "received_action": 409.5621
+          },
+          "turn_ms": null,
+          "handover_ms": 419.8675,
+          "queue_ms": 0.4871,
+          "frame_ms": 79.5273,
+          "forward_ms": 93.0479,
+          "returned_ms": 409.2452,
+          "ready_to_commit_ms": 10.6224,
+          "receipt_to_commit_ms": 10.3055,
+          "old_progress_before_receipt_m": -0.0002,
+          "extra_old_m": 0.0,
+          "old_at_handover_m": -0.0002
+        }
+      ],
+      "replay": {
+        "steps": 475,
+        "rendered": 476,
+        "recomputed_controls": 463
+      },
+      "videos": {
+        "raw": 476,
+        "realtime": 463,
+        "max_pts_error_ms": 0.4951340000006894
+      }
+    },
+    "20261216-080039-D08-event-1-qomi1l0p": {
+      "case": "D08",
+      "case_pass": true,
+      "checks": {
+        "complete": true,
+        "one_reset": true,
+        "clock": true,
+        "no_boundary": true,
+        "ownership": true,
+        "basket": true,
+        "physical_lift": true,
+        "release_count": true,
+        "supported": true,
+        "only_intended": true,
+        "origin": true,
+        "never_in_basket": true,
+        "all_commands": true,
+        "owners": true,
+        "trigger_2": true,
+        "distance_2": true,
+        "receipts": true,
+        "discard": true,
+        "no_v2": true,
+        "concurrent_request": true,
+        "motion": true,
+        "no_placeholder": true,
+        "handover": true,
+        "joined": true,
+        "hardware": true
+      },
+      "mode": "event-1",
+      "final_libero_success": false,
+      "steps": 255,
+      "sim_seconds": 12.750000000000927,
+      "motion_wall_s": 12.139663207,
+      "cameras_hz": 20.017029785462316,
+      "control_hz": 19.99806318427514,
+      "model_hz": 0.16474921634125364,
+      "all_control_gaps_ms": {
+        "n": 242,
+        "p50": 50.004367,
+        "p95": 50.361007,
+        "max": 50.786088
+      },
+      "distinct_review_frames": {},
+      "review_hz": 0.0,
+      "review_conflicts": 0,
+      "inferences": 3,
+      "cold": false,
+      "boot_ms": 6788.759753,
+      "cold_forward_ms": [
+        1303.47539
+      ],
+      "warm_forward_ms": [
+        100.970344
+      ],
+      "peak_mib": 10488.74560546875,
+      "targets": [
+        "orange_juice_1"
+      ],
+      "grasps": [
+        "orange_juice_1"
+      ],
+      "releases": [
+        211
+      ],
+      "objects": {
+        "milk_1": {
+          "max_displacement_m": 1.9608342886411557e-12,
+          "untouched": true,
+          "lift_peak_m": 0.0,
+          "held_steps": 0,
+          "lift_ok": false,
+          "release_free": true,
+          "stable_in_basket": false,
+          "ever_in_basket": false,
+          "origin_xy_m": 2.498001805406602e-16,
+          "origin_z_m": 1.960834272729528e-12,
+          "tilt_deg": 0.0,
+          "drift_m": 0.0,
+          "at_origin": true
+        },
+        "orange_juice_1": {
+          "max_displacement_m": 0.33400815944649975,
+          "untouched": false,
+          "lift_peak_m": 0.20167046815362769,
+          "held_steps": 69,
+          "lift_ok": true,
+          "release_free": true,
+          "stable_in_basket": true,
+          "ever_in_basket": true,
+          "origin_xy_m": 0.277862016260821,
+          "origin_z_m": 0.016996423007781855,
+          "tilt_deg": 0.0002343495908364164,
+          "drift_m": 1.0318510444090797e-12,
+          "at_origin": false
+        }
+      },
+      "stalls": [],
+      "movement": {
+        "start": 13,
+        "end": 255,
+        "min_speed": 0.0027739730817192064,
+        "max_speed": 0.2271698758012326,
+        "max_acceleration": 1.9225348187827516,
+        "max_jerk": 37.37867849940255,
+        "max_turn_deg": 112.29159892696016
+      },
+      "voice": null,
+      "changes": [
+        {
+          "version": 1,
+          "step": 12,
+          "committed": true,
+          "intent": {
+            "tool": "pick_place",
+            "target": "orange_juice_1",
+            "destination": "basket"
+          },
+          "seq": 1,
+          "commit_step": 13,
+          "turn_step": null,
+          "prior_same_owner": true,
+          "prior_steps": 0,
+          "steps_in_forward": [],
+          "window": {
+            "start": 12,
+            "end": 18,
+            "min_speed": 8.267179473005593e-14,
+            "max_speed": 0.10570711859825611,
+            "max_acceleration": 1.2885941157717042,
+            "max_jerk": 25.7718823154318,
+            "max_turn_deg": 11.319138058161164
+          },
+          "prior_phases": [],
+          "worker": 0,
+          "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+          "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+          "control_gaps_ms": [
+            683.623738,
+            50.417141,
+            50.067788,
+            50.020715,
+            50.051091,
+            50.546631
+          ],
+          "relative_to_request_ms": {
+            "received": 0.0,
+            "commit": 358.4824,
+            "validation": 357.6116,
+            "queued": 0.0642,
+            "assigned": 0.5211,
+            "snapshot": -145.1002,
+            "forward_start": 42.7371,
+            "forward_end": 135.4778,
+            "returned": 356.6069,
+            "received_action": 356.9167
+          },
+          "turn_ms": null,
+          "handover_ms": 358.4824,
+          "queue_ms": 0.4569,
+          "frame_ms": -145.1002,
+          "forward_ms": 92.7407,
+          "returned_ms": 356.6069,
+          "ready_to_commit_ms": 1.8756,
+          "receipt_to_commit_ms": 1.5657,
+          "old_progress_before_receipt_m": null,
+          "extra_old_m": null,
+          "old_at_handover_m": null
+        },
+        {
+          "version": 2,
+          "step": 28,
+          "committed": false,
+          "input_sha256": "bce4b19ef27b895f68389812408ae3c70914732d48462ff5fd3d4e975568e8af",
+          "state_sha256": "e61d4bad094eccb02b1e5a0c95916b0b754c99437b77f299dc7c8161f1ba5099",
+          "relative_to_request_ms": {
+            "received": 0.0
+          },
+          "turn_ms": null
+        },
+        {
+          "version": 3,
+          "step": 31,
+          "committed": true,
+          "intent": {
+            "tool": "pick_place",
+            "target": "orange_juice_1",
+            "destination": "basket"
+          },
+          "seq": 3,
+          "commit_step": 44,
+          "turn_step": null,
+          "prior_same_owner": true,
+          "prior_steps": 12,
+          "steps_in_forward": [
+            38
+          ],
+          "window": {
+            "start": 31,
+            "end": 49,
+            "min_speed": 0.11029396122673073,
+            "max_speed": 0.11300276380513195,
+            "max_acceleration": 0.012374240572831296,
+            "max_jerk": 0.08977788851717759,
+            "max_turn_deg": 0.19691269544125098
+          },
+          "prior_phases": [
+            "approach"
+          ],
+          "worker": 0,
+          "input_sha256": "9856b2c519e403780051d738ff72552425e82662a0224e8ebffca4af3b44d50e",
+          "state_sha256": "7ba2ab3b8ea1ac793f239f0df155f6427f4616d89f222b4de7efa0648ffbf0cc",
+          "control_gaps_ms": [
+            49.950968,
+            50.020765,
+            49.815694,
+            50.006558,
+            49.942221,
+            50.262497,
+            49.817735,
+            49.988889,
+            50.069788,
+            49.891697,
+            49.990966,
+            50.006167,
+            50.284756,
+            49.8742,
+            49.809285,
+            50.11994,
+            50.141997,
+            50.005994
+          ],
+          "relative_to_request_ms": {
+            "received": 0.0,
+            "commit": 611.6112,
+            "validation": 610.9618,
+            "queued": 0.06,
+            "assigned": 297.4666,
+            "snapshot": 81.3741,
+            "forward_start": 311.11,
+            "forward_end": 396.8187,
+            "returned": 603.1013,
+            "received_action": 603.3812
+          },
+          "turn_ms": null,
+          "handover_ms": 611.6112,
+          "queue_ms": 297.4066,
+          "frame_ms": 81.3741,
+          "forward_ms": 85.7087,
+          "returned_ms": 603.1013,
+          "ready_to_commit_ms": 8.5099,
+          "receipt_to_commit_ms": 8.23,
+          "old_progress_before_receipt_m": 0.0673,
+          "extra_old_m": 0.0728,
+          "old_at_handover_m": 0.0673
+        }
+      ],
+      "replay": {
+        "steps": 255,
+        "rendered": 256,
+        "recomputed_controls": 243
+      },
+      "videos": {
+        "raw": 256,
+        "realtime": 243,
+        "max_pts_error_ms": 0.49435600000001045
+      }
+    },
+    "20261216-080059-D09-event-1-uwteuqfk": {
+      "case": "D09",
+      "case_pass": true,
+      "checks": {
+        "complete": true,
+        "one_reset": true,
+        "clock": true,
+        "no_boundary": true,
+        "ownership": true,
+        "basket": true,
+        "physical_lift": true,
+        "release_count": true,
+        "supported": true,
+        "only_intended": true,
+        "origin": true,
+        "never_in_basket": true,
+        "all_commands": true,
+        "owners": true,
+        "trigger_2": true,
+        "distance_2": true,
+        "continued": true,
+        "forward_overlap": true,
+        "turned": true,
+        "single_delay": true,
+        "progress_in_delay": true,
+        "motion": true,
+        "no_placeholder": true,
+        "handover": true,
+        "joined": true,
+        "hardware": true
+      },
+      "mode": "event-1",
+      "final_libero_success": true,
+      "steps": 313,
+      "sim_seconds": 15.650000000001896,
+      "motion_wall_s": 15.031682761,
+      "cameras_hz": 20.024371508221986,
+      "control_hz": 19.999116224388025,
+      "model_hz": 0.13305230238021254,
+      "all_control_gaps_ms": {
+        "n": 300,
+        "p50": 50.002583,
+        "p95": 50.316332,
+        "max": 51.602557
+      },
+      "distinct_review_frames": {},
+      "review_hz": 0.0,
+      "review_conflicts": 0,
+      "inferences": 3,
+      "cold": false,
+      "boot_ms": 6666.501271,
+      "cold_forward_ms": [
+        1303.47539
+      ],
+      "warm_forward_ms": [
+        100.970344
+      ],
+      "peak_mib": 10488.74560546875,
+      "targets": [
+        "orange_juice_1",
+        "milk_1"
+      ],
+      "grasps": [
+        "milk_1"
+      ],
+      "releases": [
+        269
+      ],
+      "objects": {
+        "milk_1": {
+          "max_displacement_m": 0.552899915065829,
+          "untouched": false,
+          "lift_peak_m": 0.1883782117293467,
+          "held_steps": 88,
+          "lift_ok": true,
+          "release_free": true,
+          "stable_in_basket": true,
+          "ever_in_basket": true,
+          "origin_xy_m": 0.5169684119658008,
+          "origin_z_m": 0.016996422276236697,
+          "tilt_deg": 0.00018565601917034543,
+          "drift_m": 9.617870250100814e-13,
+          "at_origin": false
+        },
+        "orange_juice_1": {
+          "max_displacement_m": 1.961643959385574e-12,
+          "untouched": true,
+          "lift_peak_m": 0.0,
+          "held_steps": 0,
+          "lift_ok": false,
+          "release_free": true,
+          "stable_in_basket": false,
+          "ever_in_basket": false,
+          "origin_xy_m": 5.2350485058028084e-14,
+          "origin_z_m": 1.9609452950319906e-12,
+          "tilt_deg": 0.0,
+          "drift_m": 1.5612511283791264e-15,
+          "at_origin": true
+        }
+      },
+      "stalls": [],
+      "movement": {
+        "start": 13,
+        "end": 313,
+        "min_speed": 0.002201293448183479,
+        "max_speed": 0.22202026916854448,
+        "max_acceleration": 2.064954501796797,
+        "max_jerk": 37.93873044831,
+        "max_turn_deg": 66.92287513033769
+      },
+      "voice": null,
+      "changes": [
+        {
+          "version": 1,
+          "step": 12,
+          "committed": true,
+          "intent": {
+            "tool": "pick_place",
+            "target": "orange_juice_1",
+            "destination": "basket"
+          },
+          "seq": 1,
+          "commit_step": 13,
+          "turn_step": null,
+          "prior_same_owner": true,
+          "prior_steps": 0,
+          "steps_in_forward": [],
+          "window": {
+            "start": 12,
+            "end": 18,
+            "min_speed": 8.267179473005593e-14,
+            "max_speed": 0.10570711859825611,
+            "max_acceleration": 1.2885941157717042,
+            "max_jerk": 25.7718823154318,
+            "max_turn_deg": 11.319138058161164
+          },
+          "prior_phases": [],
+          "worker": 0,
+          "input_sha256": "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+          "state_sha256": "92e60c03c73ca12d031932acbd8224c6962b3a6e06623ccab14e8c4a2a350b9d",
+          "control_gaps_ms": [
+            643.307925,
+            50.645728,
+            50.038822,
+            49.801505,
+            50.077254,
+            50.175505
+          ],
+          "relative_to_request_ms": {
+            "received": 0.0,
+            "commit": 325.1037,
+            "validation": 324.094,
+            "queued": 0.0795,
+            "assigned": 0.5848,
+            "snapshot": -142.4298,
+            "forward_start": 24.2395,
+            "forward_end": 113.769,
+            "returned": 323.1236,
+            "received_action": 323.3194
+          },
+          "turn_ms": null,
+          "handover_ms": 325.1037,
+          "queue_ms": 0.5053,
+          "frame_ms": -142.4298,
+          "forward_ms": 89.5296,
+          "returned_ms": 323.1236,
+          "ready_to_commit_ms": 1.9801,
+          "receipt_to_commit_ms": 1.7844,
+          "old_progress_before_receipt_m": null,
+          "extra_old_m": null,
+          "old_at_handover_m": null
+        },
+        {
+          "version": 2,
+          "step": 23,
+          "committed": true,
+          "intent": {
+            "tool": "pick_place",
+            "target": "milk_1",
+            "destination": "basket"
+          },
+          "seq": 3,
+          "commit_step": 67,
+          "turn_step": 69,
+          "prior_same_owner": true,
+          "prior_steps": 43,
+          "steps_in_forward": [
+            60,
+            61
+          ],
+          "window": {
+            "start": 23,
+            "end": 74,
+            "min_speed": 0.05914413062922961,
+            "max_speed": 0.14954334628259008,
+            "max_acceleration": 1.3294994755325191,
+            "max_jerk": 14.660907561809797,
+            "max_turn_deg": 65.07208076291074
+          },
+          "prior_phases": [
+            "approach"
+          ],
+          "worker": 0,
+          "input_sha256": "7853357befbfe50f10bef286861885d30b040d145aa619c5703535055aa99359",
+          "state_sha256": "e8bb0a3d2e6b0c414e9d13a57a8619235215bb51f4cf94752a024cd5075b3f92",
+          "control_gaps_ms": [
+            49.848058,
+            49.945419,
+            50.114201,
+            49.766316,
+            50.365273,
+            49.835938,
+            49.966237,
+            50.253566,
+            49.568515,
+            50.159348,
+            50.203651,
+            49.71016,
+            50.112648,
+            49.974394,
+            50.118884,
+            50.265044,
+            50.357535,
+            49.280505,
+            50.142436,
+            50.129254,
+            49.809137,
+            50.016504,
+            49.892744,
+            50.012638,
+            50.224731,
+            49.940706,
+            49.974425,
+            50.027145,
+            50.902433,
+            49.206966,
+            49.618563,
+            50.114835,
+            51.331585,
+            48.554383,
+            50.103935,
+            50.069186,
+            50.253564,
+            49.716324,
+            51.602557,
+            48.633162,
+            49.692217,
+            49.966962,
+            50.388301,
+            50.105536,
+            49.666155,
+            50.435369,
+            49.602329,
+            49.945098,
+            49.759488,
+            50.013741,
+            50.16461
+          ],
+          "relative_to_request_ms": {
+            "received": 0.0,
+            "commit": 2163.8017,
+            "validation": 2163.3779,
+            "queued": 1712.8262,
+            "assigned": 1737.8522,
+            "snapshot": 1773.796,
+            "forward_start": 1812.0896,
+            "forward_end": 1900.5023,
+            "returned": 2122.934,
+            "received_action": 2158.2283,
+            "turn": 2300.8714
+          },
+          "turn_ms": 2300.8714,
+          "handover_ms": 2163.8017,
+          "queue_ms": 25.026,
+          "frame_ms": 1773.796,
+          "forward_ms": 88.4126,
+          "returned_ms": 2122.934,
+          "ready_to_commit_ms": 40.8677,
+          "receipt_to_commit_ms": 5.5734,
+          "old_progress_before_receipt_m": 0.2349,
+          "extra_old_m": 0.2424,
+          "old_at_handover_m": 0.2349
+        }
+      ],
+      "replay": {
+        "steps": 313,
+        "rendered": 314,
+        "recomputed_controls": 301
+      },
+      "videos": {
+        "raw": 314,
+        "realtime": 301,
+        "max_pts_error_ms": 0.48605499999999324
       }
     }
   }

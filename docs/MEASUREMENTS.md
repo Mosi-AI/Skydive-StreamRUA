@@ -25,6 +25,25 @@ The fingerprint covers runtime sources, the console, requirements and cases. The
 
 The motion cache preserves constant system tokens only. In a representative request it reuses 512 of 572 prompt tokens in blocks of 64. It restores convolution and recurrent state as well as attention keys and values. All current measurements and visual tokens are processed anew. The experimental text-first visual prefix is disabled in the reference runs.
 
+### Fused DeltaNet on one RTX 4090
+
+An optional Triton kernel combines parts of the recurrent prefill. Enable it with `STREAMRUA_FUSED_DELTA=on`. The first real input of each workspace is checked against the original output and recurrent state. The four-mode campaign below used the original implementation.
+
+Both passes use the [same 49 requests](data/probes/fused-delta.json), including a superseded request. The two implementations alternate which runs first. The second pass reverses the order. All 49 visual choices, option scores, raw top tokens and 3,689 emitted motion tokens agreed with the recorded 4B outputs in each pass. Pass one records equality flags and timings. Pass two also retains RGB and prompt hashes, scores, IDs and graph counters.
+
+| First request starts with | Original p50 / p95 (ms) | Fused p50 / p95 (ms) |
+| --- | ---: | ---: |
+| Original | 315.64 / 328.63 | 291.23 / 304.42 |
+| Fused | 316.34 / 327.62 | 291.46 / 304.69 |
+
+Each sample sums visual inference and motion decoding through the first complete waypoint for one of the 45 motion requests. Camera acquisition, queuing, checks, physics and display are excluded. To repeat, use the model interpreter after setup and two fresh output directories.
+
+```bash
+source tools/env.sh
+"$STREAMRUA_MODEL_PY" -Bu tools/delta_probe.py "$STREAMRUA_RUNS/original-first"
+"$STREAMRUA_MODEL_PY" -Bu tools/delta_probe.py "$STREAMRUA_RUNS/fused-first" --fused-first
+```
+
 ## Read one handover
 
 In [D01](data/traces/D01.json.gz), the request after step 45 changes juice to milk. Every entry below is a measured server time in milliseconds from receipt.

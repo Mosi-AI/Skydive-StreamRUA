@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 
 import numpy as np
-from PIL import Image, PngImagePlugin  # noqa: F401 - import the encoder before the first tick
+from PIL import Image
 
 from .display import DISPLAY_MS, publication_ns
 from .physics import HEIGHT, HZ, SETTLE, WIDTH
@@ -53,6 +53,10 @@ class Frame:
 
 class Ledger:
     def __init__(self, folder):
+        # Importing PngImagePlugin alone still leaves Pillow's format registry
+        # lazy. A first save on the writer can delay a concurrent physics tick.
+        # Exercise the exact archive encoder before any active control step.
+        Image.new("RGB", (1, 1)).save(io.BytesIO(), format="PNG", compress_level=1)
         self.folder = folder
         self.events = []
         self.log = (folder / "events.jsonl").open("x", encoding="utf8", buffering=65536)

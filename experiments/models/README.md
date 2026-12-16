@@ -108,6 +108,10 @@ An experimental text cache is available with `STREAMRUA_ACTOR_PREFIX=reuse`. The
 
 35B 可选 `STREAMRUA_ACTOR_PREFIX=reuse` 实验性文字缓存，默认关闭。进程先核对全部 585 个固定 token 和下一段角色边界，再按完整的 DeltaNet 分块保留前 576 个 token。快照包含注意力、压缩、卷积、循环和 n-gram 状态，每个请求独立复制。最后九个 token、当前测量值和目标全部重新计算。图像特征不跨请求复用。[CPU 配对测试](check_prefix.py)把目标固定为录制时 4B 的选择，用 35B 各自重新生成两份机械臂程序，分别统计首个 token 和首条完整指令的时间。首组建立缓存，后八组交替运行顺序。
 
+[All nine pairs](results/prefix35.json) produced identical token sequences. On six CPU threads, median time to the first complete motion line over the eight warm pairs fell from 32.62 s to 10.61 s. Time to the first token fell from 29.07 s to 6.88 s. These timings cover text decoding alone. They exclude vision, control and the initial cache build.
+
+[九组原始记录](results/prefix35.json)中，两种设置产生的动作 token 逐个相同。六线程 CPU 上，八次缓存命中的首条完整动作中位耗时从 32.62 秒降到 10.61 秒，首个 token 从 29.07 秒降到 6.88 秒。计时范围仅含文字解码，不含视觉、控制和首次建缓存的耗时。
+
 ### Checking the 35B inputs on CPU · 在 CPU 上检查 35B 输入
 
 The Qwen4 processor wraps the same user text with its own non-thinking chat template. We checked that wrapper on all 49 recorded prompts, and round-tripped all 45 saved motion sequences through the Qwen4 tokenizer. Those are processor checks. The following commands run fresh BF16 inference with the full checkpoint. Reserve at least 128 GB of available host memory for one run, including file cache, and run one job at a time.
