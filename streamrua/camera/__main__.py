@@ -44,6 +44,11 @@ def options(args=None):
     p.add_argument(
         "--voice", action="store_true", help="Local push-to-talk on the web console"
     )
+    p.add_argument(
+        "--voice-demo",
+        action="store_true",
+        help="Stream the two bundled WAVs to the local ASR during control.",
+    )
     p.add_argument("--seed", type=int, default=0)
     p.add_argument(
         "--shuffle",
@@ -114,6 +119,8 @@ def options(args=None):
         p.error("Specify the first instruction or use --port")
     if q.port is not None and not 0 <= q.port <= 65535:
         p.error("Invalid port")
+    if q.voice_demo and (q.port is not None or q.clock != "wall" or not q.message):
+        p.error("--voice-demo needs a CLI request on the wall clock without a browser")
     if q.voice and q.port is None:
         p.error("--voice requires --port")
     if q.clock == "wall" and (not q.gpus or (q.vision != q.actor and q.gpus < 2)):
@@ -177,7 +184,7 @@ def launch(q, workers):
         capture=q.capture,
         started_ns=now(),
         browser=q.port is not None,
-        voice=q.voice,
+        voice=q.voice or q.voice_demo,
     )
     save(dest / "config.json", run)
     with ExitStack() as stack:
@@ -195,6 +202,12 @@ def launch(q, workers):
                 q.preempt,
                 q.early_text,
             )
+            playback = None
+            if q.voice_demo:
+                from ..voice import Voice
+                from .mixed import inputs
+
+                playback = inputs(stack.enter_context(closing(Voice(box))))
             if q.port is not None:
                 from ..live import Server
                 from ..voice import Voice
@@ -209,7 +222,9 @@ def launch(q, workers):
                 )
             if q.message:
                 box.submit(q.message, "cli")
-            count = agent.run(q.turn, q.check, q.budget, q.review_every, q.idle)
+            count = agent.run(
+                q.turn, q.check, q.budget, q.review_every, q.idle, playback=playback
+            )
             log.event("finished", steps=count)
             save(
                 dest / "outcome.json",

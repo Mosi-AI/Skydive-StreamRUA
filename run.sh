@@ -38,6 +38,7 @@ case "$1" in
     camera-export) shift; exec "$SIM_PY" -Bu -m streamrua.camera.export "$@" ;;
     verify-cameras) shift; exec "$SIM_PY" -Bu -m tools.check_camera "$@" ;;
     score-camera) shift; exec "$SIM_PY" -Bu -m streamrua.camera.score "$@" ;;
+    stream-film) shift; exec "$SIM_PY" -Bu -m tools.stream_film "$@" ;;
     camera-film) shift; exec "$SIM_PY" -Bu -m tools.camera_film "$@" ;;
     camera-decisions) shift; exec "$SIM_PY" -Bu -m tools.camera_decisions "$@" ;;
     camera-fleet) shift; exec "$SIM_PY" -Bu -m tools.camera_fleet "$@" ;;

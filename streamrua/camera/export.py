@@ -43,11 +43,21 @@ def movie(folder, dst, rows, times):
 def dump(folder, dst, code, expect):
     require(re.fullmatch("[a-z0-9-]{1,24}", code), "Invalid label")
     d = read(folder)
-    require(
-        not d["config"]["browser"]
-        and all(e.get("source") in (None, "cli", "script") for e in d["events"]),
-        "Only scripted, reviewable inputs can be exported",
-    )
+    if code == "mixed":
+        from tools.check_mixed import inputs
+
+        inputs(d)
+    else:
+        require(
+            not d["config"]["browser"]
+            and not d["config"].get("voice")
+            and all(
+                e.get("source") in (None, "cli", "script")
+                and not e["event"].startswith(("asr", "voice"))
+                for e in d["events"]
+            ),
+            "Only scripted, reviewable inputs can be exported",
+        )
     summary, trace = replay(d, expect, folder=folder)
     jobs, _ = streams(d)
     dst.mkdir(parents=True, exist_ok=False)

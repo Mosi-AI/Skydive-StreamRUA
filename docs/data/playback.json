@@ -360,6 +360,15 @@
       ],
       "audio": null
     },
+    "camera-mixed": {
+      "frames": 766,
+      "last_pts_ms": 38926,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
     "camera-online": {
       "frames": 540,
       "last_pts_ms": 27834,
@@ -440,6 +449,94 @@
         480
       ],
       "audio": null
+    },
+    "camera-stream": {
+      "frames": 1213,
+      "last_pts_ms": 43950,
+      "size": [
+        1920,
+        1320
+      ],
+      "audio": {
+        "sample_rate": 48000,
+        "synthetic": true,
+        "source": "ASR input",
+        "spoken_cues": 2,
+        "starts_ms": [
+          5950,
+          16900
+        ],
+        "correlations": [
+          0.99997,
+          0.99997
+        ]
+      }
+    },
+    "camera-stream-en": {
+      "frames": 1213,
+      "last_pts_ms": 43950,
+      "size": [
+        1920,
+        1320
+      ],
+      "audio": {
+        "sample_rate": 48000,
+        "synthetic": true,
+        "source": "ASR input",
+        "spoken_cues": 2,
+        "starts_ms": [
+          5950,
+          16900
+        ],
+        "correlations": [
+          0.99997,
+          0.99997
+        ]
+      }
+    },
+    "camera-stream-real": {
+      "frames": 794,
+      "last_pts_ms": 38926,
+      "size": [
+        1920,
+        1320
+      ],
+      "audio": {
+        "sample_rate": 48000,
+        "synthetic": true,
+        "source": "ASR input",
+        "spoken_cues": 2,
+        "starts_ms": [
+          6028,
+          18278
+        ],
+        "correlations": [
+          0.99998,
+          0.99998
+        ]
+      }
+    },
+    "camera-stream-real-en": {
+      "frames": 794,
+      "last_pts_ms": 38926,
+      "size": [
+        1920,
+        1320
+      ],
+      "audio": {
+        "sample_rate": 48000,
+        "synthetic": true,
+        "source": "ASR input",
+        "spoken_cues": 2,
+        "starts_ms": [
+          6028,
+          18278
+        ],
+        "correlations": [
+          0.99998,
+          0.99998
+        ]
+      }
     },
     "camera-swap": {
       "frames": 494,
@@ -693,6 +790,6 @@
       }
     }
   },
-  "frames": 31444,
-  "audio_tracks": 5
+  "frames": 36224,
+  "audio_tracks": 9
 }

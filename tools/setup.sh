@@ -2,7 +2,7 @@
 # Ubuntu 22.04, x86-64, Python 3.10. No sudo, desktop libraries or private paths.
 set -euo pipefail
 umask 077
-cd "$(dirname "$0")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source tools/env.sh
 home="$STREAMRUA_HOME"
 mkdir -p "$home"
@@ -23,13 +23,24 @@ env_install() {
     uv pip check --python "$dest/bin/python"
 }
 download() {
-    local file="$home/$1" url="$2" sha="$3"
-    if [[ ! -s "$file" ]]; then
-        wget -nv --tries=3 --timeout=90 -O "$file.partial" "$url"
-        echo "$sha  $file.partial" | sha256sum -c -
-        mv "$file.partial" "$file"
+    local file="$home/$1" url="$2" sha="$3" part attempt
+    if [[ -s "$file" ]] && printf '%s  %s\n' "$sha" "$file" | sha256sum -c -; then
+        return 0
     fi
-    echo "$sha  $file" | sha256sum -c -
+    # A truncated transfer without Content-Length can still exit successfully.
+    # Retry both network and checksum failures. Only install a verified file.
+    part=$(mktemp "$file.XXXXXXXX.partial")
+    for attempt in 1 2 3; do
+        if wget -nv --tries=1 --timeout=90 --no-cache -O "$part" "$url" &&
+            printf '%s  %s\n' "$sha" "$part" | sha256sum -c -; then
+            mv -T -- "$part" "$file"
+            return 0
+        fi
+        printf 'Download or SHA-256 check failed for %s (attempt %d/3)\n' "$1" "$attempt" >&2
+        if (( attempt < 3 )); then sleep "$attempt"; fi
+    done
+    printf 'Unverified download left at %s\n' "$part" >&2
+    return 1
 }
 system_package() {
     local archive="$1" pool="$2" sha="$3" prefix="$4"
@@ -72,6 +83,8 @@ setup_voice() {
     tar -xjf "$home/$name" --no-same-owner -C "$home" --exclude='*/test_wavs'
     "$STREAMRUA_ASR_PY" -Bu streamrua/asr.py </dev/null
 }
+# Allow the offline tests to exercise the installer functions in isolation.
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi
 case "${1:-all}" in
     sim) setup_sim ;;
     voice) setup_voice ;;

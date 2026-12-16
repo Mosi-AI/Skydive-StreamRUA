@@ -1,35 +1,69 @@
 # Skydive StreamRUA
 
-**Built on [Fast-RUA](https://github.com/roboterax/Fast-RUA).** Four local **Fast-RUA-9B-SFT** replicas control one simulated Panda arm in LIBERO / MuJoCo. Change your mind while it moves. The arm follows its current reversible path until the latest valid action is ready.
+**Built on [Fast-RUA](https://github.com/roboterax/Fast-RUA).** Change your order while the arm is moving. Four local **Fast-RUA-9B-SFT** replicas share one simulated Panda arm in LIBERO / MuJoCo.
 
-[![Four Fast-RUA replicas process two overlapping corrections while the simulated arm holds milk. The bottom tracks show when control changes.](docs/media/camera-decisions-en.webp)](docs/media/camera-decisions-en.mp4)
+[![A Panda arm changes course mid-carry. Four Fast-RUA inputs and replies appear next to the camera view. The lower tracks show when control changes.](docs/media/camera-stream-en.webp)](docs/media/camera-stream-en.mp4)
 
-[Four GPUs in parallel · 52 s with decision holds](docs/media/camera-decisions-en.mp4) · [Full episode · 39 s at real speed](docs/media/camera-fleet-en.mp4) · [简体中文](README.zh-CN.md)
+[44 s · slow motion with sound](docs/media/camera-stream-en.mp4) · [39 s · real time](docs/media/camera-stream-real-en.mp4) · [Inspect the run](docs/data/camera/mixed/trace.json) · [简体中文](README.zh-CN.md)
 
-“Put it back.” Three steps later, “Actually, put the one I asked for first in the basket.” Two replicas check the milk request while a third plans the return. The fourth reads the conversation, resolves “the first” to orange juice, then picks out the juice and basket in the image.
+**“Actually, put the first carton in the basket.”** The arm is holding milk. Two replicas are reviewing the milk order, a third is processing a spoken correction and the fourth gets this new text. All four model calls overlap for **35.7 ms** on the host clock.
 
-**[902 ms after the last message](docs/data/camera/relay/trace.json), the new action takes control.** The arm continued on its previous path for 18 steps, then returned the milk and delivered the juice. The decision cut pauses for reading and shows the final transport at 4×.
+| Turn | Input translated from Mandarin | What happened |
+| --- | --- | --- |
+| v1 | Text · Put the orange juice in the basket. | The arm picks up the juice. |
+| v2 | [Speech](assets/relay/v2.wav) · Switch to milk. | It returns the juice and picks up the milk. |
+| v3 | [Speech](assets/relay/v3.wav) · First put the carton back where it was. | Speech recognition was correct. The model misread the request as a milk delivery. The superseded, invalid plan was discarded at step 422 and controlled zero steps. |
+| v4 | Text · Put the first carton in the basket after all. | The model resolves “first” to orange juice. At step 430, **851 ms** after the text arrived, the arm switches plans, returns the milk and delivers the juice. |
 
-## Inspect a decision
+Both videos show one run. The audio is the same synthetic Mandarin speech streamed into the local recognizer. Only final transcripts reach Fast-RUA. Scripted text turns are silent. The real-time cut preserves the recognition and inference delays.
 
-Run `./run.sh preview` with Python 3.10+ and open [the synchronized replay](http://127.0.0.1:8080/handover.html?lang=en&pause=1#410). Drag the bottom timeline or select **Next**. Click a GPU block to see the exact prompt, image and output available at that instant. Playback needs no weights or GPU.
+## Try the replay
 
-## Run locally
+From the repository root, run `./run.sh preview` with Bash and Python 3.10+. Open [the synchronized player](http://127.0.0.1:8080/?lang=en), select a decision and click a GPU block to inspect its image, prompt and reply. Playback needs no model weights or GPU.
 
-Use Ubuntu 22.04 x86-64, Python 3, uv, wget, build-essential, linux-libc-dev, libllvm15, libgl1, libglib2.0-0 and fonts-dejavu-core. Choose four idle RTX 4090s you can use. Setup downloads dependencies and [the checkpoint](https://huggingface.co/Haodong082399/Fast-RUA-9B-SFT). Inference runs locally without an API key.
+## How control changes
+
+[![Two replicas check the current goal while two handle incoming requests. The last valid action keeps control until its replacement is ready.](docs/method.svg)](docs/method.svg)
+
+1. **Identify the goal.** Fast-RUA reads the conversation. Its [visual input](docs/data/camera/mixed/15.webp) combines a current RGB image and lettered crops from the first frame. The text includes the resolved instruction and a grip estimate. Two replicas also check the goal against new images.
+2. **Stream the moves.** For v4 the model replies `G A` (juice to basket), then `BACK D, SEND G A` (return milk first). It writes one movement or gripper command per line while the arm follows its current reversible path.
+3. **Hand over.** A correction updates only the pending request. The [20 Hz controller](streamrua/camera/control.py) checks the version, grip and first move before switching from the current pose and velocity. Late replies cannot take over.
+
+**Fast-RUA receives RGB and text.** The program uses the simulated camera’s first depth map to locate regions and assigns shuffled letters. Depth and XY coordinates stay outside the prompt. For `MOVE D 270`, the model picks region D and height 270 mm. The controller supplies D’s XY and tracks the move using gripper pose, finger width and wrist force. [Tool instructions](streamrua/camera/policy.py) include examples and height ranges. Named object poses are read separately for [scoring](streamrua/camera/score.py).
+
+## Run a new episode
+
+Use Ubuntu 22.04 x86-64 and four idle RTX 4090s. Set the device IDs below to cards you can use. Setup downloads dependencies and one [9B checkpoint](experiments/models/9b.json) of about 19 GB. Inference runs locally without an API key.
+
+<details>
+<summary>System requirements and installation</summary>
+
+The GPU launcher checks availability through `nvidia-smi`. With an NVIDIA driver in place, install the missing packages and make sure `uv` is on your PATH.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y python3 python3-pip build-essential linux-libc-dev libllvm15 libgl1 libglib2.0-0 fonts-dejavu-core wget bzip2
+python3 -m pip install --user uv==0.13.13
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+The installer builds separate simulation, inference and audio environments under `.local/`. To reuse an existing checkpoint, set `STREAMRUA_9B` to its directory and skip the download.
+
+</details>
 
 ```bash
 ./run.sh setup sim
 ./run.sh setup model
+./run.sh setup voice
 python3 experiments/models/download.py 9b --download
 export STREAMRUA_GPUS=0,1,2,3
-./run.sh stream demo
+./run.sh stream demo --voice
 ```
 
-The demo scripts four messages. To type in Mandarin, run `./run.sh stream live --fast` and open the printed URL. Try `把橙汁放进篮子里。` then `换成牛奶。` while the arm moves. The default route writes an explicit plan. `--fast` streams moves directly after visual selection. For local speech recognition, run `./run.sh setup voice` once, then `./run.sh stream live --fast --voice`.
+Set `RUN` to the **Camera run** path printed by the demo. Use `./run.sh score-camera "$RUN" --expect juice` to check the outcome in a separate simulation. With just the simulator installed, `./run.sh score-camera --public mixed` replays the bundled controls and checks every frame on CPU.
 
-## What the model sees
+- **Text only** — `./run.sh stream demo` sends four text messages. You can skip voice setup.
+- **Live control** — `./run.sh stream live --voice` prints a local browser URL. Type a request or hold the microphone button to speak Mandarin. Drop `--voice` to use text alone.
+- **Direct actions** — `./run.sh stream live --fast` streams moves directly after visual selection, skipping the separate transfer plan. Add `--gpus 1` to use a single replica.
 
-The system uses calibrated depth to locate regions in the first frame and assigns shuffled letters. Fast-RUA receives RGB views, lettered crops, dialogue, a grip estimate and tool examples. It selects the item and destination, writes motion and gripper commands, and rechecks the goal on fresh images. The [20 Hz controller](streamrua/camera/control.py) maps letters to XY, validates each handover and tracks the motion. Named object poses are read only during [independent scoring](streamrua/camera/score.py).
-
-[Model and camera](docs/CAMERA.md) · Interaction inspired by [OpenSky](https://github.com/saadkamal/opensky) and [Robodive](https://github.com/OpenDCAI/Robodive) · [Third-party notices](THIRD_PARTY.md)
+[Camera experiments](docs/CAMERA.md) · [Contributing](CONTRIBUTING.md) · [Third-party notices](THIRD_PARTY.md) · Interaction inspired by [OpenSky](https://github.com/saadkamal/opensky) and [Robodive](https://github.com/OpenDCAI/Robodive)

@@ -125,6 +125,8 @@ def reviewed_binary(path):
         return path.name in {label + ".json.gz" for label in LABELS}
     return path in {
         ROOT / "assets/zh-correction-01.wav",
+        ROOT / "assets/relay/v2.wav",
+        ROOT / "assets/relay/v3.wav",
         DOCS / "fonts/DM-Sans.ttf",
         DOCS / "fonts/SkydiveHan.ttf",
         DATA / "intervals.json.gz",
@@ -250,6 +252,21 @@ def media_check():
         and playback["audio_tracks"] == sum(bool(r["audio"]) for r in films.values()),
         "Playback report coverage",
     )
+    from streamrua.camera.audit import load_public
+    from tools.stream_clock import verify as verify_stream
+
+    mixed = load_public("mixed")
+    for real in (False, True):
+        clock = verify_stream(mixed, real)
+        for suffix in ("", "-en"):
+            movie = films["camera-stream" + ("-real" if real else "") + suffix]
+            require(
+                movie["frames"] == len(clock["frames"])
+                and movie["audio"]["starts_ms"] == [s["at"] for s in clock["speech"]]
+                and len(movie["audio"]["correlations"]) == 2
+                and min(movie["audio"]["correlations"]) > 0.975,
+                "ASR input or camera timing"
+            )
     narrated = read("inside.json")
     require(
         films["inside"]["frames"] == narrated["frames"]

@@ -571,14 +571,20 @@ class Session:
         if self.web is not None:
             self.log.display(self.web, self.gate.public(), self.pic)
 
-    def run(self, turns, checks=(), budget=800, review_every=0, idle=900):
+    def run(
+        self, turns, checks=(), budget=800, review_every=0, idle=900, *, playback=None
+    ):
         self.publish()
         scheduled = deque(turns)
+        audio = dict(playback or {})
         wanted = set(checks)
         stamp = now()
         start = None
         while self.plant.step < budget:
             step = self.plant.step
+            if step in audio:
+                voice, path, digest = audio.pop(step)
+                voice.play(path, expected=digest)
             while scheduled and scheduled[0][0] <= step:
                 self.gate.submit(scheduled.popleft()[1], "script")
             self.requests()
@@ -626,7 +632,7 @@ class Session:
                         if start is None:
                             start = now()
                         if not self.advance():
-                            if scheduled or wanted:
+                            if scheduled or wanted or audio:
                                 raise Refused(
                                     "Episode ended before all requested events"
                                 )

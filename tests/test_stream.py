@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+
 from streamrua.camera.__main__ import options
 from tools.stream import arguments
 
@@ -60,7 +61,7 @@ def test_defaults_are_local_and_fast_path_is_optional():
 @pytest.mark.parametrize(
     "argv",
     [
-        ["demo", "--voice"],
+        ["demo", "--voice", "--port", "8765"],
         ["demo", "--port", "0"],
         ["--port", "65536"],
         ["--gpus", "0"],
@@ -71,6 +72,30 @@ def test_bad_modes_do_not_start_workers(argv):
     with pytest.raises(SystemExit) as err:
         arguments(argv)
     assert err.value.code == 2
+
+
+def test_mixed_demo_only_supplies_the_two_typed_requests():
+    from streamrua.camera.mixed import CLIPS
+    from tools.check_mixed import TEXT
+
+    args = arguments(["demo", "--voice"])
+    q = options(args)
+    trace = json.loads((ROOT / "docs/data/camera/mixed/trace.json").read_bytes())
+    fixed = [
+        (e["step"], e["text"])
+        for e in trace["events"]
+        if e["event"] == "request" and e["source"] == "script"
+    ]
+    assert q.voice_demo and not q.voice and q.port is None
+    assert q.clock == "wall" and q.message == TEXT[0]
+    assert q.turn == fixed and q.check == trace["config"]["check"]
+    assert [t for _, t in q.turn] == [TEXT[3]]
+    assert all(s not in " ".join(args) for s in TEXT[1:3])
+    assert len(CLIPS) == 2
+    assert q.gpus == 4 and q.strategy == "planned"
+    assert q.vision == q.actor == "9b"
+    assert not options(arguments(["live", "--voice"])).voice_demo
+    assert not options(arguments(["demo"])).voice_demo
 
 
 def test_help_without_simulator_or_weights(tmp_path):

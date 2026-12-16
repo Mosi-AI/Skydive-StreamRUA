@@ -16,11 +16,11 @@ from pathlib import Path
 from .evidence import now
 
 
-def check_fixture(path):
-    if (
-        hashlib.sha256(path.read_bytes()).hexdigest()
-        != "3261808925c5c50cfa468705ce1880824f34c352def6fd5180cee11993fd5689"
-    ):
+DEFAULT_FIXTURE = "3261808925c5c50cfa468705ce1880824f34c352def6fd5180cee11993fd5689"
+
+
+def check_fixture(path, expected=DEFAULT_FIXTURE):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
         raise ValueError("Unexpected audio fixture")
     with wave.open(str(path), "rb") as f:
         if (f.getnchannels(), f.getframerate(), f.getsampwidth()) != (1, 16000, 2):
@@ -101,9 +101,13 @@ class Voice:
             self.uid = None
             self.chunks.put((uid, b"", True))
 
-    def play(self, path):
-        check_fixture(path)
+    def play(self, path, *, expected=DEFAULT_FIXTURE):
+        check_fixture(path, expected)
         uid = uuid.uuid4().hex
+        if expected != DEFAULT_FIXTURE:
+            self.g.log.event(
+                "voice_fixture", utterance=uid, step=self.g.step, sha256=expected
+            )
         self.start(uid)
 
         def send():

@@ -1,10 +1,10 @@
-# Optional Fast-RUA checkpoints · 选配模型
+# Fast-RUA checkpoints and experiments · 模型与实验
 
-[Main 4B release](../../README.md) · [中文首页](../../README.zh-CN.md) · [Third-party terms](../../THIRD_PARTY.md)
+[Local 9B demo](../../README.md) · [中文首页](../../README.zh-CN.md) · [Assisted 4B reference](../../REFERENCE.md) · [4B 参考实验](../../REFERENCE.zh-CN.md) · [Third-party terms](../../THIRD_PARTY.md)
 
-This is an opt-in adapter for two additional [Fast-RUA checkpoints](https://github.com/roboterax/Fast-RUA#model-checkpoints). Each profile uses the same scene, command grammar and release checks. The reference suite stays pinned to 4B. Model identity, the weight hashes, adapter source hashes and device assignments are saved separately. D10 is reserved for the reference comparison.
+The [Fast-RUA-9B-SFT checkpoint](9b.json) powers the mixed speech and text demo. This directory also provides separate experiments with [9B and 35B checkpoints](https://github.com/roboterax/Fast-RUA#model-checkpoints) on the reference scene. The reference suite stays pinned to 4B. Model identity, the weight hashes, adapter source hashes and device assignments are saved separately. D10 is reserved for the reference comparison.
 
-选配适配器共用主版本的场景、动作语法与释放检查。参考实验固定 4B。每种模型分别记录身份、权重哈希、适配源码摘要与设备绑定。D10 仅供 4B 正式对照使用。
+[Fast-RUA-9B-SFT](9b.json) 用于首页的语音与文字混合演示。这里另有 9B 和 35B 在参考场景中的独立实验。参考实验固定 4B。每种模型分别记录身份、权重哈希、适配源码摘要与设备绑定。D10 仅供 4B 正式对照使用。
 
 ## RGB-D decisions and checks · 相机决策与复核
 

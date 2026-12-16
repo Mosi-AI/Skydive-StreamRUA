@@ -1,18 +1,71 @@
-"""Exercise the downloader against a tiny in-memory byte-range server."""
+"""Offline checks for the archive and model downloaders."""
 
 import hashlib
 import io
 import json
+import os
+import subprocess
 import sys
 import time
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
 from streamrua import integrity
 from tools import weights
 
 CONTENT = b"12345678abcdefghXYZ"
 EXPECTED = {"size": len(CONTENT), "sha256": hashlib.sha256(CONTENT).hexdigest()}
+
+
+@pytest.mark.parametrize("recovered", [True, False])
+def test_setup_retries_transport_errors_and_short_successful_transfers(
+    tmp_path, recovered
+):
+    # An offline wget stub simulates a transport error followed by a silent
+    # truncation. The last response is either valid or also truncated.
+    script = r"""
+source tools/setup.sh
+sleep() { :; }
+wget() {
+    while [[ "$1" != -O ]]; do shift; done
+    printf x >> "$home/attempts"
+    case "$(cat "$home/attempts")" in
+        x) return 4 ;;
+        xx) printf truncated > "$2" ;;
+        *) printf '%s' "$LAST" > "$2" ;;
+    esac
+}
+download scene.tar.gz example.invalid "$DIGEST"
+# A second install should reuse a verified cache without another request.
+download scene.tar.gz example.invalid "$DIGEST"
+"""
+    result = subprocess.run(
+        ["bash", "-c", script],
+        check=False,
+        cwd=Path(__file__).resolve().parents[1],
+        env=dict(
+            os.environ,
+            STREAMRUA_HOME=str(tmp_path),
+            DIGEST=EXPECTED["sha256"],
+            LAST=CONTENT.decode() if recovered else "truncated",
+        ),
+        timeout=10,
+        capture_output=True,
+        text=True,
+    )
+    assert (tmp_path / "attempts").read_text() == "xxx"
+    archive = tmp_path / "scene.tar.gz"
+    if recovered:
+        assert result.returncode == 0, result.stderr
+        assert archive.read_bytes() == CONTENT
+        assert not list(tmp_path.glob("*.partial"))
+    else:
+        assert result.returncode != 0
+        assert not archive.exists()
+        (fragment,) = tmp_path.glob("*.partial")
+        assert fragment.read_bytes() == b"truncated"
 
 
 @pytest.fixture

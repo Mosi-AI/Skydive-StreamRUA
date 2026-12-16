@@ -17,6 +17,7 @@ from tools import (
     camera_interrupt,
     camera_parallel,
     decision_clock,
+    check_mixed,
     scaling_report,
     camera_lookup,
     camera_history,
@@ -43,6 +44,7 @@ CASES = {
     "rush": ("return", 270, [13, 165]),
     "order": ("juice", 771, [13, 165, 436]),
     "relay": ("juice", 757, [13, 163, 428]),
+    "mixed": ("juice", 765, [13, 162, 430]),
     "parallel": ("juice", 773, [13, 165, 437]),
     "burst": ("return", 266, [13, 163]),
 }
@@ -132,10 +134,12 @@ def score(data):
     jobs, commits = streams(data, strict=True)
     cfg = data["config"]
     require(
-        not cfg["browser"] and not cfg.get("voice") and cfg["started_ns"] == 0,
+        not cfg["browser"]
+        and bool(cfg.get("voice")) == (name == "mixed")
+        and cfg["started_ns"] == 0,
         "Private session",
     )
-    multi = name in camera_parallel.MULTI or name in DIALOGUE
+    multi = name in camera_parallel.MULTI or name in DIALOGUE or name == "mixed"
     wall = multi or name in (
         "online",
         "fast",
@@ -160,14 +164,16 @@ def score(data):
                 "resolved"
                 if name in DIALOGUE
                 else "planned"
-                if name in ("online", "conflict", "order", "relay", "parallel")
+                if name in ("online", "conflict", "order", "relay", "parallel", "mixed")
                 else "direct"
             ),
             "Camera configuration",
         )
         if name == "relay":
             decision_clock.verify(data)
-        if name in DIALOGUE:
+        if name == "mixed":
+            check_mixed.route(data, jobs, commits)
+        elif name in DIALOGUE:
             verify_dialogue(data, jobs, commits)
         elif multi:
             require(
@@ -289,7 +295,7 @@ def score(data):
         list(commits) == first == report["first_steps"]
         and (
             [1, 2, 4]
-            if name in DIALOGUE or name in ("order", "lost", "relay", "parallel")
+            if name in DIALOGUE or name in ("order", "lost", "relay", "parallel", "mixed")
             else [1, 3]
             if name in ("rush", "rapid", "burst")
             else list(range(1, len(first) + 1))
@@ -304,10 +310,15 @@ def score(data):
         and data["outcome"]["execution_complete"] is passed,
         "Public score or trajectory",
     )
-    require(
-        all(e.get("source") in (None, "script", "cli") for e in data["events"]),
-        "Private messages",
-    )
+    if name != "mixed":
+        require(
+            all(
+                e.get("source") in (None, "script", "cli")
+                and not e["event"].startswith(("asr", "voice"))
+                for e in data["events"]
+            ),
+            "Private messages",
+        )
     for m in cfg["replicas"]:
         expected = ("cuda", "torch.bfloat16") if wall else ("cpu", "torch.float32")
         require(

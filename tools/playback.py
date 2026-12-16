@@ -135,6 +135,15 @@ def expected():
             validate(d)
             for film in ("camera-live", "camera-live-en"):
                 timestamps[film] = d["times"]
+        if label == "mixed":
+            from tools.stream_clock import verify as verify_stream
+
+            for real in (False, True):
+                clock = verify_stream(d, real)
+                for suffix in ("", "-en"):
+                    film = "camera-stream" + ("-real" if real else "") + suffix
+                    timestamps[film] = [f["at"] for f in clock["frames"]]
+                    voice[film] = clock
         if label == "relay":
             from tools.camera_fleet import schedule as fleet_schedule
             from tools.decision_clock import verify as verify_decisions
@@ -213,7 +222,10 @@ def check_files():
             pts = [f.pts * f.time_base * 1000 for f in container.decode(video=0)]
             require(pts == wanted, name + " differs from actual step times")
             require(all(b > a for a, b in zip(pts, pts[1:])), name + " PTS order")
-            inspect = inspect_narration if name == "inside" else inspect_audio
+            if name.startswith("camera-stream"):
+                from tools.stream_audio import inspect
+            else:
+                inspect = inspect_narration if name == "inside" else inspect_audio
             movies[name] = dict(
                 frames=len(pts),
                 last_pts_ms=int(pts[-1]),

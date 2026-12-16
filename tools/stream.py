@@ -31,7 +31,9 @@ def arguments(argv):
     )
     parser.add_argument("--gpus", type=int, choices=(1, 2, 4), default=4)
     parser.add_argument(
-        "--voice", action="store_true", help="Enable local Mandarin ASR in live mode."
+        "--voice",
+        action="store_true",
+        help="Use local Mandarin ASR from the live microphone or two streamed WAVs in the demo.",
     )
     parser.add_argument(
         "--port",
@@ -50,8 +52,8 @@ def arguments(argv):
         help="Write moves directly after vision and preempt stale decoding at safe boundaries.",
     )
     opts = parser.parse_args(argv)
-    if opts.mode == "demo" and (opts.voice or opts.port is not None):
-        parser.error("Only live mode accepts --port and --voice")
+    if opts.mode == "demo" and opts.port is not None:
+        parser.error("Only live mode accepts --port")
     if opts.port is not None and not 0 <= opts.port <= 65535:
         parser.error("Expected a port between 0 and 65535")
     args = [
@@ -81,9 +83,13 @@ def arguments(argv):
             args.append("--voice")
     else:
         args.insert(0, "把橙汁放进篮子里。")
-        for step, text in TURNS:
+        if opts.voice:
+            args.append("--voice-demo")
+        turns = ((412, TURNS[-1][1]),) if opts.voice else TURNS
+        for step, text in turns:
             args += ["--turn", str(step), text]
-        args += ["--check", "404", "--check", "405"]
+        for step in ((407, 408) if opts.voice else (404, 405)):
+            args += ["--check", str(step)]
     return args
 
 
@@ -92,7 +98,9 @@ def main():
     home = Path(os.environ["STREAMRUA_HOME"])
     model = Path(os.environ.get("STREAMRUA_9B", home / "Fast-RUA-9B-SFT"))
     python = home / "sim/bin/python"
-    for kind in ["sim", "model"] + (["voice"] if "--voice" in args else []):
+    for kind in ["sim", "model"] + (
+        ["voice"] if "--voice" in args or "--voice-demo" in args else []
+    ):
         if not (home / kind / "bin/python").is_file():
             raise SystemExit(f"Missing {kind} environment. Run ./run.sh setup {kind}")
     if not (model / "config.json").is_file():
