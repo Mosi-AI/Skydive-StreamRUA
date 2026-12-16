@@ -890,6 +890,7 @@ def late_frames(example):
 
 def evidence():
     from tools.inside.story import audit as narrated_check
+    from tools.inside.lanes import audit as lane_check
     from tools.replay_series import report as replay_report
     from tools.delta_probe import audit as delta_check
     from tools.transfer import REPEATS, summarize
@@ -973,6 +974,7 @@ def evidence():
     return dict(
         traces=trace_check(data),
         narrated=narrated_check(read("inside.json")),
+        timeline=lane_check(read("handover.json")),
         paired_replay=replay_report(read("paired-replay.json")),
         control_sources=origins(),
         camera_replay=display_check(display, CASES),

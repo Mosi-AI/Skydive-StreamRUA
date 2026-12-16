@@ -374,3 +374,28 @@ def test_full_replay_keeps_the_failed_task_and_rejects_skipped_frames():
     stored["episodes"][-1]["replay"]["rendered"] -= 1
     with pytest.raises(ValueError, match="partial replay"):
         report(stored)
+
+
+@pytest.mark.parametrize(
+    "field", ["owner", "velocity", "clock", "images", "output", "cycles"]
+)
+def test_interactive_timeline_uses_only_recorded_information(field):
+    from tools.inside.lanes import audit
+
+    data = release.read("handover.json")
+    change = data["D05"]
+    control = next(c for c in change["controls"] if c["step"] == 140)
+    if field == "owner":
+        control["owner"] = 1
+    elif field == "velocity":
+        control["velocity"] = [0] * 3
+    elif field == "clock":
+        change["program"][0]["token_ns"][12] -= 100
+    elif field == "images":
+        del data["D07"]["cameras"][2]
+    elif field == "output":
+        data["D08"]["program"][0]["pieces"][1] = "0"
+    elif field == "cycles":
+        data["D08"]["cycles"] = 4
+    with pytest.raises(ValueError):
+        audit(data)

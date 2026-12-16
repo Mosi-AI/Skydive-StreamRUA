@@ -17,7 +17,7 @@
   $('language').onclick=()=>{
     const url=new URL(location.href)
     url.searchParams.set('lang',t('zh','en'))
-    url.hash='t'+Math.round(1000*player.currentTime)
+    url.hash=location.hash.startsWith('#time/')?$('clockLink').hash:'t'+Math.round(1000*player.currentTime)
     location.assign(url)
   }
   function label(ms){
@@ -25,7 +25,7 @@
     return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')
   }
   const data=window.DECISIONS
-  const choices=[['D05',2],['D05',1],['D08',2],['D08',3],['D07',2]]
+  const choices=[['D05',2],['D05',1],['D08',1],['D08',2],['D08',3],['D07',1],['D07',2]]
   const req=$('request')
   for(const [key,v] of choices){
     const c=data.episodes[key].commands.find(x=>x.version===v)
@@ -67,13 +67,22 @@
   req.onchange=()=>{following(false);present()}
   for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{following(false);view=b.dataset.view;present()}
   present()
+  let viewer
   function diagram(name){
     for(const b of document.querySelectorAll('[data-diagram]'))b.setAttribute('aria-pressed',String(b.dataset.diagram===name))
     $('stillLink').href=$('still').src='media/inside-'+name+'.webp'
+    if(viewer)viewer.select({lanes:'D05',burst:'D08',voice:'D07'}[name])
   }
-  for(const b of document.querySelectorAll('[data-diagram]'))b.onclick=()=>diagram(b.dataset.diagram)
+  for(const b of document.querySelectorAll('[data-diagram]'))b.onclick=()=>{player.pause();diagram(b.dataset.diagram)}
+  $('goClock').onclick=()=>player.pause()
   diagram('lanes')
-  function ready(plan){
+  function ready([plan,details]){
+    viewer=window.createLaneViewer(plan,details,t,id=>{
+      following(false)
+      view='vision'
+      req.value=id
+      present()
+    })
     const rows=plan.chapters
     const utterances=plan.cues
     const seekpoints = new Map([...rows,...utterances].map(r=>[r.key,r.start]))
@@ -152,17 +161,31 @@
     $('follow').onclick=()=>{following(!follow);if(follow)sync()}
     player.addEventListener('seeked',()=>sync())
     for(const b of document.querySelectorAll('[data-seek]'))b.onclick=()=>jump(b.dataset.seek)
-    window.addEventListener('hashchange',()=>jump(location.hash.slice(1),false,false))
+    function route(){
+      const key=location.hash.slice(1)
+      const match=key.match(/^time\/(D05|D07|D08)\/(-?\d{1,7})$/)
+      if(match){
+        const id=match[1]
+        jump({D05:'c',D07:'j4',D08:'i'}[id],false,false)
+        diagram(viewer.tabs[id])
+        viewer.select(id,Number(match[2])/1000)
+        $('timing').scrollIntoView({block:'start'})
+      }else if(key==='timing'||key==='inputs'){
+        sync()
+        $(key).scrollIntoView({block:'start'})
+      }else if(key)jump(key,false,false)
+      else sync()
+    }
+    window.addEventListener('hashchange',route)
     function initial(){
       if(!zh)player.textTracks[0].mode='showing'
-      if(location.hash)jump(location.hash.slice(1),false,false)
-      else sync()
+      route()
       document.documentElement.dataset.ready='true'
     }
     if(player.readyState>=1)initial()
     else player.addEventListener('loadedmetadata',initial,{once:true})
   }
-  fetch('data/inside.json').then(r=>r.json()).then(ready).catch(()=>{
+  Promise.all(['inside','handover'].map(name=>fetch('data/'+name+'.json').then(r=>r.json()))).then(ready).catch(()=>{
     $('message').textContent=t('Chapter data could not load. Open the loopback preview to use the chapter controls.','章节数据加载失败，请通过本机预览打开。')
     $('message').hidden=false
   })

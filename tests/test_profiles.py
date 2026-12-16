@@ -31,7 +31,9 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
     assert counts["layouts35"] == counts["layouts"]
     assert counts["phrasing"]["4b"]["initial"]["asked"] == 3
     assert counts["phrasing"]["9b"]["initial"]["asked"] == 5
-    for model in ("4b", "9b"):
+    assert counts["phrasing"]["35b"]["initial"]["misses"] == [13]
+    assert counts["phrasing"]["35b"]["resume"]["misses"] == [8]
+    for model in ("4b", "9b", "35b"):
         controls = counts["phrasing"][model]
         assert not set(controls["resume"]["misses"]).intersection((3, 4, 5))
         assert controls["held"]["matched"] == controls["held"]["total"] == 16

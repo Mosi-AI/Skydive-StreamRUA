@@ -208,25 +208,25 @@ Qwen4 处理器将同一段用户内容放入自身的非思考模式模板。�
 
 ## Editing an instruction · 换个说法
 
-The console sends Mandarin text for each suggested action. We checked wording on the original full frame and two close-ups from each request, with its previous instruction, pause state and grasp. Only the wording changes. The two checkpoints ran in CPU FP32. These are choice checks with no control steps.
+The console sends Mandarin text for each suggested action. We checked wording on the original full frame and two close-ups from each request, with its previous instruction, pause state and grasp. Only the wording changes. The CPU tests used FP32 for 4B and 9B, BF16 for 35B. These are choice checks with no control steps.
 
-控制台的建议按钮发送普通话文字。测试保留相应请求的全图、两张特写、前一条任务、暂停与抓持状态，只改用户说法。两份权重都在 CPU 上用 FP32 推理。本项只检查所选动作，不推进仿真。
+控制台的建议按钮发送普通话文字。测试保留相应请求的全图、两张特写、前一条任务、暂停与抓持状态，只改用户说法。CPU 推理中，4B、9B 使用 FP32，35B 使用 BF16。本项只检查所选动作，不推进仿真。
 
-| Inputs · 输入 | 4B | 9B |
-| --- | ---: | ---: |
-| Initial wording including the earlier buttons · 首轮说法，含旧按钮 | 21 / 24 | 19 / 24 |
-| Three requests to resume on three frames · 三种继续说法各试三帧 | 7 / 9 | 5 / 9 |
-| Return or deliver on eight grasp frames · 持物时放回或送入篮子 | 16 / 16 | 16 / 16 |
+| Inputs · 输入 | 4B | 9B | 35B |
+| --- | ---: | ---: | ---: |
+| Initial wording including the earlier buttons · 首轮说法，含旧按钮 | 21 / 24 | 19 / 24 | 23 / 24 |
+| Three requests to resume on three frames · 三种继续说法各试三帧 | 7 / 9 | 5 / 9 | 8 / 9 |
+| Return or deliver on eight grasp frames · 持物时放回或送入篮子 | 16 / 16 | 16 / 16 | 16 / 16 |
 
-All misses led to a question. For example, both models asked for clarification on “我说错了，改成另一盒。” while moving toward the juice. Specify the carton if that happens. For pause recovery, “请解除暂停，恢复之前的任务。” produced the resume choice in all six checks. The follow-ups reuse some initial examples and informed the button text. These small groups cannot estimate general language accuracy.
+All misses led to a question. For example, all three models asked for clarification on “我说错了，改成另一盒。” while moving toward the juice. Specify the carton if that happens. For pause recovery, “请解除暂停，恢复之前的任务。” produced the resume choice in all nine checks. The follow-ups reuse some initial examples and informed the button text. These small groups cannot estimate general language accuracy.
 
-未命中的情况都转入询问。例如向橙汁移动时输入“我说错了，改成另一盒。”，两种模型都需要澄清。这时可以直接说出物品名称。暂停后输入“请解除暂停，恢复之前的任务。”，两种模型在三个画面里都选择恢复。后两组复用了部分首轮样例，结果用于调整按钮文字，不能据此推算通用语言准确率。
+未命中的情况都转入询问。例如向橙汁移动时输入“我说错了，改成另一盒。”，三个模型都需要澄清。这时可以直接说出物品名称。暂停后输入“请解除暂停，恢复之前的任务。”，三个模型在三张画面里都选择恢复。后两组复用了部分首轮样例，结果用于调整按钮文字，不能据此推算通用语言准确率。
 
 [Inputs and expected options](utterances.json) · [Raw scores and selections](results/phrasing.json) · [Reproduction code](phrasing.py)
 
-Each input lists the recording, request version, new text, accepted option IDs and group label. Either `0` or `6` requests clarification. The model never receives the answer key. The first command audits saved scores. The second uses installed 4B weights for nine fresh forwards. Select `--model 9b` for 9B or omit `--group` to run every group.
+Each input lists the recording, request version, new text, accepted option IDs and group label. Either `0` or `6` requests clarification. The model never receives the answer key. The first command audits saved scores. The second uses installed 4B weights for nine fresh forwards. Select `--model 9b` for 9B. For 35B, use `--model 35b` in the separate Qwen4 environment. Omit `--group` to run every group.
 
-每条输入依次列出录像、请求版本、说法、允许的选项编号和标签。`0` 和 `6` 都表示询问。模型看不到预期答案。第一条命令核验已有分数。第二条用已安装的 4B 重跑九次前向。可用 `--model 9b` 换权重，去掉 `--group` 重跑全部组。
+每条输入依次列出录像、请求版本、说法、允许的选项编号和标签。`0` 和 `6` 都表示询问。模型看不到预期答案。第一条命令核验已有分数。第二条用已安装的 4B 重跑九次前向。换 9B 时选 `--model 9b`，35B 在独立的 Qwen4 环境中选 `--model 35b`。去掉 `--group` 重跑全部组。
 
 ```bash
 python3 -B experiments/models/phrasing.py

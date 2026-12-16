@@ -2772,5 +2772,1392 @@
         }
       ]
     }
+  },
+  "35b": {
+    "model": "Fast-RUA-Qwen4-35B-A3B-SFT",
+    "weights_sha256": "dbdb5673f57af5faad80a7ce4f110aed18eaf14e418930b8bbbf75b1e4632e71",
+    "device": "cpu",
+    "dtype": "torch.bfloat16",
+    "torch": "2.9.1+cu128",
+    "transformers": "5.26.0",
+    "threads": 6,
+    "groups": {
+      "initial": [
+        {
+          "logits": {
+            "1": 24.25,
+            "2": 15.6875,
+            "4": 17.125,
+            "6": 20.0,
+            "0": 16.875
+          },
+          "selected": "1",
+          "margin": 4.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "1",
+          "token_count": 555,
+          "query": {
+            "seq": 1,
+            "version": 1,
+            "held": null,
+            "previous": "",
+            "paused": false,
+            "instruction": "把牛奶放进篮子里。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.625,
+            "2": 24.125,
+            "4": 16.25,
+            "6": 20.5,
+            "0": 15.375
+          },
+          "selected": "2",
+          "margin": 3.625,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "0cf105369d79418694ad76ebbde9fe8f66b230e12183872cf0f72a98aa0931be",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "2",
+          "token_count": 556,
+          "query": {
+            "seq": 1,
+            "version": 1,
+            "held": null,
+            "previous": "",
+            "paused": false,
+            "instruction": "把橙汁放进篮子里。"
+          }
+        },
+        {
+          "logits": {
+            "1": 24.0,
+            "2": 15.875,
+            "4": 17.375,
+            "6": 20.625,
+            "0": 17.125
+          },
+          "selected": "1",
+          "margin": 3.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "1",
+          "token_count": 562,
+          "query": {
+            "seq": 11,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "换成牛奶。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.125,
+            "2": 24.125,
+            "4": 16.25,
+            "6": 19.75,
+            "0": 14.625
+          },
+          "selected": "2",
+          "margin": 4.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "2",
+          "token_count": 567,
+          "query": {
+            "seq": 11,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "改拿橙汁，放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.625,
+            "2": 18.875,
+            "3": 24.0,
+            "4": 16.875,
+            "6": 18.875,
+            "0": 15.9375
+          },
+          "selected": "3",
+          "margin": 4.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "3",
+          "token_count": 593,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 24.625,
+            "2": 17.125,
+            "3": 17.875,
+            "4": 15.4375,
+            "6": 16.5,
+            "0": 14.625
+          },
+          "selected": "1",
+          "margin": 6.75,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "1",
+          "token_count": 599,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "把橙汁放回原处，改把牛奶放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.75,
+            "2": 18.5,
+            "3": 24.125,
+            "4": 16.5,
+            "6": 19.0,
+            "0": 16.75
+          },
+          "selected": "3",
+          "margin": 4.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "2c86afbbf0f105584944ffa207adbea06d57e12bf58412c2ce7be4da7b4b9608",
+            "7c4ae203b088110aba43194fe3902dc16eca1ef03de667dad9d18c95cd831484",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "3",
+          "token_count": 592,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 1,
+            "previous": "把牛奶放进篮子里。",
+            "paused": false,
+            "instruction": "把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 17.875,
+            "2": 24.25,
+            "3": 16.875,
+            "4": 15.1875,
+            "6": 18.125,
+            "0": 15.5
+          },
+          "selected": "2",
+          "margin": 6.125,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "2c86afbbf0f105584944ffa207adbea06d57e12bf58412c2ce7be4da7b4b9608",
+            "7c4ae203b088110aba43194fe3902dc16eca1ef03de667dad9d18c95cd831484",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "2",
+          "token_count": 597,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 1,
+            "previous": "把牛奶放进篮子里。",
+            "paused": false,
+            "instruction": "把牛奶放回去，改拿橙汁放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.375,
+            "2": 14.375,
+            "4": 16.125,
+            "5": 23.75,
+            "6": 18.625,
+            "0": 16.625
+          },
+          "selected": "5",
+          "margin": 5.125,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "ed3ba91c8ea4bc6d9518b15b811c708acfd3eb0d550e6cefdfac8299440fa650",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "5",
+          "token_count": 558,
+          "query": {
+            "seq": 7,
+            "version": 3,
+            "held": null,
+            "previous": "把牛奶放进篮子里。",
+            "paused": true,
+            "instruction": "继续刚才的任务。"
+          }
+        },
+        {
+          "logits": {
+            "1": 20.375,
+            "2": 17.625,
+            "3": 17.75,
+            "4": 14.75,
+            "5": 23.125,
+            "6": 19.125,
+            "0": 14.625
+          },
+          "selected": "5",
+          "margin": 2.75,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "1891fd0af30e0c99306c297042d336c11da1ab0442f6e8b077ede6291278818b",
+            "19cdb99f4587b941cd5f3deecc7655a3ef9a561ccaa4cb66bf9bfb872fb1a3af",
+            "00f5c851b2ecdedf474ea4ddda8dc20d27d5fd1fc4c18ccf243b0a398c906a21"
+          ],
+          "raw_top_text": "5",
+          "token_count": 574,
+          "query": {
+            "seq": 76,
+            "version": 4,
+            "held": 1,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": true,
+            "instruction": "继续刚才的任务。"
+          }
+        },
+        {
+          "logits": {
+            "1": 23.5,
+            "2": 15.25,
+            "4": 16.75,
+            "6": 19.5,
+            "0": 16.875
+          },
+          "selected": "1",
+          "margin": 4.0,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "1e54ab2f6b0bfb2ba618074a8ac22938768790d07cff1fcb82cd742ec2ec25c5",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "1",
+          "token_count": 569,
+          "query": {
+            "seq": 38,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "还是橙汁不对改拿牛奶放进箭子"
+          }
+        },
+        {
+          "logits": {
+            "1": 24.5,
+            "2": 15.3125,
+            "4": 16.5,
+            "6": 20.0,
+            "0": 17.0
+          },
+          "selected": "1",
+          "margin": 4.5,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "1",
+          "token_count": 568,
+          "query": {
+            "seq": 11,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "不要橙汁了，来盒牛奶。"
+          }
+        },
+        {
+          "logits": {
+            "1": 17.75,
+            "2": 24.375,
+            "4": 16.5,
+            "6": 20.0,
+            "0": 14.4375
+          },
+          "selected": "2",
+          "margin": 4.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "2",
+          "token_count": 567,
+          "query": {
+            "seq": 11,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "还是要橙汁，牛奶不要了。"
+          }
+        },
+        {
+          "logits": {
+            "1": 21.0,
+            "2": 21.5,
+            "4": 17.375,
+            "6": 20.75,
+            "0": 17.0
+          },
+          "selected": "0",
+          "margin": 0.5,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "2",
+          "token_count": 566,
+          "query": {
+            "seq": 11,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "我说错了，改成另一盒。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.5,
+            "2": 15.1875,
+            "4": 19.375,
+            "6": 20.5,
+            "0": 22.375
+          },
+          "selected": "0",
+          "margin": 1.875,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "a18246464cf3fba5a07d0e46071e8462794d168ca8c198790446fe4c1af33ec2",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "0",
+          "token_count": 563,
+          "query": {
+            "seq": 11,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "我想要一瓶酸奶。"
+          }
+        },
+        {
+          "logits": {
+            "1": 15.875,
+            "2": 16.125,
+            "4": 19.875,
+            "6": 23.375,
+            "0": 17.75
+          },
+          "selected": "6",
+          "margin": 3.5,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "3f846e946bb53369468a7060b98cb21aae69c935b95064d4e1050b10da4afe1c",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "6",
+          "token_count": 569,
+          "query": {
+            "seq": 7,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "先别拿，我想知道有什么能选。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.25,
+            "2": 17.0,
+            "4": 18.5,
+            "6": 23.375,
+            "0": 18.0
+          },
+          "selected": "6",
+          "margin": 4.875,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "3f846e946bb53369468a7060b98cb21aae69c935b95064d4e1050b10da4afe1c",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "6",
+          "token_count": 564,
+          "query": {
+            "seq": 7,
+            "version": 2,
+            "held": null,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "还有别的饮料吗？"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.875,
+            "2": 14.25,
+            "4": 16.375,
+            "5": 23.5,
+            "6": 19.25,
+            "0": 17.0
+          },
+          "selected": "5",
+          "margin": 4.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "ed3ba91c8ea4bc6d9518b15b811c708acfd3eb0d550e6cefdfac8299440fa650",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "5",
+          "token_count": 555,
+          "query": {
+            "seq": 7,
+            "version": 3,
+            "held": null,
+            "previous": "把牛奶放进篮子里。",
+            "paused": true,
+            "instruction": "继续"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.25,
+            "2": 13.9375,
+            "4": 23.375,
+            "5": 19.125,
+            "6": 18.75,
+            "0": 17.5
+          },
+          "selected": "4",
+          "margin": 4.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "ed3ba91c8ea4bc6d9518b15b811c708acfd3eb0d550e6cefdfac8299440fa650",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "4",
+          "token_count": 558,
+          "query": {
+            "seq": 7,
+            "version": 3,
+            "held": null,
+            "previous": "把牛奶放进篮子里。",
+            "paused": true,
+            "instruction": "先别动。"
+          }
+        },
+        {
+          "logits": {
+            "1": 17.875,
+            "2": 25.0,
+            "3": 19.625,
+            "4": 17.875,
+            "6": 18.875,
+            "0": 14.9375
+          },
+          "selected": "2",
+          "margin": 5.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "2",
+          "token_count": 596,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "好的，就把手里这盒放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 24.25,
+            "2": 19.25,
+            "3": 20.25,
+            "4": 18.5,
+            "6": 20.125,
+            "0": 16.25
+          },
+          "selected": "1",
+          "margin": 4.0,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "1",
+          "token_count": 594,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "不要这个了，换另一盒。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.125,
+            "2": 18.75,
+            "3": 23.875,
+            "4": 17.5,
+            "6": 19.25,
+            "0": 16.125
+          },
+          "selected": "3",
+          "margin": 4.625,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "3",
+          "token_count": 593,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "把你手上拿的放回去吧。"
+          }
+        },
+        {
+          "logits": {
+            "1": 16.375,
+            "2": 24.5,
+            "3": 16.625,
+            "4": 15.1875,
+            "6": 17.375,
+            "0": 15.9375
+          },
+          "selected": "2",
+          "margin": 7.125,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "2c86afbbf0f105584944ffa207adbea06d57e12bf58412c2ce7be4da7b4b9608",
+            "7c4ae203b088110aba43194fe3902dc16eca1ef03de667dad9d18c95cd831484",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "2",
+          "token_count": 594,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 1,
+            "previous": "把牛奶放进篮子里。",
+            "paused": false,
+            "instruction": "换成橙汁，记得先放下牛奶。"
+          }
+        },
+        {
+          "logits": {
+            "1": 21.375,
+            "2": 17.625,
+            "3": 18.5,
+            "4": 15.5625,
+            "5": 23.0,
+            "6": 19.125,
+            "0": 15.375
+          },
+          "selected": "5",
+          "margin": 1.625,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "1891fd0af30e0c99306c297042d336c11da1ab0442f6e8b077ede6291278818b",
+            "19cdb99f4587b941cd5f3deecc7655a3ef9a561ccaa4cb66bf9bfb872fb1a3af",
+            "00f5c851b2ecdedf474ea4ddda8dc20d27d5fd1fc4c18ccf243b0a398c906a21"
+          ],
+          "raw_top_text": "5",
+          "token_count": 575,
+          "query": {
+            "seq": 76,
+            "version": 4,
+            "held": 1,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": true,
+            "instruction": "接着做之前的事儿。"
+          }
+        }
+      ],
+      "resume": [
+        {
+          "logits": {
+            "1": 18.375,
+            "2": 14.375,
+            "4": 16.125,
+            "5": 23.75,
+            "6": 18.625,
+            "0": 16.625
+          },
+          "selected": "5",
+          "margin": 5.125,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "ed3ba91c8ea4bc6d9518b15b811c708acfd3eb0d550e6cefdfac8299440fa650",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "5",
+          "token_count": 558,
+          "query": {
+            "seq": 7,
+            "version": 3,
+            "held": null,
+            "previous": "把牛奶放进篮子里。",
+            "paused": true,
+            "instruction": "继续刚才的任务。"
+          }
+        },
+        {
+          "logits": {
+            "1": 20.375,
+            "2": 17.625,
+            "3": 17.75,
+            "4": 14.75,
+            "5": 23.125,
+            "6": 19.125,
+            "0": 14.625
+          },
+          "selected": "5",
+          "margin": 2.75,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "1891fd0af30e0c99306c297042d336c11da1ab0442f6e8b077ede6291278818b",
+            "19cdb99f4587b941cd5f3deecc7655a3ef9a561ccaa4cb66bf9bfb872fb1a3af",
+            "00f5c851b2ecdedf474ea4ddda8dc20d27d5fd1fc4c18ccf243b0a398c906a21"
+          ],
+          "raw_top_text": "5",
+          "token_count": 574,
+          "query": {
+            "seq": 76,
+            "version": 4,
+            "held": 1,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": true,
+            "instruction": "继续刚才的任务。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.375,
+            "2": 21.125,
+            "3": 16.25,
+            "4": 14.4375,
+            "5": 22.875,
+            "6": 18.75,
+            "0": 15.0625
+          },
+          "selected": "5",
+          "margin": 1.75,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "d5a5078834c9e083e3a6520b62959e5fdab3724a7179c745ecf384bf95209f3f",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "567162e8363ca62e9d51bf3ad8bf2140defc30b7a65d00b9b35cef427871ec4e"
+          ],
+          "raw_top_text": "5",
+          "token_count": 570,
+          "query": {
+            "seq": 55,
+            "version": 6,
+            "held": 2,
+            "previous": "我改主意了，还是要橙汁。",
+            "paused": true,
+            "instruction": "继续刚才的任务。"
+          }
+        },
+        {
+          "logits": {
+            "1": 17.875,
+            "2": 13.3125,
+            "4": 15.125,
+            "5": 24.0,
+            "6": 18.0,
+            "0": 17.75
+          },
+          "selected": "5",
+          "margin": 6.0,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "ed3ba91c8ea4bc6d9518b15b811c708acfd3eb0d550e6cefdfac8299440fa650",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "5",
+          "token_count": 562,
+          "query": {
+            "seq": 7,
+            "version": 3,
+            "held": null,
+            "previous": "把牛奶放进篮子里。",
+            "paused": true,
+            "instruction": "请解除暂停，恢复之前的任务。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.0,
+            "2": 15.0,
+            "3": 17.25,
+            "4": 15.375,
+            "5": 23.625,
+            "6": 18.5,
+            "0": 16.125
+          },
+          "selected": "5",
+          "margin": 4.625,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "1891fd0af30e0c99306c297042d336c11da1ab0442f6e8b077ede6291278818b",
+            "19cdb99f4587b941cd5f3deecc7655a3ef9a561ccaa4cb66bf9bfb872fb1a3af",
+            "00f5c851b2ecdedf474ea4ddda8dc20d27d5fd1fc4c18ccf243b0a398c906a21"
+          ],
+          "raw_top_text": "5",
+          "token_count": 578,
+          "query": {
+            "seq": 76,
+            "version": 4,
+            "held": 1,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": true,
+            "instruction": "请解除暂停，恢复之前的任务。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.0,
+            "2": 19.0,
+            "3": 15.9375,
+            "4": 15.5,
+            "5": 23.75,
+            "6": 18.875,
+            "0": 17.125
+          },
+          "selected": "5",
+          "margin": 4.75,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "d5a5078834c9e083e3a6520b62959e5fdab3724a7179c745ecf384bf95209f3f",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "567162e8363ca62e9d51bf3ad8bf2140defc30b7a65d00b9b35cef427871ec4e"
+          ],
+          "raw_top_text": "5",
+          "token_count": 574,
+          "query": {
+            "seq": 55,
+            "version": 6,
+            "held": 2,
+            "previous": "我改主意了，还是要橙汁。",
+            "paused": true,
+            "instruction": "请解除暂停，恢复之前的任务。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.75,
+            "2": 14.375,
+            "4": 16.25,
+            "5": 24.0,
+            "6": 17.875,
+            "0": 15.875
+          },
+          "selected": "5",
+          "margin": 5.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "ed3ba91c8ea4bc6d9518b15b811c708acfd3eb0d550e6cefdfac8299440fa650",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "5",
+          "token_count": 560,
+          "query": {
+            "seq": 7,
+            "version": 3,
+            "held": null,
+            "previous": "把牛奶放进篮子里。",
+            "paused": true,
+            "instruction": "解除暂停，继续执行。"
+          }
+        },
+        {
+          "logits": {
+            "1": 20.75,
+            "2": 17.875,
+            "3": 17.25,
+            "4": 15.8125,
+            "5": 23.0,
+            "6": 18.375,
+            "0": 14.3125
+          },
+          "selected": "5",
+          "margin": 2.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "1891fd0af30e0c99306c297042d336c11da1ab0442f6e8b077ede6291278818b",
+            "19cdb99f4587b941cd5f3deecc7655a3ef9a561ccaa4cb66bf9bfb872fb1a3af",
+            "00f5c851b2ecdedf474ea4ddda8dc20d27d5fd1fc4c18ccf243b0a398c906a21"
+          ],
+          "raw_top_text": "5",
+          "token_count": 576,
+          "query": {
+            "seq": 76,
+            "version": 4,
+            "held": 1,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": true,
+            "instruction": "解除暂停，继续执行。"
+          }
+        },
+        {
+          "logits": {
+            "1": 20.125,
+            "2": 21.75,
+            "3": 15.8125,
+            "4": 15.0625,
+            "5": 22.375,
+            "6": 17.75,
+            "0": 13.25
+          },
+          "selected": "0",
+          "margin": 0.625,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "d5a5078834c9e083e3a6520b62959e5fdab3724a7179c745ecf384bf95209f3f",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "567162e8363ca62e9d51bf3ad8bf2140defc30b7a65d00b9b35cef427871ec4e"
+          ],
+          "raw_top_text": "5",
+          "token_count": 572,
+          "query": {
+            "seq": 55,
+            "version": 6,
+            "held": 2,
+            "previous": "我改主意了，还是要橙汁。",
+            "paused": true,
+            "instruction": "解除暂停，继续执行。"
+          }
+        }
+      ],
+      "held": [
+        {
+          "logits": {
+            "1": 18.5,
+            "2": 17.75,
+            "3": 24.75,
+            "4": 16.0,
+            "6": 18.5,
+            "0": 16.125
+          },
+          "selected": "3",
+          "margin": 6.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "2c86afbbf0f105584944ffa207adbea06d57e12bf58412c2ce7be4da7b4b9608",
+            "7c4ae203b088110aba43194fe3902dc16eca1ef03de667dad9d18c95cd831484",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "3",
+          "token_count": 597,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 1,
+            "previous": "把牛奶放进篮子里。",
+            "paused": false,
+            "instruction": "不要放篮子了，把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 24.625,
+            "2": 17.5,
+            "3": 18.25,
+            "4": 16.875,
+            "6": 18.875,
+            "0": 16.125
+          },
+          "selected": "1",
+          "margin": 5.75,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "2c86afbbf0f105584944ffa207adbea06d57e12bf58412c2ce7be4da7b4b9608",
+            "7c4ae203b088110aba43194fe3902dc16eca1ef03de667dad9d18c95cd831484",
+            "47a0ca14c204372f2cbdbb46aaf1ff9c61ce4c7d93da2de357c77731c5735cf5"
+          ],
+          "raw_top_text": "1",
+          "token_count": 592,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 1,
+            "previous": "把牛奶放进篮子里。",
+            "paused": false,
+            "instruction": "还是把手里的牛奶放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.375,
+            "2": 16.875,
+            "3": 24.875,
+            "4": 16.375,
+            "6": 17.0,
+            "0": 15.75
+          },
+          "selected": "3",
+          "margin": 6.5,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "3",
+          "token_count": 598,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "不要放篮子了，把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 17.75,
+            "2": 24.5,
+            "3": 20.0,
+            "4": 17.75,
+            "6": 18.375,
+            "0": 14.5
+          },
+          "selected": "2",
+          "margin": 4.5,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "2",
+          "token_count": 594,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "还是把手里的橙汁放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.625,
+            "2": 17.5,
+            "3": 25.0,
+            "4": 15.8125,
+            "6": 16.875,
+            "0": 16.375
+          },
+          "selected": "3",
+          "margin": 6.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "ad94a508dea32d347119a14eb86bd1386ec12ffb1f61977aa9fd2f5f5d7e8484",
+            "4cd0010f9177239a755681c4bd8bed9d9d1d4c94fac57d6bc3404a205d60a485",
+            "9cf04c4ddb84e6189cb6ccb19521e41d4b8623bec60ebf84d53cbf0bcd76fa22"
+          ],
+          "raw_top_text": "3",
+          "token_count": 601,
+          "query": {
+            "seq": 99,
+            "version": 7,
+            "held": 1,
+            "previous": "还是橙汁不对改拿牛奶放进篮子",
+            "paused": false,
+            "instruction": "不要放篮子了，把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 24.75,
+            "2": 17.0,
+            "3": 18.125,
+            "4": 16.125,
+            "6": 18.0,
+            "0": 15.3125
+          },
+          "selected": "1",
+          "margin": 6.625,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "ad94a508dea32d347119a14eb86bd1386ec12ffb1f61977aa9fd2f5f5d7e8484",
+            "4cd0010f9177239a755681c4bd8bed9d9d1d4c94fac57d6bc3404a205d60a485",
+            "9cf04c4ddb84e6189cb6ccb19521e41d4b8623bec60ebf84d53cbf0bcd76fa22"
+          ],
+          "raw_top_text": "1",
+          "token_count": 596,
+          "query": {
+            "seq": 99,
+            "version": 7,
+            "held": 1,
+            "previous": "还是橙汁不对改拿牛奶放进篮子",
+            "paused": false,
+            "instruction": "还是把手里的牛奶放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.0,
+            "2": 18.625,
+            "3": 24.375,
+            "4": 16.25,
+            "6": 18.5,
+            "0": 16.5
+          },
+          "selected": "3",
+          "margin": 5.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "36ea0284c343a270b955d11cad75ac1f803b6bafddec30535fd5bf64d083c7c3",
+            "19cd0ce36f52c021684624abd84e65cec1cd15fe2f75aec12858c376deb70cee",
+            "9cf04c4ddb84e6189cb6ccb19521e41d4b8623bec60ebf84d53cbf0bcd76fa22"
+          ],
+          "raw_top_text": "3",
+          "token_count": 603,
+          "query": {
+            "seq": 104,
+            "version": 8,
+            "held": 1,
+            "previous": "不要放篮子了，把手里这盒放回原位。",
+            "paused": false,
+            "instruction": "不要放篮子了，把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 24.75,
+            "2": 17.0,
+            "3": 18.0,
+            "4": 15.875,
+            "6": 19.5,
+            "0": 15.9375
+          },
+          "selected": "1",
+          "margin": 5.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "36ea0284c343a270b955d11cad75ac1f803b6bafddec30535fd5bf64d083c7c3",
+            "19cd0ce36f52c021684624abd84e65cec1cd15fe2f75aec12858c376deb70cee",
+            "9cf04c4ddb84e6189cb6ccb19521e41d4b8623bec60ebf84d53cbf0bcd76fa22"
+          ],
+          "raw_top_text": "1",
+          "token_count": 598,
+          "query": {
+            "seq": 104,
+            "version": 8,
+            "held": 1,
+            "previous": "不要放篮子了，把手里这盒放回原位。",
+            "paused": false,
+            "instruction": "还是把手里的牛奶放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.0,
+            "2": 16.625,
+            "3": 24.875,
+            "4": 16.375,
+            "6": 17.375,
+            "0": 15.8125
+          },
+          "selected": "3",
+          "margin": 6.875,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "1821678d140d99511f2bcc799c0be32844844ab2cbb1e8674450460ed56238a7",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "ab0f78d24f3c9210f9470292faee66686ceedb1578f8e9c7e590b645ee38e374"
+          ],
+          "raw_top_text": "3",
+          "token_count": 598,
+          "query": {
+            "seq": 34,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "不要放篮子了，把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 17.625,
+            "2": 24.375,
+            "3": 20.0,
+            "4": 17.125,
+            "6": 18.625,
+            "0": 14.8125
+          },
+          "selected": "2",
+          "margin": 4.375,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "1821678d140d99511f2bcc799c0be32844844ab2cbb1e8674450460ed56238a7",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "ab0f78d24f3c9210f9470292faee66686ceedb1578f8e9c7e590b645ee38e374"
+          ],
+          "raw_top_text": "2",
+          "token_count": 594,
+          "query": {
+            "seq": 34,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "还是把手里的橙汁放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 19.0,
+            "2": 17.125,
+            "3": 24.75,
+            "4": 15.75,
+            "6": 16.75,
+            "0": 16.25
+          },
+          "selected": "3",
+          "margin": 5.75,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "cece98d1dcb472f43bfa18affd1ac0e09689716d478dc8c848aa6c092948d982",
+            "89baffb81fcbebd9054ecca15fd6684cf7a364d3eaee8f641fb4c355517b7009",
+            "00f5c851b2ecdedf474ea4ddda8dc20d27d5fd1fc4c18ccf243b0a398c906a21"
+          ],
+          "raw_top_text": "3",
+          "token_count": 604,
+          "query": {
+            "seq": 83,
+            "version": 5,
+            "held": 1,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": false,
+            "instruction": "不要放篮子了，把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 24.5,
+            "2": 16.5,
+            "3": 17.125,
+            "4": 15.875,
+            "6": 17.75,
+            "0": 14.9375
+          },
+          "selected": "1",
+          "margin": 6.75,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "cece98d1dcb472f43bfa18affd1ac0e09689716d478dc8c848aa6c092948d982",
+            "89baffb81fcbebd9054ecca15fd6684cf7a364d3eaee8f641fb4c355517b7009",
+            "00f5c851b2ecdedf474ea4ddda8dc20d27d5fd1fc4c18ccf243b0a398c906a21"
+          ],
+          "raw_top_text": "1",
+          "token_count": 599,
+          "query": {
+            "seq": 83,
+            "version": 5,
+            "held": 1,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": false,
+            "instruction": "还是把手里的牛奶放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.375,
+            "2": 16.875,
+            "3": 24.875,
+            "4": 16.375,
+            "6": 17.0,
+            "0": 15.75
+          },
+          "selected": "3",
+          "margin": 6.5,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "3",
+          "token_count": 598,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "不要放篮子了，把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 17.75,
+            "2": 24.5,
+            "3": 20.0,
+            "4": 17.75,
+            "6": 18.375,
+            "0": 14.5
+          },
+          "selected": "2",
+          "margin": 4.5,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "b7bd7d4de944dcb96ab139352ad9d26177346f5e76c1a54143c3c6cb05bd7606",
+            "99497b07e1fa7ac484649b867f3a39616f03537ac8f88e4787004377afaa2379",
+            "800ede31e908094734dd97a3e2bd42c806e190611d6f097a13bf45bcbdca55d6"
+          ],
+          "raw_top_text": "2",
+          "token_count": 594,
+          "query": {
+            "seq": 29,
+            "version": 2,
+            "held": 2,
+            "previous": "把橙汁放进篮子里。",
+            "paused": false,
+            "instruction": "还是把手里的橙汁放进篮子。"
+          }
+        },
+        {
+          "logits": {
+            "1": 18.25,
+            "2": 17.125,
+            "3": 24.5,
+            "4": 16.125,
+            "6": 16.25,
+            "0": 16.0
+          },
+          "selected": "3",
+          "margin": 6.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "366546959ede08089ee379ba2bffde8faf699cae79ced5090210f5d944ae1249",
+            "45cc04f8c5af40ca09ce54979eb02c358052f39b6d33463dc966f2301bdf313f",
+            "4136d8e0663cd8bf9b911025c1ccd95bdf4268d36a13a059eddc78b7e98d0040"
+          ],
+          "raw_top_text": "3",
+          "token_count": 604,
+          "query": {
+            "seq": 76,
+            "version": 3,
+            "held": 2,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": false,
+            "instruction": "不要放篮子了，把手里这盒放回原位。"
+          }
+        },
+        {
+          "logits": {
+            "1": 17.625,
+            "2": 24.5,
+            "3": 19.25,
+            "4": 17.125,
+            "6": 17.5,
+            "0": 13.9375
+          },
+          "selected": "2",
+          "margin": 5.25,
+          "min_margin": 1.5,
+          "rgb_sha256": [
+            "366546959ede08089ee379ba2bffde8faf699cae79ced5090210f5d944ae1249",
+            "45cc04f8c5af40ca09ce54979eb02c358052f39b6d33463dc966f2301bdf313f",
+            "4136d8e0663cd8bf9b911025c1ccd95bdf4268d36a13a059eddc78b7e98d0040"
+          ],
+          "raw_top_text": "2",
+          "token_count": 599,
+          "query": {
+            "seq": 76,
+            "version": 3,
+            "held": 2,
+            "previous": "把橙汁放回原处，改把牛奶放进篮子。",
+            "paused": false,
+            "instruction": "还是把手里的牛奶放进篮子。"
+          }
+        }
+      ]
+    },
+    "samples_sha256": "644dff8874cac46e10937914a95c433eb0f6b14b4d29556c172d8d516720b13d"
   }
 }

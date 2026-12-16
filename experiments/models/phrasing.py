@@ -104,7 +104,7 @@ def audit():
     samples, episodes = load()
     reports = json.loads(RESULTS.read_text(encoding="utf-8"))
     require(
-        set(reports) in ({"4b", "9b"}, {"4b", "9b", "35b"}),
+        set(reports) == {"4b", "9b", "35b"},
         "Unknown or missing wording results",
     )
     return {

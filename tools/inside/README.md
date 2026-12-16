@@ -16,6 +16,18 @@ The opening plays a complete D05 at its recorded pace. The arm returns the juice
 | [03:43](http://127.0.0.1:8080/inside.html?lang=zh#i) | Deliberately delayed v2 reply, v1 to v3 handover · 故意迟交第二版，第一版直接交给第三版 |
 | [04:14](http://127.0.0.1:8080/inside.html?lang=zh#j) | Final transcript and spoken correction · 语音改口与文本定稿 |
 
+## Inspect an instant · 逐步查看
+
+[First line](http://127.0.0.1:8080/inside.html?lang=en#time/D05/448543) · [交接](http://127.0.0.1:8080/inside.html?lang=zh#time/D05/471153) · [Late reply](http://127.0.0.1:8080/inside.html?lang=en#time/D08/664311) · [语音](http://127.0.0.1:8080/inside.html?lang=zh#time/D07/509867)
+
+Use ← and → on the time slider to jump between adjacent control steps. Hold Shift to move by 1 ms. The final value in a link is the signed number of microseconds since the second request. Each of the seven model requests can be inspected independently. The arm panel reports the step last submitted. The frame number reports the newest image whose render had finished at the cursor, which may lag behind the current step.
+
+选中滑杆，用左右键逐个控制步跳转，按住 Shift 每次移动 1 毫秒。链接最后的数字为相对第二次请求的微秒数，可正可负。七条模型请求都可以单独展开。机械臂面板显示最近提交的一步，相机取当时已渲染完成的最新画面，二者可能有几步之差。
+
+`python3 -B -m tools.inside.lanes` checks the packed [timeline](../../docs/data/handover.json) against the original trace events, recorded commands and model token IDs. To rebuild it from the original selected runs, pass `--runs "$STREAMRUA_RUNS" --output runs/timeline.json` from the repository root.
+
+用 `python3 -B -m tools.inside.lanes` 对照原始事件、控制指令和模型词元核验[时钟记录](../../docs/data/handover.json)。如持有对应的原始运行目录，可在项目根目录给命令加上 `--runs "$STREAMRUA_RUNS" --output runs/timeline.json` 重新导出。
+
 ## Rebuild from the checkout · 本地重建
 
 Use the repository root and an unused output path. Install DejaVu Sans Mono and the simulation dependencies from the [setup guide](../../README.md). The renderer reads the verified D05, D08 and D07 camera replays and logs. It draws a new frame at every scheduled timestamp, and copies only the audio track from the existing MP4. No policy or GPU is required. The sample count, codec output and font rasterization may depend on the installed tools.

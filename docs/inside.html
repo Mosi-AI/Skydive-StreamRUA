@@ -7,7 +7,9 @@
 <title>改口后的 471 毫秒 · Skydive StreamRUA</title>
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="inside.css">
+<link rel="stylesheet" href="timing.css">
 <script defer src="data/decisions.js"></script>
+<script defer src="timing.js"></script>
 <script defer src="inside.js"></script>
 </head>
 <body>
@@ -36,6 +38,7 @@
         <button data-seek="e4c" data-en="Output">逐行输出</button>
         <button data-seek="f" data-en="Handover at 1/40×">交接慢放</button>
         <button data-seek="j4" data-en="Voice timeline">语音时序</button>
+        <a id="goClock" href="#timing" data-en="Scrub the handover ↓">拖动交接时钟 ↓</a>
       </div>
     </div>
     <aside>
@@ -67,7 +70,7 @@
     </div>
     <p class="notes" data-en="Pass 1 scores allowed choices from a full image, two crops and task context. Pass 2 receives an English goal, XY measurements, calibrated heights and four examples with different coordinates. The text below the images identifies the crops for the viewer. Raw model inputs keep their original language.">第一次推理使用全景、两个候选特写和任务上下文，对限定选项打分。第二次推理使用英文任务、实测 XY、标定高度和四个异场景示例。图片下的名称方便读者识别物体，提示词保留模型收到的原文。</p>
   </section>
-  <section>
+  <section id="timing">
     <div class="sectiontitle"><h2 data-en="Read the six tracks together">并行时序</h2>
       <div class="tabs" id="diagrams">
         <button data-diagram="lanes" data-en="D05 · Swap">D05 换物</button>
@@ -75,8 +78,56 @@
         <button data-diagram="voice" data-en="D07 · Voice">D07 语音</button>
       </div>
     </div>
-    <a id="stillLink" href="media/inside-lanes.webp"><img loading="lazy" id="still" src="media/inside-lanes.webp" width="1920" height="1080" alt="Six measured tracks for input, camera, review, inference, validation and the robot arm"></a>
-    <p class="notes" data-en="The red line marks receipt of the edit. Green marks the first step owned by the new program. Camera numbers denote sampled frames at image readiness. Each worker bar starts on assignment. Click the figure for full resolution.">红线是收到改口的时刻，绿线是新版本首次控制机械臂的时刻。相机显示若干已就绪帧的物理步号。每条推理记录从任务分派起算。点击图片查看原始分辨率。</p>
+    <div id="clockLab" hidden>
+      <p class="notes" id="clockExplain"></p>
+      <div id="clockControl">
+        <button type="button" id="clockPlay"></button>
+        <button type="button" id="clockPrev" aria-label="Previous step">−1</button>
+        <button type="button" id="clockNext" aria-label="Next step">+1</button>
+        <output id="clockValue" for="clockRange"></output>
+        <input id="clockRange" type="range" step="0.001" aria-label="Time after the edit in milliseconds">
+        <a id="clockLink" data-en="Link to instant ↗">此刻链接 ↗</a>
+      </div>
+      <div id="timepoints" role="group" aria-label="Events"></div>
+      <div class="timingGrid">
+        <div id="parallel">
+          <div id="laneHeads" aria-hidden="true"></div>
+          <div id="laneChart"></div>
+        </div>
+        <div id="snapshot">
+          <figure>
+            <video id="clockView" playsinline muted preload="metadata" width="640" height="480" aria-label="Recorded simulation camera"></video>
+            <figcaption><span id="shotTime"></span><span id="shotLag"></span></figcaption>
+          </figure>
+          <div id="values">
+            <a id="clockPrompt" href="#inputs"></a>
+            <b id="clockState"></b>
+            <div class="generated"><span id="partial"></span><small id="tokenCount"></small></div>
+            <b id="clockOwner"></b>
+            <code id="clockLine"></code>
+            <a id="clockInspect" href="./"></a>
+          </div>
+        </div>
+      </div>
+      <p id="clockText"></p>
+      <div id="clockContext"><span id="conflict"></span> <a id="oldPrompt" href="#inputs" data-en="Read v2 ↑" hidden>查看 v2 原文 ↑</a></div>
+      <details id="kinematics">
+        <summary data-en="Pose and velocity before this step, and the command sent">本步提交前的位姿与速度、送出的控制量</summary>
+        <div class="vectors">
+          <div><span data-en="Position · mm">末端位置 · mm</span><code id="pointXYZ"></code></div>
+          <div><span data-en="Velocity · mm/s">末端速度 · mm/s</span><code id="speedXYZ"></code></div>
+          <div><span data-en="Acceleration · mm/s²">末端加速度 · mm/s²</span><code id="accelXYZ"></code></div>
+          <div><span data-en="7 controller inputs · OSC_POSE">七维控制量 · OSC_POSE</span><code id="pointAction"></code></div>
+        </div>
+        <p id="seam"></p>
+      </details>
+      <p class="notes" data-en="The playhead moves at 1/10 speed. Use the slider or select an event. The camera shows the newest frame whose render has finished. A control step can already be running before its image is available. The highlighted arm line owns that step.">以十分之一速度播放。拖动滑杆或点击事件，查看同一时刻的模型与机械臂。相机显示最新完成渲染的画面，因此可能落后于已经提交的控制步。下方动作行显示实际控制归属。</p>
+    </div>
+    <details id="originalChart">
+      <summary data-en="Open the six-track film still">查看影片里的六轨时序原图</summary>
+      <a id="stillLink" href="media/inside-lanes.webp"><img loading="lazy" id="still" src="media/inside-lanes.webp" width="1920" height="1080" alt="Six measured tracks for input, camera, review, inference, validation and the robot arm"></a>
+      <p class="notes" data-en="The red line marks receipt of the edit. Green marks the first step owned by the new program. Camera numbers denote sampled frames at image readiness. Each worker bar starts on assignment. Click the figure for full resolution.">红线是收到改口的时刻，绿线是新版本首次控制机械臂的时刻。相机显示若干已就绪帧的物理步号。每条推理记录从任务分派起算。点击图片查看原始分辨率。</p>
+    </details>
   </section>
   <details id="words">
     <summary data-en="Jump to a sentence in the narration">按讲解原文跳转</summary>
