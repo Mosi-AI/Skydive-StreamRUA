@@ -1,5 +1,19 @@
 # Skydive StreamRUA
 
+**[StreamRUA Bench · v0.2](docs/bench/README.md)** 让机械臂在运动中听懂改口。先让它接近绿色方块，半途改成红色，它会从当前位姿转向，重新看图，再把红色方块抓起来。支持 LIBERO、RoboTwin 2.0 和 RoboDojo，可换用 GPT-6.3 Astra、Fast-RUA 或通用视觉模型。
+
+[五场实测单文件回放](docs/bench/showcase/StreamRUA.html) · [结果与局限](docs/bench/results.md) · [本地模型](docs/bench/hf.md) · [原生 RoboDojo](docs/bench/native.md) · [English](README.md)
+
+下载 HTML 后用浏览器打开即可看三种原生环境、单独的 RoboDojo MuJoCo 移植版和 Fast-RUA-4B 实测。重新跑仿真需要对应的环境和模型权限。模型在限定的动作模板中看图选目标，脚本负责轨迹和关节控制。所有改口任务单独计分。
+
+```bash
+./run.sh bench setup robotwin
+./run.sh bench run robotwin --model astra --case switch --trigger-mm 12 --staged
+./run.sh bench live robotwin --model astra --port 0 --staged
+```
+
+## 早期四副本 LIBERO 演示
+
 **基于 [Fast-RUA](https://github.com/roboterax/Fast-RUA)。** 机械臂已经拿起东西，你还可以改主意。四个本地 **Fast-RUA-9B-SFT** 副本并行推理，共同控制 LIBERO / MuJoCo 中的一台 Panda 机械臂。
 
 [![左侧是同一次仿真的机械臂，右侧是四路模型的输入与回答。下方显示每次改口和机械臂接手的时刻。](docs/media/camera-stream.webp)](docs/media/camera-stream.mp4)

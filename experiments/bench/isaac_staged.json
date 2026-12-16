@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "defaults": {
+    "scene": "robodojo", "backend": "isaac", "model": "astra",
+    "seed": 0, "trigger_mm": 10, "budget": 200, "review": true, "staged": true
+  },
+  "runs": [
+    {"cases": ["switch", "rapid"]}
+  ]
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamRUA · 实时改口</title>
+<style>
+@font-face{font-family:DM;src:url('DM-Sans.ttf') format('truetype');font-weight:100 1000;font-display:swap}
+@font-face{font-family:Han;src:url('SkydiveHan.ttf') format('truetype');unicode-range:U+3000-303F,U+3400-9FFF,U+FF00-FFEF;font-display:swap}
+
+*{box-sizing:border-box}body{margin:0;background:#eff2ee;color:#162627;font:15px/1.6 DM,"PingFang SC","Microsoft YaHei",Han,system-ui,sans-serif}main{margin:auto;max-width:1170px;padding:3vw}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{margin:0;letter-spacing:-1px;font-size:28px}small,footer{color:#546664}header{border-bottom:1px solid #cdd5ce;padding-bottom:18px}strong,code,pre{font:600 14px/1.6 Han,ui-monospace,monospace}header strong{color:#23634f}
+#metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0 0;margin-top:14px;border-top:1px solid #dbe4de}
+#metrics span{text-align:left}#metrics small{display:block}#metrics b{font-weight:650;font-size:16px;font-variant-numeric:tabular-nums}
+#meta{display:block;overflow-wrap:anywhere}#status{flex-shrink:0;font-size:13px}
+pre{overflow-wrap:anywhere;max-height:175px;overflow:auto}
+[disabled]{pointer-events:none}
+@media(max-width:500px){#status{max-width:160px;text-align:center;text-wrap:balance}aside{padding:14px}#metrics b{font-size:15px}}
+section{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;margin:22px 0}article,aside{border-radius:16px;overflow:hidden;background:white;box-shadow:0 1px 3px #14262019}
+article{background:#102220;color:#fff;display:flex;flex-direction:column}
+img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#182826;display:block}
+article .line{padding:14px 22px}article small{color:#aec3b9}#action{color:#98ebbf}aside{padding:22px}h2{font-size:19px;margin:0 0 12px}#choices{display:grid;gap:8px}
+button,textarea{font:inherit;padding:10px 14px;border:1px solid #c8d5cb;background:white;border-radius:9px;color:inherit}
+button{cursor:pointer;text-align:left}button:hover{background:#e8f6ee}button:disabled{opacity:.48;cursor:default}textarea{width:100%;margin:12px 0 4px;resize:vertical}#send{background:#156445;color:white;flex:1;text-align:center}#stop{color:#9a322c}pre{white-space:pre-wrap;margin:12px 0 0;background:#f0f4ef;padding:12px;border-radius:8px;min-height:90px}#notice{min-height:24px;margin:7px 0;color:#566f63;font-size:13px}#msg{overflow-wrap:anywhere;margin:5px 0;font-size:18px}
+footer{font-size:13px}#status{border-radius:20px;padding:6px 14px;background:#d6eadc;color:#135639}
+@media(max-width:800px){section{grid-template-columns:1fr}aside{padding:15px}main{padding:14px}h1{font-size:24px}}
+</style></head>
+<body><main><header><div><h1>StreamRUA</h1><small id="meta"></small></div><span id="status">连接中</span></header>
+<section><article><div class="line"><strong id="scene"></strong><small id="tick"></small></div>
+<img id="image" alt="仿真相机实时画面"><div class="line"><div><small id="req">当前请求</small><p id="msg">等待第一条指令</p></div></div>
+<div class="line"><small id="owner"></small><code id="action"></code></div></article>
+<aside><h2>选择动作或输入指令</h2><div id="choices"></div>
+<form><textarea maxlength="400" rows="2" placeholder="用一句话说明新的目标" aria-label="新指令"></textarea>
+<div class="line"><button id="send" type="submit">发送</button><button id="stop" type="button">停止本回合</button></div></form>
+<div id="notice" role="status"></div><small id="label">模型已输出的动作</small><pre id="lines">等待推理</pre>
+<div id="metrics" aria-label="收到当前指令后的耗时">
+<span><small>首段输出</small><b id="delta">—</b></span>
+<span><small>首条动作</small><b id="line">—</b></span>
+<span><small>开始接管</small><b id="control">—</b></span>
+</div></aside></section>
+<footer>仅在仿真中运行。机械臂接近物体时可以修改目标，进入抓取后锁定。新动作到达前可继续接近并在上方等待。每次耗时从控制器收到指令开始计算。输入和画面会保存在本次运行目录。</footer></main>
+<script>
+const $=id=>document.getElementById(id),box=document.querySelector("textarea");
+let state,frame=-1,loading=false,posting=false;
+const title={ready:"可以开始",thinking:"模型正在处理",moving:"接近中 · 可以改口",holding:"等待核对",locked:"抓取中 · 目标已锁定",finished:"回合结束"};
+const put=(id,value)=>$(id).textContent=value;
+async function send(text){
+ if(!state||!text.trim()||posting)return;
+ posting=true;
+ try{
+ const r=await fetch("input",{method:"POST",headers:{"Content-Type":"application/json","X-StreamRUA":location.pathname},body:JSON.stringify({text,version:state.version})});
+ put("notice",r.ok?"已提交，请看最新指令。":r.status===409?"版本已更新或抓取已开始。":"提交失败");
+ if(r.ok)box.value="";
+ }catch{put("notice","连接已关闭")}finally{posting=false}
+}
+document.querySelector("form").onsubmit=e=>{e.preventDefault();send(box.value)};
+$("stop").onclick=()=>send("/stop");
+async function poll(){
+ try{
+ const s=await (await fetch("state")).json();state=s;
+ put("meta",s.model+" · "+(s.native?"原生仿真":"物理移植"));put("status",s.paused?"仿真暂停 · 等待模型":title[s.status]);
+ for(const [id,k] of [["delta","first_delta"],["line","first_line"],["control","control"]]){
+  const ms=s.timing[k];put(id,ms==null?"—":ms<1000?ms+" ms":(ms/1000).toFixed(2)+" s")
+ }
+ put("scene",s.scene.toUpperCase());put("tick","控制步 "+s.step+" · 画面 "+Math.max(s.frame,0));
+ put("req",s.version?"最新指令 v"+s.version:"当前请求");put("msg",s.message||"等待第一条指令");
+ put("owner",s.owner?"控制权 v"+s.owner:"尚未接手");put("action",s.action||"—");
+ put("lines",s.output||"等待推理");put("label",(s.staged?"分两次看图下发动作":"模型已输出的动作")+(s.version?" · v"+s.version:""));
+ if(!$("choices").children.length)for(const text of s.choices){const b=document.createElement("button");b.textContent=text;b.onclick=()=>send(text);$("choices").append(b)}
+ document.querySelectorAll("#choices button,#send,textarea").forEach(x=>x.disabled=s.locked||s.status==="finished");
+ if(!loading&&s.frame>=0&&s.frame!==frame){
+  loading=true;let next=new Image();next.onload=()=>{next.id="image";next.alt="仿真相机实时画面";$("image").replaceWith(next);frame=s.frame;loading=false};next.onerror=()=>loading=false;next.src="camera?n="+s.frame
+ }
+ if(s.status==="finished"){put("notice","已结束，结果和录像见终端输出目录。");$("stop").disabled=true;return}
+ setTimeout(poll,85)
+ }catch{put("status","连接已关闭");document.querySelectorAll("button,textarea").forEach(x=>x.disabled=true)}
+}
+poll()
+</script></body></html>

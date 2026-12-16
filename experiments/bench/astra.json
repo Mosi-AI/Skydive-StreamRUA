@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "defaults": {
+    "model": "astra",
+    "seed": 0,
+    "trigger_mm": 12,
+    "review": true,
+    "cases": ["switch", "reverse", "rapid", "straight"]
+  },
+  "runs": [
+    {"scene": "robotwin"},
+    {"scene": "robodojo"},
+    {"scene": "libero"}
+  ]
+}

@@ -36,6 +36,23 @@ This repository excludes third-party source trees and model weights. The [instal
 | [PyAV](https://raw.githubusercontent.com/PyAV-Org/PyAV/v16.1.0/LICENSE.txt) · [imageio-ffmpeg](https://github.com/imageio/imageio-ffmpeg) | The wrappers use BSD-3-Clause and BSD-2-Clause respectively. [FFmpeg terms](https://ffmpeg.org/legal.html) depend on the build, including GPL components such as libx264. <br>编码工具按实际构建核对许可。仓库提供成片，未附 FFmpeg 或 x264 二进制文件。 |
 | [Playwright](https://github.com/microsoft/playwright) · [@sparticuz/chromium](https://github.com/Sparticuz/chromium) | Browser tests use Playwright Core (Apache-2.0) and the Chromium wrapper (MIT). [Chromium](https://chromium.googlesource.com/chromium/src/+/HEAD/LICENSE) and its dependencies have separate notices. <br>浏览器测试依赖另装。封装包、浏览器本体及其依赖分别适用各自的声明。 |
 
+## StreamRUA Bench · v0.2
+
+The [offline example](docs/bench/showcase/StreamRUA.html) contains selected
+simulation renders, annotated observations, constrained model outputs and
+measurements from scripted trials. It includes DM Sans and Skydive Han with
+their notices. The [scene descriptions](docs/bench/README.md) identify the
+controllers and custom scoring rules used to produce these examples.
+
+| Component | Use and source |
+| --- | --- |
+| [RoboTwin 2.0](https://github.com/RoboTwin-Platform/RoboTwin/tree/11702113eb0ef07d57222e2de88770d020b925c5) | SAPIEN, PhysX, Panda and two blocks. See [scene and assets](docs/bench/robotwin.md). |
+| [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo/tree/1c1755931445fa74c4ccf3a6dcd240fc9bf2f85e) | X5 robot, original head camera and objects in [layout 0/3](docs/bench/isaac_assets.md), rendered in Isaac Sim or adapted for [MuJoCo](docs/bench/robodojo.md). |
+| [Isaac Sim and Isaac Lab](docs/bench/isaac.md) | Separately installed NVIDIA software, extensions, runtime libraries and materials. Review the applicable terms before use. |
+| [Models and revisions](docs/bench/hf.md) | Fast-RUA, Qwen, InternVL and SmolVLM weights and upstream processors are obtained separately. Remote inference requires access to the corresponding service. |
+
+示例使用脚本预设指令，记录真实物理仿真。上游模型权重、机器人和场景源资产、运行库均需另外取得。公开分发画面前需核对下列事项。
+
 ## Before public release · 公开发布前
 
 - [ ] Obtain approval for the original code license. 确认自有代码许可并取得批准。

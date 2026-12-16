@@ -1,5 +1,19 @@
 # Skydive StreamRUA
 
+**[StreamRUA Bench · v0.2](docs/bench/README.md#quick-start-in-english)** runs a mid-motion change of target in LIBERO, RoboTwin 2.0 and RoboDojo. Choose GPT-6.3 Astra, a Fast-RUA checkpoint or a general vision model. Use a browser to change the instruction while the arm is approaching, or replay an experiment with the same controller.
+
+[Five recorded runs in one offline HTML file](docs/bench/showcase/StreamRUA.html) · [Measured results](docs/bench/results.md) · [Model setup](docs/bench/hf.md) · [Native RoboDojo](docs/bench/native.md) · [中文](README.zh-CN.md)
+
+Download the HTML and open it in a browser. The recordings cover all three native environments, the separate RoboDojo MuJoCo port and a local Fast-RUA-4B run. New simulations require the relevant environment and model. The model selects the visual target within a constrained action sequence. Scripted controllers execute movement and contact in physics. The scores measure custom tasks.
+
+```bash
+./run.sh bench setup robotwin
+./run.sh bench run robotwin --model astra --case switch --trigger-mm 12 --staged
+./run.sh bench live robotwin --model astra --port 0 --staged
+```
+
+## Earlier four-replica LIBERO demonstration
+
 **Built on [Fast-RUA](https://github.com/roboterax/Fast-RUA).** Change your order while the arm is moving. Four local **Fast-RUA-9B-SFT** replicas share one simulated Panda arm in LIBERO / MuJoCo.
 
 [![A Panda arm changes course mid-carry. Four Fast-RUA inputs and replies appear next to the camera view. The lower tracks show when control changes.](docs/media/camera-stream-en.webp)](docs/media/camera-stream-en.mp4)

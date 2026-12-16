@@ -2,6 +2,7 @@
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")"
+if [[ "${1:-}" == bench ]]; then shift; exec tools/bench.sh "$@"; fi
 source tools/env.sh
 case "${1:-auto}" in
     stream) shift; exec python3 -Bu tools/stream.py "$@" ;;
