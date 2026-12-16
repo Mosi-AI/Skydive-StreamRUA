@@ -60,8 +60,8 @@
     </div>
     <div id="stats"></div>
     <section id="tracePanel">
-      <h2 data-zh="每次请求的生成与交接">What each request produced</h2>
-      <p data-zh="展开一版查看模型原文。选中有控制步的动作，即可跳到执行画面。没有交接的版本不会改变机械臂的动作。">Expand a version to see the raw model output. Select a line with an assigned step to jump to its first use. A version with no handover never changes the arm motion.</p>
+      <h2 data-zh="逐次查看模型输入、输出和交接">Inputs, outputs and handovers</h2>
+      <p data-zh="展开查看相机原图、两张特写、提示词与动作原文。选中有控制步的动作，即可跳到实际执行画面。未交接的版本没有控制机械臂。">Expand a request for the full camera frame, its two crops, exact prompts and raw output. Select a line to jump to its first control step. A version with no handover never moved the arm.</p>
       <div id="versions"></div>
     </section>
     <footer>

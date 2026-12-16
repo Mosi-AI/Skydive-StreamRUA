@@ -1,6 +1,6 @@
 # Skydive StreamRUA
 
-[简体中文](README.zh-CN.md) · [49 s film](docs/media/streamrua.mp4) · [Local guide](docs/guide.html) · [Measurements](docs/MEASUREMENTS.md) · [Run ledger](docs/data/attempts.md)
+[简体中文](README.zh-CN.md) · [49 s film](docs/media/streamrua.mp4) · [5:15 walkthrough](docs/media/inside.mp4) · [Local guide](docs/guide.html) · [Measurements](docs/MEASUREMENTS.md) · [Run ledger](docs/data/attempts.md)
 
 **Change a robot's instructions while it is moving.** The gripper has lifted orange juice. You ask for milk. Fast-RUA generates the return, release, second grasp and delivery as the arm moves. The same model can revise that plan again before the previous answer is finished.
 
@@ -20,6 +20,7 @@ From a local checkout with Bash and Python 3.10+, run
 
 Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally without weights, GPUs or a Python package install. The interactive demos follow the measured wall clock. The three-instruction comparison and six extra [layout checks](http://127.0.0.1:8080/?lang=en#layouts) use simulation time. The featured film cuts between episodes. The long takes each use one reset.
 
+- [Watch the narrated handover](http://127.0.0.1:8080/inside.html?lang=en) with English subtitles. Inspect the [three RGB inputs](http://127.0.0.1:8080/inside.html?lang=en#b), [four workers](http://127.0.0.1:8080/inside.html?lang=en#c), [supplied coordinates](http://127.0.0.1:8080/inside.html?lang=en#e) and [first applied command](http://127.0.0.1:8080/inside.html?lang=en#g). The player follows the film or lets you pin an exact prompt. [Rebuild the film](tools/inside/README.md) on CPU.
 - Click the second request to pause at the correction. Switch between **Studio** and **Model view** at the same step. Studio renders the verified physics from a different angle with new lighting. Model view plays the recorded `agentview` camera. Each model call also gets two close-ups.
 - [Follow the swap](http://127.0.0.1:8080/?lang=en#action/D05/2/1) from the three input images through the exact prompts and decoded lines. Jump to [opening the fingers](http://127.0.0.1:8080/?lang=en#step/D05/187) or [the next grasp](http://127.0.0.1:8080/?lang=en#step/D05/308).
 - [Step through a turn](http://127.0.0.1:8080/?lang=en#action/D01/1/1/55). Select **Full precision**, focus the slider and press →. At step 56 the target changes, while the gripper still moves forward. [Inspect a release](http://127.0.0.1:8080/?lang=en#action/D05/2/1/187) to compare the model’s line, the seven inputs to `env.step` and the measured contacts.
@@ -27,6 +28,7 @@ Open [the gallery](http://127.0.0.1:8080/?lang=en). Playback runs locally withou
 - [Compare two crop orders](http://127.0.0.1:8080/?lang=en#layout/2/reversed/6). The highlighted crop and the basket have measured XY coordinates. Check those numbers against lines 1 and 6 of the model output.
 - [Compare 4B, 9B and 35B](experiments/models/README.md) in 12 fresh CPU simulations per model. Each model wrote its own program. All three placed the milk in the basket on all 12 attempts.
 - [Step through a 9B handover](http://127.0.0.1:8080/gpu.html?lang=en#event9/D05/143) or [watch its MP4](docs/media/gpu-event9-D05.mp4). At step 143 the first waypoint takes over with just 13 of 124 motion tokens decoded.
+- [Read the 35B request at step 146](http://127.0.0.1:8080/gpu.html?lang=en#event35/D05/146) or [watch its MP4](docs/media/gpu-event35-D05.mp4). This experiment splits one Qwen4 model across four GPUs. It completed D01, D05 and D08 once each.
 - [Inspect one trial](http://127.0.0.1:8080/?lang=en#trial/D10/1) to compare four schedules. Each control mark uses a measured step start. [D08 trial 2](http://127.0.0.1:8080/?lang=en#trial/D08/2) includes a failed timing check.
 - [Browse the ledger](http://127.0.0.1:8080/runs.html?lang=en) to see the failed attempts and the exact runs used for the videos.
 

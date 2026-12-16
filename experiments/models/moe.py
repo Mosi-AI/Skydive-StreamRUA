@@ -298,6 +298,7 @@ class Decoder:
         self.model = model
         self.system = None
         self.snapshot = None
+        self.graph = None
 
     def prefill(self, batch, fixed_tokens):
         """Branch a text-only cache with KV, compressed, PLE and DeltaNet states."""
@@ -362,11 +363,18 @@ class Decoder:
         ):
             raise ValueError("Expected an unpadded single prompt")
         ids, times = [], []
+        graph = self.graph
+        if graph is not None and (
+            prompt.shape[1] + limit > graph.capacity
+            or set(batch) - {"input_ids", "attention_mask"}
+        ):
+            graph = None
         with torch.inference_mode():
             out, usage = self.prefill(batch, fixed_tokens)
+            next_token = out.logits[0, -1].argmax()
             reason = "limit"
             for _ in range(limit):
-                tok = int(out.logits[0, -1].argmax().item())
+                tok = int(next_token.item())
                 stamp = monotonic_ns()
                 ids.append(tok)
                 times.append(stamp)
@@ -378,20 +386,26 @@ class Decoder:
                     break
                 if len(ids) < limit:
                     token = batch["input_ids"].new_full((1, 1), tok)
-                    out = self.model(
-                        input_ids=token,
-                        cache=out.cache,
-                        use_cache=True,
-                        logits_to_keep=1,
-                    )
+                    if graph is not None:
+                        if len(ids) == 1:
+                            graph.seed(out.cache, prompt.shape[1])
+                        next_token = graph.next(token, out.cache)
+                    else:
+                        out = self.model(
+                            input_ids=token,
+                            cache=out.cache,
+                            use_cache=True,
+                            logits_to_keep=1,
+                        )
+                        next_token = out.logits[0, -1].argmax()
         return dict(
             ids=ids,
             t_ns=times,
-            backend="qwen4_dynamic",
+            backend="qwen4_dynamic" if graph is None else "qwen4_graph",
             fallback=None,
             cache=usage,
             prompt_tokens=batch["input_ids"].shape[1],
-            capacity=None,
+            capacity=None if graph is None else graph.capacity,
             stop_reason=reason,
         )
 

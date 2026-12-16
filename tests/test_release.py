@@ -335,3 +335,42 @@ def test_every_control_follows_received_tokens(bad):
         c["program"]["lines"].pop()
     with pytest.raises(ValueError):
         inspect_episode(e, tr, p)
+
+
+def test_narrated_handover_uses_the_recorded_frames_and_clocks():
+    from tools.inside.story import audit
+
+    plan = release.read("inside.json")
+    assert audit(plan) == dict(
+        chapters=11,
+        spoken_cues=62,
+        duration_ms=315108,
+        frames=3197,
+        motion_tokens=124,
+        stills=6,
+    )
+    plan["lanes"]["D05"]["task"]["worker"] = 0
+    with pytest.raises(ValueError, match="lanes"):
+        audit(plan)
+    plan = release.read("inside.json")
+    plan["stills"]["inside-motion.webp"]["pts_ms"] += 1
+    with pytest.raises(ValueError, match="stills"):
+        audit(plan)
+
+
+def test_full_replay_keeps_the_failed_task_and_rejects_skipped_frames():
+    from tools.replay_series import report
+
+    stored = release.read("paired-replay.json")
+    assert report(stored) == dict(
+        episodes=160,
+        steps=43723,
+        rendered=43883,
+        controls=41803,
+        model_calls=3390,
+        distinct_input_steps=3370,
+        task_failures=["02-D08-stream-1"],
+    )
+    stored["episodes"][-1]["replay"]["rendered"] -= 1
+    with pytest.raises(ValueError, match="partial replay"):
+        report(stored)

@@ -65,6 +65,14 @@
 #versions .lines button:hover,#transport button:hover,#tasks button:hover,#versions .lines [aria-current=true]{color:var(--accent);background:var(--soft)}
 #versions .lines small{color:var(--muted);font-size:12px}
 #versions .proof{min-width:0;font-size:14px;line-height:1.6}
+.requestImages{display:grid;grid-template-columns:2.4fr 1fr 1fr;align-items:end;gap:9px;margin-bottom:15px}
+.requestImages img{display:block;width:100%;height:auto;border-radius:4px;margin-bottom:5px}
+.requestImages a{min-width:0}
+.requestImages small{display:block;text-align:center}
+.requestTabs{display:flex;flex-wrap:wrap;gap:5px 10px}
+.requestTabs button{padding:4px 0;border-bottom:2px solid transparent;font-size:13px}
+.requestTabs [aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.proof pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;overflow:auto;max-height:19em;border:1px solid var(--line);background:var(--paper);margin:8px 0 14px;border-radius:6px;font:13px/1.55 var(--mono)}
 #versions .proof code{display:block;font-size:12px;overflow-wrap:anywhere;margin:5px 0 13px;color:var(--body)}
 #lab footer{font-size:14px;line-height:1.7;margin-top:32px}
 #lab footer p{margin-bottom:10px}

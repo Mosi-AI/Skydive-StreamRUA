@@ -32,8 +32,10 @@ jobs:
       - run: ./run.sh doctor
       - run: ./run.sh test
       - run: ./run.sh decisions --verify docs/data
-      - name: Check 9B control steps, camera inputs and measured coordinates
-        run: ./run.sh rollouts --verify docs/data/event9.json --physics
+      - name: Check 9B and 35B control steps, camera inputs and coordinates
+        run: |
+          ./run.sh rollouts --verify docs/data/event9.json --physics
+          ./run.sh rollouts --verify docs/data/event35.json --physics
       - name: Check video timestamps and local speech alignment
         run: ./run.sh playback
       - name: Rebuild the simulation and check every camera frame
@@ -73,3 +75,4 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           node tools/browser/site.mjs
+          node tools/browser/inside.mjs http://127.0.0.1:8080/

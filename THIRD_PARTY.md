@@ -13,9 +13,9 @@ Skydive StreamRUA v0.1 是独立仿真项目。自有代码拟采用 MIT 许可�
 | [zh-correction-01.wav](assets/zh-correction-01.wav) | Scripted Mandarin generated offline with [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) using [sherpa-onnx's ONNX package](https://k2-fsa.github.io/sherpa/onnx/tts/all/Chinese-English/kokoro-multi-lang-v1_1.html), speaker index 3. The model card lists Apache-2.0. Voice and output rights remain under review. <br>普通话脚本由上述模型离线合成，包内音色编号为 3。模型卡标注 Apache-2.0。音色及输出的再分发权另行核查。 |
 | [Demo media](docs/media) · [Replay data](docs/data) | Recordings, crops, previews and traces come from local runs of the LIBERO milk-to-basket scene. They include rendered robot and scene assets. The upstream demonstration dataset is excluded. <br>录像、裁剪图、预览和轨迹来自本地运行的 LIBERO 牛奶入篮场景。画面呈现机器人与场景素材，仓库未附上游示范数据集。 |
 
-The synthetic line also appears in `D07.mp4`, `stage-D07.mp4`, `streamrua.mp4` and `story.mp4`. The speech synthesis engine, voice bank and [eSpeak NG data](https://github.com/espeak-ng/espeak-ng) used in preparation are excluded.
+The synthetic line also appears in `D07.mp4`, `stage-D07.mp4`, `streamrua.mp4`, `story.mp4` and `inside.mp4`. [The narrated film](tools/inside/README.md) includes 61 additional synthetic clips from the same Kokoro package, speaker index 3, created with sherpa-onnx 2.0.4. The illustrations use DM Sans, Skydive Han and DejaVu Sans Mono. The speech synthesis engine, voice bank and [eSpeak NG data](https://github.com/espeak-ng/espeak-ng) used in preparation are excluded.
 
-上述四部影片也使用了这段合成语音。制备样本用的语音合成引擎、音色库及 eSpeak NG 数据均未随附。
+上述五部影片也使用了这段合成语音。[讲解片](tools/inside/README.md)另含 61 段由同一 Kokoro 模型、3 号音色和 sherpa-onnx 2.0.4 生成的旁白。图文使用 DM Sans、Skydive Han 与 DejaVu Sans Mono。语音合成引擎、音色库及 eSpeak NG 数据均未随附。
 
 ## Obtained separately · 安装或运行时另取
 

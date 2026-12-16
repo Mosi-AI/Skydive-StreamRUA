@@ -349,6 +349,8 @@ try {
   }
   await page.goto(url.href, {waitUntil: 'domcontentloaded'})
   await page.waitForFunction(() => document.querySelector('#heroVideo').currentTime > 0.05)
+  assert.equal(await page.locator('#insideFilm').getAttribute('href'),'inside.html?lang=en')
+  assert.equal(await page.locator('.filmStops a').count(),4)
   await noOverflow()
   await enter('en')
   const views = new Set()
@@ -841,6 +843,41 @@ try {
     }
     await page.reload()
     await armStep(62)
+  }
+  for(const [model,group,step] of [[1,'event35',146],[0,'event9',143]]){
+    await click('#models button',model)
+    await page.waitForFunction(n=>document.querySelector('#models [aria-pressed=true]').textContent.includes(n),model?'35B':'9B')
+    await click('#tasks button',1)
+    await armStep(step)
+    assert.match(await page.locator('#owner').textContent(),/v2/)
+    assert.ok((await page.locator('#clip').getAttribute('src')).endsWith('gpu-'+group+'-D05.mp4'))
+    const data=await page.evaluate(async g=>(await fetch('data/'+g+'.json')).json(),group)
+    for(const [j,episode] of data.episodes.entries()){
+      await click('#tasks button',j)
+      await armStep(episode.changes.at(-1).commit_step)
+      const requests=page.locator('#versions details')
+      for(const [index,q] of episode.requests.entries()){
+        const details=requests.nth(index)
+        await details.locator('summary').click()
+        const src=await details.locator('.requestImages img').evaluateAll(imgs=>Promise.all(imgs.map(async im=>{
+          await im.decode()
+          return im.getAttribute('src')
+        })))
+        assert.deepEqual(src,q.rgb_sha256.map(k=>data.images[k].path))
+        const fields=[q.prompt,q.program.prompt,q.program.text]
+        for(const [n,text] of fields.entries()){
+          await details.locator('.requestTabs button').nth(n).click()
+          assert.equal(await details.locator('pre').textContent(),text)
+        }
+        if(index===1&&j===1){
+          for(const width of [320,390,768,1060,1280]){
+            await page.setViewportSize({width,height:862})
+            await noOverflow()
+          }
+        }
+        await details.locator('summary').click()
+      }
+    }
   }
   assert.deepEqual(errors, [])
   console.log('Gallery OK · 3 camera previews, 3 long takes, 10 demos, 4 system panels, both languages and themes')

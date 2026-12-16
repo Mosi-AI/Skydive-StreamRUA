@@ -18,6 +18,9 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
     assert counts["completed"] == counts["exact_completed"] == 44
     assert counts["cancelled"] == counts["matched_cancelled_prefix"] == 1
     assert counts["recorded_tokens"] == counts["matched_tokens"] == 3689
+    assert counts["gpu35"]["counts"] == counts["cpu35"]
+    for key, value in counts["cpu35"].items():
+        assert counts[key] == value
     assert counts["layouts"] == dict(
         trials=12, passed=12, same_trajectory_pairs=6, shared_tokens=1026
     )
@@ -34,15 +37,16 @@ def test_9b_uses_the_same_recorded_inputs_and_checks_only_the_issued_prefix():
         assert controls["held"]["matched"] == controls["held"]["total"] == 16
 
 
-def test_gpu_runs_retain_discarded_predictions_and_bind_each_control():
+@pytest.mark.parametrize(("group", "steps"), [("event9", 1001), ("event35", 1012)])
+def test_gpu_runs_retain_discarded_predictions_and_bind_each_control(group, steps):
     from tools.check_release import ROOT, optional_gpu_runs
     from experiments.models.rollouts import audit, read
 
-    events = optional_gpu_runs()["event9"]
+    events = optional_gpu_runs()[group]
     assert all(r["passed"] for r in events)
     assert sum(r["tokens"] for r in events) == 546
-    assert sum(r["steps"] for r in events) == 1001
-    data = read(ROOT / "docs/data/event9.json")
+    assert sum(r["steps"] for r in events) == steps
+    data = read(ROOT / "docs/data" / (group + ".json"))
     latest = data["episodes"][2]
     assert latest["requests"][1]["program"]["stop_reason"] == "superseded"
     assert not any(r["version"] == 2 for r in latest["controls"])
@@ -51,6 +55,8 @@ def test_gpu_runs_retain_discarded_predictions_and_bind_each_control():
         (("controls", -1, "version"), 1),
         (("controls", 5, "action", 2), 3),
         (("requests", 1, "program", "ids", 0), 34),
+        (("requests", 1, "prompt"), "a different instruction"),
+        (("requests", 1, "program", "prompt"), "a different waypoint"),
         (("requests", 1, "program", "lines", 0, "ready_ns"), 0),
         (("changes", 2, "commit_step"), 1),
         (("workers", 0, "weights_sha256"), "invalid"),
@@ -63,6 +69,33 @@ def test_gpu_runs_retain_discarded_predictions_and_bind_each_control():
         node[path[-1]] = value
         with pytest.raises(ValueError):
             audit(edited)
+
+
+def test_lookup_verifies_every_token_in_each_order(monkeypatch):
+    from streamrua.model import lookup_width
+    from tools.delta_probe import audit
+    from tools.check_release import read
+
+    monkeypatch.delenv("STREAMRUA_LOOKUP", raising=False)
+    monkeypatch.delenv("STREAMRUA_EAGER", raising=False)
+    assert lookup_width() == 0
+    monkeypatch.setenv("STREAMRUA_LOOKUP", "6")
+    assert lookup_width() == 6
+    for key in ("35b", "9b"):
+        with pytest.raises(ValueError):
+            lookup_width(key)
+    monkeypatch.setenv("STREAMRUA_EAGER", "1")
+    with pytest.raises(ValueError):
+        lookup_width()
+    studies = read("probes/lookup.json")
+    data, stock = read("decisions.json"), read("stock.json")
+    stats = audit(studies, data, stock, lookup=6)
+    assert [s["first"] for s in stats] == ["greedy", "lookup"]
+    for path in [("ids", 0), ("lookup", "confirmed")]:
+        edited = deepcopy(studies)
+        edited[1]["pairs"][0]["lookup"][path[0]][path[1]] = -1
+        with pytest.raises(ValueError):
+            audit(edited, data, stock, lookup=6)
 
 
 def test_delta_audit_checks_measurements_and_raw_outputs():

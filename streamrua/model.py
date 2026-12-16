@@ -18,7 +18,20 @@ def emit(reply):
     print(json.dumps(reply, ensure_ascii=False, allow_nan=False), flush=True)
 
 
+def lookup_width(checkpoint="4b"):
+    """Only the tested six-token verifier on the pinned dense model is opt-in."""
+    setting = os.environ.get("STREAMRUA_LOOKUP", "off")
+    if setting == "off":
+        return 0
+    if checkpoint != "4b" or setting != "6" or os.environ.get("STREAMRUA_EAGER") == "1":
+        raise ValueError(
+            "STREAMRUA_LOOKUP=6 requires the 4B graph worker. Use off otherwise."
+        )
+    return 6
+
+
 def load_model():
+    width = lookup_width()
     start = time.monotonic()
     import torch
     from transformers import AutoProcessor, Qwen3_5ForConditionalGeneration
@@ -47,7 +60,20 @@ def load_model():
         attn_implementation="sdpa",
     ).eval()
     configure_qwen35(model, processor)
-    return announce(model, processor, "Fast-RUA-4B-SFT", weights["sha256"], start)
+    if width:
+        if __package__:
+            from .lookahead import LookupDecoder
+        else:
+            from lookahead import LookupDecoder
+        model.arm_decoder = LookupDecoder(model, width)
+    return announce(
+        model,
+        processor,
+        "Fast-RUA-4B-SFT",
+        weights["sha256"],
+        start,
+        lookup_width=width,
+    )
 
 
 def configure_qwen35(model, processor):

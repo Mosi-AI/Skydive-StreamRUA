@@ -44,7 +44,28 @@ source tools/env.sh
 "$STREAMRUA_MODEL_PY" -Bu tools/delta_probe.py "$STREAMRUA_RUNS/fused-first" --fused-first
 ```
 
+### Verifying several tokens in one pass
+
+The optional [lookup decoder](../streamrua/lookahead.py) proposes up to five tokens from a repeated suffix in the current request. Fast-RUA checks the block with a causal mask. Only the matching prefix and the model's next greedy prediction can reach the existing line parser. The decoder selects the corresponding convolution and recurrent state and masks rejected KV slots. A new request starts with fresh motion state.
+
+We ran [two alternating orders](data/probes/lookup.json) with fused prefill on both paths, using one RTX 4090. Both decoders matched all 49 recorded visual choices and all 3,689 recorded motion tokens each time. The 45 motion requests include one truncated reference. Numbers below are milliseconds. Each column shows the median and p95.
+
+| First run of each order | Vision + first line, greedy | Vision + first line, lookup | Motion through last recorded token, greedy | Motion through last recorded token, lookup |
+| --- | ---: | ---: | ---: | ---: |
+| Greedy | 297.3 / 307.6 | 265.6 / 307.7 | 1,095.1 / 1,662.3 | 606.6 / 916.7 |
+| Lookup | 293.5 / 314.0 | 267.0 / 308.7 | 1,097.1 / 1,664.0 | 609.2 / 918.5 |
+
+The larger gain came after the first line. First-line p95 changed little. These figures exclude cameras, scheduling, control and display. The reference trials used single-token decoding. To opt into this specific 4B variant for a new simulation, prefix its command with `STREAMRUA_FUSED_DELTA=on STREAMRUA_LOOKUP=6`. The probes below compare both decoders and use new output directories.
+
+```bash
+source tools/env.sh
+"$STREAMRUA_MODEL_PY" -Bu tools/delta_probe.py "$STREAMRUA_RUNS/greedy-first" --lookup 6
+"$STREAMRUA_MODEL_PY" -Bu tools/delta_probe.py "$STREAMRUA_RUNS/lookup-first" --lookup 6 --reverse
+```
+
 ## Read one handover
+
+[The narrated film](http://127.0.0.1:8080/inside.html?lang=en#c) puts six tracks on the same clock. For a request's exact input, select it under the video. The visual and motion prompts are separate model calls. [Shot list and rebuild instructions](../tools/inside/README.md).
 
 In [D01](data/traces/D01.json.gz), the request after step 45 changes juice to milk. Every entry below is a measured server time in milliseconds from receipt.
 
@@ -106,6 +127,18 @@ D09 delays one real response by an extra second. Steps 34–53 ran completely in
 All 80 D10 trials passed. On matched trials the four-card mode turned 13.4 ms earlier than one-card streaming at the median of the within-pair differences. The p95 difference went the other way at +47.7 ms. Serial inference had the lowest median time to turn, 623.0 ms. It also blocked control for up to 528.1 ms in the edit window. The four-card maximum was 58.3 ms.
 
 D08 passed 79/80. In [round 2 on one streaming card](http://127.0.0.1:8080/?lang=en#trial/D08/2), the second forward pass finished before the third request reached the receiver. The final object was correct but the concurrency requirement failed. The original trial stays in the denominator. All 20 four-card D08 runs passed. The v2 inputs matched across modes, while the final v3 inputs did not. The [timing table](data/schedules.md) reports D08 separately.
+
+### Replay of all four schedules
+
+We replayed [all 160 episodes](data/paired-replay.json) on CPU from the original records. The verifier checked 43,723 physical steps, 43,883 camera states including resets, 41,803 active control steps and the inputs for 3,390 model calls at 3,370 distinct within-episode steps. All replays agreed with their original records. The timing failure in `02-D08-stream-1` remains a failure. A correct replay of a missed deadline cannot turn it into a pass.
+
+The first command checks the portable report against the trial table and interval archive. For a fresh campaign retain the raw output directory as `COMPARISON` and first create its report as described below. The other commands replay and merge those raw records. Full logs stay with the experiment.
+
+```bash
+python3 -B tools/replay_series.py --verify docs/data/paired-replay.json
+./run.sh replay_series --replay "$COMPARISON" --output "$COMPARISON/replayed.jsonl"
+python3 -B tools/replay_series.py --merge "$COMPARISON/replayed.jsonl" --data "$COMPARISON/report" --output "$COMPARISON/verified.json"
+```
 
 ## Audio and browser
 
@@ -230,7 +263,9 @@ The [9B](../experiments/models/results/late9.json) and [35B](../experiments/mode
 
 The first player offers two angles for D05, D07 and D08. **Model view** shows the recorded full camera feed, compressed for playback. Use the model output panel for the actual input PNGs. **Studio** uses [an orthographic camera](../tools/stage.py), a display surface, studio lighting and shadows. The offline renderer steps the original controls in MuJoCo and verifies each state before drawing. The [camera index](data/stage.js) binds the 1,100 displayed frames to trace digests, state hashes, video hashes and measured timestamps. Switching views seeks to the corresponding physical step.
 
-`./run.sh playback` reconstructs timestamps from the distributed control traces and decodes all 32 MP4s. [All 11,244 frames](data/playback.json) match their respective clocks. The main recordings use observed wall time rounded to milliseconds for 7,522 frames. The [9B GPU recordings](../experiments/models/README.md) add 1,001 frames with the same wall-clock convention. The layout study uses 1,541 frames and the three-instruction study uses 1,180, each at 50 ms per simulation step. The comparison grid uses the union of step times. Each tile holds the latest available real frame, including the serial wait. The main film changes runs at chapter boundaries. Cross-correlation against the synthetic fixture peaks at the expected 16 kHz sample on all four AAC tracks, in D07, the D07 close-up, story and the main film.
+`./run.sh playback` decodes all 36 MP4s. [All 15,453 frames](data/playback.json) match their clocks. The main recordings use 7,522 frames, [9B and 35B GPU runs](../experiments/models/README.md) add 1,001 and 1,012 respectively. All three use measured step times rounded to milliseconds. The layout and three-instruction studies use 1,541 and 1,180 frames at 50 ms per simulation step. The comparison grid uses the union of step times, holding the latest available frame through any wait. The short film switches runs only at chapter boundaries.
+
+The [narrated film](../tools/inside/README.md) adds 3,197 frames on a separate editorial clock. It preserves all 467 frames of the opening D05 and labels slow motion. Its 48 kHz track has 62 voiced intervals. At 257.797 s the D07 quotation matches the original waveform with correlation 0.99988. The four other audio tracks use 16 kHz. In D07, the D07 close-up, story and the short film, cross-correlation peaked at the expected sample.
 
 ## What can be recomputed
 

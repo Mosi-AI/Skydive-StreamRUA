@@ -919,6 +919,7 @@ function language(){
   document.title='Skydive StreamRUA · '+tr('Change the plan while the robot moves','移动中的机械臂，随时改口')
   $('guideLink').href=tr('guide.html?lang=en','guide.html?lang=zh')
   for(const a of document.querySelectorAll('.gpuLink'))a.href='gpu.html?lang='+tr('en','zh')+a.hash
+  for(const a of document.querySelectorAll('.insideLink'))a.href='inside.html?lang='+tr('en','zh')+a.hash
   for(const a of document.querySelectorAll('a[href^="runs.html"]')){
     a.href=tr('runs.html?lang=en','runs.html?lang=zh')
   }

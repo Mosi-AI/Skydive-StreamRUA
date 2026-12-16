@@ -2,7 +2,7 @@
 ;(()=>{
   'use strict'
   const $=id=>document.getElementById(id), root=document.documentElement, clip=$('clip')
-  const groups={event9:'9B'}
+  const groups={event9:'9B',event35:'35B-A3B'}
   const stored=name=>{try{return localStorage.getItem('streamrua.'+name)}catch{return null}}
   const params=new URL(location.href).searchParams
   let zh=(params.get('lang')||stored('lang')||navigator.language).startsWith('zh')
@@ -119,7 +119,7 @@
     if(index===times.length-1)seek(row.controls[0].step)
     clip.play().catch(e=>{if(e.name!=='AbortError')problem(e)})
   }
-  function renderEvidence(){
+  function renderEvidence(data){
     $('versions').replaceChildren()
     for(const req of row.requests){
       const edit=row.changes[req.version-1]
@@ -142,6 +142,34 @@
       const proof=element('div','');proof.className='proof'
       const entry=(key,text)=>proof.append(element('b',key),element('code',text))
       entry(t('Original request','原始指令'),req.query.instruction)
+      const pictures=element('div','')
+      pictures.className='requestImages'
+      req.rgb_sha256.forEach((hash,i)=>{
+        const label=i?t('Crop ','特写 ')+i:t('Scene','全景')+' #'+req.step
+        const a=element('a',''),img=new Image()
+        a.href=img.src=data.images[hash].path
+        img.alt=label
+        a.append(img,element('small',label))
+        pictures.append(a)
+      })
+      proof.append(pictures)
+      const tabs=element('div',''),text=element('pre','')
+      tabs.className='requestTabs'
+      text.tabIndex=0
+      const options=[[t('Vision prompt','视觉提示词'),req.prompt]]
+      if(program)options.push([t('Motion prompt','动作提示词'),program.prompt],[t('Output','动作输出'),program.text])
+      options.forEach(([label,value],i)=>{
+        const b=button(label,()=>{
+          for(const item of tabs.children)item.setAttribute('aria-pressed',String(item===b))
+          text.textContent=value
+          text.scrollTop=0
+        })
+        tabs.append(b)
+        if(!i)b.click()
+        else b.setAttribute('aria-pressed','false')
+      })
+      proof.append(tabs,text)
+      entry(t('Visual choice','视觉选择'),req.selected)
       entry(t('Visual scores by option','视觉选项分数'),Object.entries(req.logits).map(([k,v])=>k+' = '+v).join('　'))
       if(program){
         entry(t('Token IDs in generation order','原始动作 token 编号'),program.ids.join(' '))
@@ -159,7 +187,8 @@
       b.setAttribute('aria-pressed',String(k===group));return b
     }))
     const cards=row.workers.reduce((n,w)=>n+w.resident_mib.length,0)
-    $('scope').textContent=cards+' × RTX 4090　·　BF16　·　'+row.mode+'　·　'+t('Recorded simulation with scripted edits','仿真实录，由脚本发出改口')
+    const engine=group==='event35'?t('Qwen4 · one sharded model','Qwen4 · 单模型分片'):t('One model','单模型')
+    $('scope').textContent=cards+' × RTX 4090　·　BF16　·　'+row.mode+'　·　'+engine+'　·　'+t('Recorded simulation with scripted edits','仿真实录，由脚本发出改口')
     $('tasks').replaceChildren(...data.episodes.map(e=>{
       const b=button(e.case+' '+label(e.case),()=>open(group,e.case));b.setAttribute('aria-pressed',String(e===row));return b
     }))
@@ -194,7 +223,7 @@
     $('seek').max=row.steps
     $('record').href='data/'+group+'.json'
     $('movie').href='media/gpu-'+group+'-'+row.case+'.mp4'
-    renderEvidence()
+    renderEvidence(data)
   }
   function problem(e){$('err').hidden=false;$('err').textContent=t('Could not load this recording. Use ./run.sh preview. ','录像读取失败，请使用 ./run.sh preview 启动本地服务。')+e.message}
   async function open(id,task,step){

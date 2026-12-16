@@ -53,8 +53,42 @@ python3 -B experiments/models/rollouts.py --verify docs/data/event9.json
 To export a new run, use the directory printed after `Experimental batch` by `experiments/models/run.sh 9b D01 D05 D08 --mode event-1` as `BATCH`. 导出新批次时，将该命令输出的批次目录赋给 `BATCH`。
 
 ```bash
-./run.sh rollouts --key 9b --batch "$BATCH" --output "$BATCH/event9.json"
+./run.sh rollouts --key 9b --batch "$BATCH" --output "$BATCH/event9.json" --inputs "$BATCH/gpu-inputs"
 ```
+
+## 35B in real time · 35B 实时仿真
+
+[D01 · Switch to milk](../../docs/media/gpu-event35-D01.mp4) · [D05 · 抓起后换物](../../docs/media/gpu-event35-D05.mp4) · [D08 · 连续改口](../../docs/media/gpu-event35-D08.mp4) · [Input and step viewer](http://127.0.0.1:8080/gpu.html?lang=en#event35/D05/146) · [输入与逐步查看](http://127.0.0.1:8080/gpu.html?lang=zh#event35/D05/146)
+
+[Three new runs](../../docs/data/event35.json) used one Fast-RUA-Qwen4-35B-A3B-SFT across four 4090s in `event-1`, with BF16, the graph backend and the text prefix cache enabled. In D01 the arm turned 892.4 ms after the edit. At step 146 of D05, only 14 of the 124 motion tokens had arrived. The gripper returned the juice within 0.16 mm horizontally and put the milk in the basket. In D08 the second version generated 14 tokens and owned zero control steps. The third version took over at step 64. Each case ran once. These timings describe this configuration only.
+
+[三次新运行](../../docs/data/event35.json)用四张 4090 分层加载一个 Fast-RUA-Qwen4-35B-A3B-SFT，使用 `event-1`、BF16、图执行和文字前缀缓存。D01 在改口后 892.4 毫秒转向。D05 第 146 步接手时只生成了 124 个动作词元中的 14 个。机械臂放回橙汁的水平误差约 0.16 毫米，随后把牛奶送入篮子。D08 中第二版生成 14 个词元，实际控制步数为零，第三版在第 64 步接手。每例仅测一次，不能据此给不同规模的模型排速度名次。
+
+| Case | Handover for final edit (ms) · 最后一次交接 | Longest interval (ms) · 整段最长间隔 | Controls · 控制步 | Frames rerendered · 重渲染帧 |
+| --- | ---: | ---: | ---: | ---: |
+| D01 | 711.1 | 52.2 | 290 | 303 |
+| D05 | 759.4 | 57.9 | 479 | 492 |
+| D08 | 1,310.0 | 60.7 | 243 | 256 |
+
+The 9B and 35B exports include the exact vision and motion prompts. Select an instruction version to see the scene and both numbered crops, then compare the model's output with the first step that used each line. The three RGB digests are checked against a fresh render in the simulation environment. Both exports use the same PNG for identical pixel arrays.
+
+9B、35B 均保留了完整视觉和动作提示词。展开相应版本可查看全景与两个编号的特写，再逐行对照动作原文和首次生效的步数。仿真环境会重新渲染画面，核对三张输入图的像素摘要。完全相同的像素共用一份 PNG。
+
+```bash
+python3 -B experiments/models/rollouts.py --verify docs/data/event35.json
+./run.sh rollouts --verify docs/data/event35.json --all-frames
+python3 -B experiments/models/gpu35.py --verify experiments/models/results/gpu35.json
+```
+
+### Same 49 inputs · 相同的 49 次输入
+
+On [CPU](results/cpu35.json) and [four GPUs](results/gpu35.json), 35B matched the 4B visual choice and raw top token on all 49 requests. All 3,689 available motion tokens matched across 44 complete responses and one cancelled prefix. Subsequent tokens have no reference. The Qwen4 chat template differs. The visual scores can differ too. These are inference checks using recorded observations, separate from the six live simulation runs.
+
+35B 通过 [CPU](results/cpu35.json) 与[四卡](results/gpu35.json)分别推理。两次均复现 4B 的全部 49 次视觉选择和原始首选词元。44 次完整动作和一段取消前缀可比的 3,689 个词元全部一致。取消后的词元没有参考答案。Qwen4 使用独立对话模板，视觉分数也可能不同。这部分用已录制的输入检查推理结果，单独统计六段实时仿真。
+
+The [optimized backend](qwen4_gpu.py) groups expert matrix multiplications and captures a CUDA graph on each ten-layer partition. The cold first line took 2,855.7 ms after model loading. For 44 warm requests the median was 576.6 ms, p95 was 605.6 ms and the maximum was 616.9 ms. Each timer starts before vision processing on a decoded input and ends with the first complete motion line. This includes prompt preparation and transfers between the passes. It excludes image capture, queuing, physics and display. Set `STREAMRUA_QWEN4_BACKEND=stock` to use the original model operations. BF16 arithmetic order can change the scores.
+
+[加速实现](qwen4_gpu.py)把专家矩阵运算分组，每十层所在的卡各捕获一张 CUDA 图。模型加载后，首次动作行耗时 2,855.7 毫秒。随后 44 次为中位数 576.6 毫秒，p95 为 605.6 毫秒，最长 616.9 毫秒。从已解码画面进入视觉处理前计时，直到首行完整动作生成，包含两次推理之间的提示词处理与数据传输，不含取图、排队、物理控制和显示。设 `STREAMRUA_QWEN4_BACKEND=stock` 可切回原始模型算子。BF16 运算顺序变化可能带来分数差异。
 
 ## Setup · 安装
 
@@ -122,7 +156,15 @@ python3 experiments/models/download.py 35b
   source tools/env.sh
   "$STREAMRUA_HOME/q4/bin/python" -B experiments/models/check_table.py
 )
-experiments/models/run.sh 35b D01 --mode event-1
+STREAMRUA_ACTOR_PREFIX=reuse experiments/models/run.sh 35b D01 D05 D08 --mode event-1
+```
+
+To repeat the inference check on four idle GPUs after setup, run the following from the project root. 安装后，从项目根目录使用四张空闲卡重复推理核验。
+
+```bash
+source tools/env.sh
+mkdir -p "$STREAMRUA_RUNS"
+"$STREAMRUA_HOME/q4/bin/python" -Bu experiments/models/gpu35.py --run "$STREAMRUA_RUNS/check-35b"
 ```
 
 [The loader](moe.py) assigns ten decoder layers to each card and keeps the input and vision tower on the first card. It binds the final mixer and output head to the fourth card and checks every tensor's name, shape and dtype. Each request owns a private incremental cache. Select `event-1` or `stream-1` for one replica. `stream-4` would require four such replicas, so that combination is rejected.

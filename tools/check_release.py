@@ -114,7 +114,7 @@ def reviewed_binary(path):
             "before-switch-131.png",
             "final-231.png",
         }
-    if path.parent in (DATA / "inputs", DATA / "layout-inputs"):
+    if path.parent in (DATA / "inputs", DATA / "layout-inputs", DATA / "gpu-inputs"):
         return path.suffix == ".png" and bool(re.fullmatch("[0-9a-f]{64}", path.stem))
     if path.parent == DATA / "traces":
         return path.name in {label + ".json.gz" for label in LABELS}
@@ -237,6 +237,21 @@ def media_check():
             require(
                 film["captions_sha256"][lang] == manifest[f"{label}.{lang}.vtt"], label
             )
+    playback = read("playback.json")
+    films = playback["movies"]
+    require(
+        {key + ".mp4" for key in films} == {k for k in manifest if k.endswith(".mp4")}
+        and playback["frames"] == sum(r["frames"] for r in films.values())
+        and playback["audio_tracks"] == sum(bool(r["audio"]) for r in films.values()),
+        "Playback report coverage",
+    )
+    narrated = read("inside.json")
+    require(
+        films["inside"]["frames"] == narrated["frames"]
+        and films["inside"]["audio"]["spoken_cues"] == len(narrated["cues"])
+        and films["inside"]["audio"]["correlation"] > 0.98,
+        "Narration verification",
+    )
     return len(manifest)
 
 
@@ -874,6 +889,8 @@ def late_frames(example):
 
 
 def evidence():
+    from tools.inside.story import audit as narrated_check
+    from tools.replay_series import report as replay_report
     from tools.delta_probe import audit as delta_check
     from tools.transfer import REPEATS, summarize
     from tools.preempt import verify as preempt_check
@@ -955,6 +972,8 @@ def evidence():
     )
     return dict(
         traces=trace_check(data),
+        narrated=narrated_check(read("inside.json")),
+        paired_replay=replay_report(read("paired-replay.json")),
         control_sources=origins(),
         camera_replay=display_check(display, CASES),
         camera_short=display_check(short, CASES[:1], SHORT_BUFFERS),
@@ -963,6 +982,9 @@ def evidence():
         ],
         preemption=preempt_check(read("probes/preempt.json")),
         delta=delta_check(read("probes/fused-delta.json"), data, read("stock.json")),
+        lookup=delta_check(
+            read("probes/lookup.json"), data, read("stock.json"), lookup=6
+        ),
         images=len(data["images"]),
         inference=stock_check(data),
         runs=ledger_check(),
@@ -1043,9 +1065,16 @@ def check_table35(probe):
 
 
 def optional_gpu_runs():
-    from experiments.models.rollouts import COLLECTION, audit as check_rollout
+    from experiments.models.rollouts import (
+        COLLECTION,
+        audit as check_rollout,
+        input_files,
+        main_inputs,
+    )
 
     report = {}
+    main = main_inputs()
+    extra = set()
     for filename, (key, mode, cases) in COLLECTION.items():
         data = read(f"{filename}.json")
         require(
@@ -1059,11 +1088,20 @@ def optional_gpu_runs():
                 sha(MEDIA / f"gpu-{filename}-{row['case']}.mp4") == row["movie_sha256"],
                 "Optional GPU recording",
             )
+        images = input_files(data, main, DATA / "gpu-inputs")
+        require(images == data["images"], "Additional model camera inputs")
+        extra.update(set(images) - set(main))
         report[filename] = check_rollout(data)
+    require(
+        {p.name for p in (DATA / "gpu-inputs").iterdir()}
+        == {k + ".png" for k in extra},
+        "Unexpected supplemental model inputs",
+    )
     return report
 
 
 def optional_model_inputs():
+    from experiments.models.gpu35 import verify as gpu_check
     from experiments.models.check_prefix import summary as prefix_summary
     from experiments.models.prompt_report import report
     from experiments.models.phrasing import audit as check_wording
@@ -1072,6 +1110,9 @@ def optional_model_inputs():
     table = json.loads((folder / "table35.json").read_text(encoding="utf-8"))
     probe = json.loads((folder / "cpu9.json").read_text(encoding="utf-8"))
     require(probe == report(probe["requests"]), "9B request summary")
+    cpu35 = json.loads((folder / "cpu35.json").read_text(encoding="utf-8"))
+    require(cpu35 == report(cpu35["requests"], "35b"), "35B request summary")
+    gpu35 = gpu_check(json.loads((folder / "gpu35.json").read_text(encoding="utf-8")))
     layouts = read("layouts9.json")
     require(embedded("layouts9.js", "LAYOUTS9") == layouts, "9B layout viewer")
     layouts35 = read("layouts35.json")
@@ -1079,6 +1120,8 @@ def optional_model_inputs():
     study = json.loads((folder / "late9.json").read_text(encoding="utf8"))
     return dict(
         probe["counts"],
+        cpu35=cpu35["counts"],
+        gpu35=gpu35,
         layouts=compare_layouts(layouts, "9b"),
         layouts35=compare_layouts(layouts35, "35b"),
         table35=check_table35(table),

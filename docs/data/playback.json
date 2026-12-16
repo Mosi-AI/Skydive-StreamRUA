@@ -162,6 +162,33 @@
       ],
       "audio": null
     },
+    "gpu-event35-D01": {
+      "frames": 290,
+      "last_pts_ms": 14451,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "gpu-event35-D05": {
+      "frames": 479,
+      "last_pts_ms": 23901,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
+    "gpu-event35-D08": {
+      "frames": 243,
+      "last_pts_ms": 12102,
+      "size": [
+        640,
+        480
+      ],
+      "audio": null
+    },
     "gpu-event9-D01": {
       "frames": 288,
       "last_pts_ms": 14428,
@@ -188,6 +215,23 @@
         480
       ],
       "audio": null
+    },
+    "inside": {
+      "frames": 3197,
+      "last_pts_ms": 315058,
+      "size": [
+        1920,
+        1080
+      ],
+      "audio": {
+        "source": "zh-correction-01.wav",
+        "synthetic": true,
+        "sample_rate": 48000,
+        "first_sample": 12374256,
+        "correlation": 0.99988,
+        "start_ms": 257797,
+        "spoken_cues": 62
+      }
     },
     "inspection": {
       "frames": 542,
@@ -325,6 +369,6 @@
       }
     }
   },
-  "frames": 11244,
-  "audio_tracks": 4
+  "frames": 15453,
+  "audio_tracks": 5
 }

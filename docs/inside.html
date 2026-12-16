@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Follow one Fast-RUA instruction from the model's three images and two prompts to the seven values applied to a simulated Panda arm.">
+<title>改口后的 471 毫秒 · Skydive StreamRUA</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="inside.css">
+<script defer src="data/decisions.js"></script>
+<script defer src="inside.js"></script>
+</head>
+<body>
+<header>
+  <a id="home" href="./?lang=zh"><img alt="" width="31" height="31" src="mark.svg">Skydive StreamRUA</a>
+  <span class="subtitle" data-en="Inside a handover">动作交接实录</span>
+  <a id="full" href="media/inside.mp4" download="Skydive-StreamRUA.mp4"><span data-en="Download MP4">下载 MP4</span> ↓</a>
+  <button id="language" type="button">English</button>
+</header>
+<main>
+  <div class="heading">
+    <h1 data-en="The first 471 milliseconds">改口后的 471 毫秒</h1>
+    <span data-en="Mandarin narration · English subtitles · 1080p">中文讲解 · 中英字幕 · 1080p</span>
+  </div>
+  <div class="screen">
+    <div class="playback">
+      <video playsinline controls preload="metadata" id="movie" poster="media/inside.webp" aria-label="Skydive StreamRUA">
+        <source src="media/inside.mp4" type="video/mp4">
+        <track kind="subtitles" srclang="en" label="English" src="media/inside.en.vtt">
+        <track kind="captions" srclang="zh" label="中文" src="media/inside.zh.vtt">
+      </video>
+      <div class="cuts" id="cuts"></div>
+      <div class="quick">
+        <button data-seek="b5" data-en="Visual prompt">视觉输入</button>
+        <button data-seek="e2" data-en="Coordinates">实测坐标</button>
+        <button data-seek="e4c" data-en="Output">逐行输出</button>
+        <button data-seek="f" data-en="Handover at 1/40×">交接慢放</button>
+        <button data-seek="j4" data-en="Voice timeline">语音时序</button>
+      </div>
+    </div>
+    <aside>
+      <div class="index"><b data-en="Chapters">章节</b><span id="position"></span></div>
+      <nav id="chapters" aria-label="Chapters"></nav>
+    </aside>
+  </div>
+  <p id="message" role="status" hidden></p>
+  <p class="notes" data-en="The opening runs at recorded speed. Slower replays, stills and separate trials are labeled. The demo uses a scripted user, synthetic Mandarin and a simulated Panda in LIBERO and MuJoCo. The close-ups, positions and contacts come from the simulator.">开场按实速播放，放慢、定格和换回合均有标注。演示脚本模拟用户，旁白与语音输入由本地合成。Panda 机械臂运行在 LIBERO 和 MuJoCo 中。特写定位、位姿和接触状态由仿真器提供。</p>
+  <section id="inputs">
+    <div class="sectiontitle"><h2 data-en="What did the model actually receive?">模型实际收到了什么？</h2>
+      <div class="tabs">
+        <button type="button" id="follow" aria-pressed="true" data-en="Follow film">跟随影片</button>
+        <select id="request" aria-label="Model request"></select>
+      </div>
+    </div>
+    <div class="userquote"><span id="user"></span><a id="inspect" href="./?lang=zh#action/D05/2/1/140" data-en="Inspect steps ↗">逐步核对 ↗</a></div>
+    <div class="inputs">
+      <figure id="pictures"></figure>
+      <article>
+        <div class="tabs">
+          <button type="button" data-view="vision" data-en="01   Visual prompt">01　视觉提示词</button>
+          <button type="button" data-view="motion" data-en="02   Motion prompt">02　动作提示词</button>
+          <button type="button" data-view="result" data-en="Output">动作输出</button>
+        </div>
+        <pre id="prompt" tabindex="0"></pre>
+        <div class="selection" id="selection"></div>
+      </article>
+    </div>
+    <p class="notes" data-en="Pass 1 scores allowed choices from a full image, two crops and task context. Pass 2 receives an English goal, XY measurements, calibrated heights and four examples with different coordinates. The text below the images identifies the crops for the viewer. Raw model inputs keep their original language.">第一次推理使用全景、两个候选特写和任务上下文，对限定选项打分。第二次推理使用英文任务、实测 XY、标定高度和四个异场景示例。图片下的名称方便读者识别物体，提示词保留模型收到的原文。</p>
+  </section>
+  <section>
+    <div class="sectiontitle"><h2 data-en="Read the six tracks together">并行时序</h2>
+      <div class="tabs" id="diagrams">
+        <button data-diagram="lanes" data-en="D05 · Swap">D05 换物</button>
+        <button data-diagram="burst" data-en="D08 · Overlap">D08 连续改口</button>
+        <button data-diagram="voice" data-en="D07 · Voice">D07 语音</button>
+      </div>
+    </div>
+    <a id="stillLink" href="media/inside-lanes.webp"><img loading="lazy" id="still" src="media/inside-lanes.webp" width="1920" height="1080" alt="Six measured tracks for input, camera, review, inference, validation and the robot arm"></a>
+    <p class="notes" data-en="The red line marks receipt of the edit. Green marks the first step owned by the new program. Camera numbers denote sampled frames at image readiness. Each worker bar starts on assignment. Click the figure for full resolution.">红线是收到改口的时刻，绿线是新版本首次控制机械臂的时刻。相机显示若干已就绪帧的物理步号。每条推理记录从任务分派起算。点击图片查看原始分辨率。</p>
+  </section>
+  <details id="words">
+    <summary data-en="Jump to a sentence in the narration">按讲解原文跳转</summary>
+    <div id="speech"></div>
+  </details>
+</main>
+<footer>
+  <a href="data/inside.json" data-en="Film clocks ↗">影片时钟 ↗</a>
+  <a href="data/decisions.json" data-en="Model records ↗">模型输入输出 ↗</a>
+  <a href="data/traces/D05.json.gz" data-en="Control trace ↗">逐步控制记录 ↗</a>
+  <a href="media/inside.zh.vtt">中文字幕 ↓</a>
+  <a href="media/inside.en.vtt">English subtitles ↓</a>
+</footer>
+</body>
+</html>

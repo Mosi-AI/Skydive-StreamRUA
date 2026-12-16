@@ -21,6 +21,7 @@ case "$1" in
     test) shift; exec "$SIM_PY" -B -m pytest -p no:cacheprovider -q tests "$@" ;;
     replay) shift; exec "$SIM_PY" -Bu tools/traces.py "$@" ;;
     rollouts) shift; exec "$SIM_PY" -Bu -m experiments.models.rollouts "$@" ;;
+    inside) shift; exec "$SIM_PY" -Bu -m tools.inside.render "$@" ;;
     doctor|report|showcase|gallery|browser-report|longtake|stage|films|decisions|playback|layouts|late|branches|contacts|preempt|display_probe|replay_series) tool="$1"; shift; exec "$SIM_PY" -Bu "tools/$tool.py" "$@" ;;
 esac
 exec "$SIM_PY" -Bu -m streamrua "$@"

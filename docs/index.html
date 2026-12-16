@@ -75,7 +75,7 @@
     <div class="options">
       <button id="lang" class="bare" aria-label="Language / 语言">中文</button>
       <button id="theme" class="bare" aria-label="Theme"><svg><use href="#moon"/></svg></button>
-      <a class="pill repo" href="#decisions"><span data-zh="模型输出">Model output</span> <svg><use href="#diagonal"/></svg></a>
+      <a class="pill repo insideLink" href="inside.html"><svg><use href="#play"/></svg><span data-zh="讲解片">Inside</span> 5:15</a>
       <button id="mobile" class="bare" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
     </div>
   </div>
@@ -124,6 +124,7 @@
         <button class="pill" id="watch"><svg><use href="#play"/></svg><span data-zh="播放展示片">Watch film</span><small class="reelLength"></small></button>
         <a class="pill" id="inspect" href="#D05"><span data-zh="逐步查看">Inspect steps</span><svg><use href="#diagonal"/></svg></a>
       </div>
+      <a id="insideFilm" class="insideLink" href="inside.html"><span data-zh="从模型输入到机械臂交接">From model input to arm control</span><span data-zh="中文讲解 · 5:15 ↗">Film · 5:15 ↗</span></a>
     </div>
     <div class="scenes">
       <div id="tabs" role="group" aria-label="Featured cases"></div>
@@ -170,6 +171,22 @@
 <div class="techbg">
 <section class="section wrap" id="inside">
   <div class="divider"><span>02</span><strong data-zh="控制与推理">CONTROL &amp; INFERENCE</strong></div>
+  <article class="explainFilm">
+    <a class="insideLink chart" href="inside.html#c">
+      <img src="media/inside-lanes.webp" width="1920" height="1080" alt="D05 · 4 × RTX 4090" loading="lazy">
+      <span><svg><use href="#play"/></svg> 05:15</span>
+    </a>
+    <div>
+      <h2><a class="insideLink" href="inside.html" data-zh="改口后的 471 毫秒 ↗">The first 471 milliseconds ↗</a></h2>
+      <p data-zh="D05 中，机械臂多走了九步才交接。沿着六条时间线，跟踪一句话、一帧画面和一行模型输出。">In D05 the arm took nine more steps before control changed hands. Follow a request, a camera frame and one generated line across six parallel timelines.</p>
+      <div class="filmStops">
+        <a class="insideLink" href="inside.html#b"><time>00:23</time><span data-zh="三张输入图">Three input images</span></a>
+        <a class="insideLink" href="inside.html#c"><time>00:50</time><span data-zh="四卡分工">Four workers</span></a>
+        <a class="insideLink" href="inside.html#e"><time>01:42</time><span data-zh="模型写动作">Motion prompt</span></a>
+        <a class="insideLink" href="inside.html#f"><time>02:33</time><span data-zh="交接慢放">Slow handover</span></a>
+      </div>
+    </div>
+  </article>
   <div class="summary">
     <article>
       <h2 data-zh="看一次完整改口">See a correction in motion</h2>
@@ -329,7 +346,7 @@
       <tbody id="layoutTimes"></tbody>
     </table>
   </details>
-  <p class="layoutNote"><a class="gpuLink" href="gpu.html#event9/D05/143" data-zh="查看 9B 单卡仿真实录、逐步动作与生成进度 ↗">Inspect real-time 9B recordings, one command and token stream at a time ↗</a></p>
+  <p class="layoutNote"><span data-zh="查看独立 GPU 实录、模型输入和每一步动作">Inspect the inputs and control steps from separate GPU recordings</span>　<a class="gpuLink" href="gpu.html#event9/D05/143" data-zh="9B 单卡 ↗">9B · one GPU ↗</a>　<a class="gpuLink" href="gpu.html#event35/D05/146" data-zh="35B 四卡分片 ↗">35B · four shards ↗</a></p>
 </section>
 <div class="wrap">
 <section class="section" id="results">

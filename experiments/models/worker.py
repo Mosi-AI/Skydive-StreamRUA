@@ -6,11 +6,12 @@ import sys
 import time
 
 from streamrua.devices import confirm_idle
-from streamrua.model import announce, configure_qwen35, serve
+from streamrua.model import announce, configure_qwen35, lookup_width, serve
 from .identity import Profile
 
 
 def start(key, folder):
+    lookup_width(key)
     start_time = time.monotonic()
     import torch
     import transformers
@@ -18,6 +19,7 @@ def start(key, folder):
     torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
     profile = Profile(key)
+    metadata = {}
     confirm_idle(profile.shards)
     if torch.cuda.device_count() != profile.shards or any(
         "4090" not in torch.cuda.get_device_name(i) for i in range(profile.shards)
@@ -45,6 +47,14 @@ def start(key, folder):
 
         processor = processor_at(folder)
         model = load(folder)
+        backend = os.environ.get("STREAMRUA_QWEN4_BACKEND", "graph")
+        if backend not in ("stock", "graph"):
+            raise ValueError("STREAMRUA_QWEN4_BACKEND must be stock or graph")
+        if backend == "graph":
+            from .qwen4_gpu import install
+
+            install(model)
+        metadata["qwen4_backend"] = backend
         reuse = os.environ.get("STREAMRUA_ACTOR_PREFIX", "off")
         if reuse not in ("off", "reuse"):
             raise ValueError("STREAMRUA_ACTOR_PREFIX must be off or reuse")
@@ -62,6 +72,7 @@ def start(key, folder):
             round(torch.cuda.memory_allocated(i) / 2**20, 2)
             for i in range(profile.shards)
         ],
+        **metadata,
     )
 
 

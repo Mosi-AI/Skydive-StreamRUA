@@ -7,8 +7,10 @@ from bisect import bisect_right
 import json
 from pathlib import Path
 import sys
+import wave
 
 import av
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -16,6 +18,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from streamrua.evidence import save
 from tools.check_pairs import FIRST, require
 from tools.longtake import inspect_audio
+from tools.inside import story
 from tools.traces import TRACE_DIR, load
 
 MEDIA = ROOT / "docs/media"
@@ -108,7 +111,49 @@ def expected():
         for episode in batch["episodes"]:
             key = f"gpu-{group}-{episode['case']}"
             timestamps[key] = [round(s["start_ns"] / 1e6) for s in episode["controls"]]
+    plan = story.load(story.DATA / "inside.json")
+    timestamps["inside"] = story.timestamps(
+        story.schedule(plan["clips"]), story.traces()
+    )
+    voice["inside"] = story.cue_of(plan, "voice")["start"] * 48
     return timestamps, voice
+
+
+def inspect_narration(path, expected):
+    """Check all spoken intervals and align the original D07 clip to the decoded mix."""
+    plan = story.load(story.DATA / "inside.json")
+    with av.open(str(path)) as src:
+        stream = src.streams.audio[0]
+        require(stream.rate == 48000 and stream.channels == 1, "Narration format")
+        pieces, offset = [], 0
+        for frame in src.decode(audio=0):
+            require(
+                frame.pts * frame.time_base * 48000 == offset, "Audio discontinuity"
+            )
+            pieces.append(frame.to_ndarray().ravel())
+            offset += frame.samples
+    heard = np.concatenate(pieces)
+    require(0 <= len(heard) - plan["duration_ms"] * 48 < 1024, "Narration duration")
+    require(np.max(np.abs(heard)) < 1, "Clipped narration")
+    for cue in plan["cues"]:
+        region = heard[cue["start"] * 48 : cue["end"] * 48]
+        require(np.mean(region**2) > 1e-5, "Silent cue " + cue["key"])
+    with wave.open(str(ROOT / "assets/zh-correction-01.wav"), "rb") as f:
+        reference = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2").astype(
+            float
+        )
+    region = heard[expected : expected + 3 * len(reference) : 3]
+    correlation = float(np.corrcoef(region, reference)[0, 1])
+    require(correlation > 0.98, "Narrated D07 sample at the wrong time")
+    return dict(
+        source="zh-correction-01.wav",
+        synthetic=True,
+        sample_rate=48000,
+        first_sample=expected,
+        correlation=round(correlation, 6),
+        start_ms=expected // 48,
+        spoken_cues=len(plan["cues"]),
+    )
 
 
 def check_files():
@@ -132,11 +177,12 @@ def check_files():
             pts = [f.pts * f.time_base * 1000 for f in container.decode(video=0)]
             require(pts == wanted, name + " differs from actual step times")
             require(all(b > a for a, b in zip(pts, pts[1:])), name + " PTS order")
+            inspect = inspect_narration if name == "inside" else inspect_audio
             movies[name] = dict(
                 frames=len(pts),
                 last_pts_ms=int(pts[-1]),
                 size=[stream.width, stream.height],
-                audio=inspect_audio(path, voice[name]) if name in voice else None,
+                audio=inspect(path, voice[name]) if name in voice else None,
             )
             print(name, len(pts), "timestamps checked", flush=True)
     return dict(

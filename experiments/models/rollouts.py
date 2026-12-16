@@ -30,7 +30,10 @@ SCRIPTS = {
     if c["id"] in ("D01", "D05", "D08")
 }
 FIRST = 13
-COLLECTION = {"event9": ("9b", "event-1", ("D01", "D05", "D08"))}
+COLLECTION = {
+    "event9": ("9b", "event-1", ("D01", "D05", "D08")),
+    "event35": ("35b", "event-1", ("D01", "D05", "D08")),
+}
 QUERY = ("instruction", "previous", "held", "paused", "grip_check", "measurements")
 WORKER = (
     "model",
@@ -102,6 +105,7 @@ def export_episode(folder, profile):
                 version=q["version"],
                 step=q["step"],
                 query=subset(q, QUERY),
+                prompt=p["prompt"],
                 prompt_sha256=digest(p["prompt"]),
                 **subset(
                     p, ("rgb_sha256", "logits", "selected", "margin", "raw_top_id")
@@ -111,6 +115,7 @@ def export_episode(folder, profile):
             )
             if a:
                 request["program"] = dict(
+                    prompt=a["prompt"],
                     prompt_sha256=digest(a["prompt"]),
                     **subset(a, ("ids", "text", "stop_reason", "backend", "cache")),
                     first_ns=a["start_ns"] - base,
@@ -190,7 +195,8 @@ def validate_request(item, key):
     text, choices = visual(q, key)
     scores = item["logits"]
     require(
-        digest(text) == item["prompt_sha256"]
+        item["prompt"] == text
+        and digest(text) == item["prompt_sha256"]
         and set(choices) == set(scores)
         and all(math.isfinite(v) for v in scores.values()),
         "Visual input or scores",
@@ -212,7 +218,8 @@ def validate_request(item, key):
     ids = a["ids"]
     times = a["tokens_ns"]
     require(
-        digest(motion(q, item["selected"], key)) == a["prompt_sha256"]
+        a["prompt"] == motion(q, item["selected"], key)
+        and digest(a["prompt"]) == a["prompt_sha256"]
         and decode(ids) == a["text"]
         and len(times) == len(ids)
         and end <= a["first_ns"] <= times[0]
@@ -396,6 +403,56 @@ def audit(data):
     return [audit_episode(row, profile) for row in episodes]
 
 
+def input_files(data, main, folder, *, batch=None, pixels=False):
+    """Export or check RGB model inputs. Reuse existing 4B images by pixel digest."""
+    records = {}
+    for episode in data["episodes"]:
+        for req in episode["requests"]:
+            require(len(req["rgb_sha256"]) == 3, "Expected a scene and two crops")
+            for i, key in enumerate(req["rgb_sha256"]):
+                require(re.fullmatch("[0-9a-f]{64}", key), "Camera hash")
+                records.setdefault(key, (episode["run"], req["seq"], i))
+    result = {}
+    for key, (run, seq, index) in records.items():
+        shared = key in main
+        filename = key + ".png"
+        file = main[key] if shared else folder / filename
+        if batch and not shared:
+            require(re.fullmatch(r"[0-9]{2}-D[0-9]{2}", run), "Run name")
+            with zipfile.ZipFile(batch / run / "inference.zip") as z:
+                raw = z.read(
+                    f"{seq:05d}/" + ("scene.png", "crop-1.png", "crop-2.png")[index]
+                )
+        else:
+            raw = file.read_bytes()
+        if batch or pixels:
+            from tools.decisions import png
+            from streamrua.evidence import pixels_sha
+
+            frame = png(raw, (640, 480) if index == 0 else (128, 192))
+            require(pixels_sha(frame) == key, "Incorrect model input " + filename)
+        if batch and not shared:
+            folder.mkdir(exist_ok=True)
+            if file.exists():
+                require(raw == file.read_bytes(), "Conflicting exported frame")
+            else:
+                with file.open("xb") as f:
+                    f.write(raw)
+        result[key] = dict(
+            path="data/" + ("inputs/" if shared else "gpu-inputs/") + filename,
+            sha256=hashlib.sha256(raw).hexdigest(),
+        )
+    return result
+
+
+def main_inputs():
+    folder = ROOT / "docs/data"
+    return {
+        key: folder / "inputs" / (key + ".png")
+        for key in read(folder / "decisions.json")["images"]
+    }
+
+
 def simulate(episode, full):
     """Replay the exported seven-value commands from one fresh reset."""
     from streamrua.physics import World, SETTLE
@@ -462,6 +519,9 @@ def main():
     p.add_argument("--verify", type=Path)
     p.add_argument("--batch", type=Path)
     p.add_argument("--output", type=Path)
+    p.add_argument(
+        "--inputs", type=Path, help="Export missing PNG files next to the rollout JSON"
+    )
     p.add_argument("--key", choices=("9b", "35b"))
     p.add_argument(
         "--physics",
@@ -491,6 +551,10 @@ def main():
             episodes=[export_episode(f, profile) for f in paths],
         )
         audit(data)
+        if args.inputs:
+            data["images"] = input_files(
+                data, main_inputs(), args.inputs, batch=args.batch
+            )
         with args.output.open("x") as out:
             print(
                 json.dumps(
@@ -499,6 +563,15 @@ def main():
                 file=out,
             )
     reports = audit(data)
+    if "images" in data:
+        folder = args.inputs or args.verify.parent / "gpu-inputs"
+        require(
+            data["images"]
+            == input_files(
+                data, main_inputs(), folder, pixels=args.physics or args.all_frames
+            ),
+            "Portable model inputs",
+        )
     if args.physics or args.all_frames:
         for report, episode in zip(reports, data["episodes"], strict=True):
             report["replay"] = simulate(episode, args.all_frames)

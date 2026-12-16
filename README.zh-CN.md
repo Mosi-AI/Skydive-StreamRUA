@@ -1,6 +1,6 @@
 # Skydive StreamRUA
 
-[English](README.md) · [49 秒实速短片](docs/media/streamrua.mp4) · [本地运行指南](docs/guide.html) · [测量方法](docs/MEASUREMENTS.zh-CN.md) · [逐次记录](docs/data/attempts.md)
+[English](README.md) · [49 秒实速短片](docs/media/streamrua.mp4) · [5 分 15 秒讲解片](docs/media/inside.mp4) · [本地运行指南](docs/guide.html) · [测量方法](docs/MEASUREMENTS.zh-CN.md) · [逐次记录](docs/data/attempts.md)
 
 **机械臂已经举起橙汁，你忽然想喝牛奶。** Fast-RUA 一边控制机械臂运动，一边写出放回、松爪、再抓取和送入篮子的动作。上一次改口还在推理时，你还可以再改。
 
@@ -20,6 +20,7 @@
 
 打开[中文网页](http://127.0.0.1:8080/?lang=zh)。预览不需要安装 Python 依赖、模型或 GPU。交互演示使用实测墙钟时间，三种改口对照和六个[摆位测试](http://127.0.0.1:8080/?lang=zh#layouts)用仿真时间。首页短片标注了不同回合的剪辑点，三部长片各自只重置一次场景。
 
+- [看中文讲解片](http://127.0.0.1:8080/inside.html?lang=zh)，直接跳到[三张输入图](http://127.0.0.1:8080/inside.html?lang=zh#b)、[四卡分工](http://127.0.0.1:8080/inside.html?lang=zh#c)、[模型收到的坐标](http://127.0.0.1:8080/inside.html?lang=zh#e)或[新动作接手](http://127.0.0.1:8080/inside.html?lang=zh#g)。下方可跟随影片切换请求，也可以固定一条提示词仔细看。支持在 CPU 上[重建讲解片](tools/inside/README.md)。
 - 点第二条指令停在改口处，再切换**展示视角**和**模型视角**。前者用相同物理状态换机位和灯光重绘，后者播放原始 `agentview` 相机录像。两者停在同一步。模型每次还会看到两张特写。
 - [看持物换物的三张输入图、完整提示词与模型逐行输出](http://127.0.0.1:8080/?lang=zh#action/D05/2/1)，跳到[第 187 步松爪](http://127.0.0.1:8080/?lang=zh#step/D05/187)或[第 308 步再抓取](http://127.0.0.1:8080/?lang=zh#step/D05/308)。
 - [逐步看机械臂转向](http://127.0.0.1:8080/?lang=zh#action/D01/1/1/55)。点**完整精度**，选中滑块按 →。第 56 步目标已换，夹爪仍保留向前的速度。再看[松爪的第一步](http://127.0.0.1:8080/?lang=zh#action/D05/2/1/187)，对照 Fast-RUA 原文、送入 `env.step` 的七个数值和实测接触。
@@ -27,6 +28,7 @@
 - [交换两张特写](http://127.0.0.1:8080/?lang=zh#layout/2/reversed/6)，对照被选纸盒和篮子的 XY 坐标与模型生成的第 1、6 行。点击行号可跳到该路点开始执行的物理步。
 - [对照 4B、9B 和 35B](experiments/models/README.md)。每个模型在 CPU 上分别完成 12 次独立推理和仿真，三个模型都在全部 12 个回合中将牛奶稳定放进篮子。
 - [逐步查看 9B 的交接](http://127.0.0.1:8080/gpu.html?lang=zh#event9/D05/143)或[直接播放 MP4](docs/media/gpu-event9-D05.mp4)。第 143 步只生成了 124 个动作 token 中的前 13 个，首个路点已经接手。
+- [查看 35B 第 146 步的输入输出](http://127.0.0.1:8080/gpu.html?lang=zh#event35/D05/146)或[直接播放 MP4](docs/media/gpu-event35-D05.mp4)。这个实验由四张卡共同运行一个 Qwen4 模型，D01、D05 和 D08 各成功一次。
 - [对齐一次改口](http://127.0.0.1:8080/?lang=zh#trial/D10/1)，比较四种调度。每个圆点对应一次真实控制步的开始时刻。[D08 第 2 组](http://127.0.0.1:8080/?lang=zh#trial/D08/2)保留了一次并发时序检查失败。
 - [打开逐次记录](http://127.0.0.1:8080/runs.html?lang=zh)，查阅失败原因和影片使用的原始回合编号。
 
