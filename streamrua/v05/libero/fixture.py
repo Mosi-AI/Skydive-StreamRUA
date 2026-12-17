@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 
 HZ = 20
 SEED = 0
+PANTRY_SEED = 4
 JOINT = "carriage_slide"
 BASE = (-0.226, -0.172)
 DECK = 0.021
@@ -179,13 +180,19 @@ def _studio(world):
         light.set("specular", "0.12 0.12 0.12")
 
 
-def scene_xml(source: str) -> str:
-    """Add the mechanism and two calibrated RGB-D cameras before initialization."""
+def scene_xml(source: str, *, pantry=False) -> str:
+    """Add calibrated cameras and lighting before the native initialization."""
     xml = ET.fromstring(source)
     world = xml.find("worldbody")
-    rail(world)
+    if not pantry:
+        rail(world)
     _camera(world, "bench_top", (0.035, -0.005, 1.16), (-0.062, -0.005, 0.05), 37)
-    _camera(world, "bench_front", (0.44, -0.778, 0.50), (-0.063, 0.0, 0.115), 43)
+    if pantry:
+        _camera(
+            world, "bench_front", (0.862, -0.297, 0.578), (-0.024, -0.026, 0.109), 42
+        )
+    else:
+        _camera(world, "bench_front", (0.44, -0.778, 0.50), (-0.063, 0.0, 0.115), 43)
     _studio(world)
     xml.find(".//texture[@name='tex-table']").set("type", "2d")
     xml.find(".//geom[@name='floor']").set("material", "table_texture")
@@ -245,42 +252,62 @@ def breakfast_force(step: int) -> float:
     return DAMPING * 0.0055 * min(1.0, t, max(0.0, (42.0 - t) / 4.0))
 
 
-def open_scene(*, breakfast=False):
+def open_scene(*, breakfast=False, pantry=False):
     """Prepare the native controller and the registered initial frame."""
     import mujoco
     import numpy as np
     from rua_harness.benches.libero.protocol import init_index
     from rua_harness.benches.libero.sim import LiberoSim
 
-    sim = LiberoSim(
-        "libero_object_t7",
-        size=512,
-        embodiment="panda",
-        camera_config="native",
-        camera_view="native",
-    )
+    if pantry:
+        if breakfast:
+            raise ValueError("Choose a single LIBERO layout")
+        from types import SimpleNamespace
+
+        from ...v04.libero.market import arrange
+
+        # Reuse the exact old seven-body initialization, including seeded XY
+        # perturbations, robot joints and quaternions. No model or service.
+        seed = PANTRY_SEED
+        setup = SimpleNamespace()
+        arrange(setup, "libero_object_t7", seed, "pantry")
+        sim = setup.sim
+    else:
+        seed = SEED
+        sim = LiberoSim(
+            "libero_object_t7",
+            size=512,
+            embodiment="panda",
+            camera_config="native",
+            camera_view="native",
+        )
     try:
         model = sim.rs.sim.model._model
-        slot = init_index(SEED, len(sim.init_states))
-        state = initial_state(model, sim.init_states[slot], breakfast=breakfast)
+        if not pantry:
+            slot = init_index(seed, len(sim.init_states))
+            state = initial_state(model, sim.init_states[slot], breakfast=breakfast)
+            sim.init_states = np.array([state])
         nq, nv = model.nq, model.nv
-        xml = scene_xml(sim.rs.model.get_xml())
+        xml = scene_xml(sim.rs.model.get_xml(), pantry=pantry)
         sim.scene_xml = xml
         # The stock constructor compiled the original arena. Install the new
         # MJCF before the episode's sole reset and native settling period.
         sim.rs.close()
         sim.rs._initialize_sim(xml_string=xml)
         new = sim.rs.sim.model._model
-        joint = new.joint(JOINT).id
-        if (new.nq, new.nv, new.jnt_qposadr[joint], new.jnt_dofadr[joint]) != (
-            nq + 1,
-            nv + 1,
-            nq,
-            nv,
-        ):
-            raise ValueError("Carriage must append exactly one slide DOF")
-        sim.init_states = np.array([state])
-        sim.reset(SEED)
+        if pantry:
+            if (new.nq, new.nv) != (nq, nv):
+                raise ValueError("Unexpected extra DOF in the pantry")
+        else:
+            joint = new.joint(JOINT).id
+            if (new.nq, new.nv, new.jnt_qposadr[joint], new.jnt_dofadr[joint]) != (
+                nq + 1,
+                nv + 1,
+                nq,
+                nv,
+            ):
+                raise ValueError("Carriage must append exactly one slide DOF")
+        sim.reset(seed)
         sim.rs.ignore_done = True
         if abs(sim.rs.control_timestep - 1 / HZ) > 1e-10 or sim.rs.action_dim != 7:
             raise ValueError("Expected Panda OSC_POSE at 20 Hz")

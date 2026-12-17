@@ -105,7 +105,7 @@ def restore(model, data, state):
 class Recorder:
     """Sample each solver interval on this instance, including genuine contacts."""
 
-    def __init__(self, sim):
+    def __init__(self, sim, *, carriage=True):
         self.sim = sim
         self.initial_time = sim.data.time
         self.stride = round(1 / (sim.model.opt.timestep * HZ))
@@ -113,8 +113,8 @@ class Recorder:
         self.fingers = tuple(
             sim.model.geom(f"gripper0_right_finger{i}_pad_collision").id for i in (1, 2)
         )
-        self.mat = sim.model.geom("mat").id
-        self.slide = sim.model.joint(JOINT).id
+        self.mat = sim.model.geom("mat").id if carriage else None
+        self.slide = sim.model.joint(JOINT).id if carriage else None
         self.props = {
             name: (
                 sim.model.body(name + "_main").id,
@@ -171,9 +171,14 @@ class Recorder:
                 "rotation": pose[:3, :3].tolist(),
                 "left_pad": self.fingers[0] in touching,
                 "right_pad": self.fingers[1] in touching,
-                "mat": self.mat in touching,
                 "touching": sorted(touching),
             }
+            if self.mat is not None:
+                objects[name]["mat"] = self.mat in touching
+        audit = {"objects": objects, "contact_pairs": pairs}
+        if self.slide is not None:
+            audit["slide_m"] = float(d.qpos[sim.model.jnt_qposadr[self.slide]])
+            audit["slide_v"] = float(d.qvel[sim.model.jnt_dofadr[self.slide]])
         samples, self.samples = self.samples, []
         tcp = sim.tcp()
         return {
@@ -192,10 +197,5 @@ class Recorder:
             "joints": sim.arm_joints().tolist(),
             "opening_mm": sim.finger_width() * 1000,
             "substeps": samples,
-            "audit": {
-                "objects": objects,
-                "contact_pairs": pairs,
-                "slide_m": float(d.qpos[sim.model.jnt_qposadr[self.slide]]),
-                "slide_v": float(d.qvel[sim.model.jnt_dofadr[self.slide]]),
-            },
+            "audit": audit,
         }

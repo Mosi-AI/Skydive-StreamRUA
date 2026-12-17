@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .fixture import HZ, JOINT, SEED, breakfast_force, force, open_scene
+from .fixture import HZ, JOINT, PANTRY_SEED, SEED, breakfast_force, force, open_scene
 from .motion import SYNTAX, Motion, edit_due, parse, proprioception
 from .observer import Observer
 from .trace import Recorder, archive_sim, load_sim, restore
@@ -26,15 +26,17 @@ class Adapter:
     instructions = INSTRUCTIONS
     parse = staticmethod(parse)
 
-    def __init__(self, run_dir: Path, *, continuous=False, breakfast=False):
+    def __init__(
+        self, run_dir: Path, *, continuous=False, breakfast=False, pantry=False
+    ):
         import mujoco as mj
 
         with ExitStack() as stack:
-            self.sim = open_scene(breakfast=True) if breakfast else open_scene()
-            self.force = breakfast_force if breakfast else force
+            self.sim = open_scene(breakfast=breakfast, pantry=pantry)
+            self.force = None if pantry else (breakfast_force if breakfast else force)
             stack.callback(self.sim.close)
             self.motion = Motion(self.sim)
-            self.recorder = Recorder(self.sim)
+            self.recorder = Recorder(self.sim, carriage=not pantry)
             stack.callback(self.recorder.close)
             if continuous:
                 from .live_view import LiveView
@@ -48,12 +50,14 @@ class Adapter:
             self.initial_tcp = self.sim.tcp()[:3, 3].copy()
             self.vector = None
             model = self.sim.model
-            self.motor = int(model.jnt_dofadr[model.joint(JOINT).id])
+            self.motor = (
+                None if pantry else int(model.jnt_dofadr[model.joint(JOINT).id])
+            )
             self.info = {
                 "backend": "LIBERO-PRO / robosuite / MuJoCo",
                 "mujoco": mj.__version__,
-                "task": "Moving tray",
-                "seed": SEED,
+                "task": "Continuous conversation" if pantry else "Moving tray",
+                "seed": PANTRY_SEED if pantry else SEED,
                 "hz": HZ,
                 "offline_film": True,
                 "scene_sha256": archive_sim(run_dir, self.sim.scene_xml),
@@ -71,6 +75,14 @@ class Adapter:
             }
             if continuous:
                 self.info["continuous_rgbd"] = True
+            if pantry:
+                geoms = self.info["contact_geoms"]
+                del geoms["mat"]
+                gripper = self.sim.rs.robots[0].gripper["right"]
+                geoms["gripper"] = sorted(
+                    model.geom(n).id for n in gripper.contact_geoms
+                )
+                geoms["table"] = model.geom("floor").id
             if breakfast:
                 self.info.update(
                     task_id="breakfast",
@@ -123,7 +135,8 @@ class Adapter:
         # The only externally driven generalized force is the carriage motor.
         # No object pose, predicate, reward or contact enters either command.
         sim = self.sim
-        sim.data.qfrc_applied[self.motor] = self.force(sim.steps)
+        if self.motor is not None:
+            sim.data.qfrc_applied[self.motor] = self.force(sim.steps)
         sim.env.step(command)
         sim.steps += 1
         # Synchronize world transforms to the integrated qpos at the boundary.
