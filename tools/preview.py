@@ -93,8 +93,12 @@ class Gallery(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port", nargs="?", type=int, default=8127)
-    parser.add_argument("--v04", action="store_true", help="Open the v0.4 showcase")
+    select = parser.add_mutually_exclusive_group()
+    select.add_argument("--v04", action="store_true", help="Open the v0.4 showcase")
+    select.add_argument("--v05", action="store_true", help="Open the v0.5 gallery")
     args = parser.parse_args()
+    if args.v05:
+        Gallery.homepage = "v05.html"
 
     with ThreadingHTTPServer(("127.0.0.1", args.port), Gallery) as server:
         print(

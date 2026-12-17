@@ -16,7 +16,7 @@ case "${1:-}" in
     echo '  SCENE can be libero, twin or dojo. Use the isolated simulation installs.' ;;
   preview)
     shift
-    exec python3 -B tools/preview.py "${1:-8135}" ;;
+    exec python3 -B tools/preview.py --v05 "${1:-8135}" ;;
   budget)
     exec python3 -B -m streamrua.v05 budget ;;
   run|audit)
