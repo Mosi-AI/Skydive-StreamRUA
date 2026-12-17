@@ -43,6 +43,15 @@ The main cost comes before the first text arrives. In the handoff the policy als
 
 ## Paired diagnostics on the same inputs
 
+**Lossless image encoding.** After both recordings were sealed, each original model query supplied one pair of encodes. Both the RGB8 digest buffer and the corresponding Pillow image were already available. The two paths warmed up once each and then alternated order. Decoding had to recover the exact dimensions, channels and every byte of RGB. Pillow 12.3.0 selects row filters. The new path vectorizes the horizontal difference for PNG Sub and compresses with the isal 1.8.0 Python binding. Both use compression level 1.
+
+| Policy camera | Original median | New median | Total byte change | RGB identical |
+| --- | ---: | ---: | ---: | ---: |
+| [LIBERO](evidence/libero-1-png.json) | 51.844 ms | 5.191 ms | +6.93% | 8 / 8 |
+| [RoboTwin](evidence/twin-1-png.json) | 24.871 ms | 2.404 ms | −7.05% | 15 / 15 |
+
+This isolates encoding. It excludes capture, transmission and inference. Encoding already overlaps depth processing, so these time differences cannot be subtracted from the observed takeover. The player uses the original clocks. Clients without the optional accelerator use standard zlib.
+
 **Surface extraction.** Every one of the 15 recorded RoboTwin observations went through each CPU path once, alternating which went first. OpenCV used one thread. The new path skips borders with no valid pixels, indexes the foreground, takes exact 8-bit histogram medians and caches the inverse calibration. Both paths had to reproduce the original sensor text byte for byte.
 
 | RGB-D arrays to measured surface descriptions | Full plane | Cropped |

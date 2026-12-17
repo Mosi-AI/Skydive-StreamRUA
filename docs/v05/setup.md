@@ -69,6 +69,15 @@ uv venv --python 3.10 "$VL/dojo/client"
 uv pip install --python "$VL/dojo/client/bin/python" -r requirements/robodojo-client.txt
 ```
 
+**Optional lossless encoding accelerator.** Install this only in a fresh client environment. This example uses a separate desk client matching the paired encoding test. Use the final line only with an existing handoff record and a new output path. It requires neither SAPIEN nor a new run.
+
+```bash
+uv venv --python 3.10 "$VL/codec"
+uv pip install --python "$VL/codec/bin/python" -r requirements/robodojo-client.txt isal==1.8.0
+export V05_DOJO_PY="$VL/codec/bin/python"
+"$V05_DOJO_PY" -B -m tools.v05.png_profile "$V05_REGISTRY/twin/attempt-1" "$VL/twin-encoding.json"
+```
+
 ## Offline preflight
 
 ```bash

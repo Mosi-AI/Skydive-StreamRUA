@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import queue
 import threading
@@ -11,6 +10,8 @@ import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+
+from . import png
 
 now = time.monotonic_ns
 
@@ -34,11 +35,10 @@ class Payload:
         return self.data
 
 
-def _png(image):
+def _png(size, pixels):
     began = now()
-    with io.BytesIO() as out:
-        image.save(out, format="PNG", compress_level=1)
-        return Payload(out.getvalue(), now() - began)
+    data = png.encode(size, pixels)
+    return Payload(data, now() - began)
 
 
 class Camera:
@@ -47,20 +47,25 @@ class Camera:
     def __init__(self, folder):
         self.worker = ThreadPoolExecutor(2, "encode")
         self.first = self.last = None
+        self.resolution = None
         self.recent = OrderedDict()
 
     def sense(self, env):
         if self.last is not None and self.last.step == env.step:
             return self.last
-        image = env.image().convert("RGB").copy()
+        image = env.image().convert("RGB")
         ns = now()
-        rgb = hashlib.sha256(image.tobytes()).hexdigest()
+        if self.resolution is not None and self.resolution != image.size:
+            raise ValueError("Camera resolution changed within the session")
+        self.resolution = image.size
+        pixels = image.tobytes()
+        rgb = hashlib.sha256(pixels).hexdigest()
         key = image.size, rgb
         if key in self.recent:
             ready = self.recent[key]
             self.recent.move_to_end(key)
         else:
-            ready = self.worker.submit(_png, image)
+            ready = self.worker.submit(_png, image.size, pixels)
             self.recent[key] = ready
             if len(self.recent) > 5:
                 _, retired = self.recent.popitem(last=False)
@@ -118,7 +123,7 @@ class Log:
                     key, doc, image = item
                     if image is not None:
                         path = self.root / doc["path"]
-                        data = _png(image).data
+                        data = _png(image.size, image.tobytes()).data
                         with path.open("xb") as f:
                             if f.write(data) != len(data):
                                 raise OSError("Short spectator frame write")
@@ -167,7 +172,7 @@ class Log:
             and not getattr(env, "film_due", lambda: True)()
         ):
             return
-        image = env.film().convert("RGB").copy()
+        image = env.film().convert("RGB")
         self.last_frame = env.step
         self._post(
             (

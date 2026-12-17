@@ -13,7 +13,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from streamrua.bench.recorder import hashfile
-from streamrua.v05 import SCENES, TURNS
+from streamrua.v05 import SCENES, TURNS, png
 from streamrua.v05.ledger import BASE, SOUNDS
 
 ASR = {
@@ -81,6 +81,7 @@ def inspect(scene):
         "packages": {n: version(n) for n in ["numpy", "Pillow", *EXTRA[scene]]},
         "voice_samples": check_voice(scene),
         "sherpa-onnx": check_asr(),
+        "png": png.backend.__name__,
         "policy": "codex on PATH. No authentication or model call attempted.",
     }
     if scene == "libero":

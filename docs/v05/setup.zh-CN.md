@@ -69,6 +69,15 @@ uv venv --python 3.10 "$VL/dojo/client"
 uv pip install --python "$VL/dojo/client/bin/python" -r requirements/robodojo-client.txt
 ```
 
+**可选的无损编码加速。** 仅给新建的客户端环境安装。下例使用单独的桌面客户端，与此次编码对照相同。最后一行只用于已有双臂记录的读者，输出路径必须不存在。它无需 SAPIEN 或新的任务回合。
+
+```bash
+uv venv --python 3.10 "$VL/codec"
+uv pip install --python "$VL/codec/bin/python" -r requirements/robodojo-client.txt isal==1.8.0
+export V05_DOJO_PY="$VL/codec/bin/python"
+"$V05_DOJO_PY" -B -m tools.v05.png_profile "$V05_REGISTRY/twin/attempt-1" "$VL/twin-encoding.json"
+```
+
 ## 离线预检
 
 ```bash

@@ -9,7 +9,7 @@ from contextlib import ExitStack, closing
 from dataclasses import asdict
 
 from ..bench.recorder import save
-from . import TURNS
+from . import TURNS, png
 from .evidence import Camera, Log
 from .hearing import Listener
 from .ledger import SOUNDS
@@ -433,7 +433,15 @@ def run(root, scene, adapter, *, mode):
         mic = stack.enter_context(closing(Listener(root)))
         model = stack.enter_context(closing(Inference(root)))
         env = stack.enter_context(closing(adapter.create(root)))
-        save(root / "meta.json", {"scene": scene, "mode": mode, "info": env.info})
+        save(
+            root / "meta.json",
+            {
+                "scene": scene,
+                "mode": mode,
+                "info": env.info,
+                "png": png.backend.__name__,
+            },
+        )
         session = Session(root, scene, env, model, mic, log, camera, mode=mode)
         try:
             session.loop()

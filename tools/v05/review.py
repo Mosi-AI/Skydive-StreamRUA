@@ -176,10 +176,37 @@ def summarize(data):
     }
 
 
+def check_encoding(record, data):
+    measurements = record["queries"]
+    demand(
+        record["source"] == data["source"]
+        and record["scene"] == data["scene"]
+        and record["count"] == record["identical_rgb"] == len(measurements)
+        and [(r["seq"], r["rgb"]) for r in measurements]
+        == [(q["id"], q["rgb"]) for q in data["requests"]],
+        "Wrong camera records in encoding comparison",
+    )
+    for stage in ("pillow", "sub"):
+        clock = [m[stage] for m in measurements]
+        demand(
+            all(min(c["ns"], c["cpu_ns"], c["bytes"]) > 0 for c in clock)
+            and record[stage]["median_ms"]
+            == statistics.median(c["ns"] for c in clock) / 1e6
+            and record[stage]["median_cpu_ms"]
+            == statistics.median(c["cpu_ns"] for c in clock) / 1e6
+            and record[stage]["bytes"] == sum(c["bytes"] for c in clock),
+            "Inconsistent encoding comparison",
+        )
+    return {name: record[name] for name in ("backend", "count", "pillow", "sub")}
+
+
 def verify_one(root, scene):
     data = load(root / f"trace/{scene}.json")
     report = summarize(data)
     original = root / f"evidence/{scene}-{data['attempt']}-audit.json"
+    paired = root / f"evidence/{scene}-{data['attempt']}-png.json"
+    if paired.exists():
+        report["offline_encoding"] = check_encoding(load(paired), data)
     demand(hashfile(original) == data["report"], "Wrong audit digest")
     result = load(original)
     demand(
