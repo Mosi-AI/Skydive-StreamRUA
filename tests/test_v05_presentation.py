@@ -60,3 +60,103 @@ def test_dynamic_reading_does_not_enter_initial_prefix(tmp_path):
         x in live and x not in static
         for x in ("interrupted", doc["sensors"], doc["encoders"])
     )
+
+
+def test_count_unique_wall_clock_overlap():
+    pytest.importorskip("PIL")
+    from tools.v05.timeline import overlaps, union
+
+    decode = union([(2, 12), (1, 8), (9, 10), (25, 36)])
+    assert decode == [(1, 12), (25, 36)]
+    drives = [(0, 2), (3, 7), (7, 8), (11, 27), (34, 35)]
+    assert overlaps(decode, drives) == overlaps(drives, decode) == 10
+    assert overlaps([], drives) == 0
+    with pytest.raises(ValueError, match="Overlapping"):
+        overlaps(decode, [(7, 10), (6, 11)])
+    with pytest.raises(ValueError, match="Inverted"):
+        union([(2, 1)])
+
+
+def test_bisect_uses_preceding_exposure_not_future():
+    pytest.importorskip("PIL")
+    from tools.v05.display import Take, previous
+
+    t = object.__new__(Take)
+    t.zero, t.length = 2**53 + 37, 0.4
+    t.stamps = [t.zero - 1, t.zero + 250_000_000]
+    assert t.index(0) == t.index(0.249999999) == 0
+    assert t.index(0.25) == 1
+    with pytest.raises(ValueError, match="Outside"):
+        t.index(0.5)
+    assert previous([{"at": 5}], "at", 4.999) is None
+
+
+def test_audio_respects_zero_runs_and_hashes(tmp_path):
+    import hashlib
+    import wave
+    from types import SimpleNamespace
+
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("av")
+    pytest.importorskip("scipy")
+    from tools.v05.encode import sound
+
+    folder = tmp_path / "audio"
+    folder.mkdir()
+    events = []
+    for i in (1, 2):
+        path = folder / f"{i}.wav"
+        with wave.open(str(path), "wb") as writer:
+            writer.setparams((1, 2, 16000, 0, "NONE", "NONE"))
+            writer.writeframes(np.full(160, (i - 1) * 512, "<i2").tobytes())
+        events.append(
+            {
+                "v": i,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "start": (i - 1) * 0.02,
+            }
+        )
+    take = SimpleNamespace(audio=events, path=tmp_path, total=1)
+    wav = sound(take)
+    assert len(wav) == 1600 and not wav[:960].any() and wav[960:1440].any()
+    events[1]["start"] = 0.004
+    with pytest.raises(ValueError, match="overlapping"):
+        sound(take)
+    events[1]["start"] = 0.03
+    with pytest.raises(ValueError, match="clock"):
+        sound(take)
+    events[1]["sha256"] = events[0]["sha256"]
+    with pytest.raises(ValueError, match="utterance"):
+        sound(take)
+
+
+def test_raw_image_sheet_roundtrip(tmp_path):
+    Image = pytest.importorskip("PIL.Image")
+    from tools.v05.timeline import sheet
+
+    for i in range(1, 4):
+        folder = tmp_path / f"queries/{i:04d}"
+        folder.mkdir(parents=True)
+        Image.new("RGB", (10, 5), (12, 121, 60 * i)).save(folder / "image.png")
+    out = tmp_path / "sheet.webp"
+    doc = sheet(tmp_path, [{"id": i} for i in (1, 2, 3)], out)
+    with Image.open(out) as im:
+        assert im.size == (20, 10) and doc["cols"] == 2
+        assert im.getpixel((10, 4)) == (12, 121, 120)
+        assert im.getpixel((0, 5)) == (12, 121, 180)
+    with pytest.raises(FileExistsError):
+        sheet(tmp_path, [{"id": 2}], out)
+
+
+def test_refuse_replacing_film(tmp_path):
+    pytest.importorskip("PIL")
+    from tools.v05.pack import copy
+
+    a, b = tmp_path / "first", tmp_path / "second"
+    a.write_bytes(b"source")
+    copy(a, b)
+    copy(a, b)
+    a.write_bytes(b"second edition")
+    with pytest.raises(ValueError, match="Refusing"):
+        copy(a, b)
+    assert b.read_bytes() == b"source"
