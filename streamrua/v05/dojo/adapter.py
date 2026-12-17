@@ -153,6 +153,11 @@ class Adapter(Scene):
     def film(self):
         return self.frame()
 
+    def observe(self):
+        # The common prompt appends proprioception separately. Preserve all
+        # measured depth rows without repeating the encoder sentence.
+        return super().observe().partition("\n")[2]
+
     def proprioception(self):
         data = self._feedback
         tcp, pointing, closing = _tool(data["arms"]["right"])
