@@ -77,6 +77,25 @@ def test_count_unique_wall_clock_overlap():
         union([(2, 1)])
 
 
+def test_compact_view_does_not_replay_interrupted_target(tmp_path):
+    (tmp_path / "meta.json").write_text(
+        json.dumps({"info": {"sensor_protocol": "protocol"}})
+    )
+    doc = {
+        "prompt": "Earlier speech and commands that began, oldest first:\nUser 1: initial\nINTERRUPTED while running OLD. Its endpoint was not reached.\nSecond image is current.",
+        "sensors": "D435 RGB-D\nUV 1,2..5,9 RGB [178, 2, 0] Z 1.0..5.0 top XY -31,28 4x5 at 4.5 deg\nUV 15,21..18,23 RGB [12, 22, 33] Z 5..6",
+        "encoders": "current encoder",
+    }
+    static, live = prefix_probe.encoder_prefix(tmp_path, doc)
+    assert "initial" in static and "OLD" not in static + live
+    assert "encoder" not in static and "current encoder" in live
+    assert "[178,2,0] -31,28 1.0..5.0 4x5 4.5 1,2..5,9" in live
+    assert "[12,22,33] ? 5..6 ? ? 15,21..18,23" in live
+    doc["sensors"] += "\nmissing"
+    with pytest.raises(ValueError, match="measurement"):
+        prefix_probe.encoder_prefix(tmp_path, doc)
+
+
 def test_bisect_uses_preceding_exposure_not_future():
     pytest.importorskip("PIL")
     from tools.v05.display import Take, previous

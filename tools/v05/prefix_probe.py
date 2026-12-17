@@ -7,6 +7,7 @@ import base64
 import http.client
 import json
 import os
+import re
 import socket
 import subprocess
 import tempfile
@@ -154,6 +155,11 @@ def sample(client, prompt, image, *, prefill=False, cached=True):
         "n_predict": 0 if prefill else 80,
         "stream": not prefill,
     }
+    if prefill:
+        # Some CPU server builds still sample one token before checking a
+        # zero generation budget. Allow only termination on these requests.
+        # The subsequent policy completion is unconstrained.
+        packet["grammar"] = 'root ::= ""'
     start = now()
     client.request(
         "POST",
@@ -245,6 +251,43 @@ def geometry_prefix(run, doc):
     return static, dynamic
 
 
+def encoder_prefix(run, doc):
+    """Keep the heard history, remove command imitation cues, retain every observed patch.
+
+    This diagnostic uses field labels and units to compress telemetry. It never
+    recognizes an object, selects a side, edits a value or serializes a previous
+    command as a candidate. Measurements remain in original sensor order.
+    """
+    static, _ = geometry_prefix(run, doc)
+    observation = doc["sensors"].splitlines()
+    demand(observation[0].startswith("D435 RGB-D"), "Unknown sensor layout")
+    rows = []
+    for patch in observation[1:]:
+        hit = re.fullmatch(
+            r"UV ([0-9,.]+) RGB (\[[0-9, ]+\]) Z ([-.0-9]+)"
+            r"(?: top XY ([-.0-9,]+) ([-.0-9x]+) at ([-.0-9]+) deg)?",
+            patch,
+        )
+        demand(hit is not None, "Unrecognized RGB-D measurement")
+        uv, rgb, height, xy, extent, angle = hit.groups()
+        values = (rgb.replace(" ", ""), xy, height, extent, angle, uv)
+        rows.append(" ".join(value or "?" for value in values))
+    demand(rows, "No camera patches")
+    static += (
+        "上面是历史。当前意图以最新语音为准。注意手臂间距，抓物时维持夹持力。"
+        "依据当前读数和最新语音，输出下一条完整 MOVE6 指令或 OBSERVE。\n"
+        "可见表面，每行 RGB、中心XY、Z范围、长宽(mm)、角度(度)、像素UV。? 表示不可见。\n"
+    )
+    dynamic = (
+        "原动作已中断。此刻读数：\n"
+        + "\n".join(rows)
+        + "\n"
+        + doc["encoders"]
+        + "\n最新语音：\n"
+    )
+    return static, dynamic
+
+
 def wait_voice(listener, kind):
     deadline = now() + 12 * NS
     while now() < deadline:
@@ -256,7 +299,8 @@ def wait_voice(listener, kind):
 
 
 def listen_with_prefill(client, opts, doc, result):
-    static, dynamic = geometry_prefix(opts.recording, doc)
+    encode = encoder_prefix if opts.encoder_only else geometry_prefix
+    static, dynamic = encode(opts.recording, doc)
     cut = next(
         e
         for e in rows(opts.recording / "events.jsonl")
@@ -266,7 +310,9 @@ def listen_with_prefill(client, opts, doc, result):
     demand(offset > 0, "View predates edit")
     with closing(Listener(opts.out)) as listener:
         initial = sample(client, static, None, prefill=True)
-        demand(not initial["raw"], "Unexpected prediction")
+        if initial["raw"]:
+            save(opts.out / "rejected-context.json", initial)
+            raise ValueError("Unexpected prediction")
         listener.play(1, opts.recording / "audio/2.wav")
         onset = wait_voice(listener, "onset")
         # Do not supply the post-brake image measurements earlier than they
@@ -282,6 +328,7 @@ def listen_with_prefill(client, opts, doc, result):
             replay_onset_ns=onset.ns,
             replay_final_ns=final.ns,
             representation="Calibrated RGB-D text and arm readings, no image",
+            history=encode.__name__,
         )
         return prefix, prepared, final.text, final.ns - prepared["start_ns"]
 
@@ -315,7 +362,9 @@ def run_probe(opts):
             utterance = load(opts.recording / "audio/2.json")
             text = utterance["text"]
             lead = utterance["final_ns"] - doc["created_ns"]
-        demand(not prefix_eval["raw"], "Prefix generated decisions")
+        if prefix_eval["raw"]:
+            save(opts.out / "rejected-prefix.json", prefix_eval)
+            raise ValueError("Prefix generated decisions")
         demand(lead > 0 and text not in prefix, "Noncausal prefix")
         suffix = text + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
         result.update(available_ns=lead, prefill=prefix_eval, suffix=suffix)
@@ -354,4 +403,12 @@ if __name__ == "__main__":
         cli.add_argument(key, type=Path)
     cli.add_argument("--threads", default=6, type=int, choices=range(1, 9))
     cli.add_argument("--live-sensors", action="store_true")
-    run_probe(cli.parse_args())
+    cli.add_argument(
+        "--encoder-only",
+        action="store_true",
+        help="Omit obsolete command text from the measured RGB-D prefix",
+    )
+    args = cli.parse_args()
+    if args.encoder_only and not args.live_sensors:
+        cli.error("--encoder-only requires --live-sensors")
+    run_probe(args)
