@@ -77,7 +77,11 @@ class Session:
         if not self.stream:
             return
         self._brake(version)
-        self.waiting_view = version > 1
+        # A completed conversation already carries the scene history. Do not
+        # duplicate that prefill while a usable, measured prefix is available.
+        self.waiting_view = version > 1 and not (
+            self.current and self.current.trusted and not self.invalid
+        )
 
     def _brake(self, version):
         if self.current and getattr(self.mic, "signal_ns", None) is not None:

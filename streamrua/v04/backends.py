@@ -14,6 +14,9 @@ class Conversation(Astra):
     next prompt from explicit history. Never carry a cancelled draft forward.
     """
 
+    max_turns = 6
+    max_prefix_tokens = None
+
     def __init__(self, *, reuse, steer=False, **kwargs):
         self.reuse = reuse
         self._seq = None
@@ -21,8 +24,10 @@ class Conversation(Astra):
         super().__init__(**kwargs)
         self.metadata.update(
             context="steer" if steer else "session" if reuse else "explicit",
-            max_turns_per_thread=6 if reuse else 1,
+            max_turns_per_thread=self.max_turns if reuse else 1,
         )
+        if self.max_prefix_tokens is not None:
+            self.metadata["max_prefix_tokens"] = self.max_prefix_tokens
 
     def prepare_request(self, seq, resume_seq):
         # An edit can overtake a completion already delivered to the client.
@@ -81,11 +86,16 @@ class Conversation(Astra):
             self.turn["image_sent"] = image is not None
             self.turn["elapsed_ns"] = time.monotonic_ns() - before
             self.turn["previous_turns"] = self._rounds
+            size = self.turn.get("usage", {}).get("totalTokens")
+            fits = self.max_prefix_tokens is None or (
+                type(size) is int and 0 < size <= self.max_prefix_tokens
+            )
             resume = (
                 self.reuse
                 and self.turn.get("status") == "completed"
                 and not cancel.is_set()
-                and self._rounds < 5
+                and self._rounds + 1 < self.max_turns
+                and fits
             )
             self.turn["resume"] = resume
             self._thread = self.turn["thread"] if resume else None

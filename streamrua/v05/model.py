@@ -53,6 +53,10 @@ class Reply:
 class CameraThread(Conversation):
     """Restore an original view as well as text if a cancelled turn lost its context."""
 
+    # Bound the resident context by actual usage as well as completed replies.
+    # A missing usage receipt forces an explicit fresh history on the next turn.
+    max_turns = 16
+    max_prefix_tokens = 24_576
     first_image = None
 
     def _inputs(self, prompt, image):

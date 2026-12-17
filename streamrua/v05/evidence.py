@@ -12,8 +12,6 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
-from ..bench.recorder import hashfile
-
 now = time.monotonic_ns
 
 
@@ -50,7 +48,6 @@ class Camera:
         self.worker = ThreadPoolExecutor(2, "encode")
         self.first = self.last = None
         self.recent = OrderedDict()
-        self.pending = []
 
     def sense(self, env):
         if self.last is not None and self.last.step == env.step:
@@ -64,10 +61,10 @@ class Camera:
             self.recent.move_to_end(key)
         else:
             ready = self.worker.submit(_png, image)
-            self.pending.append(ready)
             self.recent[key] = ready
             if len(self.recent) > 5:
-                self.recent.popitem(last=False)
+                _, retired = self.recent.popitem(last=False)
+                retired.result()
         sensors, encoders = env.observe(), env.proprioception()
         if not isinstance(sensors, str) or not isinstance(encoders, str):
             raise TypeError("Expected explicit RGB-D and encoder readouts")
@@ -78,7 +75,7 @@ class Camera:
 
     def close(self):
         self.worker.shutdown(wait=True)
-        for job in self.pending:
+        for job in self.recent.values():
             job.result()
 
 
@@ -121,9 +118,14 @@ class Log:
                     key, doc, image = item
                     if image is not None:
                         path = self.root / doc["path"]
+                        data = _png(image).data
                         with path.open("xb") as f:
-                            image.save(f, format="PNG", compress_level=1)
-                        doc.update(size=list(image.size), sha256=hashfile(path))
+                            if f.write(data) != len(data):
+                                raise OSError("Short spectator frame write")
+                        doc.update(
+                            size=list(image.size),
+                            sha256=hashlib.sha256(data).hexdigest(),
+                        )
                     row = json.dumps(
                         doc, ensure_ascii=False, allow_nan=False, separators=(",", ":")
                     )

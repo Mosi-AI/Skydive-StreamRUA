@@ -2,6 +2,7 @@
 
 import json
 import queue
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -11,12 +12,13 @@ from typing import ClassVar
 
 import pytest
 
+from streamrua.bench.astra import Astra
 from streamrua.v05 import TURNS
 from streamrua.v05.audit import _controls, _inspect_jobs, rows, verify_files
 from streamrua.v05.evidence import Camera, Log
 from streamrua.v05.hearing import Heard
 from streamrua.v05.ledger import CAP, SOUNDS, attempt, register
-from streamrua.v05.model import Inference
+from streamrua.v05.model import CameraThread, Inference
 from streamrua.v05.protocol import Action, Lines, Memory
 from streamrua.v05.session import Session
 
@@ -252,6 +254,63 @@ def test_release_after_speech_only_and_cancel_during_decode(tmp_path):
     (tmp_path / "queries/0003/raw.txt").write_text("42\n99\nEND")
     with pytest.raises(ValueError, match="mismatch"):
         _inspect_jobs(tmp_path, events, finals)
+
+
+def test_prefix_needs_capacity_and_receipt(monkeypatch):
+    def init(self, **kwargs):
+        self._thread = "initial"
+        self.metadata = {}
+
+    def reply(self, text, image, cancel):
+        self.turn = {"status": "completed", "thread": self._thread or "renewed"}
+        if text:
+            self.turn["usage"] = {"totalTokens": int(text)}
+        yield "OK"
+
+    monkeypatch.setattr(Astra, "__init__", init)
+    monkeypatch.setattr(Astra, "stream", reply)
+    model = CameraThread(reuse=True, steer=True)
+    for i in range(1, 17):
+        model.prepare_request(i, i - 1 if i > 1 else None)
+        assert list(model.stream("24576", None, threading.Event())) == ["OK"]
+        assert model.turn["resume"] is (i < 16)
+    for seq, size in enumerate(["", "0", "24577"], 17):
+        model.prepare_request(seq, None)
+        list(model.stream(size, None, threading.Event()))
+        assert model._thread is None and not model.turn["resume"]
+
+
+def test_interruption_reuses_completed_context_without_second_prefill(tmp_path):
+    pytest.importorskip("PIL")
+    env, port = Meter(), Port()
+    with (
+        closing(Log(tmp_path)) as log,
+        closing(Camera(tmp_path)) as camera,
+        closing(Inference(tmp_path, Pipe)) as model,
+    ):
+        s = Session(tmp_path, "twin", env, model, port, log, camera)
+        t = time.monotonic_ns()
+        s._record(True, t, t)
+        s.listening = 1
+        port.emit("onset", 1)
+        port.emit("final", 1, "first")
+        s.inputs()
+        s.collect()
+        wait_for(s, lambda: s.current.trusted)
+        s._advance()
+        s.listening = 2
+        port.emit("onset", 2)
+        s.inputs()
+        s._advance()
+        assert s.prefill is None and not s.pending and not s.driving
+        assert model.sequence == 1
+        port.emit("final", 2, "next")
+        s.inputs()
+        s.collect()
+        wait_for(s, lambda: s.current.ended)
+        assert s.current.previous == 1 and s.current.picture.step == env.step
+        assert "INTERRUPTED" in s.current.prompt
+        assert "Current user 2 (verbatim ASR): next" in s.current.prompt
 
 
 def test_registered_audio_is_fixed():
