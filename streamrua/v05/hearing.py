@@ -59,7 +59,7 @@ class Listener:
         try:
             data = read_pcm(path)
             self._consume(version, data)
-        except BaseException as e:
+        except BaseException as e:  # noqa: BLE001 - propagate audio worker failures to the owner
             self.failure = e
 
     def _consume(self, version, data):

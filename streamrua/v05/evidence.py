@@ -145,7 +145,7 @@ class Log:
                     ):
                         for dest in files.values():
                             dest.flush()
-        except BaseException as exc:
+        except BaseException as exc:  # noqa: BLE001 - propagate to owner, including shutdown
             self.fault = exc
 
     def _post(self, item):

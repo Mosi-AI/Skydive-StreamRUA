@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Only the explicitly selected adapter is imported. This entry point never sweeps seeds.
+set -eu -o pipefail
+umask 077
+cd "$(dirname "$0")/.."
+export V="${V:-$(dirname "$PWD")}" VL="${VL:-$PWD/.local/v05}"
+export V05_REGISTRY="${V05_REGISTRY:-$V/runs}"
+export CUDA_VISIBLE_DEVICES="" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+case "${1:-}" in
+  ''|--help|-h)
+    echo 'Skydive StreamRUA 0.5'
+    echo '  ./run.sh v05 preview [PORT]           Local player on loopback'
+    echo '  ./run.sh v05 budget                   Inspect the three run counters'
+    echo '  ./run.sh v05 run SCENE [--serial]    Spend one slot, including on failure'
+    echo '  ./run.sh v05 audit SCENE DIRECTORY   Verify an existing recording only'
+    echo '  SCENE can be libero, twin or dojo. Use the isolated simulation installs.' ;;
+  preview)
+    shift
+    exec python3 -B tools/preview.py "${1:-8135}" ;;
+  budget)
+    exec python3 -B -m streamrua.v05 budget ;;
+  run|audit)
+    case "${2:-}" in
+      libero|twin|dojo) source "tools/v05/$2/env.sh" ;;
+      *) echo 'Choose exactly one of libero, twin and dojo' >&2; exit 2 ;;
+    esac
+    exec "$V05_SIM_PY" -B -m streamrua.v05 "$@" ;;
+  *) echo 'See ./run.sh v05 --help' >&2; exit 2 ;;
+esac

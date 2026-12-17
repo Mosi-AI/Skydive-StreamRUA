@@ -81,6 +81,7 @@ def render(bank, out, lines):
 
 def listen(folder):
     from contextlib import closing
+
     from streamrua.actions.speech import Recognizer, read_pcm
 
     with closing(Recognizer()) as rec:

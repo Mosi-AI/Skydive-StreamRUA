@@ -27,8 +27,8 @@ def sources(scene):
         BASE / "run.sh",
         BASE / "tools/v05.sh",
         *(BASE / "streamrua").rglob("*.py"),
-        *(BASE / "tools/v05").rglob("*.py"),
-        *(BASE / "tools/v05").rglob("*.sh"),
+        *(BASE / "tools").rglob("*.py"),
+        *(BASE / "tools").rglob("*.sh"),
         *(SOUNDS / scene / f"{i}.wav" for i in range(1, TURNS[scene] + 1)),
     ]
     return {str(p.relative_to(BASE)): hashfile(p) for p in sorted(paths) if p.is_file()}
