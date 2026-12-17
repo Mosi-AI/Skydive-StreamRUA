@@ -32,6 +32,7 @@ def interval(header, size):
 
 class Gallery(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    homepage = "index.html"
 
     def do_GET(self):
         self.serve(True)
@@ -41,7 +42,7 @@ class Gallery(BaseHTTPRequestHandler):
 
     def serve(self, body):
         try:
-            name = unquote(urlsplit(self.path).path).lstrip("/") or "index.html"
+            name = unquote(urlsplit(self.path).path).lstrip("/") or self.homepage
             path = (DOCS / name).resolve()
             if not path.is_relative_to(DOCS) or not path.is_file():
                 return self.send_error(404)
@@ -57,8 +58,13 @@ class Gallery(BaseHTTPRequestHandler):
             self.end_headers()
             return
         first, last = bounds if bounds else (0, size - 1)
-        mime = {".vtt": "text/vtt", ".gz": "application/gzip"}.get(
-            path.suffix, mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+        mime = {
+            ".vtt": "text/vtt",
+            ".gz": "application/gzip",
+            ".webp": "image/webp",
+        }.get(
+            path.suffix,
+            mimetypes.guess_type(str(path))[0] or "application/octet-stream",
         )
         self.send_response(206 if bounds else 200)
         self.send_header("Accept-Ranges", "bytes")
@@ -86,10 +92,15 @@ class Gallery(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("port", nargs="?", type=int, default=8080)
+    parser.add_argument("port", nargs="?", type=int, default=8127)
+    parser.add_argument("--v04", action="store_true", help="Open the v0.4 showcase")
     args = parser.parse_args()
+
     with ThreadingHTTPServer(("127.0.0.1", args.port), Gallery) as server:
-        print(f"Skydive StreamRUA preview   http://127.0.0.1:{server.server_port}/", flush=True)
+        print(
+            f"Skydive StreamRUA preview   http://127.0.0.1:{server.server_port}/",
+            flush=True,
+        )
         try:
             server.serve_forever()
         except KeyboardInterrupt:

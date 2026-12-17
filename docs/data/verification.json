@@ -1,0 +1,72 @@
+{
+  "trailer": {
+    "frames": 1324,
+    "origin_sha256": "0436b8a81e471e53d22440f48415c00e6dce1dae4ae56e05d19474293c214084",
+    "sha256": "84a08cc4bafe0cf6cee94821912818db3e1e60985aaf469b681768b28e6ef09f",
+    "bytes": 7850497,
+    "same_aac_packets": 2070,
+    "decoded_audio_sha256": "0c153428aa54a3a7af45fa1bfcbd4105f925d38eac03a0f7c3f3adb8b1819dd0",
+    "last_packet_duration_delta_samples": -15,
+    "ssim": 0.987552
+  },
+  "juice": {
+    "frames": 1881,
+    "origin_sha256": "c87f4999df0fb2d5534400bdcdcd9d92af17c0df0ab5d5c0fa81f6aa71041cb0",
+    "sha256": "1c95ba2a075c9aa8029f9ab7524d3726b96e7c81df4b7b87f6dbfa1cab248430",
+    "bytes": 3331785,
+    "same_aac_packets": 2941,
+    "decoded_audio_sha256": "a7f7f195976ebbaefcac219dafaa688d63b6de5f97e6aee7d23cdb2c75f07a22",
+    "last_packet_duration_delta_samples": 0,
+    "ssim": 0.998028
+  },
+  "milk": {
+    "frames": 2294,
+    "origin_sha256": "354a6e1c2c420524d61a87ff778310531af1b1779531c034a950a9accf404571",
+    "sha256": "3152e2f26a5d2264e768d936425a8d7555243775e4abdb61f38ccf3a1a5140c4",
+    "bytes": 3881099,
+    "same_aac_packets": 3586,
+    "decoded_audio_sha256": "42c0ff7192d85852cf1fb8dcf7cde6a80cc9fb9530016ae22152232840956533",
+    "last_packet_duration_delta_samples": 15,
+    "ssim": 0.998079
+  },
+  "redirect": {
+    "frames": 1395,
+    "origin_sha256": "8e40f0f9644e999695ac646dc9cf5ce0eb5eef5c80f4d04ee67de87afb8fe8c0",
+    "sha256": "5cf4c3479b6d10510747563bedcb7ffb35802bfbd0152bbbd40fb3761fff4f1b",
+    "bytes": 3834012,
+    "same_aac_packets": 2181,
+    "decoded_audio_sha256": "5c36e55b7a3a7ec08f4525036995d40c05f705945e4bd2a45fda9313cb32afdf",
+    "last_packet_duration_delta_samples": 0,
+    "ssim": 0.996925
+  },
+  "team": {
+    "frames": 5162,
+    "origin_sha256": "b322a3d8809f76d40ea345c126e0b2940f3390ce9b9371c366d3c8d5ae0e602b",
+    "sha256": "2f0137b914c2cc7c1144c134ca2c0c7ab76ecb1ec486a7d6419c461fb748015c",
+    "bytes": 13772764,
+    "same_aac_packets": 8067,
+    "decoded_audio_sha256": "c1fb773be84241f3c4b21eb90d7f066d3ef1b7986d83d4c6f350303154f6ca9a",
+    "last_packet_duration_delta_samples": 15,
+    "ssim": 0.997105
+  },
+  "car": {
+    "frames": 4066,
+    "origin_sha256": "c5421dcad44ee8fe59aa83ea52a0bfc027876b9807328dcc16aa2f241106cf57",
+    "sha256": "df103ef256aa9ac3b2f309eb861988a05c02122fd51282367351d02f7dcd559c",
+    "bytes": 12421559,
+    "same_aac_packets": 6355,
+    "decoded_audio_sha256": "0e5ae67cb332e2f5c7201e8d7abbe1f56f8ed20d2b1594547a68ac71bb5667da",
+    "last_packet_duration_delta_samples": -18,
+    "ssim": 0.993989
+  },
+  "shampoo": {
+    "frames": 3951,
+    "origin_sha256": "bd78ec04375a68f068e6b5e00f696f536996dbd9ab9036ab90ea9102ff948506",
+    "sha256": "9472bd6b4003bac4eb41a6c27c1948070953d69f9ebecb9c41896bbe7363f5c9",
+    "bytes": 11124563,
+    "same_aac_packets": 6175,
+    "decoded_audio_sha256": "40c163562f777195060a0c60c2e57acf7f9d7ba18bada30af0eb64a62f621b42",
+    "last_packet_duration_delta_samples": 0,
+    "ssim": 0.994294
+  }
+}

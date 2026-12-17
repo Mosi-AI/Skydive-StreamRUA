@@ -71,7 +71,7 @@ def allocate(n):
         samples.append(inventory())
     requested = (
         os.environ.get("STREAMRUA_GPUS", "").split(",")
-        if os.environ.get("STREAMRUA_GPUS")
+        if os.environ.get("STREAMRUA_GPUS") is not None
         else []
     )
     if requested and len(set(requested)) != len(requested):

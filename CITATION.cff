@@ -2,10 +2,11 @@ cff-version: 1.2.0
 message: "If you use this software, please cite this record and acknowledge the upstream model and simulator."
 title: "Skydive StreamRUA"
 type: software
-version: "0.1.0-rc.1"
+version: "0.4.0"
+repository-code: "https://github.com/Mosi-AI/Skydive-StreamRUA"
 authors:
   - name: "Skydive StreamRUA contributors"
-abstract: "An independent simulation study of multi-turn instructions, streaming model-generated waypoints and smooth motion handovers using Fast-RUA, LIBERO and MuJoCo."
+abstract: "Spoken interruptions, model-generated actions and continuous task replanning in LIBERO, RoboTwin and RoboDojo simulations."
 keywords:
   - robot-use agents
   - human-robot interaction

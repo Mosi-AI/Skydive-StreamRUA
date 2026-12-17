@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 from ..bench.robodojo.isaac_protocol import RGBD_VERSION, Connection
-from ..bench.robodojo.kinematics import TCP, ik
+from ..bench.robodojo.x5 import TCP, ik
 from .base import Move
 
 _TABLE = np.array([0.0, 0.0, 0.765])

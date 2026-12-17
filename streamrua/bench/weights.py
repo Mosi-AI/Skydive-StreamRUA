@@ -37,8 +37,13 @@ _NAMES = {
 }
 MODELS = tuple(_NAMES)
 _CHUNK = 16 << 20
-_HOME = Path.home() / "local/streamrua"
-ROOT = _HOME / "bench-hf"
+if os.getenv("STREAMRUA_MODELS_HOME"):
+    # The v0.4 launcher uses one isolated snapshot directory for downloads,
+    # the serving worker and the native simulator. Legacy defaults stay intact.
+    ROOT = _HOME = Path(os.environ["STREAMRUA_MODELS_HOME"]).expanduser().resolve()
+else:
+    _HOME = Path.home() / "local/streamrua"
+    ROOT = _HOME / "bench-hf"
 
 
 def _read(key):
@@ -94,6 +99,8 @@ def location(model: str) -> Path:
     """Reuse installed snapshots read-only. New downloads always live under ROOT."""
     spec = manifest(model)
     name = spec["modelscope"].split("/")[1]
+    if ROOT == _HOME:
+        return ROOT / name
     for folder in (ROOT / name, _HOME / name, _HOME / "options" / name):
         if _complete(folder, spec):
             return folder
@@ -225,7 +232,7 @@ def download(model: str, workers: int = 4) -> Path:
         raise ValueError("Use 1 to 16 parallel reads")
     spec = manifest(model)
     folder = location(model)
-    if folder.parent != ROOT:
+    if folder.parent != ROOT or (_HOME == ROOT and _complete(folder, spec)):
         return check(model)
     if folder.is_symlink():
         raise ValueError(f"Refusing symlink {folder}")

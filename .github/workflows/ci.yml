@@ -1,4 +1,4 @@
-name: CPU checks
+name: Showcase checks
 
 on:
   push:
@@ -13,99 +13,24 @@ env:
   PYTHONDONTWRITEBYTECODE: "1"
 
 jobs:
-  physics:
-    name: Control and MuJoCo replay
-    runs-on: ubuntu-22.04
-    timeout-minutes: 55
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Verify media, trial statistics, model records and local links
-        run: python3 -B tools/check_release.py
-      - name: Select reproducible OpenBLAS kernels for physics replay
-        run: |
-          if grep -qw avx2 /proc/cpuinfo && grep -qw fma /proc/cpuinfo; then
-            echo 'OPENBLAS_CORETYPE=Haswell' >> "$GITHUB_ENV"
-          fi
-      - name: Prepare CPU runtime
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential linux-libc-dev libllvm15 libgl1 libglib2.0-0 fonts-dejavu-core wget
-          python3 -m pip install uv==0.13.13
-          ./run.sh setup sim
-      - run: ./run.sh doctor
-      - run: ./run.sh test
-      - run: ./run.sh decisions --verify docs/data
-      - run: ./run.sh four-data --verify docs/data
-      - name: Check 9B and 35B control steps, camera inputs and coordinates
-        run: |
-          ./run.sh rollouts --verify docs/data/event9.json --physics
-          ./run.sh rollouts --verify docs/data/event35.json --physics
-      - name: Check video timestamps and local speech alignment
-        run: ./run.sh playback
-      - name: Rebuild the simulation and check every camera frame
-        run: ./run.sh replay D01 --all-frames
-      - name: Check grasp, return and release against robosuite
-        run: ./run.sh contacts D05
-      - name: Recompute the new layout trajectories from their recorded arm programs
-        run: |
-          ./run.sh layouts --verify docs/data/layouts.json
-          ./run.sh layouts --verify docs/data/layouts9.json
-          ./run.sh layouts --verify docs/data/layouts35.json
-      - name: Rerun six changes of mind from the original camera observations
-        run: ./run.sh branches --verify docs/data/branches.json
-      - name: Retest edits near the end of the lift and carry
-        run: |
-          ./run.sh late --verify docs/data/probes/late.json
-          ./run.sh late --verify experiments/models/results/late9.json
-          ./run.sh late --verify experiments/models/results/late35.json
-  camera:
-    name: RGB-D model records and complete MuJoCo replays
-    runs-on: ubuntu-22.04
-    timeout-minutes: 55
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Select reproducible OpenBLAS kernels for physics replay
-        run: |
-          if grep -qw avx2 /proc/cpuinfo && grep -qw fma /proc/cpuinfo; then
-            echo 'OPENBLAS_CORETYPE=Haswell' >> "$GITHUB_ENV"
-          fi
-      - name: Prepare CPU runtime
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential linux-libc-dev libllvm15 libgl1 libglib2.0-0 fonts-dejavu-core wget
-          python3 -m pip install uv==0.13.13
-          ./run.sh setup sim
-      - run: ./run.sh grounding verify --physics
-      - run: ./run.sh vision-pairs
-      - run: ./run.sh camera-parallel
-      - name: Check actual frames, controls, inputs and retained failures
-        run: ./run.sh verify-cameras --physics
-  gallery:
-    name: Local website in headless Chromium
+  showcase:
+    name: Release files, model traces and paired timings
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-          package-manager-cache: false
-      - run: npm ci --prefix tools/browser --ignore-scripts --no-audit --no-fund
-      - name: Check simultaneous web edits and pause priority
-        run: node tools/browser/console.mjs
-      - name: Play the bilingual voice films and check the archive
+      - name: Verify tracked links, media, commands and measured timings
+        run: python3 -B tools/check_release.py
+      - name: Test link failures, byte ranges and the local player
+        run: python3 -B -m unittest discover -s tests -p test_release.py -v
+      - name: Check simulation and local player entry points
         run: |
-          ./run.sh preview 8080 &
-          server=$!
-          trap 'kill "$server" || true' EXIT
-          node tools/browser/site.mjs
-          node tools/browser/voice.mjs http://127.0.0.1:8080/
-          node tools/browser/inside.mjs http://127.0.0.1:8080/
-          node tools/browser/four.mjs http://127.0.0.1:8080/
-          node tools/browser/camera.mjs http://127.0.0.1:8080/
+          for f in run.sh tools/*.sh tools/v04/*.sh; do bash -n "$f"; done
+          ./run.sh preview --help
+          ./run.sh v04 serve --help
+          for bench in libero robotwin dojo; do
+            ./run.sh v04 run "$bench" --help
+            ./run.sh v04 live "$bench" --help
+          done

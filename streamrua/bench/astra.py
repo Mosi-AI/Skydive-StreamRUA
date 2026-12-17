@@ -145,20 +145,23 @@ class Astra:
         )
         return response["thread"]["id"]
 
+    def _inputs(self, prompt, image):
+        data = base64.b64encode(image.read_bytes()).decode("ascii")
+        return [
+            {"type": "text", "text": prompt},
+            {"type": "image", "url": "data:image/png;base64," + data},
+        ]
+
     def stream(self, prompt: str, image: Path, cancel: threading.Event):
         thread = self._thread or self._start()
         self._thread = None
-        data = base64.b64encode(image.read_bytes()).decode("ascii")
         packet = self._rpc(
             "turn/start",
             {
                 "threadId": thread,
                 "model": self.model,
                 "effort": self.metadata["effort"],
-                "input": [
-                    {"type": "text", "text": prompt},
-                    {"type": "image", "url": "data:image/png;base64," + data},
-                ],
+                "input": self._inputs(prompt, image),
             },
         )
         turn_id = packet["turn"]["id"]

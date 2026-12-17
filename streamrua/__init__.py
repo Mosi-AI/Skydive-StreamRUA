@@ -1,3 +1,3 @@
-"""Skydive StreamRUA. A single-scene, interruptible robot-use agent for simulation."""
+"""Skydive StreamRUA. Interruptible voice and vision control in simulation."""
 
-__version__ = "0.1.0rc1"
+__version__ = "0.4.0"

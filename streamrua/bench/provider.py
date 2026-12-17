@@ -16,6 +16,20 @@ _now = time.monotonic_ns
 
 
 def provider(kind, model, device, work, timeout):
+    if kind in ("v04-chat", "v04-responses"):
+        from ..v04.persistent import Persistent
+
+        return Persistent(model=model, api=kind[4:], timeout=timeout)
+    if kind in ("v04-session", "v04-explicit", "v04-steer"):
+        from ..v04.backends import Conversation
+
+        return Conversation(
+            model=model,
+            scratch=work,
+            timeout=timeout,
+            reuse=kind != "v04-explicit",
+            steer=kind == "v04-steer",
+        )
     if kind == "codex":
         from .astra import Astra
 
@@ -32,7 +46,7 @@ def provider(kind, model, device, work, timeout):
         if not device.isdecimal():
             raise ValueError("Expected a physical GPU number or cpu")
         allowed = os.getenv("STREAMRUA_GPUS")
-        if allowed and device not in allowed.split(","):
+        if allowed is not None and device not in allowed.split(","):
             raise ValueError("GPU is outside STREAMRUA_GPUS")
         os.environ["STREAMRUA_GPUS"] = device
         cards, _ = allocate(1)
@@ -90,8 +104,15 @@ def serve(engine, send):
         try:
             began = not cancel.is_set()
             if began:
+                if hasattr(engine, "prepare_request"):
+                    engine.prepare_request(seq, q.get("resume_seq"))
                 send("begin", id=seq)
-                for delta in engine.stream(q["prompt"], Path(q["image"]), cancel):
+                image = Path(q["image"]) if q["image"] is not None else None
+                if image is None and not (
+                    q.get("resume_seq") and hasattr(engine, "prepare_request")
+                ):
+                    raise ValueError("Missing observation")
+                for delta in engine.stream(q["prompt"], image, cancel):
                     if not isinstance(delta, str):
                         raise TypeError("Model deltas must be strings")
                     count += len(delta)

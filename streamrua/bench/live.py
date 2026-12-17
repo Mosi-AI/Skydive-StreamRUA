@@ -96,7 +96,7 @@ class _Microphone:
             finally:
                 self.lock.release()
 
-    def start(self, version):
+    def start(self, version, lead_samples=None, trim_samples=0):
         with self.lock:
             if self.active and self._expired(self.active):
                 self._drop()
@@ -109,7 +109,17 @@ class _Microphone:
             ):
                 raise ValueError
             uid = secrets.token_hex(16)
-            speech.start(uid, expected=version)
+            if lead_samples is None:
+                speech.start(uid, expected=version)
+            elif hasattr(speech, "start_detected"):
+                speech.start_detected(
+                    uid,
+                    expected=version,
+                    lead_samples=lead_samples,
+                    trim_samples=trim_samples,
+                )
+            else:
+                raise ValueError("No hands-free support in this session")
             self.active = _Capture(uid, version, speech, time.monotonic())
             if self._expired(self.active):
                 self._drop()
@@ -297,10 +307,28 @@ class Live:
                     if not isinstance(msg, dict):
                         raise TypeError
                     if name == "voice/start":
-                        if set(msg) != {"version"} or type(msg["version"]) is not int:
+                        if (
+                            set(msg)
+                            not in (
+                                {"version"},
+                                {"version", "lead_samples", "trim_samples"},
+                            )
+                            or type(msg["version"]) is not int
+                        ):
+                            raise ValueError
+                        if "lead_samples" in msg and (
+                            type(msg["lead_samples"]) is not int
+                            or msg["lead_samples"] not in range(960, 3201, 320)
+                            or type(msg["trim_samples"]) is not int
+                            or not 0 <= msg["trim_samples"] <= msg["lead_samples"] - 320
+                        ):
                             raise ValueError
                         try:
-                            uid = live.mic.start(msg["version"])
+                            uid = live.mic.start(
+                                msg["version"],
+                                msg.get("lead_samples"),
+                                msg.get("trim_samples", 0),
+                            )
                         except (ValueError, RuntimeError):
                             return self.reply(409)
                         if not self.reply(

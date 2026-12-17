@@ -53,7 +53,8 @@ class Move:
 class Program:
     """An action becomes eligible only after an entire line is available."""
 
-    def __init__(self, limits):
+    def __init__(self, limits, *, allow_observed_end=False):
+        self.allow_observed_end = allow_observed_end
         self.limits = limits
         self.text = self.partial = ""
         self.lines = []
@@ -72,7 +73,7 @@ class Program:
             if self.stop or len(self.lines) >= 25:
                 raise ValueError("Unexpected trailing or excessive actions")
             if row in ("END", "OBSERVE"):
-                if not self.lines and row != "OBSERVE":
+                if not self.lines and row != "OBSERVE" and not self.allow_observed_end:
                     raise ValueError("No numeric action")
                 self.stop = row
                 move = None

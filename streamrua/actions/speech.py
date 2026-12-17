@@ -66,14 +66,26 @@ def read_pcm(path):
 class Recognizer:
     """Same CPU Zipformer process as the streaming console. No network ASR."""
 
-    def __init__(self):
+    def __init__(self, *, model_dir=None, tuning=None):
+        args = []
+        if tuning is not None:
+            if (
+                type(tuning) is not dict
+                or set(tuning) != {"threads", "tail_samples"}
+                or any(type(v) is not int for v in tuning.values())
+                or tuning["threads"] not in (1, 2, 4)
+                or not 3200 <= tuning["tail_samples"] <= 11000
+            ):
+                raise ValueError("Invalid ASR tuning")
+            args = ["--v04-tuning", str(tuning["threads"]), str(tuning["tail_samples"])]
         env = dict(os.environ)
         env.pop("PYTHONPATH", None)
         env["CUDA_VISIBLE_DEVICES"] = ""
         home = Path(env.get("STREAMRUA_HOME", BASE / ".local"))
         engine = Path(env.get("STREAMRUA_ASR_PY", home / "voice/bin/python"))
         folder = Path(
-            env.get(
+            model_dir
+            or env.get(
                 "STREAMRUA_ASR_DIR",
                 home / "sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30",
             )
@@ -84,14 +96,14 @@ class Recognizer:
         files = ("encoder.int8.onnx", "joiner.int8.onnx", "decoder.onnx", "tokens.txt")
         digests = {f: hashfile(folder / f) for f in files}
         self.proc = subprocess.Popen(
-            [str(engine), "-Bu", str(BASE / "streamrua/asr.py")],
+            [str(engine), "-Bu", str(BASE / "streamrua/asr.py"), *args],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             env=env,
         )
         try:
             meta = self.read(60)
-            if meta.get("ready") is not True:
+            if meta.get("ready") is not True or meta.get("tuning") != tuning:
                 raise RuntimeError("Speech recognizer failed to initialize")
             self.meta = {
                 **meta,
@@ -129,7 +141,7 @@ class Recognizer:
 class Speech:
     """Feed queued PCM to ASR off the physics thread, one utterance at a time."""
 
-    def __init__(self, session):
+    def __init__(self, session, *, recognizer_factory=None):
         self.session = session
         self.root = session.log.root
         self.root.joinpath("speech").mkdir()
@@ -139,7 +151,7 @@ class Speech:
         self.subtitle = ""
         self.error = self.active = self.sender = None
         self.records = []
-        self.recognizer = Recognizer()
+        self.recognizer = (recognizer_factory or Recognizer)()
         self.worker = threading.Thread(target=self._run, daemon=True)
         self.worker.start()
 
@@ -233,6 +245,9 @@ class Speech:
         version = self.session.version
         clip = fixture(vars(self.session.opts), label, version + 1)
         raw = read_pcm(CLIPS / (clip + ".wav"))
+        self._play_pcm(clip, raw, version, packet_bytes=3200)
+
+    def _play_pcm(self, clip, raw, version, *, packet_bytes):
         uid = f"fixture-{version + 1}"
 
         def send_packet(index, data):
@@ -244,8 +259,8 @@ class Speech:
 
         def send():
             try:
-                for index, pos in enumerate(range(0, len(raw), 3200)):
-                    part = raw[pos : pos + 3200]
+                for index, pos in enumerate(range(0, len(raw), packet_bytes)):
+                    part = raw[pos : pos + packet_bytes]
                     deadline = start + (pos + len(part)) * 1_000_000_000 // (2 * RATE)
                     if self.stopped.wait(max(0, (deadline - now()) / 1e9)):
                         return

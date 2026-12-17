@@ -89,9 +89,10 @@ class Client:
         finally:
             self.items.put({"event": "disconnect"})
 
-    def submit(self, seq, prompt, path):
+    def submit(self, seq, prompt, path, *, resume_seq=None):
         def deliver():
-            self._write("infer", id=seq, prompt=prompt, image=path.result())
+            opts = {"resume_seq": resume_seq} if resume_seq is not None else {}
+            self._write("infer", id=seq, prompt=prompt, image=path.result(), **opts)
 
         self.inflight.append(self._sender.submit(deliver))
 

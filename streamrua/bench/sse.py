@@ -231,6 +231,20 @@ class SSE:
             payload["store"] = False
         return json.dumps(payload).encode("utf-8")
 
+    @contextmanager
+    def _request(self, body, headers, stopped):
+        scheme, host, port, path = self._endpoint
+        client = (
+            http.client.HTTPSConnection
+            if scheme == "https"
+            else http.client.HTTPConnection
+        )
+        conn = client(host, port, timeout=self.timeout)
+        with _connected(conn, stopped):
+            conn.request("POST", path, body, headers)
+            with conn.getresponse() as response:
+                yield response
+
     def stream(
         self, prompt: str, image: Path, cancel: threading.Event
     ) -> Iterator[str]:
@@ -267,29 +281,20 @@ class SSE:
             }
             if self._key:
                 headers["Authorization"] = "Bearer " + self._key
-            scheme, host, port, path = self._endpoint
-            client = (
-                http.client.HTTPSConnection
-                if scheme == "https"
-                else http.client.HTTPConnection
-            )
-            conn = client(host, port, timeout=self.timeout)
-            with _connected(conn, stopped):
-                conn.request("POST", path, body, headers)
-                with conn.getresponse() as response:
-                    self.turn["http_status"] = response.status
-                    if response.status != 200:
-                        raise _Failure(f"SSE request failed (HTTP {response.status})")
-                    if response.headers.get_content_type() != "text/event-stream":
-                        raise _Failure("Expected a text/event-stream response")
-                    for text in _deltas(response, self.api):
-                        if stopped():
-                            break
-                        if not self.turn["deltas"]:
-                            self.turn["first_delta_ms"] = elapsed()
-                        self.turn["deltas"] += 1
-                        self.turn["chars"] += len(text)
-                        yield text
+            with self._request(body, headers, stopped) as response:
+                self.turn["http_status"] = response.status
+                if response.status != 200:
+                    raise _Failure(f"SSE request failed (HTTP {response.status})")
+                if response.headers.get_content_type() != "text/event-stream":
+                    raise _Failure("Expected a text/event-stream response")
+                for text in _deltas(response, self.api):
+                    if stopped():
+                        break
+                    if not self.turn["deltas"]:
+                        self.turn["first_delta_ms"] = elapsed()
+                    self.turn["deltas"] += 1
+                    self.turn["chars"] += len(text)
+                    yield text
             if stopped():
                 raise _Failure("SSE interrupted")
             if not self.turn["deltas"]:

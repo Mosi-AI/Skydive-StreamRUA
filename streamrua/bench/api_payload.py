@@ -11,8 +11,6 @@ from decimal import Decimal
 from io import BytesIO
 from threading import Lock
 
-from PIL import Image
-
 from . import MAX_COMPLETION_TOKENS
 
 MAX_BODY = 8 << 20
@@ -97,6 +95,8 @@ def _json(body):
 
 
 def _image(url):
+    from PIL import Image
+
     if not isinstance(url, str):
         raise InvalidRequest("Invalid image URL")
     header, _, payload = url.partition(",")
