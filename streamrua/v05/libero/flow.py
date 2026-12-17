@@ -1,0 +1,284 @@
+"""Opt-in concurrent inference for the one moving-tray task."""
+
+from __future__ import annotations
+
+import math
+import statistics
+from collections import deque
+from dataclasses import replace
+from types import SimpleNamespace
+
+from ..evidence import Camera
+from ..protocol import Memory
+from ..session import Session, now
+from .adapter import Adapter
+from .fixture import HZ
+from .forecast import Tracks, compare, recent
+
+
+class FlowMemory(Memory):
+    rules = """You alone control the simulated arm. Follow the latest FINAL spoken instruction in context. Choose the object, contact points, all poses, speeds, finger commands, observation timing and any recovery yourself. Read images, depth and encoders. No automatic grasp, interception, correction or release. Never assume planned moves ran.
+Minimize gaps. Stream complete numeric lines immediately. Group consecutive compatible waypoints into one reply, typically 2 to 5 MOVEs. Same-drive transits can blend at the specified poses. Plan the whole safe sequence, avoiding single-line round trips.
+Finish your reply with one of these separate lines:
+NEXT after a multi-waypoint transit to request the next decision DURING its last segment. You receive new visual measurements, actual TCP and the still active endpoint. The next block starts only after arrival and validation. Prefer NEXT on a moving approach. Use successive observations to revise aim before contact. Account for measured model latency and object motion yourself. Nothing tracks your aim for you.
+OBSERVE to require a new view AFTER all moves, e.g. if you need to see the outcome before deciding. OBSERVE alone requests remeasurement.
+END after the final motion block if it completes the instruction. No prose, comments, tools or markup. A speech interruption invalidates all queued moves. Simulation and vision advance continuously."""
+    ending = "Stream consecutive MOVE lines now. Finish with NEXT, OBSERVE or END."
+    partial = ""
+    extra = ""
+
+    def prompt(self, **kwargs):
+        prompt = super().prompt(**kwargs)
+        if kwargs["warm"]:
+            if self.partial:
+                return (
+                    prompt
+                    + "\nPartial ASR (unconfirmed): "
+                    + self.partial
+                    + "\nPrepare a provisional interpretation and check the visible geometry. "
+                    "The user may change the request. Acknowledge only with READY. No motion."
+                )
+            return prompt
+        return prompt.removesuffix(self.ending) + self.extra + "\n" + self.ending
+
+
+class FlowCamera(Camera):
+    """Cache only complete observations. Never block an active control on rendering."""
+
+    def __init__(self, folder):
+        super().__init__(folder)
+        self.tracks = Tracks()
+        self.frame = None
+
+    def ingest(self, frame):
+        if self.frame is not None and frame.step == self.frame.step:
+            return
+        self.tracks.update(frame)
+        source = SimpleNamespace(
+            step=frame.step,
+            image=lambda: frame.image,
+            observe=lambda: frame.sensors,
+            proprioception=lambda: "",
+        )
+        picture = super().sense(source)
+        self.frame = frame
+        self.last = replace(picture, ns=frame.ns)
+        if self.first.step == frame.step:
+            self.first = self.last
+
+    def pump(self, env):
+        if self.frame is None:
+            self.ingest(env.cameras.initial(env.sim))
+        else:
+            env.cameras.pump(env.sim)
+            self.ingest(env.cameras.latest())
+
+    def sense(self, env):
+        # Images carry the true exposure step. Read current joint encoders separately.
+        picture = replace(
+            self.last, encoders=f"Live tick {env.step}. " + env.proprioception()
+        )
+        if self.first.step == self.last.step:
+            self.first = picture
+        return picture
+
+
+class FlowSession(Session):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.memory = FlowMemory()
+        self.lead = self.guard = self.preview_key = None
+        self.start_tick = self.evidence_after = -1
+        self.latency = deque(maxlen=4)
+        self.first_output = set()
+        self.last_partial = ""
+
+    def _record(self, hold, begin, end):
+        super()._record(hold, begin, end)
+        self.camera.pump(self.env)
+        if not hold and not self.driving:
+            self.evidence_after = self.env.step
+
+    def event(self, name, *, version=None, **fields):
+        super().event(name, version=version, **fields)
+        if name == "partial":
+            self.last_partial = fields["text"]
+        if name == "worker" and fields["kind"] == "delta" and not fields["stale"]:
+            seq = fields["seq"]
+            if (
+                self.current
+                and seq == self.current.seq
+                and seq not in self.first_output
+            ):
+                self.first_output.add(seq)
+                self.latency.append((fields["received"] - self.current.created) / 1e9)
+
+    def _interrupt(self, version, onset):
+        super()._interrupt(version, onset)
+        # Wait for actual incremental speech before spending the background request.
+        self.waiting_view = False
+        self.last_partial = ""
+        self.lead = self.guard = self.preview_key = None
+        self.evidence_after = self.env.step
+
+    def _ready(self):
+        return recent(self.camera.frame, self.env.step, now())
+
+    def _request(self):
+        frame = self.camera.frame
+        if not self._ready() or frame.step < self.evidence_after:
+            return
+        if self.prefill and self.prefill.kind == "anticipate":
+            prefix = self.memory.partial
+            matched = bool(prefix and self.memory.utterances[-1].startswith(prefix))
+            valid = (
+                matched
+                and self.prefill.trusted
+                and self.prefill.text.strip() == "READY"
+            )
+            self.event(
+                "partial_review", seq=self.prefill.seq, matched=matched, reused=valid
+            )
+            if not valid:
+                self._cancel(self.prefill, "partial superseded")
+                self.prefill = None
+            self.memory.partial = ""
+        notes = [
+            f"Camera at tick {frame.step}, current tick {self.env.step}, {HZ} Hz.",
+            self.camera.tracks.summary(),
+        ]
+        if self.latency:
+            notes.append(
+                f"Recent median request to first output {statistics.median(self.latency):.2f} wall seconds. "
+                "The scene keeps moving while you generate. Optical speed can change."
+            )
+        if self.lead:
+            notes.append(
+                "NEXT request. Still executing "
+                + self.last.line
+                + ". This image is mid-motion. Plan from its future endpoint if it succeeds, "
+                "without repeating it. Check current measurements and update your commands."
+            )
+        self.memory.extra = "\n".join(notes)
+        super()._request()
+        self.parser.stops = ("OBSERVE", "NEXT", "END")
+        if self.lead:
+            self.guard = (
+                self.current.seq,
+                self.lead,
+                frame,
+                self.camera.tracks.surfaces,
+            )
+            self.event(
+                "lookahead",
+                seq=self.current.seq,
+                parent=self.lead.seq,
+                index=self.lead.index,
+                image_step=frame.step,
+            )
+            self.lead = None
+        else:
+            self.guard = None
+
+    def collect(self):
+        super().collect()
+        if self.listening:
+            if (
+                self.version
+                and self.onset
+                and len(self.last_partial) >= 6
+                and not self.prefill
+                and self._ready()
+                and self.camera.frame.step >= self.evidence_after
+            ):
+                self.memory.partial = self.last_partial
+                self.event(
+                    "anticipate", version=self.listening, prefix=self.last_partial
+                )
+                self.prefill = self._send(
+                    "anticipate", 1 - self.current.lane, None, self.listening
+                )
+            return
+        if not self.current or self.invalid or self.confirmed or not self.current.ended:
+            return
+        if self.guard and not self.pending and self.parser.stop == "END":
+            self.reject("End needs a fresh observation after the predicted arrival.")
+            self.guard = None
+        if self.parser.stop == "NEXT" and not self.pending:
+            if not self.driving:
+                self.parser.stop = "OBSERVE"
+            elif (
+                self.last.seq == self.current.seq
+                and self._ready()
+                and self.camera.frame.step >= self.start_tick
+                and self.env.step > self.start_tick
+            ):
+                # The model explicitly opted into lookahead. Never infer the success
+                # of an unfinished change in jaw pressure.
+                robot = self.env.motion.robot
+                if abs(robot.level() - robot.grip_goal) < 1e-6:
+                    self.lead = self.last
+                    self._request()
+
+    def _validate(self, cmd):
+        seq, parent, anchor, surfaces = self.guard
+        if seq != cmd.seq or parent != self.last or parent.version != self.version:
+            raise RuntimeError("Orphaned forecast")
+        latest = self.camera.frame
+        if not self._ready() or latest.step <= anchor.step:
+            return False
+        goal = parent.move
+        measured = 1000 * self.env.sim.tcp()[:3, 3]
+        err = math.dist(measured, (goal.x, goal.y, goal.z))
+        verdict = compare(anchor, surfaces, latest, (cmd.move.x, cmd.move.y))
+        if err > 12 or not self.env.motion.status.startswith("segment finished"):
+            verdict.update(
+                ok=False, reason="prior motion did not reach the commanded pose"
+            )
+        self.event("arrival", seq=seq, parent=parent.seq, error_mm=err, **verdict)
+        self.guard = None
+        if not verdict["ok"]:
+            self.reject(
+                "Prediction revoked: " + verdict["reason"] + ". Reobserve and revise."
+            )
+            return False
+        return True
+
+    def _start(self):
+        if (
+            not self.driving
+            and self.pending
+            and not self.listening
+            and self.guard
+            and not self._validate(self.pending[0])
+        ):
+            return
+        was_driving = self.driving
+        super()._start()
+        if not self.driving:
+            return
+        if not was_driving:
+            self.preview_key = None
+            self.start_tick = self.env.step
+        cmd = self.pending[0] if self.pending else None
+        if cmd and (
+            cmd.version != self.version
+            or cmd.seq != self.last.seq
+            or self.current.cancel.is_set()
+            or self.listening
+        ):
+            cmd = None
+        if cmd != self.preview_key:
+            joined = self.env.motion.preview(cmd.move if cmd else None)
+            self.preview_key = cmd
+            self.event(
+                "blend",
+                seq=self.last.seq,
+                index=self.last.index,
+                successor=cmd.index if cmd else None,
+                accepted=joined,
+            )
+
+
+def create(root):
+    return Adapter(root, continuous=True)

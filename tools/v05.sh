@@ -14,6 +14,7 @@ case "${1:-}" in
     echo '  ./run.sh v05 doctor SCENE             Inspect local prerequisites without a trial'
     echo '  ./run.sh v05 budget                   Inspect the three run counters'
     echo '  ./run.sh v05 run SCENE [--serial]    Spend one slot, including on failure'
+    echo '  ./run.sh v05 run libero --flow       Continuous moving-tray session, one slot'
     echo '  ./run.sh v05 audit SCENE DIRECTORY   Verify an existing recording only'
     echo '  SCENE can be libero, twin or dojo. Use the isolated simulation installs.' ;;
   preview)

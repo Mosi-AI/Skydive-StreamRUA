@@ -116,6 +116,12 @@ def clock_rows(folder, scene, states):
 def _inspect_jobs(folder, events, finals):
     from PIL import Image
 
+    continuous = False
+    if (folder / "meta.json").is_file():
+        meta = load(folder / "meta.json")
+        continuous = meta["scene"] == "libero" and meta["info"].get(
+            "continuous_rgbd", False
+        )
     queries = {}
     fragments = defaultdict(list)
     line_times = {}
@@ -133,15 +139,38 @@ def _inspect_jobs(folder, events, finals):
         demand(
             seq == len(queries) + 1 == doc["seq"]
             and v == doc["version"]
-            and row["image_step"] == doc["image_step"] == doc["step"] == row["step"]
+            and row["image_step"] == doc["image_step"]
+            and doc["step"] == row["step"]
+            and 0 <= doc["step"] - doc["image_step"] <= (18 if continuous else 0)
             and doc["captured_ns"] <= doc["created_ns"] <= row["ns"],
             "Non-causal query",
         )
         if row["draft"]:
-            demand(
-                doc["kind"] == "prefill" and not row["text"],
-                "Unsealed speculative move",
-            )
+            demand(not row["text"], "Unexpected actuation authority on draft")
+            if continuous and doc["kind"] == "anticipate":
+                parts = [
+                    e
+                    for e in events
+                    if e["event"] == "partial"
+                    and e["version"] == v
+                    and e["ns"] <= doc["created_ns"]
+                ]
+                demand(bool(parts), "No incremental speech before forecast")
+                partial = parts[-1]
+                audio = load(folder / "audio" / f"{v}.json")
+                demand(
+                    partial["ready_ns"] <= doc["created_ns"] < finals[v - 1]["final_ns"]
+                    and ("Partial ASR (unconfirmed): " + partial["text"] + "\n")
+                    in doc["prompt"]
+                    and any(
+                        p["partial"] == partial["text"]
+                        and p["ready"] == partial["ready_ns"]
+                        for p in audio["packets"]
+                    ),
+                    "Unproven incremental speech",
+                )
+            else:
+                demand(doc["kind"] == "prefill", "Unsealed speculative move")
         else:
             final = finals[v - 1]
             demand(
@@ -153,8 +182,13 @@ def _inspect_jobs(folder, events, finals):
             )
         for f in finals:
             if f["final_ns"] > doc["created_ns"] and len(f["text"]) >= 3:
+                prompt = doc["prompt"]
+                if doc["kind"] == "anticipate" and f["version"] == v:
+                    prompt = prompt.replace(
+                        "Partial ASR (unconfirmed): " + partial["text"] + "\n", "", 1
+                    )
                 demand(
-                    f["text"] not in doc["prompt"],
+                    f["text"] not in prompt,
                     "Future transcript leaked into model input",
                 )
         with Image.open(path / "image.png") as im:

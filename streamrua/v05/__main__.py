@@ -18,7 +18,13 @@ def main():
     sub.add_parser("budget")
     launch = sub.add_parser("run")
     launch.add_argument("scene", choices=SCENES)
-    launch.add_argument("--serial", action="store_true")
+    policy = launch.add_mutually_exclusive_group()
+    policy.add_argument("--serial", action="store_true")
+    policy.add_argument(
+        "--flow",
+        action="store_true",
+        help="LIBERO only. Continuous RGB-D, NEXT and motion blending.",
+    )
     verify = sub.add_parser("audit")
     verify.add_argument("scene", choices=SCENES)
     verify.add_argument("directory", type=Path)
@@ -35,6 +41,23 @@ def main():
         return
     if opts.op == "run":
         from .session import run
+
+        if opts.flow:
+            if opts.scene != "libero":
+                p.error("--flow is only available for the LIBERO moving tray")
+            from .libero import flow
+
+            with attempt(registry, "libero", {"mode": "stream", "flow": True}) as root:
+                run(
+                    root,
+                    "libero",
+                    flow,
+                    mode="stream",
+                    session_type=flow.FlowSession,
+                    camera_type=flow.FlowCamera,
+                )
+            print("Recorded", root)
+            return
 
         adapter = importlib.import_module(f"streamrua.v05.{opts.scene}.adapter")
         mode = "serial" if opts.serial else "stream"

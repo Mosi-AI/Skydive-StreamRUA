@@ -16,6 +16,7 @@ class Action:
 
 class Lines:
     def __init__(self, parse):
+        self.stops = ("OBSERVE", "END")
         self.parse = parse
         self.tail = ""
         self.count = 0
@@ -42,7 +43,7 @@ class Lines:
                 raise ValueError(
                     "Invalid characters, overlong line or command after termination"
                 )
-            if line in ("OBSERVE", "END"):
+            if line in self.stops:
                 self.stop = line
                 yield self.count, line, None
             else:
@@ -64,6 +65,9 @@ Stream executable lines as soon as decided. Every motion is literal. One or more
 class Memory:
     """Keep every utterance and model command actually begun. Never include a future cue."""
 
+    rules = RULES
+    ending = "Reply in the numeric line language. Finish with OBSERVE or END."
+
     def __init__(self):
         self.utterances = []
         self.begun = []
@@ -82,7 +86,7 @@ class Memory:
 
     def prompt(self, *, instructions, picture, original, previous, warm=False):
         restore = previous is None
-        parts = [RULES, instructions] if restore else []
+        parts = [self.rules, instructions] if restore else []
         if restore and original is not None:
             parts += [
                 "First image and first sensor reading (history only):",
@@ -116,7 +120,5 @@ class Memory:
             parts.append(
                 f"Current user {len(self.utterances)} (verbatim ASR): {self.utterances[-1]}"
             )
-            parts.append(
-                "Reply in the numeric line language. Finish with OBSERVE or END."
-            )
+            parts.append(self.ending)
         return "\n".join(parts)

@@ -119,13 +119,13 @@ class Session:
             if not previous and self.camera.first.step != picture.step
             else None
         )
-        text = "" if kind == "prefill" else self.memory.utterances[-1]
+        text = self.memory.utterances[-1] if kind == "action" else ""
         prompt = self.memory.prompt(
             instructions=self.env.instructions,
             picture=picture,
             original=first,
             previous=previous,
-            warm=kind == "prefill",
+            warm=kind != "action",
         )
         q = self.model.submit(
             lane=lane,
@@ -143,7 +143,7 @@ class Session:
             seq=q.seq,
             image_step=picture.step,
             lane=lane,
-            draft=kind == "prefill",
+            draft=kind != "action",
             text=text,
             previous=q.previous,
             reused=q.reuse_image,
@@ -265,7 +265,7 @@ class Session:
                 stale=bool(stale),
                 **data,
             )
-            if stale or q.kind == "prefill" or kind == "begin":
+            if stale or q.kind != "action" or kind == "begin":
                 continue
             if kind == "fault" or data.get("cancelled"):
                 raise RuntimeError(data.get("error", "Unexpected model cancellation"))
@@ -426,10 +426,10 @@ class Session:
             self._advance()
 
 
-def run(root, scene, adapter, *, mode):
+def run(root, scene, adapter, *, mode, session_type=Session, camera_type=Camera):
     with ExitStack() as stack:
         log = stack.enter_context(closing(Log(root)))
-        camera = stack.enter_context(closing(Camera(root)))
+        camera = stack.enter_context(closing(camera_type(root)))
         mic = stack.enter_context(closing(Listener(root)))
         model = stack.enter_context(closing(Inference(root)))
         env = stack.enter_context(closing(adapter.create(root)))
@@ -442,7 +442,7 @@ def run(root, scene, adapter, *, mode):
                 "png": png.backend.__name__,
             },
         )
-        session = Session(root, scene, env, model, mic, log, camera, mode=mode)
+        session = session_type(root, scene, env, model, mic, log, camera, mode=mode)
         try:
             session.loop()
         finally:

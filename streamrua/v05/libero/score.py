@@ -133,7 +133,16 @@ def _source(run_dir, seq, rows, exposures):
     if not (
         query["seq"] == seq
         and query["kind"] == "action"
-        and query["step"] == step == evidence["step"]
+        and step == evidence["step"]
+        and (
+            (query["step"] == step and "freeze_ns" not in evidence)
+            or (
+                "freeze_ns" in evidence
+                and 0 <= query["step"] - step <= 18
+                and query["captured_ns"] == evidence["freeze_ns"][0]
+                and evidence["analysis_ns"][1] <= query["created_ns"]
+            )
+        )
         and query["rgb"] == rgb == evidence["rgb"]
         and query["sensors"] == evidence["measurements"]
         and query["sensors"] in query["prompt"]

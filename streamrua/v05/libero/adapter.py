@@ -26,7 +26,7 @@ class Adapter:
     instructions = INSTRUCTIONS
     parse = staticmethod(parse)
 
-    def __init__(self, run_dir: Path):
+    def __init__(self, run_dir: Path, *, continuous=False):
         import mujoco as mj
 
         with ExitStack() as stack:
@@ -35,7 +35,13 @@ class Adapter:
             self.motion = Motion(self.sim)
             self.recorder = Recorder(self.sim)
             stack.callback(self.recorder.close)
-            self.cameras = Cameras(run_dir / "depth", self.sim)
+            if continuous:
+                from .live_view import LiveView
+
+                self.cameras = LiveView(run_dir / "depth", self.sim)
+                self.motion.smooth = True
+            else:
+                self.cameras = Cameras(run_dir / "depth", self.sim)
             stack.callback(self.cameras.close)
             self.viewer = None
             self.initial_tcp = self.sim.tcp()[:3, 3].copy()
@@ -62,6 +68,8 @@ class Adapter:
                     "props": {k: sorted(v[1]) for k, v in self.recorder.props.items()},
                 },
             }
+            if continuous:
+                self.info["continuous_rgbd"] = True
             self.resources = stack.pop_all()
 
     @property
