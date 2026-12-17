@@ -34,6 +34,7 @@ case "${1:-}" in
     exec python3 -B -m streamrua.v05 "$@" ;;
   demo)
     case "${2:-}" in
+      --help|-h) exec python3 -B -m streamrua.v05 "$@" ;;
       juice|milk) source tools/v05/libero/env.sh ;;
       redirect|team) source tools/v05/twin/env.sh ;;
       car|shampoo) source tools/v05/dojo/env.sh ;;

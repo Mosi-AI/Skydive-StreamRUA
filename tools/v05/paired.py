@@ -92,7 +92,7 @@ def measurements(ticks, jobs, start):
         "request_s": round(duration(request), 5),
         "motion_s": round(duration(motion), 5),
         "overlap_s": round(duration(moving), 5),
-        "overlap_pct": round(100 * duration(moving) / duration(request), 3),
+        "overlap_pct": round(100 * duration(moving) / duration(request), 6),
         "gaps_over_half_second": len(gaps),
         "longest_gap_s": round(max(gaps, default=0.0), 5),
         "in_motion_pct": round(

@@ -23,12 +23,15 @@ jobs:
           persist-credentials: false
       - name: Verify tracked links, media, commands and measured timings
         run: python3 -B tools/check_release.py
+      - name: Verify v0.5 audio, actions, uncut video receipts and timing comparisons
+        run: ./run.sh v05 verify
       - name: Test link failures, byte ranges and the local player
         run: python3 -B -m unittest discover -s tests -p test_release.py -v
       - name: Check simulation and local player entry points
         run: |
-          for f in run.sh tools/*.sh tools/v04/*.sh; do bash -n "$f"; done
+          for f in run.sh tools/*.sh tools/v04/*.sh tools/v05/*/env.sh; do bash -n "$f"; done
           ./run.sh preview --help
+          ./run.sh v05 demo --help
           ./run.sh v04 serve --help
           for bench in libero robotwin dojo; do
             ./run.sh v04 run "$bench" --help
