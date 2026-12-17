@@ -1,0 +1,4 @@
+# Additions to the pinned Fast-RUA harness bench-libero environment.
+httpx==0.28.1
+msgpack==1.2.3
+websockets==17.3

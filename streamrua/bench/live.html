@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamRUA · 实时改口</title><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:DM;src:url('DM-Sans.ttf') format('truetype');font-weight:100 1000;font-display:swap}
+@font-face{font-family:Han;src:url('SkydiveHan.ttf') format('truetype');unicode-range:U+3000-303F,U+3400-9FFF,U+FF00-FFEF;font-display:swap}
+
+*{box-sizing:border-box}body{margin:0;background:#eff2ee;color:#162627;font:15px/1.6 DM,"PingFang SC","Microsoft YaHei",Han,system-ui,sans-serif}main{margin:auto;max-width:1170px;padding:3vw}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{margin:0;letter-spacing:-1px;font-size:28px}small,footer{color:#546664}header{border-bottom:1px solid #cdd5ce;padding-bottom:18px}strong,code,pre{font:600 14px/1.6 Han,ui-monospace,monospace}header strong{color:#23634f}
+#metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:12px 0 0;margin-top:14px;border-top:1px solid #dbe4de}
+#metrics span{text-align:left}#metrics small{display:block}#metrics b{font-weight:650;font-size:16px;font-variant-numeric:tabular-nums}
+#metrics.python-timing{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+#metrics.python-timing small{text-wrap:balance}
+#meta{display:block;overflow-wrap:anywhere}#status{flex-shrink:0;font-size:13px}
+pre{overflow-wrap:anywhere;max-height:175px;overflow:auto}
+[disabled]{pointer-events:none}
+@media(max-width:500px){#status{max-width:160px;text-align:center;text-wrap:balance}aside{padding:14px}#metrics b{font-size:15px}}
+section{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;margin:22px 0}article,aside{border-radius:16px;overflow:hidden;background:white;box-shadow:0 1px 3px #14262019}
+article{background:#102220;color:#fff;display:flex;flex-direction:column}
+img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#182826;display:block}
+article .line{padding:14px 22px}article small{color:#aec3b9}#action{color:#98ebbf}aside{padding:22px}h2{font-size:19px;margin:0 0 12px}#choices{display:grid;gap:8px}
+button,textarea{font:inherit;padding:10px 14px;border:1px solid #c8d5cb;background:white;border-radius:9px;color:inherit}
+button{cursor:pointer;text-align:left}button:hover{background:#e8f6ee}button:disabled{opacity:.48;cursor:default}textarea{width:100%;margin:12px 0 4px;resize:vertical}#send{background:#156445;color:white;flex:1;text-align:center}#stop{color:#9a322c}pre{white-space:pre-wrap;margin:12px 0 0;background:#f0f4ef;padding:12px;border-radius:8px;min-height:90px}#notice{min-height:24px;margin:7px 0;color:#566f63;font-size:13px}#msg{overflow-wrap:anywhere;margin:5px 0;font-size:18px}
+footer{font-size:13px}#status{border-radius:20px;padding:6px 14px;background:#d6eadc;color:#135639}
+@media(max-width:800px){section{grid-template-columns:1fr}aside{padding:15px}main{padding:14px}h1{font-size:24px}}
+
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #23997a;outline-offset:3px}
+header>div,aside,article,.line>div{min-width:0}
+#action{overflow-wrap:anywhere;text-align:right;min-width:0}
+#owner{flex-shrink:0}
+#voice{background:#f0f7f3;border:1px solid #d6e8dd;border-radius:14px;padding:14px;margin-bottom:17px;--accent:#12644e}
+#voice h2{margin:0;font-size:17px}
+#voiceState{font-weight:600;font-size:12px;color:var(--accent);display:flex;align-items:center;gap:6px}
+#voiceState::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#mic{display:flex;align-items:center;justify-content:center;gap:11px;font-size:17px;font-weight:600;
+  background:var(--accent);color:#fff;border:none;width:100%;min-height:60px;margin:11px 0;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#mic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#mic:not(:disabled):hover{filter:brightness(1.09)}
+#voice[data-hot=true]{background:#fff5ee;border-color:#f6ddce;--accent:#ad4224}
+#voice[data-hot=true] #mic{box-shadow:0 0 0 4px #b64a2618}
+#cancel{padding:3px 10px;text-align:center;color:#943c27;font-size:13px;border-color:#d8b1a9;flex-shrink:0}
+#subtitle{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;min-height:24px;max-height:130px;overflow:auto;margin:5px 0;color:#152b24}
+#subtitle:empty{display:none}
+#hint{font-size:13px;overflow-wrap:anywhere}
+#voice+ h2{font-size:16px}
+#voice[hidden]+h2{font-size:19px}
+#choices button{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+article #image{align-self:center}
+article .line:has(#msg){flex:1;align-items:flex-start}
+@media(max-width:800px){
+ article .line{padding:9px 14px}#msg{font-size:15px;margin:3px 0}
+ article #image{max-height:43vh}section{gap:12px;margin:13px 0}
+ article #action{font-size:12px}header{padding-bottom:12px}
+}
+@media(max-width:415px){
+ #voice{padding:11px}#voiceState{font-size:11px}#voice h2{font-size:16px}
+ #mic{min-height:55px}#status{max-width:134px;padding:5px 10px}
+ #meta{font-size:11px}#stop{padding:9px}#metrics small{font-size:11px}
+}
+body.replanning{background:#0b1118;color:#f8fbfb;--accent:#8ff4ca}
+.replanning header{border-color:#263440}
+.replanning h1{font-size:clamp(19px,3vw,26px);letter-spacing:-.04em}
+.replanning h1::before{content:"";background:#8ff4ca;display:inline-block;width:28px;height:23px;margin-right:10px;vertical-align:middle;clip-path:polygon(0 0,100% 0,83% 21%,17% 21%,27% 35%,73% 35%,61% 52%,39% 52%,45% 68%,55% 68%,50% 76%,45% 68%,39% 52%,27% 35%,17% 21%)}
+.replanning article,.replanning aside{background:#121c26;border:1px solid #213040;box-shadow:none}
+.replanning small,.replanning footer,.replanning #notice{color:#aabac5}
+.replanning #action,.replanning #scene,.replanning #metrics b{color:#8ff4ca}
+.replanning #status{background:#173c35;color:#9cf5d2}
+.replanning #choices+h2,.replanning section{align-items:start}
+.replanning textarea,.replanning button,.replanning pre{background:#0c141c;color:#f3f7fa;border-color:#364854}
+.replanning .line button#send,.replanning #mic{color:#0b1118;background:#8ff4ca;border:none}
+.replanning #voice{background:#0e1a21;--accent:#8ff4ca;border-color:#28403f}
+.replanning #voice[data-hot=true]{--accent:#ffce84;border-color:#906839}
+.replanning #voice[data-hot=true] #mic{background:#ffce84;box-shadow:none}
+.replanning #subtitle{color:#fdfdfd}
+.replanning .line button:is(#cancel,#stop){color:#ffd1a0}
+.replanning #metrics{border-color:#364854}
+.replanning button:focus-visible{outline-color:#8ff4ca}
+.replanning article img{background:#0b1118;aspect-ratio:auto 16/9}
+.replanning #earlier{margin:0;padding:0 22px;color:#9ab0c1;list-style:none;font-size:13px}
+.replanning #earlier li{display:flex;gap:10px;margin:9px 0 0;align-items:baseline}
+.replanning #earlier b{font-size:12px;color:#91a8bb}
+.replanning #earlier span{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;
+ -webkit-line-clamp:2;overflow:hidden}
+.replanning article[data-handoff=true] #action{color:#ffce84}
+.replanning #pose{padding:0 18px 14px;color:#a6bfd2;font:13px/1.55 Han,ui-monospace,monospace;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.replanning #msg{white-space:pre-wrap}
+.replanning #levels{width:100%;height:36px;display:block}
+.replanning #voice:not([data-hot=true]) #levels{display:none}
+.replanning #handsfree{display:flex;align-items:center;justify-content:center;gap:9px;
+ width:100%;border-color:#345261;border-radius:10px;font-size:14px;font-weight:600;margin:10px 0 3px}
+.replanning #handsfree::before{content:"";width:22px;height:12px;border-radius:10px;
+ background:radial-gradient(circle at 6px 6px,#f4fbff 0 3px,transparent 4px),#485868}
+.replanning #handsfree[aria-pressed=true]{color:#8ff4ca;border-color:#8ff4ca}
+.replanning #handsfree[aria-pressed=true]::before{
+ background:radial-gradient(circle at 16px 6px,#0b1118 0 3px,transparent 4px),#8ff4ca}
+.replanning #voice[data-auto=true] #mic{opacity:1;background:#183e36;color:#8ff4ca}
+.replanning #voice[data-hot=true][data-auto=true] #mic{background:#36281f;color:#ffce84}
+@media(max-width:800px){.replanning article img{max-height:33svh}.replanning header{gap:4px}}
+</style></head>
+<body><main><header><div><h1>StreamRUA</h1><small id="meta"></small></div><span id="status">连接中</span></header>
+<section><article><div class="line"><strong id="scene"></strong><small id="tick"></small></div>
+<img id="image" alt="仿真相机实时画面"><ol id="earlier" hidden></ol>
+<div class="line"><div><small id="req">当前请求</small><p id="msg">等待第一条指令</p></div></div>
+<div class="line"><small id="owner"></small><code id="action"></code></div>
+<div id="pose" hidden></div></article>
+<aside>
+<div id="voice" hidden>
+ <div class="line"><h2>语音改口</h2><span id="voiceState" role="status"></span></div>
+ <button id="mic" type="button" aria-pressed="false" aria-describedby="hint" disabled>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-3 0h6"/></svg>
+  <span id="talk">按住说话</span>
+ </button>
+ <button id="handsfree" type="button" aria-pressed="false" aria-describedby="hint" hidden disabled></button>
+ <canvas id="levels" width="720" height="72" aria-hidden="true" hidden></canvas>
+ <div id="subtitle" aria-live="polite" aria-atomic="true"></div>
+ <div class="line"><small id="hint"></small><button id="cancel" type="button" hidden>取消</button></div>
+</div>
+<h2>选择动作或输入指令</h2><div id="choices"></div>
+<form><textarea maxlength="400" rows="2" placeholder="用一句话说明新的目标" aria-label="新指令"></textarea>
+<div class="line"><button id="send" type="submit">发送</button><button id="stop" type="button">停止本回合</button></div></form>
+<div id="notice" role="status"></div><small id="label">模型已输出的动作</small><pre id="lines">等待推理</pre>
+<div id="metrics" aria-label="收到当前指令后的耗时">
+<span><small>首段输出</small><b id="delta">—</b></span>
+<span><small>首条动作</small><b id="line">—</b></span>
+<span><small>开始接管</small><b id="control">—</b></span>
+</div></aside></section>
+<footer>仅在仿真中运行。机械臂接近物体时可以修改目标，进入抓取后锁定。新动作到达前可继续接近并在上方等待。每次耗时从控制器收到指令开始计算。输入和画面会保存在本次运行目录。</footer></main>
+<script>
+const $=id=>document.getElementById(id), box=document.querySelector("textarea"), mic=$("mic");
+let state,frame=-1,loading=false,posting=false,offline=false,stopping=false;
+let capture=null,voiceNote="",hands=null;
+const title={ready:"可以开始",thinking:"模型正在处理",moving:"接近中 · 可以改口",holding:"等待核对",locked:"抓取中 · 目标已锁定",finished:"回合结束"};
+const modern=()=>state?.continuous||state?.native_python;
+const en=()=>modern()&&state.voice_language==="en";
+const l=(zh,english)=>en()?english:zh;
+const english={
+ "正在停止":"Stopping","可以开始":"Ready","模型正在处理":"Thinking","等待核对":"Holding",
+ "正在录音":"Recording","发送中":"Sending","正在听写":"Transcribing","麦克风准备中":"Opening mic",
+ "语音处理中":"Recognizing","可以说话":"Ready","麦克风不可用":"No microphone",
+ "已锁定":"Locked","正在发送…":"Sending…","松开发送":"Release to send","继续按住…":"Keep holding…",
+ "按住说话":"Hold to speak","连接已关闭":"Disconnected","回合结束":"Episode complete",
+ "已停止录音。":"Recording stopped.","本回合已停止接收语音。":"The microphone is off.",
+ "请在 localhost 或 127.0.0.1 上使用支持麦克风的浏览器。":"Use a browser with microphone support on localhost or 127.0.0.1.",
+ "松开发送，移出按钮后松开可取消。":"Release to send. Drag outside to cancel.",
+ "松开发送，按 Esc 取消。":"Release to send. Esc cancels.",
+ "正在提交本次语音。":"Sending audio.","请允许麦克风权限，保持按住直到开始录音。":"Allow microphone access and keep holding.",
+ "识别结果以最新指令为准。":"Waiting for the latest transcript.","正在停止本回合。":"Stopping this episode.",
+ "已提交，请看最新指令。":"Sent. Watch for the new instruction.","提交失败，请检查连接。":"Unable to send. Check the connection.",
+ "语音已取消。":"Recording cancelled.","指令已变化或语音正在使用，请重新按住。":"Input changed or microphone in use. Hold again.",
+ "麦克风权限未获允许，可使用文字输入。":"Microphone blocked. Type a request instead.",
+ "语音上传中断，本次录音已取消。":"Upload interrupted. Recording cancelled.",
+ "无法启用麦克风，请检查权限与连接。":"Unable to start. Check microphone permissions and connection.",
+ "连接过慢，已取消本次语音。":"Connection too slow. Recording cancelled.",
+ "请按住到开始录音后再说话。":"Wait for recording to start before speaking.",
+ "录音已发出，请查看最新指令。":"Sent. Check the latest instruction.",
+ "麦克风准备超时，请重新按住。":"Microphone startup timed out. Hold again.",
+ "麦克风已中断。":"Microphone interrupted.","指令已更新。":"Instruction changed.",
+ "音频处理已停止。":"Audio stopped.","未收到麦克风数据，已停止录音。":"No microphone data received.",
+ "录音超过 30 秒，已取消。":"Exceeded the 30 s limit. Recording cancelled.",
+ "目标已更新或锁定，本次录音已停止。":"Request changed or session closed. Recording stopped.",
+ "已结束，结果和录像见终端输出目录。":"Done. The terminal lists the recording directory."
+};
+function put(id,value){
+ // The user's transcript and model output must never go through localization.
+ const ui=["status","voiceState","talk","hint","notice"].includes(id);
+ $(id).textContent=en()&&ui&&Object.hasOwn(english,value)?english[value]:value;
+}
+function configure(){
+ if(!modern()||document.body.classList.contains("replanning"))return;
+ document.body.classList.add("replanning");
+ document.documentElement.lang=en()?"en":"zh-CN";
+ document.querySelector("h1").textContent=document.title="Skydive StreamRUA";
+ $("levels").hidden=false;
+ document.querySelector("#voice h2").textContent=l("语音改口 · 中文","Voice · English");
+ document.querySelector("aside > h2").textContent=l("文字指令","Type an instruction");
+ put("send",l("发送","Send"));put("cancel",l("取消","Cancel"));put("stop",l("停止本回合","Stop episode"));
+ box.placeholder=l("说出新的要求","Describe what should change");
+ box.setAttribute("aria-label",box.placeholder);
+ $("metrics").setAttribute("aria-label",l("收到当前指令后的耗时","Time from accepted instruction"));
+ document.querySelectorAll("#metrics small").forEach((node,i)=>{
+  node.textContent=l(["首段输出","首条动作","开始接管"],["First output","First action","Took control"])[i]
+ });
+ if(state.native_python){
+  $("metrics").classList.add("python-timing");
+  const code=$("line").parentElement;
+  code.querySelector("small").textContent=l("可执行代码","Executable code");
+  const motion=code.cloneNode(true);
+  motion.querySelector("b").id="firstMotion";
+  motion.querySelector("small").textContent=l("首次工具动作调用","First motion tool call");
+  code.after(motion);
+ }
+ const policy=state.native_python?
+  l("新指令提交后，中断旧移动并等待模型的新动作。","An accepted edit stops the old motion while the model replans."):
+  l("当前移动可继续，直至完成或新动作接管。","An active motion may continue until it ends or the new command takes over.");
+ const basis=state.native_python?l("从语音识别完成或文字入队开始计时。"," Timings start at the final transcript or text queue entry."):
+  l("从控制器接受指令开始计时。"," Timings start at controller acceptance.");
+ document.querySelector("footer").textContent=l("仅用于仿真。运动或持物时都可以改口。","Simulation only. Interrupt while moving or carrying. ")+policy+basis+
+  l("本次语音、输入和画面保存在本地。"," Speech, inputs and camera frames are recorded locally.");
+}
+function levels(r,bytes){
+ if(!modern()||bytes.length<2)return;
+ const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+ let sum=0;
+ for(let i=0;i<bytes.length;i+=2)sum+=data.getInt16(i,true)**2;
+ const samples=r.levels??=[];
+ samples.push(Math.min(66,Math.max(2,Math.sqrt(sum*2/bytes.length)/130)));
+ if(samples.length>90)samples.shift();
+ const canvas=$("levels"),ctx=canvas.getContext("2d");
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle="#ffce84";
+ samples.forEach((h,i)=>ctx.fillRect((i+90-samples.length)*8,36-h/2,4,h));
+}
+const locked=()=>!state||offline||stopping||state.locked||["locked","finished"].includes(state.status);
+const supported=!!(window.isSecureContext && navigator.mediaDevices?.getUserMedia && window.AudioContext && window.AudioWorkletNode);
+function controls(){
+ const r=capture, blocked=locked(), enabled=state?.voice===true;
+ const toggle=$("handsfree");
+ toggle.hidden=!enabled||!modern();
+ toggle.disabled=!hands&&(!supported||blocked||posting||!!r||!!state?.listening);
+ toggle.setAttribute("aria-pressed",String(!!hands));
+ toggle.textContent=hands?l("关闭麦克风","Turn off hands-free"):l("开启连续收音","Enable hands-free");
+ $("voice").dataset.auto=String(!!hands);
+ if(stopping&&!offline&&state.status!=="finished")put("status","正在停止");
+ document.querySelectorAll("#choices button,#send,textarea").forEach(x=>x.disabled=blocked||posting||!!r);
+ $("stop").disabled=!state||offline||stopping||posting||state.status==="finished";
+ $("voice").hidden=!enabled;
+ mic.disabled=!!hands||!enabled||!supported||blocked||posting||!!r?.released||(!r && !!state?.listening);
+ if(!enabled){
+  mic.setAttribute("aria-pressed","false");
+  $("voice").dataset.hot="false";
+  put("subtitle","");put("voiceState","");put("hint","");
+  return;
+ }
+ const hot=!!r?.heard&&!r.released;
+ $("voice").dataset.hot=String(hot);
+ mic.setAttribute("aria-pressed",String(!!r&&!r.released));
+ $("cancel").hidden=!r||r.released;
+ put("talk",hot?"松开发送":r?.released?"正在发送…":r?"继续按住…":"按住说话");
+ const phase=offline?"连接已关闭":state.status==="finished"?"回合结束":stopping?"正在停止":blocked?"已锁定":
+  r?.released?"发送中":hot?(state.listening?"正在听写":"正在录音"):r?"麦克风准备中":
+  state.listening?"语音处理中":supported?"可以说话":"麦克风不可用";
+ put("voiceState",phase);
+ if(hands){
+  put("talk",hot?l("正在收音","Hearing speech"):l("连续收音","Hands-free mode"));
+  if(!r&&!state.listening)put("voiceState",hands.node?l("麦克风已开","Mic on"):"麦克风准备中");
+ }
+ const subtitle=!blocked&&typeof state.subtitle==="string"&&(!modern()||state.listening||state.subtitle!==state.message)?state.subtitle:"";
+ if($("subtitle").textContent!==subtitle){
+  put("subtitle",subtitle);
+  $("subtitle").scrollTop=$("subtitle").scrollHeight;
+ }
+ put("hint",offline?"已停止录音。":blocked?"本回合已停止接收语音。":
+  !supported?"请在 localhost 或 127.0.0.1 上使用支持麦克风的浏览器。":
+  hot?(r.pointer!=null?"松开发送，移出按钮后松开可取消。":"松开发送，按 Esc 取消。"):
+  r?.released?"正在提交本次语音。":r?"请允许麦克风权限，保持按住直到开始录音。":
+  voiceNote||(state.listening?"识别结果以最新指令为准。":modern()?l("按住按钮或聚焦后按住空格。机械臂运动中可随时插话。","Hold the button or focus it and hold Space. Interrupt during motion."):
+   "按住按钮或聚焦后按住空格。接近中可以再次改口。"));
+ if(hands)put("hint",hands.node?
+  l("停顿约 0.4 秒后发送。按 Esc 关闭麦克风。","Pause for 0.4 s to send. Esc turns the microphone off."):
+  l("请允许使用麦克风。","Allow microphone access."));
+}
+
+async function request(path,body,binary=false,headers={},keepalive=false){
+ const ac=new AbortController(), timer=setTimeout(()=>ac.abort(),2500);
+ try{
+  const res=await fetch(path,{
+   method:"POST",credentials:"omit",mode:"same-origin",redirect:"error",keepalive,
+   headers:{"Content-Type":binary?"application/octet-stream":"application/json","X-StreamRUA":location.pathname,...headers},
+   body,signal:ac.signal
+  });
+  if(!res.ok)throw Object.assign(new Error(),{status:res.status});
+  return path==="voice/start"?await res.json():null;
+ }finally{clearTimeout(timer)}
+}
+
+async function send(text){
+ const stop=text==="/stop";
+ if(!state||!text.trim()||posting||offline||stopping||(!stop&&(locked()||capture)))return;
+ posting=true;
+ if(stop||hands)closeInputs();
+ controls();
+ try{
+  await request("input",JSON.stringify({text,version:state.version}));
+  if(stop)stopping=true;
+  put("notice",stop?"正在停止本回合。":"已提交，请看最新指令。");box.value="";
+ }catch(e){put("notice",e.status===409?(modern()?l("指令已更新或回合已结束。","Instruction changed or episode ended."):"版本已更新或抓取已开始。"):"提交失败，请检查连接。")}
+ finally{posting=false;controls()}
+}
+document.querySelector("form").onsubmit=e=>{e.preventDefault();send(box.value)};
+$("stop").onclick=()=>send("/stop");
+
+function stopAudio(r){
+ clearTimeout(r.timer);
+ clearTimeout(r.setupTimer);
+ clearInterval(r.watchdog);
+ if(r.node){r.node.port.onmessage=null;r.node.port.close();r.node.disconnect()}
+ r.stream?.getTracks().forEach(t=>t.stop());
+ if(r.ctx && r.ctx.state!=="closed")r.ctx.close().catch(()=>{});
+}
+function withdraw(uid){
+ return request("voice/cancel",new Uint8Array(),true,{"X-Utterance":uid},true).catch(()=>{});
+}
+function cancelVoice(note="语音已取消。",r=capture){
+ if(!r||capture!==r)return;
+ if(r.auto&&hands){const old=hands;hands=null;stopAudio(old)}
+ capture=null;
+ voiceNote=note;
+ stopAudio(r);
+ if(r.uid)withdraw(r.uid);
+ controls();
+}
+function failed(r,err){
+ const note=err?.status===409?"指令已变化或语音正在使用，请重新按住。":
+   err?.name==="NotAllowedError"?"麦克风权限未获允许，可使用文字输入。":
+   r.uid?"语音上传中断，本次录音已取消。":"无法启用麦克风，请检查权限与连接。";
+ cancelVoice(note,r);
+}
+function sendChunk(r,bytes){
+ if(capture!==r)return;
+ // Only one outstanding PCM request. Abort a slow connection instead of
+ // accumulating audio that could arrive after another instruction.
+ if(++r.pending>10){cancelVoice("连接过慢，已取消本次语音。",r);return}
+ r.queue=r.queue.then(async()=>{
+  if(capture!==r)return;
+  await request("voice/pcm",bytes,true,{"X-Utterance":r.uid,"X-Chunk":String(r.index++)});
+  r.pending--;
+ }).catch(err=>failed(r,err));
+}
+function flush(r){
+ if(!r.used)return;
+ levels(r,r.buffer.subarray(0,r.used));
+ sendChunk(r,r.buffer.slice(0,r.used));r.used=0;
+}
+function receive(r,buffer){
+ if(capture!==r||r.released)return;
+ r.lastSample=performance.now();
+ if(!r.heard){r.heard=true;controls()}
+ const input=new Uint8Array(buffer);
+ for(let offset=0;offset<input.length&&capture===r;){
+  const n=Math.min(r.buffer.length-r.used,input.length-offset);
+  r.buffer.set(input.subarray(offset,offset+n),r.used);
+  r.used+=n;offset+=n;
+  if(r.used===r.buffer.length)flush(r);
+ }
+}
+async function release(r){
+ if(capture!==r||r.released)return;
+ if(!r.heard){cancelVoice("请按住到开始录音后再说话。",r);return}
+ r.released=true;stopAudio(r);controls();
+ flush(r);
+ sendChunk(r,new Uint8Array());
+ await r.queue;
+ if(capture===r){
+  capture=null;
+  if(r.auto&&hands){hands.wait=r.version;hands.sent=performance.now()}
+  voiceNote="录音已发出，请查看最新指令。";
+  controls();
+ }
+}
+async function talk(e){
+ if(!state?.voice||hands||capture||locked()||posting||state.listening||!supported)return;
+ if(e.pointerId!=null&&(!e.isPrimary||e.button!==0))return;
+ e.preventDefault();
+ const r={version:state.version,pointer:e.pointerId,key:e.key,queue:Promise.resolve(),
+          index:0,pending:0,buffer:new Uint8Array(modern()?1280:3200),used:0};
+ capture=r;voiceNote="";controls();
+ try{
+  if(r.pointer!=null)mic.setPointerCapture(r.pointer);
+  r.setupTimer=setTimeout(()=>cancelVoice("麦克风准备超时，请重新按住。",r),15000);
+  r.ctx=new AudioContext({sampleRate:16000,latencyHint:"interactive"});
+  if(r.ctx.sampleRate!==16000||!r.ctx.audioWorklet)throw new Error();
+  const granted=navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(stream=>{
+   // A permission prompt can resolve long after release, navigation or a lock.
+   if(capture!==r){stream.getTracks().forEach(t=>t.stop());return}
+   r.stream=stream;
+   const track=stream.getAudioTracks()[0];
+   if(!track||track.readyState!=="live")throw new Error();
+   track.onended=track.onmute=()=>{if(!r.released)cancelVoice("麦克风已中断。",r)};
+  });
+  await Promise.all([granted,r.ctx.resume(),r.ctx.audioWorklet.addModule("voice/pcm.js")]);
+  if(capture!==r)return;
+  const result=await request("voice/start",JSON.stringify({version:r.version}));
+  if(typeof result?.uid!=="string"||!/^[a-f0-9]{32}$/.test(result.uid))throw new Error();
+  if(capture!==r){withdraw(result.uid);return}
+  r.uid=result.uid;
+  if(locked()||state.version!==r.version){cancelVoice("指令已更新。",r);return}
+  clearTimeout(r.setupTimer);
+  r.node=new AudioWorkletNode(r.ctx,"streamrua-pcm",{channelCount:1,channelCountMode:"explicit"});
+  r.node.port.onmessage=e=>receive(r,e.data);
+  r.node.onprocessorerror=()=>cancelVoice("音频处理已停止。",r);
+  r.ctx.createMediaStreamSource(r.stream).connect(r.node);
+  r.node.connect(r.ctx.destination);
+  r.lastSample=performance.now();
+  r.watchdog=setInterval(()=>{
+   if(performance.now()-r.lastSample>2000)cancelVoice("未收到麦克风数据，已停止录音。",r);
+  },500);
+  r.timer=setTimeout(()=>cancelVoice("录音超过 30 秒，已取消。",r),30000);
+ }catch(err){failed(r,err)}
+}
+
+// Optional v0.4 voice gate. Only the browser holds the short idle PCM window.
+// The ordinary versioned microphone endpoints still own each submitted turn.
+function closeInputs(note="已停止录音。"){
+ const active=hands;
+ hands=null;
+ if(active)stopAudio(active);
+ if(capture)cancelVoice(note);
+ else if(active){voiceNote=note;controls()}
+}
+function beginUtterance(h){
+ if(hands!==h||capture||locked()||state.listening||posting)return;
+ const r={auto:true,version:state.version,index:0,pending:0,
+   buffer:new Uint8Array(1280),used:0,quiet:0};
+ capture=r;
+ voiceNote="";
+ // Keep one quiet block before the first sample above -46 dBFS. Limiting
+ // leading silence reduces sensitivity to where the worklet split a word.
+ const lead=new Uint8Array(h.recent.length*640);
+ h.recent.forEach((frame,i)=>lead.set(frame.bytes,i*640));
+ const view=new DataView(lead.buffer);
+ let first=0;
+ while(first<lead.length&&Math.abs(view.getInt16(first,true))<164)first+=2;
+ const skipped=Math.max(0,first/2-320);
+ const meta={version:r.version,lead_samples:lead.length/2,trim_samples:skipped};
+ r.queue=request("voice/start",JSON.stringify(meta)).then(result=>{
+  if(typeof result?.uid!=="string"||!/^[a-f0-9]{32}$/.test(result.uid))throw new Error();
+  if(hands!==h||capture!==r){withdraw(result.uid);return}
+  r.uid=result.uid;
+  if(locked()||state.version!==r.version)cancelVoice("指令已更新。",r);
+ }).catch(err=>failed(r,err));
+ r.timer=setTimeout(()=>cancelVoice("录音超过 30 秒，已取消。",r),29500);
+ receive(r,lead.subarray(skipped*2));
+ h.recent=[];
+ controls();
+}
+function gate(h,bytes){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+ let energy=0;
+ for(let i=0;i<bytes.length;i+=2)energy+=view.getInt16(i,true)**2;
+ const rms=Math.sqrt(energy/(bytes.length/2));
+ const r=capture;
+ if(r){
+  if(!r.auto||r.released)return;
+  receive(r,bytes);
+  r.quiet=rms<310?r.quiet+1:0;
+  // Twenty quiet blocks give a 400 ms endpoint. For longer pauses within
+  // an utterance, use press-and-hold so the speaker selects the endpoint.
+  if(r.quiet>=20)release(r);
+  return;
+ }
+ // Each block is exactly 20 ms. Keep the beginning of a soft syllable,
+ // require several active blocks and never open an upload on silence.
+ h.recent.push({bytes,voiced:rms>=510});
+ if(h.recent.length>10)h.recent.shift();
+ if(h.wait!=null){
+  if(state.version===h.wait&&performance.now()-h.sent<1000)return;
+  h.wait=null;
+ }
+ if(rms>=510&&h.recent.slice(-5).filter(v=>v.voiced).length>=3)beginUtterance(h);
+}
+function listen(h,buffer){
+ if(hands!==h)return;
+ if(locked()||document.hidden){closeInputs();return}
+ h.lastSample=performance.now();
+ const bytes=new Uint8Array(buffer);
+ for(let offset=0;offset<bytes.length&&hands===h;){
+  const count=Math.min(bytes.length-offset,h.block.length-h.used);
+  h.block.set(bytes.subarray(offset,offset+count),h.used);
+  offset+=count;h.used+=count;
+  if(h.used===h.block.length){
+   gate(h,h.block.slice());
+   h.used=0;
+  }
+ }
+}
+$("handsfree").onclick=async()=>{
+ if(hands){closeInputs();return}
+ if(!modern()||!state.voice||capture||locked()||posting||state.listening||!supported||document.hidden)return;
+ const h={recent:[],block:new Uint8Array(640),used:0};
+ hands=h;
+ voiceNote="";
+ controls();
+ const abort=note=>{if(hands===h)closeInputs(note)};
+ h.setupTimer=setTimeout(()=>abort(l("麦克风准备超时。","Microphone startup timed out.")),15000);
+ try{
+  h.ctx=new AudioContext({sampleRate:16000,latencyHint:"interactive"});
+  if(h.ctx.sampleRate!==16000||!h.ctx.audioWorklet)throw new Error();
+  const granted=navigator.mediaDevices.getUserMedia({audio:{
+   channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false
+  }}).then(stream=>{
+   if(hands!==h){stream.getTracks().forEach(track=>track.stop());return}
+   h.stream=stream;
+   const track=stream.getAudioTracks()[0];
+   if(!track||track.readyState!=="live")throw new Error();
+   track.onended=track.onmute=()=>abort("麦克风已中断。");
+  });
+  await Promise.all([granted,h.ctx.resume(),h.ctx.audioWorklet.addModule("voice/pcm.js")]);
+  if(hands!==h)return;
+  if(locked()||document.hidden){abort("已停止录音。");return}
+  clearTimeout(h.setupTimer);
+  h.node=new AudioWorkletNode(h.ctx,"streamrua-pcm",{channelCount:1,channelCountMode:"explicit"});
+  h.node.onprocessorerror=()=>abort("音频处理已停止。");
+  h.node.port.onmessage=e=>listen(h,e.data);
+  h.ctx.createMediaStreamSource(h.stream).connect(h.node);
+  h.node.connect(h.ctx.destination);
+  h.lastSample=performance.now();
+  h.watchdog=setInterval(()=>{
+   if(performance.now()-h.lastSample>2000)abort("未收到麦克风数据，已停止录音。");
+  },500);
+  controls();
+ }catch(e){
+  abort(e?.name==="NotAllowedError"?"麦克风权限未获允许，可使用文字输入。":"无法启用麦克风，请检查权限与连接。");
+ }
+};
+
+mic.onpointerdown=talk;
+mic.onpointerup=e=>{
+ const r=capture;
+ if(!r||r.pointer!==e.pointerId)return;
+ const b=mic.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)cancelVoice();
+ else release(r);
+};
+mic.onpointercancel=mic.onlostpointercapture=e=>{
+ if(capture&&capture.pointer===e.pointerId&&!capture.released)cancelVoice();
+};
+mic.oncontextmenu=e=>e.preventDefault();
+mic.onkeydown=e=>{
+ if((e.key===" "||e.key==="Enter")&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+  e.preventDefault();if(!e.repeat)talk(e);
+ }
+};
+mic.onkeyup=e=>{if(capture&&capture.key===e.key)release(capture)};
+mic.onblur=()=>{if(capture?.key&&!capture.released)cancelVoice()};
+$("cancel").onclick=()=>cancelVoice();
+window.addEventListener("keydown",e=>{if(e.key==="Escape")closeInputs()});
+window.addEventListener("blur",()=>closeInputs());
+window.addEventListener("pagehide",()=>closeInputs());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)closeInputs()});
+
+async function poll(){
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),3000);
+ try{
+  const response=await fetch("state",{mode:"same-origin",redirect:"error",signal:ac.signal});
+  if(!response.ok)throw new Error();
+  const s=await response.json();
+  if(state?.version!==s.version)voiceNote="";
+  state=s;configure();
+  if(hands&&(!s.voice||locked()))closeInputs("本回合已停止接收语音。");
+  if(capture&&(!s.voice||locked()||s.version!==capture.version)){
+   cancelVoice("目标已更新或锁定，本次录音已停止。");
+  }
+  put("meta",s.model+" · "+(modern()?s.backend:(s.native?"原生仿真":"物理移植")));
+  const stage=s.status==="finished"?title.finished:
+   modern()?(s.waiting_for_user?l("等待指令","Ready for input"):
+   s.handoff?l("重规划中","Replanning"):s.action?l("运动中 · 可插话","Moving · interruptible"):title[s.status]):
+   s.paused?"仿真暂停 · 等待模型":title[s.status];
+  put("status",stage||l("正在运行","Running"));
+  const timings=[["delta","first_delta"],["line","first_line"],["control","control"]];
+  if(s.native_python)timings.push(["firstMotion","first_motion"]);
+  for(const [id,k] of timings){
+   const ms=s.timing[k];put(id,ms==null?"—":ms<1000?ms+" ms":(ms/1000).toFixed(s.native_python?3:2)+" s")
+  }
+  put("scene",s.scene.toUpperCase());put("tick",l("控制步 ","Step ")+s.step+l(" · 画面 "," · Frame ")+Math.max(s.frame,0));
+  const prior=$("earlier");
+  if(modern()&&prior.dataset.version!==String(s.version)){
+   const records=s.previous_messages||[];
+   prior.dataset.version=String(s.version);
+   prior.hidden=!records.length;
+   prior.setAttribute("aria-label",l("前两条指令","Recent instructions"));
+   prior.replaceChildren(...records.map((text,i)=>{
+    const item=document.createElement("li"),version=document.createElement("b"),body=document.createElement("span");
+    version.textContent="v"+(s.version-records.length+i);
+    body.textContent=text;body.title=text;item.append(version,body);return item;
+   }));
+  }
+  document.querySelector("article").dataset.handoff=String(!!s.handoff);
+  $("pose").hidden=!s.encoders;
+  if(s.encoders){
+   put("pose","TCP ["+s.encoders.xyz_m.map(x=>(x*1000).toFixed(1)).join(", ")+"] mm"+
+    l(" · 夹爪 "," · Opening ")+s.encoders.opening_mm.toFixed(1)+" mm");
+  }
+  put("req",s.version?l("最新指令 v","Instruction v")+s.version:l("当前请求","Request"));put("msg",s.message||l("等待第一条指令","Waiting for your first instruction"));
+  const ended=s.native_python&&!s.action&&s.timing.control!=null;
+  put("owner",s.owner?l("控制权 v","Control v")+s.owner:ended?l("本轮动作已结束","Previous move ended"):l("尚未接手","Idle"));put("action",s.action||"—");
+  const out=$("lines"),follow=out.scrollHeight-out.scrollTop-out.clientHeight<16;
+  put("lines",s.output||l("等待推理","Waiting for the model"));
+  if(follow)out.scrollTop=out.scrollHeight;
+  put("label",(s.staged?"分两次看图下发动作":modern()?l("模型原始输出","Model output"):"模型已输出的动作")+(s.version?" · v"+s.version:""));
+  if(!$("choices").children.length)for(const text of s.choices){const b=document.createElement("button");b.textContent=text;b.onclick=()=>send(text);$("choices").append(b)}
+  controls();
+  if(!loading&&s.frame>=0&&s.frame!==frame){
+   loading=true;let next=new Image();next.onload=()=>{next.id="image";next.alt=l("仿真相机实时画面","Live simulation camera");$("image").replaceWith(next);frame=s.frame;loading=false};next.onerror=()=>loading=false;next.src="camera?n="+s.frame
+  }
+  if(s.status==="finished"){put("notice","已结束，结果和录像见终端输出目录。");return}
+  setTimeout(poll,85)
+ }catch{
+  offline=true;closeInputs();put("status","连接已关闭");controls();
+ }finally{clearTimeout(timer)}
+}
+controls();poll();
+</script></body></html>

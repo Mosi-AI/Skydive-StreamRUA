@@ -1,0 +1,18 @@
+# Source from the checkout root. Keep model and simulation dependencies separate.
+export STREAMRUA_HOME="${STREAMRUA_HOME:-$PWD/.local}"
+export STREAMRUA_RUNS="${STREAMRUA_RUNS:-$PWD/runs}"
+export SIM_HOME="$STREAMRUA_HOME"
+export STREAMRUA_WEIGHTS="${STREAMRUA_WEIGHTS:-$STREAMRUA_HOME/Fast-RUA-4B-SFT}"
+export STREAMRUA_MODEL_PY="$STREAMRUA_HOME/model/bin/python"
+export STREAMRUA_ASR_PY="$STREAMRUA_HOME/voice/bin/python"
+export STREAMRUA_ASR_DIR="$STREAMRUA_HOME/sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30"
+export STREAMRUA_FONT="${STREAMRUA_FONT:-$SIM_HOME/fonts/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc}"
+export LIBERO_CONFIG_PATH="$SIM_HOME/config"
+export PYTHONPATH="$SIM_HOME/LIBERO"
+export LD_LIBRARY_PATH="$SIM_HOME/mesa/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LP_NUM_THREADS=0
+export XDG_CACHE_HOME="$SIM_HOME/cache" MPLCONFIGDIR="$SIM_HOME/mpl" NUMBA_CACHE_DIR="$SIM_HOME/cache/numba"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONHASHSEED=0
+export TOKENIZERS_PARALLELISM=false HF_HUB_OFFLINE=1 HF_HUB_DISABLE_PROGRESS_BARS=1
+SIM_PY="$SIM_HOME/sim/bin/python"

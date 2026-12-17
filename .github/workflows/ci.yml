@@ -1,0 +1,36 @@
+name: Showcase checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CUDA_VISIBLE_DEVICES: ""
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  showcase:
+    name: Release files, model traces and paired timings
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify tracked links, media, commands and measured timings
+        run: python3 -B tools/check_release.py
+      - name: Test link failures, byte ranges and the local player
+        run: python3 -B -m unittest discover -s tests -p test_release.py -v
+      - name: Check simulation and local player entry points
+        run: |
+          for f in run.sh tools/*.sh tools/v04/*.sh; do bash -n "$f"; done
+          ./run.sh preview --help
+          ./run.sh v04 serve --help
+          for bench in libero robotwin dojo; do
+            ./run.sh v04 run "$bench" --help
+            ./run.sh v04 live "$bench" --help
+          done

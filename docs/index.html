@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1012">
+  <meta name="description" content="Explore six simulated robot conversations and compare serial and streaming control on a common clock.">
+  <title>Skydive StreamRUA · v0.4</title>
+  <link rel="icon" href="ui/mark.svg">
+  <link rel="stylesheet" href="ui/style.css">
+  <script type="module" src="ui/app.js"></script>
+</head>
+<body>
+<header>
+  <nav aria-label="Skydive StreamRUA">
+    <a class="brand" href="#film"><img src="ui/mark.svg" width="30" height="27" alt="">Skydive StreamRUA <small>v0.4</small></a>
+    <a class="jump" href="#demos" data-zh="精选回合">Demos</a>
+    <a class="jump" href="#compare" data-zh="串行对比">Comparison</a>
+    <button class="lang" id="language" data-zh="English">简体中文</button>
+  </nav>
+</header>
+<main>
+  <section id="film">
+    <div class="headline">
+      <p class="eyebrow" data-zh="语音交互　 /　物理仿真　 /　44 秒宣传片">Robot interaction　 /　 Simulation　 /　 44 s film</p>
+      <h1 data-zh="动作进行中，也能改主意。">Change your mind mid-motion.</h1>
+    </div>
+    <div class="cinema">
+      <div class="screen">
+        <video id="trailer" controls preload="none" playsinline poster="media/trailer-still.webp" src="media/trailer.mp4" aria-label="Skydive StreamRUA"></video>
+        <button class="play-film" hidden id="play-film">
+          <span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5c0-1 1-1.6 1.9-1.1l13 7.5c.85.5.85 1.7 0 2.2l-13 7.5c-.9.5-1.9-.1-1.9-1.1z" fill="currentColor"/></svg>
+          <b data-zh="播放宣传片">Watch film</b> 00:44</span>
+        </button>
+      </div>
+      <div class="film-caption">
+        <span data-zh="中文原声 · 英文字幕 · 画面已标注变速">Mandarin audio · English captions · Speed changes marked</span>
+        <a href="media/trailer.mp4" download data-zh="下载宣传片 ↓">Download film ↓</a>
+      </div>
+    </div>
+  </section>
+  <p id="notice" role="alert" hidden></p>
+  <section id="demos">
+    <p class="eyebrow" data-zh="三个环境　 /　每组两回　 /　原速有声">Three environments　 /　 Two runs each　 /　 1×</p>
+    <h2 data-zh="同一项任务，两种走向。">Two ways a task can unfold.</h2>
+    <p class="intro" data-zh="六个精选成功回合。可单独播放，或将左右两回对齐至第一次改口前一秒，从同一个时刻开始看。">Six selected successes. Watch one at a time or start both one second before their first correction.</p>
+    <div class="bench-links">
+      <a href="#libero">01　LIBERO</a><a href="#robotwin">02　RoboTwin</a><a href="#dojo">03　RoboDojo</a>
+    </div>
+    <div id="pairs"></div>
+  </section>
+  <section id="compare">
+    <p class="eyebrow" data-zh="RoboTwin　 /　GPT-6.3 Astra　 /　12 组配对实验">RoboTwin　 /　 GPT-6.3 Astra　 /　 12 matched pairs</p>
+    <h2 data-zh="改口之后，多久能接管？">How long until the new command takes over?</h2>
+    <p class="intro" data-zh="从首个有声包到新动作的首个控制周期，中位数缩短 2.208 秒。两组均通过 12/12 次。流式配置还复用了历史画面并精简了提示。">The median time from the first audible packet to the first revised control fell by 2.208 seconds. Both passed 12/12. Streaming also reused recent images and changed prompt formatting.</p>
+    <div class="stat" aria-label="Medians">
+      <div class="serial"><span data-zh="串行 · 中位数">Serial · Median</span><b>6.604 s</b></div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="stream"><span data-zh="流式 · 中位数">Streaming · Median</span><b>4.396 s</b></div>
+      <strong>−33.43%</strong>
+    </div>
+    <div class="chart">
+      <div class="section-top">
+        <h3 data-zh="改口后 11 秒内，方块怎样移动？">The first 11 seconds after speech</h3>
+        <select id="seed" aria-label="Seed"></select>
+      </div>
+      <p id="spoken"></p>
+      <div id="legend"></div>
+      <div id="plot">
+        <svg id="graph" role="img" aria-labelledby="description"></svg>
+      </div>
+      <div class="scrub">
+        <button id="replay" class="accent" data-zh="播放">Play</button>
+        <input type="range" min="0" max="11000" value="0" step="20" id="clock" aria-label="Time from speech onset, milliseconds">
+        <output for="clock" id="time">0.00 s</output>
+      </div>
+      <div class="lane-wrap">
+        <table>
+          <thead><tr><th data-zh="本组实测">This pair</th><th data-zh="识别完成">ASR final</th><th data-zh="接管">Control</th><th data-zh="转向">Turn</th></tr></thead>
+          <tbody id="timings"></tbody>
+        </table>
+      </div>
+      <p class="explain" id="description" data-zh="基于 250 Hz 物理反馈，每 20 毫秒取最近一次已完成的读数。两条曲线分别从各自开口时的位置起算，向新盒子为正。虚线标出接管，转向按 10 Hz 记录。">Measured block displacement from each run’s own position at speech onset. Positive points toward the new bin. Every 20 ms we read the last completed 250 Hz physics sample. Dashed lines mark takeover. Turns are confirmed at 10 Hz.</p>
+    </div>
+    <p class="footnote" data-zh="这是单独的配对实验。每对有相同的初始状态和语音。全部接管都超过一秒，结果只代表这组自定义任务。">Separate paired study with matching initial state and speech. All takeovers exceeded one second. These results apply to this custom task.</p>
+    <div class="bench-links"><a href="data/timings.csv" download data-zh="下载计时表 ↓">Timing rows ↓</a><a href="data/comparison.json" data-zh="动作与记录">Action data</a><a href="data/movement.json" data-zh="方块位移">Motion samples</a></div>
+  </section>
+</main>
+<footer><span>Skydive StreamRUA · v0.4</span><a href="https://github.com/yuhongwei22/StreamRUA/tree/showcase/v04-demos">GitHub ↗</a><a href="#film" data-zh="回到顶部 ↑">Back to film ↑</a></footer>
+</body>
+</html>
