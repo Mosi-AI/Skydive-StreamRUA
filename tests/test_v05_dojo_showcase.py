@@ -7,7 +7,7 @@ import io
 from contextlib import closing
 from dataclasses import replace
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import numpy as np
 import pytest
@@ -22,7 +22,7 @@ from streamrua.v05.dojo.adapter import Adapter
 from streamrua.v05.dojo.physical import _rotated
 from streamrua.v05.dojo.showcase_audit import Reference, _at_speech, _elevated, _sensors
 from streamrua.v05.dojo.showcase_view import Frame
-from streamrua.v05.dojo.transit import Transit
+from streamrua.v05.dojo.transit import Transit, _linear
 from streamrua.v05.dojo.view import (
     GALLERY_NAME,
     GALLERY_TRIPOD,
@@ -173,6 +173,45 @@ def test_late_cancellation_preserves_every_issued_reference():
     np.testing.assert_array_equal(plan.packets[0][:10], before[:10])
     check_prefix(plan, ref, 10, first.ticks)
     assert ref.done
+
+
+def test_single_preflight_per_unissued_sample_and_identical_joint_targets():
+    q = pose_start()
+    a, b = map(showcase.Showcase.parse, (LINE, NEXT))
+    first = Transit(a, q, DRIVE, BIAS)
+    age = 9
+    with patch.object(pose, "inverse", wraps=pose.inverse) as solves:
+        assert first.preview(age, b)
+        assert solves.call_count == a.ticks - age + b.ticks
+    expected = _linear(a, q, DRIVE, BIAS, first.u)
+    for actual, full in zip(first.packets, expected, strict=True):
+        np.testing.assert_array_equal(actual, full)
+    at_join = first.packets[0][-1]
+    with patch.object(pose, "inverse", wraps=pose.inverse) as solves:
+        second = Transit(b, at_join, DRIVE, BIAS, first.speed)
+        assert solves.call_count == b.ticks
+    assert second.entry > 0
+    for actual, full in zip(
+        second.packets, _linear(b, at_join, DRIVE, BIAS, second.u), strict=True
+    ):
+        np.testing.assert_array_equal(actual, full)
+
+
+def test_invalid_join_inputs_rejected_before_ik():
+    q = pose_start()
+    move = showcase.Showcase.parse(LINE)
+    with patch.object(pose, "inverse") as solves:
+        for command, arm, drive, speed in (
+            (replace(move, ticks=0), q, DRIVE, 0.1),
+            (replace(move, ticks=121), q, DRIVE, 0.1),
+            (move, np.full(6, np.nan), DRIVE, 0.1),
+            (move, q, float("nan"), 0.1),
+            (move, q, DRIVE, float("inf")),
+            (move, q, DRIVE, -0.1),
+        ):
+            with pytest.raises(ValueError):
+                Transit(command, arm, drive, BIAS, speed)
+        solves.assert_not_called()
 
 
 def test_distinct_joint_path_and_modified_evidence_fail_closed():

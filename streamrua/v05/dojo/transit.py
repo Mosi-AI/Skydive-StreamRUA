@@ -40,22 +40,25 @@ def _curve(count, position=0.0, rate=0.0, end_rate=0.0):
     return u, v
 
 
-def _linear(move, measured, drive, bias, u):
-    """An atomic straight-line preflight with a prescribed progress vector."""
+def _linear(move, measured, drive, bias, u, *, issued=None, age=0):
+    """Preflight only unissued samples, preserving the accepted prefix exactly."""
     start, initial = pose.forward(measured, bias)
     end = _xyz(move)
     rotations = pose.rotate_along(
-        initial, pose.orientation(move.roll, move.pitch, move.yaw), u
+        initial, pose.orientation(move.roll, move.pitch, move.yaw), u[age:]
     )
     path = np.empty((move.ticks, 6))
+    jaw = drive + u * (_drive(move) - drive)
     prior = measured
-    for i, (s, axes) in enumerate(zip(u, rotations, strict=True)):
+    if age:
+        path[:age], jaw[:age] = issued[0][:age], issued[1][:age]
+        prior = path[age - 1]
+    for i, (s, axes) in enumerate(zip(u[age:], rotations, strict=True), age):
         point = start + s * (end - start)
         q = pose.inverse(point, axes, prior, bias)
         if np.max(np.abs(q - prior)) > pose.MAX_TICK_JOINT_RAD:
             raise ValueError("Joint step limit during X5 retiming")
         path[i] = prior = q
-    jaw = drive + u * (_drive(move) - drive)
     jaw[-1] = _drive(move)
     return path, jaw
 
@@ -64,8 +67,20 @@ class Transit:
     """A rejected preview leaves the current approved packet sequence intact."""
 
     def __init__(self, move, measured, drive, bias, incoming=0.0):
+        if type(move) not in (JointMove, PoseMove):
+            raise ValueError("Expected an absolute X5 pose")
+        move.validate(pose.LIMITS_XYZ)
         self.move = move
         self.q = np.asarray(measured, float)
+        if (
+            self.q.shape != (6,)
+            or not np.isfinite(self.q).all()
+            or not math.isfinite(bias)
+            or not 0 <= drive <= 1
+            or not math.isfinite(incoming)
+            or incoming < 0
+        ):
+            raise ValueError("Invalid X5 encoder, drive or boundary speed")
         self.drive = drive
         self.bias = bias
         self.entry = self.exit = 0.0
@@ -75,7 +90,6 @@ class Transit:
         if type(move) is JointMove:
             self.packets = joint_segment(move, measured, drive, bias)
             return
-        self.packets = pose.segment(move, measured, drive, bias)
         xyz, frame = pose.forward(self.q, bias)
         self.delta = _xyz(move) - xyz
         self.length = float(np.linalg.norm(self.delta))
@@ -89,9 +103,13 @@ class Transit:
             < 0.04
         )
         if incoming and self.straight:
+            # Preflight every point of the selected curve from the live
+            # encoder sample. There is no stop-at-entry path to execute here.
             self.entry = min(incoming / self.length, 1 / move.ticks)
             self.u, self.rate = _curve(move.ticks, rate=self.entry)
             self.packets = _linear(move, self.q, drive, bias, self.u)
+        else:
+            self.packets = pose.segment(move, measured, drive, bias)
 
     def preview(self, age, other):
         move = self.move
@@ -126,14 +144,21 @@ class Transit:
             return False
         progress = np.r_[self.u[:age], future]
         try:
-            path, grip = _linear(move, self.q, self.drive, self.bias, progress)
+            path, grip = _linear(
+                move,
+                self.q,
+                self.drive,
+                self.bias,
+                progress,
+                issued=self.packets,
+                age=age,
+            )
             if speed:
                 # Preflight the successor without advancing it. The real start
                 # always uses measured joints and requires a fresh validation.
                 pose.segment(other, path[-1], float(grip[-1]), self.bias)
         except ValueError:
             return False
-        path[:age], grip[:age] = self.packets[0][:age], self.packets[1][:age]
         self.packets = path, grip
         self.u, self.rate = progress, np.r_[self.rate[:age], slope]
         self.exit, self.speed = end, end * self.length
