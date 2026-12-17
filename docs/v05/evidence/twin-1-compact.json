@@ -1,0 +1,623 @@
+{
+  "scope": "One paired inference diagnostic, pre-brake history and first post-brake camera. No IK, drive or simulator.",
+  "source": "8e4562a7576c35c6c84b5df74dddbd733a46d741fa123f93ea8d944c717f8ff3",
+  "query": 10,
+  "threads": 8,
+  "prefix": "<|im_start|>system\n你在控制仿真双臂。请依据新语音、自主选择下一段的手臂和绝对位姿。只输出一行完整数字指令，不要解释。无把握可输出 OBSERVE。\nAbsolute numeric commands, one line each:\nMOVE6 L x y z roll pitch yaw grip ticks\nMOVE6 R x y z roll pitch yaw grip ticks\nMOVE6 LR xL yL zL rollL pitchL yawL gripL xR yR zR rollR pitchR yawR gripR ticks\nL and R select physical robot arms. LR drives both simultaneously.\nUnselected arms keep every setpoint including jaw pressure.\nXYZ is the pad midpoint in table mm: X [-500,500], Y [-350,300], Z [0,450].\nViewer left is +X, towards the camera +Y, upwards from tabletop Z=0 is +Z.\nRoll, pitch, yaw are absolute angles in degrees, each in [-180,180]. R = Rz(yaw) Ry(pitch) Rx(roll) R_down(0) in right-handed world axes. R_down(0) points the tool down with the closing axis along +X. Positive yaw turns +X toward +Y. All three angles are required.\nGrip 0..100 commands a jaw gap of 0..80 mm. Measured gap may be larger under\nload. Grip always specifies the drive. Fingers extend\n8.9 mm beyond the midpoint, which is 103.4 mm from the wrist along tool Z.\nTicks are integer 1..120 at 10 Hz. Choose safe speeds and spacing yourself.\nStraight XYZ, shortest rotation and gap share a smooth start/stop time law.\nWorkspace depends on orientation. Beyond ~750 mm horizontal distance from\nan arm base, reach is limited. Wrist joint 7 range is ±166 degrees. Palms\nspan 205 mm along the opening axis and 64 mm across. Wrist housings and\nelbows can collide even when fingers clear. Avoid collisions yourself. IK\nand nominal arm-arm contact are checked only at 10 Hz endpoints.\nAn infeasible segment is rejected in full. No path planner or automatic\ncorrections. Decide how to recover. Sensor surfaces can be occluded.<|im_end|>\n<|im_start|>user\nUser 1: 把红色长条从一只手传给另一只手中间别放下最后放进蓝色托盘\n上面是历史。当前意图以最新语音为准。注意手臂间距，抓物时维持夹持力。依据当前读数和最新语音，输出下一条完整 MOVE6 指令或 OBSERVE。\n可见表面，每行 RGB、中心XY、Z范围、长宽(mm)、角度(度)、像素UV。? 表示不可见。\n原动作已中断。此刻读数：\n[180,125,91] -219.2,-179.1 3.3..34.0 387.3x159.0 -0.0 339,109..635,220\n[105,136,197] 282.9,-179.1 4.1..34.0 259.8x159.0 -0.0 4,109..206,220\n[181,45,51] 4.2,-100.9 87.2..134.3 140.1x47.0 0.2 250,151..379,204\n[105,135,196] 48.6,-223.8 7.0..34.0 46.2x70.2 0.6 261,109..301,151\n[173,124,90] -42.9,-224.6 7.0..34.0 68.5x34.9 89.2 338,109..370,150\n[55,95,161] 58.7,-102.9 4.1..34.0 63.9x6.4 -0.0 249,205..300,220\n[188,46,51] ? 88.9..133.5 ? ? 189,181..201,204\nL base XYZ mm [-215.0, -650.0, 10.0]. Pad XYZ mm [-75.14, -85.23, 204.17], roll 0.04, pitch 0.07, yaw 90.00 deg. Measured opening 79.93 mm. Drive 100.00%.\nArm joints deg [-32.96, 16.24, 19.64, -119.26, -7.51, 134.27, -53.79].\nR base XYZ mm [215.0, -650.0, 10.0]. Pad XYZ mm [98.21, -100.2, 106.09], roll 0.04, pitch 0.31, yaw 90.35 deg. Measured opening 47.92 mm. Drive 35.00%.\nArm joints deg [-4.03, 24.58, 15.5, -124.26, -11.66, 147.2, -25.35].\n最新语音：\n",
+  "rgb": "7769f0c8f7d572504c79a5e44f3b3b9ba707513dbde23104857fa1d32e612bf0",
+  "sha256": {
+    "llama-server": "f7dae636dc5ef6fc1ffeecd7b6017ea06280bd442f64cc219ef19ae9de8ff52b",
+    "main-q5.gguf": "030b10fde302b5583d6d37fed14ea6f9fff5d7d980d25938fd420e5c4e2cd8df",
+    "visual-f16.gguf": "413334162c7cbacebe6bef772011cf916e9123a07a0805a78cdb097394aaa5be"
+  },
+  "context": {
+    "start_ns": 19345918032487734,
+    "elapsed_ns": 1071887509,
+    "parts": [],
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 603,
+      "prompt_ms": 1056.664,
+      "prompt_per_token_ms": 1.7523449419568822,
+      "prompt_per_second": 570.663900729087,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+    },
+    "tokens_cached": 603,
+    "stop_type": "eos",
+    "raw": ""
+  },
+  "original_view_lag_ns": 457103964,
+  "replay_onset_ns": 19345919145526509,
+  "replay_final_ns": 19345921480247425,
+  "representation": "Calibrated RGB-D text and arm readings, no image",
+  "history": "encoder_prefix",
+  "available_ns": 1875560963,
+  "prefill": {
+    "start_ns": 19345919604686462,
+    "elapsed_ns": 1502365047,
+    "parts": [],
+    "timings": {
+      "cache_n": 603,
+      "prompt_n": 730,
+      "prompt_ms": 1496.016,
+      "prompt_per_token_ms": 2.04933698630137,
+      "prompt_per_second": 487.96269558614347,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+    },
+    "tokens_cached": 1333,
+    "stop_type": "eos",
+    "raw": ""
+  },
+  "suffix": "等等改放到橙色托盘里<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+  "resumed": {
+    "start_ns": 19345921650299345,
+    "elapsed_ns": 1695456453,
+    "parts": [
+      [
+        118811966,
+        "MOVE"
+      ],
+      [
+        139011622,
+        "6"
+      ],
+      [
+        158501848,
+        " L"
+      ],
+      [
+        177763591,
+        " -"
+      ],
+      [
+        197350073,
+        "2"
+      ],
+      [
+        216833732,
+        "1"
+      ],
+      [
+        236394276,
+        "5"
+      ],
+      [
+        256109184,
+        "."
+      ],
+      [
+        275896412,
+        "0"
+      ],
+      [
+        296703897,
+        " -"
+      ],
+      [
+        316362383,
+        "7"
+      ],
+      [
+        335491496,
+        "5"
+      ],
+      [
+        354780569,
+        "."
+      ],
+      [
+        374344956,
+        "1"
+      ],
+      [
+        393628870,
+        "4"
+      ],
+      [
+        413247457,
+        " "
+      ],
+      [
+        432627422,
+        "1"
+      ],
+      [
+        451644952,
+        "0"
+      ],
+      [
+        471240136,
+        "."
+      ],
+      [
+        490700152,
+        "0"
+      ],
+      [
+        510268856,
+        " "
+      ],
+      [
+        529659834,
+        "0"
+      ],
+      [
+        549692579,
+        "."
+      ],
+      [
+        569515508,
+        "0"
+      ],
+      [
+        589229679,
+        "4"
+      ],
+      [
+        608630082,
+        " "
+      ],
+      [
+        628455241,
+        "0"
+      ],
+      [
+        648414720,
+        "."
+      ],
+      [
+        668211968,
+        "0"
+      ],
+      [
+        705487058,
+        "7"
+      ],
+      [
+        725382555,
+        " "
+      ],
+      [
+        744801261,
+        "9"
+      ],
+      [
+        764546919,
+        "0"
+      ],
+      [
+        784350413,
+        "."
+      ],
+      [
+        803509387,
+        "0"
+      ],
+      [
+        822385789,
+        "0"
+      ],
+      [
+        843235771,
+        " "
+      ],
+      [
+        862692149,
+        "1"
+      ],
+      [
+        882983099,
+        "0"
+      ],
+      [
+        902996778,
+        "0"
+      ],
+      [
+        922613430,
+        "."
+      ],
+      [
+        942935277,
+        "0"
+      ],
+      [
+        962961990,
+        "0"
+      ],
+      [
+        982937235,
+        "%"
+      ],
+      [
+        1002917109,
+        " "
+      ],
+      [
+        1023037778,
+        "1"
+      ],
+      [
+        1043225868,
+        "0"
+      ],
+      [
+        1063261040,
+        "0"
+      ],
+      [
+        1083405210,
+        "."
+      ],
+      [
+        1103161406,
+        "0"
+      ],
+      [
+        1123193061,
+        "0"
+      ],
+      [
+        1143272985,
+        "%"
+      ],
+      [
+        1163582181,
+        " "
+      ],
+      [
+        1184921289,
+        "1"
+      ],
+      [
+        1204446301,
+        "0"
+      ],
+      [
+        1224110418,
+        "0"
+      ],
+      [
+        1244432374,
+        "."
+      ],
+      [
+        1264041953,
+        "0"
+      ],
+      [
+        1283610966,
+        "0"
+      ],
+      [
+        1303401809,
+        "%"
+      ],
+      [
+        1323139100,
+        " "
+      ],
+      [
+        1342933276,
+        "1"
+      ],
+      [
+        1362493332,
+        "0"
+      ],
+      [
+        1382510762,
+        "0"
+      ],
+      [
+        1404377285,
+        "."
+      ],
+      [
+        1423740286,
+        "0"
+      ],
+      [
+        1444141883,
+        "0"
+      ],
+      [
+        1463710214,
+        "%"
+      ],
+      [
+        1482896960,
+        " "
+      ],
+      [
+        1501961881,
+        "1"
+      ],
+      [
+        1521406417,
+        "0"
+      ],
+      [
+        1540602550,
+        "0"
+      ],
+      [
+        1559703782,
+        "."
+      ],
+      [
+        1578507066,
+        "0"
+      ],
+      [
+        1598126337,
+        "0"
+      ],
+      [
+        1617725691,
+        "%"
+      ],
+      [
+        1637015782,
+        " "
+      ],
+      [
+        1656636964,
+        "1"
+      ],
+      [
+        1675709442,
+        "0"
+      ],
+      [
+        1694904828,
+        "0"
+      ]
+    ],
+    "timings": {
+      "cache_n": 1333,
+      "prompt_n": 15,
+      "prompt_ms": 103.587,
+      "prompt_per_token_ms": 6.9058,
+      "prompt_per_second": 144.8058154015465,
+      "predicted_n": 80,
+      "predicted_ms": 1576.212,
+      "predicted_per_token_ms": 19.95205063291139,
+      "predicted_per_second": 50.12016150111787
+    },
+    "tokens_cached": 1427,
+    "stop_type": "limit",
+    "raw": "MOVE6 L -215.0 -75.14 10.0 0.04 0.07 90.00 100.00% 100.00% 100.00% 100.00% 100.00% 100",
+    "parse_error": "Truncated reply",
+    "first_text_ns": 118811966,
+    "first_numeric_line_ns": null
+  },
+  "unshared": {
+    "start_ns": 19345923345828505,
+    "elapsed_ns": 3383912561,
+    "parts": [
+      [
+        2383533034,
+        "MOVE"
+      ],
+      [
+        2404356677,
+        "6"
+      ],
+      [
+        2424097927,
+        " L"
+      ],
+      [
+        2444587810,
+        " x"
+      ],
+      [
+        2464529216,
+        " "
+      ],
+      [
+        2484163326,
+        "1"
+      ],
+      [
+        2503438416,
+        "0"
+      ],
+      [
+        2523561178,
+        "0"
+      ],
+      [
+        2542974337,
+        "."
+      ],
+      [
+        2562300730,
+        "0"
+      ],
+      [
+        2582376419,
+        "0"
+      ],
+      [
+        2602434549,
+        " y"
+      ],
+      [
+        2622488566,
+        " "
+      ],
+      [
+        2641970084,
+        "0"
+      ],
+      [
+        2661410951,
+        "."
+      ],
+      [
+        2680823675,
+        "0"
+      ],
+      [
+        2700697415,
+        "0"
+      ],
+      [
+        2720285482,
+        " z"
+      ],
+      [
+        2740024980,
+        " "
+      ],
+      [
+        2760909628,
+        "0"
+      ],
+      [
+        2780533318,
+        "."
+      ],
+      [
+        2801934705,
+        "0"
+      ],
+      [
+        2821513748,
+        "0"
+      ],
+      [
+        2841135409,
+        " roll"
+      ],
+      [
+        2860951640,
+        " "
+      ],
+      [
+        2880410507,
+        "0"
+      ],
+      [
+        2900293058,
+        "."
+      ],
+      [
+        2920303151,
+        "0"
+      ],
+      [
+        2939960158,
+        "0"
+      ],
+      [
+        2959692864,
+        " pitch"
+      ],
+      [
+        2979001871,
+        " "
+      ],
+      [
+        2998734272,
+        "0"
+      ],
+      [
+        3018322416,
+        "."
+      ],
+      [
+        3039123588,
+        "0"
+      ],
+      [
+        3058659913,
+        "0"
+      ],
+      [
+        3078521363,
+        " yaw"
+      ],
+      [
+        3098390350,
+        " "
+      ],
+      [
+        3118005088,
+        "0"
+      ],
+      [
+        3137899879,
+        "."
+      ],
+      [
+        3158139495,
+        "0"
+      ],
+      [
+        3178237312,
+        "0"
+      ],
+      [
+        3214084645,
+        " grip"
+      ],
+      [
+        3234960057,
+        " "
+      ],
+      [
+        3259886701,
+        "1"
+      ],
+      [
+        3294360070,
+        "0"
+      ],
+      [
+        3301096531,
+        "0"
+      ],
+      [
+        3321635991,
+        "."
+      ],
+      [
+        3343010530,
+        "0"
+      ],
+      [
+        3362751011,
+        "0"
+      ]
+    ],
+    "timings": {
+      "cache_n": 0,
+      "prompt_n": 1348,
+      "prompt_ms": 2378.439,
+      "prompt_per_token_ms": 1.7644206231454005,
+      "prompt_per_second": 566.7582813769873,
+      "predicted_n": 50,
+      "predicted_ms": 999.862,
+      "predicted_per_token_ms": 20.40534693877551,
+      "predicted_per_second": 49.0067629332848
+    },
+    "tokens_cached": 1397,
+    "stop_type": "eos",
+    "raw": "MOVE6 L x 100.00 y 0.00 z 0.00 roll 0.00 pitch 0.00 yaw 0.00 grip 100.00",
+    "parse_error": "Expected seven values per selected arm and one duration",
+    "first_text_ns": 2383533034,
+    "first_numeric_line_ns": null
+  },
+  "missed_deadline_ns": 0,
+  "asr_to_first_text_ns": 288863886,
+  "asr_to_first_numeric_line_ns": null
+}

@@ -179,6 +179,19 @@ def summarize(data):
 def verify_one(root, scene):
     data = load(root / f"trace/{scene}.json")
     report = summarize(data)
+    original = root / f"evidence/{scene}-{data['attempt']}-audit.json"
+    demand(hashfile(original) == data["report"], "Wrong audit digest")
+    result = load(original)
+    demand(
+        result["success"]
+        and result["scene"] == scene
+        and result["physics"] == data["physics"]
+        and result["turns"] == data["timing"]
+        and result["replayed_asr"]
+        and result["commands"] == len(data["actions"])
+        and result["obsolete_ticks"] == data["obsolete_ticks"],
+        "Audit does not match the displayed record",
+    )
     trace = load(root / f"trace/{scene}-path.json")
     film = load(root / f"film/{scene}.json")
     demand(data["scene"] == trace["scene"] == film["scene"] == scene, "Scene mismatch")

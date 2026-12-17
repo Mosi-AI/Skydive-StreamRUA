@@ -113,6 +113,14 @@ canvas{display:block;width:100%;height:100%}
 #drive{background:#152825;color:var(--mint);margin-top:8px}
 details{border-top:1px solid var(--line);padding:16px 0}
 summary{cursor:pointer;font-weight:600}
+#timing-note{margin:12px 0}
+#milestones>div{padding:11px 0}
+#milestones p{font-weight:620;font-size:15px}
+#milestones a{color:var(--tea);margin-left:12px;font-size:13px;white-space:nowrap}
+.moments{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:5px;margin-top:9px}
+.moments button{display:flex;flex-direction:column;gap:3px;align-items:start;justify-content:start;border-radius:6px;background:#f1f5f2;text-align:left;padding:8px 11px;font-size:13px;line-height:1.32}
+.moments time{color:var(--tea);font-size:15px;font-weight:690}
+.moments button:hover{background:#dff3eb}
 .io{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
 pre{max-height:360px;overflow:auto;background:#f4f6f3;padding:16px;border-radius:8px;margin:12px 0 0}
 .sources{gap:17px;flex-wrap:wrap;margin-top:12px;color:var(--tea);font-weight:600}

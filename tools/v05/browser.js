@@ -109,6 +109,16 @@ async function audit(browser, port, output) {
     await capture(id+'-small')
     await page.click('#lang')
     await page.setViewportSize({width:1440,height:960})
+    const timing = page.locator('details').filter({has:page.locator('#milestones')})
+    await timing.locator('summary').click()
+    assert.equal(await timing.locator('.moments').count(),record.speech.length)
+    await timing.locator('.moments').nth(1).locator('button').last().click()
+    await page.waitForFunction(() => !document.querySelector('#video').seeking)
+    const corrected = record.speech[1].final + (id==='twin'?record.physics.edit.turn_after_final_ms:record.timing[1].final_to_physics_ms)/1000
+    const pos = await page.locator('#video').evaluate(v=>v.currentTime)
+    assert.ok(pos>=corrected-.0001 && pos<=corrected+.034)
+    await capture(id+'-timing')
+    await timing.locator('summary').click()
   }
   if (catalog.available.length>1) {
     await page.click('#sync')
@@ -132,6 +142,14 @@ async function audit(browser, port, output) {
     await capture('sync-mobile')
     await page.click('#close')
     await page.waitForFunction(()=>!document.querySelector('#screens video'))
+  }
+  if (catalog.available.includes('twin')) {
+    await page.goto(host+'/?t=64.9&lang=en#twin',{waitUntil:'networkidle'})
+    await checkVideo('twin')
+    await page.waitForFunction(()=>document.querySelector('#video').readyState>=2)
+    assert.match(await read('drive'),/^MOVE6 R /)
+    assert.ok(Math.abs(await page.locator('#video').evaluate(v=>v.currentTime)-64.9)<.01)
+    await capture('link')
   }
   assert.deepEqual(faults,[])
   console.log(JSON.stringify(report))

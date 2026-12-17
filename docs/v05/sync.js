@@ -1,5 +1,5 @@
 // Each source has its own monotonic clock. Align the first audible correction.
-export async function openSync(records,$,l) {
+export async function openSync(records,$,l,selected) {
   const dialog=$('mosaic'), range=$('sync-range'), grid=$('screens')
   if(dialog.open) return
   const origins=records.map(r=>r.speech[1].onset)
@@ -8,17 +8,17 @@ export async function openSync(records,$,l) {
   range.min=start
   range.max=end
   range.value=-1
-  let focused=0, animation, running=false
+  let focused=Math.max(0,records.findIndex(r=>r.scene===selected)), animation, running=false
   const items=records.map((r,i)=>{
     const view=document.createElement('video')
     view.playsInline=true
     view.preload='auto'
-    view.muted=i!==0
+    view.muted=i!==focused
     view.src='v05/film/'+r.scene+'.mp4'
     const button=document.createElement('button')
     button.setAttribute('aria-label',l('听这段语音','Listen to')+' · '+r.scene)
     button.append(view)
-    button.setAttribute('aria-pressed',String(i===0))
+    button.setAttribute('aria-pressed',String(i===focused))
     button.onclick=()=>{
       focused=i
       for(const [j,{video,cell}] of items.entries()){

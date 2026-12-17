@@ -22,9 +22,12 @@ def copy(source, target):
     )
 
 
-def package(source, frames, data, movies, at, dest):
+def package(source, frames, data, movies, at, dest, audit):
     t = Take(source, frames, data)
     key = t.scene
+    demand(
+        hashfile(audit) == t.trace["report"] and load(audit)["success"], "Wrong audit"
+    )
     demand(0 <= at <= t.length, "Poster outside recorded time")
     demand(
         hashfile(data / f"{key}.webp") == t.trace["sheet"]["sha256"],
@@ -40,6 +43,8 @@ def package(source, frames, data, movies, at, dest):
     )
     (dest / "film").mkdir(exist_ok=True, parents=True)
     (dest / "trace").mkdir(exist_ok=True, parents=True)
+    (dest / "evidence").mkdir(exist_ok=True, parents=True)
+    copy(audit, dest / f"evidence/{key}-{t.trace['attempt']}-audit.json")
     for ext in (".mp4", ".json"):
         name = key + ext
         copy(movies / name, dest / "film" / name)
@@ -57,9 +62,10 @@ if __name__ == "__main__":
     for key in ("source", "frames", "data", "movies"):
         p.add_argument(key, type=Path)
     p.add_argument("--poster-sec", type=float, required=True)
+    p.add_argument("--audit", type=Path, required=True)
     p.add_argument("--out", default=BASE / "docs/v05", type=Path)
     a = p.parse_args()
     demand(
         not a.out.resolve().is_relative_to(a.source.resolve()), "Keep recording sealed"
     )
-    package(a.source, a.frames, a.data, a.movies, a.poster_sec, a.out)
+    package(a.source, a.frames, a.data, a.movies, a.poster_sec, a.out, a.audit)

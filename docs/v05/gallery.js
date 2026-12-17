@@ -145,9 +145,11 @@ function story() {
       ['trace/'+s+'.json',l('时钟与模型记录','Events and model I/O')],
       ['trace/'+s+'-path.json',l('实测轨迹','Measured paths')],
       ['film/'+s+'.json',l('音画校验','Media verification')],
-      [s+(en||s==='twin'?'.md':'.zh-CN.md'),l('验收协议','Protocol')]
+      ['evidence/'+s+'-'+trace.attempt+'-audit.json',l('物理复核','Physics audit')],
+      [s+(s==='twin' ? en?'.en.md':'.md' : en?'.md':'.zh-CN.md'),l('验收协议','Protocol')]
     ].map(([url,title])=>{const a=el('a',title);a.href='v05/'+url;a.target='_blank';a.rel='noopener';return a}))
     tex('tip',l('点时间轴查看这一刻的模型输入和动作。橙线标出改口，虚线表示预热。','Choose a moment to inspect the model and arm. Orange marks speech edits. Dashed lines show prefill.'))
+    milestones()
     draw()
   } else {
     tex('engine','SKYDIVE STREAMRUA     /     V0.5')
@@ -157,6 +159,48 @@ function story() {
     pairs=[[String(catalog.available.length),l('物理场景','Simulations')],['1080p',l('画面分辨率','Resolution')],['30 fps',l('视频帧率','Video rate')]]
   }
   $('metrics').replaceChildren(...pairs.map(([v,title])=>{ const div=el('div');div.append(el('b',v),el('span',title));return div }))
+}
+
+function milestones() {
+  const records=trace.timing.map((turn,i)=>{
+    const voice=trace.speech[i], box=el('div')
+    const heading=el('p',en?voice.en:voice.zh), audio=el('a',l('原始音频 ↗','Source audio ↗'))
+    audio.href='v05/voice/'+selected+'/'+voice.v+'.wav'
+    audio.target='_blank'
+    audio.rel='noopener'
+    heading.append(audio)
+    const events=[
+      [-turn.onset_to_final_ms,l('有声包到达','Voice onset')],
+      [turn.onset_to_interrupt_ms==null?null:turn.onset_to_interrupt_ms-turn.onset_to_final_ms,l('旧动作中断','Interrupted')],
+      [0,l('识别完成','ASR final')],
+      [turn.final_to_request_ms,l('发出请求','Request')],
+      [turn.final_to_first_delta_ms,l('首段模型输出','First text')],
+      [turn.final_to_line_ms,l('首条执行指令到齐','First drive line')],
+      [turn.final_to_physics_ms,l('首个物理采样','First drive sample')]
+    ]
+    if (selected==='twin' && i===1) {
+      const hand=trace.physics.edit
+      events.push([hand.receiver_after_final_ms,l('持物手接管','Carrying hand')],[hand.turn_after_final_ms,l('实测转向','Reversal')])
+    }
+    const buttons=el('div',undefined,'moments')
+    for (const [ms,title] of events) {
+      if (ms==null) continue
+      const moment=voice.final+ms/1000
+      const b=el('button')
+      b.append(el('time',(ms>0?'+':'')+(ms/1000).toFixed(3)+' s'),el('span',title))
+      b.title=time(moment)
+      b.onclick=()=>{
+        vid.pause()
+        setMode(false)
+        seek(Math.ceil(moment*30)/30+.00001)
+        $('player').scrollIntoView({block:'center'})
+      }
+      buttons.append(b)
+    }
+    box.append(heading,buttons)
+    return box
+  })
+  $('milestones').replaceChildren(...records)
 }
 
 function draw() {
@@ -222,7 +266,12 @@ async function select(id, keepURL=false) {
   $('edition').hidden=false
   if (!keys.includes(id)||!catalog.available.includes(id)&&id!=='trailer') id=catalog.film?'trailer':catalog.available[0]
   selected=id
-  if (!keepURL) history.replaceState(null,'','#'+id)
+  if (!keepURL) {
+    const loc=new URL(location.href)
+    loc.searchParams.delete('t')
+    loc.hash=id
+    history.replaceState(null,'',loc)
+  }
   menu()
   const [info,record]=await Promise.all([json('film/'+id+'.json'),id==='trailer'?null:entry(id)])
   if (request!==epoch) return
@@ -333,7 +382,14 @@ function tick() {
 }
 
 function bind() {
-  $('lang').onclick=()=>{en=!en;language();setMode(mode)}
+  $('lang').onclick=()=>{
+    en=!en
+    const loc=new URL(location.href)
+    loc.searchParams.set('lang',en?'en':'zh')
+    history.replaceState(null,'',loc)
+    language()
+    setMode(mode)
+  }
   $('play').onclick=toggle
   $('start').onclick=play
   vid.onclick=toggle
@@ -363,7 +419,7 @@ function bind() {
     vid.pause()
     try {
       const records=await Promise.all(catalog.available.map(entry))
-      await openSync(records,$,l)
+      await openSync(records,$,l,selected)
     } catch(e){fail(e)}
   }
   window.addEventListener('hashchange',()=>select(location.hash.slice(1),true).catch(fail))
@@ -382,5 +438,7 @@ async function init(){
   language()
   bind()
   await select(location.hash.slice(1),true)
+  const at=Number(new URLSearchParams(location.search).get('t'))
+  if(Number.isFinite(at) && at>0 && at<duration) seek(at)
 }
 init().catch(fail)

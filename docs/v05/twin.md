@@ -1,5 +1,7 @@
 # Midair Handoff · 双臂空中交接
 
+[English](twin.en.md) · [原速全片](film/twin.mp4) · [原始模型记录](trace/twin.json) · [首次判定](evidence/twin-1-first-check.json) · [同回合复核](evidence/twin-1-audit.json)
+
 这是 RoboTwin 2.0 中的一项自定义交互任务。两台 Panda 操作同一根红色长条。第一段语音要求从一只手传给另一只手，中途不放下，最后放进蓝色托盘。接收手开始搬运后，第二段语音改为橙色托盘。机器人只能听到已经播出的语音。完整运行由 v0.5 共用入口计次，失败与成功同样保留。此页说明固定装置和验收方法，任务结果以实际封存的回合为准。
 
 ## 固定装置

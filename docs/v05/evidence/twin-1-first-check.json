@@ -1,0 +1,154 @@
+{
+  "scene": "twin",
+  "mode": "stream",
+  "success": false,
+  "scope": "Custom task. One physical run. Speech comes from the recorded PCM.",
+  "clock": "First native solver sample under the new drive",
+  "files": 76,
+  "commands": 15,
+  "obsolete_ticks": 0,
+  "replayed_asr": true,
+  "turns": [
+    {
+      "version": 1,
+      "speech": "把红色长条从一只手传给另一只手中间别放下最后放进蓝色托盘",
+      "step": 121,
+      "seq": 2,
+      "line": "MOVE6 L -155 16.4 85 0 0 90 100 23",
+      "onset_to_final_ms": 6470.722,
+      "onset_to_interrupt_ms": null,
+      "final_to_request_ms": 324.267,
+      "request_to_first_delta_ms": 5171.755,
+      "final_to_first_delta_ms": 5496.022,
+      "final_to_line_ms": 5881.538,
+      "final_to_tick_entry_ms": 5978.311,
+      "final_to_physics_ms": 5980.083,
+      "onset_to_physics_ms": 12450.805,
+      "driving_before_reply_end_ms": 20.639,
+      "camera_age_at_request_ms": 103.59
+    },
+    {
+      "version": 2,
+      "speech": "等等改放到橙色托盘里",
+      "step": 551,
+      "seq": 11,
+      "line": "MOVE6 L -315 -120 190 0 0 90 100 27",
+      "onset_to_final_ms": 2338.36,
+      "onset_to_interrupt_ms": 58.188,
+      "final_to_request_ms": 546.986,
+      "request_to_first_delta_ms": 2864.135,
+      "final_to_first_delta_ms": 3411.121,
+      "final_to_line_ms": 3867.24,
+      "final_to_tick_entry_ms": 3916.452,
+      "final_to_physics_ms": 3918.009,
+      "onset_to_physics_ms": 6256.369,
+      "driving_before_reply_end_ms": 31.123,
+      "camera_age_at_request_ms": 340.893
+    }
+  ],
+  "physics": {
+    "success": false,
+    "criteria": {
+      "continuous_midair_pass": false,
+      "encoder_trigger_verified": true,
+      "live_destination_change": true,
+      "stable_orange_release": true,
+      "no_inter_arm_or_self_collision": true,
+      "completed": true
+    },
+    "scope": "Custom RoboTwin 2.0 physical handoff. One fixed scene.",
+    "control_steps": 797,
+    "physics_steps": 19925,
+    "solver_spacing_ms_p50_p95_max": [
+      3.9979050000000003,
+      4.253897749999999,
+      518.516548
+    ],
+    "impact_samples": {
+      "inter_arm": 0,
+      "self": 0,
+      "fixtures": 0
+    },
+    "handoff": {
+      "airborne_samples_inclusive": [
+        5855,
+        16998
+      ],
+      "four_pad_samples_inclusive": [
+        10126,
+        11102
+      ],
+      "four_pad_ms": 3908.0,
+      "peak_bottom_clearance_mm": 91.25784837812022,
+      "donor": "L",
+      "receiver": "R",
+      "no_two_pad_support": 0,
+      "longest_gap_ms": 0.0,
+      "nonfinger_support_samples": 0,
+      "lost_height_samples": 0,
+      "donor_only_samples_inclusive": [
+        5855,
+        10123
+      ],
+      "receiver_only_samples_inclusive": [
+        11107,
+        16998
+      ],
+      "donor_vertical_impulse_over_weight": -0.1548528488926577,
+      "receiver_vertical_impulse_over_weight": -0.005390653791918942,
+      "min_four_pad_clearance_mm": 87.86966954621903,
+      "min_four_pad_impulse_Ns": 0.000195651562535204
+    },
+    "edit": {
+      "asr": [
+        "把红色长条从一只手传给另一只手中间别放下最后放进蓝色托盘",
+        "等等改放到橙色托盘里"
+      ],
+      "interrupted": true,
+      "start_sample": 12401,
+      "trigger_step": 496,
+      "audible_sample": 12411,
+      "asr_sample": 12917,
+      "receiver_supported_at_onset": true,
+      "receiver_first_drive_sample": 15126,
+      "receiver_after_final_ms": 9744.584666,
+      "receiver_after_onset_ms": 12082.944621,
+      "receiver_exclusive_through_speech_and_takeover": true,
+      "active_during_edit": true,
+      "blue_distance_decrease_mm": 25.12870350230978,
+      "original_bar_dx_mm": 21.71816397458315,
+      "original_arm_dx_mm": 21.71422776064354,
+      "changed_bar_dx_mm": -244.0954465419054,
+      "changed_arm_dx_mm": -244.0974546680722,
+      "turn_sample": 15168,
+      "turn_after_final_ms": 9913.456904,
+      "turn_after_onset_ms": 12251.816859
+    },
+    "landing": {
+      "blue_contact_samples_inclusive": null,
+      "orange_contact_samples_inclusive": [
+        18471,
+        19925
+      ],
+      "final_pads_touching": false,
+      "settle_samples": 125,
+      "settle_min_corner_margin_mm": 49.88067010234416,
+      "settle_max_floor_error_mm": 0.0001329616865471464,
+      "settle_max_displacement_mm": 0.0,
+      "settle_max_rotation_deg": 0.0,
+      "receiver_opening_increase_mm": 32.003529369831085
+    },
+    "audit": {
+      "max_fk_error_mm": 0.000581378590873431,
+      "max_fk_error_rad": 1.0759741664160974e-06,
+      "commands": {
+        "L": 7,
+        "R": 7,
+        "LR": 1
+      },
+      "max_drive_error_mm": 0.0027038965356625017,
+      "max_drive_error_rad": 2.5145425264859844e-06,
+      "encoder_trigger_step": 496
+    }
+  }
+}
