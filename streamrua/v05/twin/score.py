@@ -151,8 +151,18 @@ def _assess(run_dir: Path):
         "completed": any(e["event"] == "settled" and e["version"] == 2 for e in events),
     }
     intervals = np.diff(times[1:]) / 1e6
+    historical = dict(
+        conditions,
+        continuous_midair_pass=support.get("original_normal_only_pass", False),
+    )
     return {
         "success": all(conditions.values()),
+        "original_normal_only_success": all(historical.values()),
+        "support_method": (
+            "Corrected COM momentum estimate during exclusive two-pad contact. "
+            "PhysX contact reports omit tangential impulses. The historical result "
+            "used the signed vertical projection of normal impulses alone."
+        ),
         "criteria": conditions,
         "scope": "Custom RoboTwin 2.0 physical handoff. One fixed scene.",
         "control_steps": len(controls) - 1,

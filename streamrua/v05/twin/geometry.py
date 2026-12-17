@@ -13,6 +13,13 @@ MIN_OVERLAP = 20  # 80 ms
 MIN_CLEARANCE = 0.020
 TRANSFER_CLEARANCE = 0.040
 SETTLE = HZ // 2
+MIN_WEIGHT_RATIO = 0.20
+GRAVITY = 9.81
+MASS = float(8 * np.prod(BAR_HALF) * BAR_DENSITY)
+WEIGHT_IMPULSE = MASS * GRAVITY / HZ
+# Use the lower of the two material coefficients (Panda 0.30, bar 0.50).
+# This checks whether the measured pressure could supply the missing force.
+FRICTION_BUDGET = 0.30
 
 
 def interval(mask):
@@ -56,6 +63,100 @@ def contact_columns(controls, samples):
     return data
 
 
+def momentum_balance(samples, contacts, window, arm):
+    """Estimate total upward support while exactly one hand is in contact.
+
+    SAPIEN 3.0.0b1 forwards PxContactPair::extractContacts, which reports
+    normal * scalar impulse. Side-pinching fingers support a horizontal bar
+    mainly by friction. The bar is a uniform, free box with no hidden drives.
+    Its stored origin is its centre of mass. A difference of two successive
+    displacement rates gives an estimate of momentum change, including the
+    effect of unreported tangential forces. No individual friction values
+    or instantaneous post-solver velocities are recoverable from this file.
+    """
+    if duration(window) < MIN_OVERLAP or window[0] < 2:
+        return {"passed": False, "reason": "Insufficient momentum samples"}
+    first, last = window
+    section = slice(first, last + 1)
+    pair = slice(2 * arm, 2 * arm + 2)
+    recorded = samples[section]
+    impulse = recorded["impulse"][:, pair]
+    magnitudes = contacts[section, pair]
+    # Independent gates: no side load from the other arm, table or container,
+    # and both pads show nonzero, opposing pressure throughout this interval.
+    if not (
+        np.all(magnitudes > EPS)
+        and np.all(np.linalg.norm(impulse, axis=2) > EPS)
+        and np.all((impulse[:, 0] * impulse[:, 1]).sum(axis=1) < 0)
+        and np.all(np.delete(contacts[section], pair, axis=1) <= EPS)
+        and np.all(recorded["impact"][:, 0] <= EPS)
+        and np.all(
+            np.linalg.norm(np.delete(recorded["impulse"], pair, axis=1), axis=2) <= EPS
+        )
+    ):
+        return {"passed": False, "reason": "No exclusive opposing pad pair"}
+
+    # Sample i ends at the recorded pose. Include the two preceding poses
+    # when computing the first estimate. Simulated dt is always 1/250 s.
+    positions = samples["bar"][first - 2 : last + 1, :3]
+    world = positions.astype(float)
+    required = MASS * HZ * np.diff(world, n=2, axis=0)
+    required[:, 2] += WEIGHT_IMPULSE
+    ratio = required[:, 2] / WEIGHT_IMPULSE
+    normal = impulse.sum(axis=1)
+    residual = required - normal
+
+    # Allow one float32 ULP per stored coordinate. Four ULP cover the
+    # second difference (+1,-2,+1). Summing k consecutive differences
+    # telescopes to four boundary positions, so the mean bound scales as 1/k.
+    ulp = np.abs(np.spacing(positions)).max(axis=0).astype(float)
+    error = 4 * MASS * HZ * ulp
+    ratio_error = float(error[2] / WEIGHT_IMPULSE)
+    full = float(ratio.mean())
+    width = MIN_OVERLAP
+    rolling = np.convolve(ratio, np.ones(width) / width, mode="valid")
+    low = float(rolling.min())
+
+    # The velocity register was not recorded. Vary the endpoint secants
+    # wholly inside the exclusive interval to test boundary sensitivity.
+    # Their midpoints are (last - first - h) samples apart.
+    inside = world[2:, 2]
+    estimates = {}
+    lower = [full - ratio_error / len(ratio), low - ratio_error / width]
+    for h in (1, 2, 4, 8, 16, 25):
+        if 2 * h >= last - first:
+            continue
+        span = h * (last - first - h)
+        delta = (inside[-1] - inside[-1 - h]) - (inside[h] - inside[0])
+        value = float(1 + delta * HZ**2 / (GRAVITY * span))
+        estimates[str(h)] = value
+        lower.append(value - ratio_error / span)
+
+    # A necessary aggregate friction bound. The residual also contains
+    # finite-difference and integration error, so it cannot identify the
+    # friction on either pad. Reject physically implausible support.
+    mu = (np.linalg.norm(residual, axis=1) + np.linalg.norm(error)) / magnitudes.sum(
+        axis=1
+    )
+    feasible = bool(np.all(mu <= FRICTION_BUDGET))
+    return {
+        "passed": bool(min(lower) > MIN_WEIGHT_RATIO and feasible),
+        "samples": len(ratio),
+        "total_support_over_weight_estimate": full,
+        "mean_quantization_bound": ratio_error / len(ratio),
+        "min_single_step_estimate": float(ratio.min()),
+        "min_20_step_mean": low,
+        "inner_endpoint_estimates_by_span": estimates,
+        "min_checked_ratio_less_quantization": min(lower),
+        "required_impulse_Ns": required.sum(axis=0).tolist(),
+        "normal_impulse_Ns": normal.sum(axis=0).tolist(),
+        "unresolved_impulse_Ns": residual.sum(axis=0).tolist(),
+        "max_residual_over_pressure_including_quantization": float(mu.max()),
+        "friction_budget": FRICTION_BUDGET,
+        "friction_bound_satisfied": feasible,
+    }
+
+
 class Flight:
     def __init__(self, samples, impulses):
         self.samples = samples
@@ -83,10 +184,10 @@ class Flight:
             if self.solo[last].any():
                 self.receiver = int(self.solo[last].argmax())
 
-    def _weight(self, window, arm):
+    def _normal_projection(self, window, arm):
         if window is None or arm is None:
             return None
-        # Physical upward support during the longest exclusive interval.
+        # Preserve the original normal-only projection for comparison.
         expected = 8 * np.prod(BAR_HALF) * BAR_DENSITY * 9.81 / HZ
         data = self.samples["impulse"][
             window[0] : window[1] + 1, 2 * arm : 2 * arm + 2, 2
@@ -133,29 +234,37 @@ class Flight:
             & (np.arange(len(self.samples)) > end)
             & (np.arange(len(self.samples)) <= last)
         )
-        dload = self._weight(before, self.donor)
-        rload = self._weight(after, self.receiver)
+        dload = self._normal_projection(before, self.donor)
+        rload = self._normal_projection(after, self.receiver)
+        donor = momentum_balance(self.samples, self.contacts, before, self.donor)
+        receiver = momentum_balance(self.samples, self.contacts, after, self.receiver)
         diagnostics.update(
             donor_only_samples_inclusive=before,
             receiver_only_samples_inclusive=after,
             donor_vertical_impulse_over_weight=dload,
             receiver_vertical_impulse_over_weight=rload,
+            historical_fields="The two vertical_impulse_over_weight fields contain only signed normal projections.",
+            donor_balance=donor,
+            receiver_balance=receiver,
             min_four_pad_clearance_mm=float(
                 1000 * self.clearance[start : end + 1].min()
             ),
             min_four_pad_impulse_Ns=float(self.contacts[start : end + 1, :4].min()),
         )
-        passed = (
+        contact_checks = (
             not gaps.any()
             and not external.any()
             and not low.any()
             and duration(self.shared) >= MIN_OVERLAP
             and duration(before) >= MIN_OVERLAP
             and duration(after) >= MIN_OVERLAP
-            and dload > 0.20
-            and rload > 0.20
         )
-        return bool(passed), diagnostics
+        diagnostics["original_normal_only_pass"] = bool(
+            contact_checks and dload > MIN_WEIGHT_RATIO and rload > MIN_WEIGHT_RATIO
+        )
+        return bool(
+            contact_checks and donor["passed"] and receiver["passed"]
+        ), diagnostics
 
     def landing(self):
         # Blue is viewer-left. Orange is viewer-right. These names and the
