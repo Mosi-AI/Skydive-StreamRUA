@@ -1,0 +1,184 @@
+"""CPU checks of isolated interfaces. No Isaac process, policy or scene rollout."""
+
+from __future__ import annotations
+
+import io
+import json
+import math
+import socket
+from unittest.mock import Mock, patch
+
+import numpy as np
+import pytest
+
+from streamrua.actions.isaac_audit import _ARM, _forward
+from streamrua.v04.dojo import pose
+from streamrua.v04.pose6 import PoseMove
+from streamrua.v05.dojo.adapter import INSTRUCTIONS, Adapter, create
+from streamrua.v05.dojo.cues import Cues, Reading
+from streamrua.v05.dojo.motion import JointMove, joint_segment, parse
+from streamrua.v05.dojo.socket import connect, seal
+
+LINE = "MOVEJ6 140 -180 145 8 -14 7 65 50"
+
+
+def test_two_strict_path_types_and_no_numeric_defaults():
+    assert type(parse(LINE)) is JointMove
+    assert type(parse(LINE.replace("J", ""))) is PoseMove
+    for bad in (
+        LINE[:-3],
+        LINE + "\nEND",
+        LINE.replace(" 65 ", " 101 "),
+        LINE.replace(" 7 ", " inf "),
+        LINE.replace("145", "351"),
+        LINE.replace("MOVEJ6", "movej6"),
+        LINE.replace(" 8 ", " "),
+        LINE.replace("-14", "-181"),
+        LINE.replace("50", "12.0"),
+        LINE.replace("50", "0"),
+        "MOVE6 40 -35 44 0 2 0 50 7 extra",
+    ):
+        with pytest.raises(ValueError):
+            parse(bad)
+    for term in ("shampoo", "toy", "car_", "undo", "洗发水", "toy car", "resume"):
+        assert term not in INSTRUCTIONS.lower()
+
+
+def test_model_path_choice_required_to_unwind_wrist():
+    q = [0.0] * 6
+    bias = 0.00025
+    command = parse(LINE)
+    with pytest.raises(ValueError, match="joint step"):
+        pose.segment(parse(LINE.replace("J", "")), q, 0.6, bias)
+    path, grip = joint_segment(command, q, 0.6, bias)
+    point, direction, closing = _forward(path[-1], bias)
+    expected = pose.orientation(8, -14, 7)
+    np.testing.assert_allclose(point, (0.14, -0.18, 0.145), atol=1e-10, rtol=0)
+    np.testing.assert_allclose(direction, expected[:, 0], atol=1e-9, rtol=0)
+    np.testing.assert_allclose(closing, expected[:, 1], atol=1e-9, rtol=0)
+    assert len(path) == len(grip) == 50
+    for i, (sample, jaw) in enumerate(zip(path, grip), 1):
+        t = i / 50
+        u = t * t * (3 - 2 * t)
+        np.testing.assert_allclose(sample, u * path[-1], atol=1e-15)
+        assert math.isclose(jaw, 0.6 + u * ((10 + 44 * 0.65) / 54 - 0.6))
+
+
+def test_rejected_path_is_atomic_and_interruption_preserves_drive():
+    client = Adapter.__new__(Adapter)
+    client.pose6d = True
+    client._feedback = {"terminal": False, "joint_action": {_ARM: [0.0] * 6}}
+    client._root_bias, client._drive = 0.00025, 0.6
+    client._action = {"original": 0.6}
+    client.start(parse(LINE))
+    original = client._segment
+    client._age = 13
+    for invalid in (LINE.replace("J", ""), LINE[:-2] + "1"):
+        with pytest.raises(ValueError):
+            client.start(parse(invalid))
+        assert client._segment is original and client._age == 13
+    client.interrupt()
+    assert client._segment is None
+    with pytest.raises(RuntimeError):
+        client.tick()
+    client._advance = Mock()
+    client.hold()
+    client._advance.assert_called_once_with({"original": 0.6})
+
+
+def test_external_speaker_uses_encoders_and_has_no_object_inputs():
+    cue = Cues()
+    low = Reading(50, 21, 33)
+    up = Reading(7, 141, 34)
+    opened = Reading(50, 28, 88)
+    assert not cue.ready(1, 0, True, low)
+    assert not cue.ready(1, 0, True, Reading(23, 141, 34))
+    assert not cue.ready(1, 2, False, up)
+    assert cue.ready(1, 0, True, up)
+    assert not cue.ready(1, 0, True, up)
+    assert not cue.ready(2, 9, False, up)
+    assert not cue.ready(2, 0, True, opened)
+    assert cue.ready(2, 5, False, Reading(0, 130, 88))
+    assert not cue.ready(3, 0, True, Reading(-110, 21, 83))
+    assert not cue.ready(3, 0, True, Reading(-110, 120, 82))
+    assert cue.ready(3, 4, False, Reading(-110, 120, 82))
+    assert not cue.ready(4, 7, False, Reading(0, 120, 88))
+    assert cue.ready(4, 6, False, opened)
+    assert not cue.ready(5, 30, False, opened)
+
+
+def packet():
+    return {
+        "joint_action": {s + "_arm_joint_state": [0.0] * 6 for s in ("left", "right")},
+        "fingers": {s: [0.044, 0.044] for s in ("left", "right")},
+    }
+
+
+def test_camera_cadence_guard_and_encoder_motion():
+    client = Adapter.__new__(Adapter)
+    client._rgb, client._film = None, None
+    client.step, client._last_drive = 16, 10
+    client._last_q, client._last_slides = [0.0] * 12, [0.044] * 4
+    client._feedback, client._last_host = packet(), 10
+    assert client._due() and not client.film_due()
+    client.step += 1
+    with patch("time.monotonic_ns", return_value=399_999_999):
+        assert not client._due()
+        client._feedback["joint_action"][_ARM][0] += 0.001
+        assert client._due()
+        client._feedback = packet()
+        client._feedback["fingers"]["right"][1] -= 0.0005
+        assert client._due()
+    client._feedback = packet()
+    with patch("time.monotonic_ns", return_value=400_000_010):
+        assert client._due()
+
+
+def test_sample_retains_solver_times_even_after_state_capture():
+    client = Adapter.__new__(Adapter)
+    client._receipts = io.StringIO()
+    client._clock, client.step, client._last_exposure = 100, 7, 1.0
+    profile = {"physics": 34, "observation": 55, "encoder_samples": list(range(10))}
+    msg = {
+        **packet(),
+        "step": 7,
+        "sim_steps": 170,
+        "substep_joints": [{}] * 10,
+        "profile_ns": profile,
+        "dispatcher_time": None,
+        "evidence": {"sensitive": True},
+    }
+    client._record((msg.copy(), None, None, None))
+    sample = dict(
+        msg, dispatcher_time=2.0, profile_ns={"physics": 0, "observation": 89}
+    )
+    client._record((sample.copy(), b"rgb", b"depth", b"film"))
+    assert client._feedback["profile_ns"] == dict(profile, camera=89)
+    assert "evidence" not in client._feedback
+    assert client._evidence == {"sensitive": True}
+    assert client.film_due()
+    assert json.loads(client._receipts.getvalue())["camera_ns"] == 89
+    with pytest.raises(RuntimeError, match="Duplicate"):
+        client._record((sample.copy(), b"rgb", b"depth", b"film"))
+
+
+def test_no_accidental_reset_of_an_existing_worker(tmp_path, monkeypatch):
+    monkeypatch.delenv("STREAMRUA_V05_ISAAC_SOCKET", raising=False)
+    monkeypatch.setenv("STREAMRUA_V04_ISAAC_SOCKET", "old")
+    with pytest.raises(RuntimeError, match="V05"):
+        create(tmp_path)
+    with socket.socket(socket.AF_UNIX) as server:
+        address = tmp_path / "sim"
+        if len(bytes(address)) > 107:
+            pytest.skip("Unix socket path too long")
+        server.bind(str(address))
+        tag, expected = seal(address)
+        with pytest.raises(RuntimeError, match="receipt"):
+            connect(address)
+        tag.write_text(expected + "bad")
+        with pytest.raises(RuntimeError, match="receipt"):
+            connect(address)
+        tag.write_text(expected)
+        with patch("streamrua.v05.dojo.socket.Connection") as link:
+            assert connect(address) is link.return_value
+            link.assert_called_once_with(address)
