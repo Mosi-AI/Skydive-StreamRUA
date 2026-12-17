@@ -12,6 +12,7 @@ from .adapter import INSTRUCTIONS, Adapter, _attach
 from .motion import parse
 from .showcase_view import Frame, View
 from .transit import Transit
+from .view import GALLERY_NAME
 
 KEYS = ("car", "shampoo")
 
@@ -35,6 +36,7 @@ def solver_ns(state):
 
 
 class Showcase(Adapter):
+    film_views = (*Adapter.film_views, GALLERY_NAME)
     instructions = (
         INSTRUCTIONS
         + """
@@ -47,6 +49,7 @@ For compatible consecutive MOVE6 translations only, a monotone time profile can 
         self.info.update(
             task="Undo and replan",
             retiming="X5 monotone cubic progress, unchanged jaws and aligned translations",
+            capture_policy="all drives, six settling ticks, encoder change or 400 ms, latest RGB-D plus live encoders",
         )
         self._handoff = self._timing = self._transit = None
 

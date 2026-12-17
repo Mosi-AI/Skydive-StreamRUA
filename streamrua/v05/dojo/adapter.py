@@ -68,6 +68,7 @@ class Adapter(Scene):
 
     instructions = INSTRUCTIONS
     parse = staticmethod(parse)
+    film_views = (NAME,)
 
     def __init__(self, connection, run_dir, receipts):
         self._receipts = receipts
@@ -78,11 +79,11 @@ class Adapter(Scene):
         if (
             self.info["layout_sha256"] != LAYOUT
             or self.info["joint_trace_hz"] != 250
-            or worker.get("film_view") != NAME
+            or worker.get("film_view") not in self.film_views
             or worker.get("timed_substeps") is not True
         ):
             raise RuntimeError("Expected the fixed X5 worker with solver clocks")
-        verify(self.info["film_camera"])
+        verify(self.info["film_camera"], worker["film_view"])
         (self.run_dir / "depth").mkdir()
         self.info.update(
             task="A desk in progress",

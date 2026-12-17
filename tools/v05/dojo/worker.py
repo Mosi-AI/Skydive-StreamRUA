@@ -1,7 +1,8 @@
 """Serve exactly one Isaac Sim connection on an already isolated GPU.
 
 Start with python -m tools.v05.dojo.worker --run ... in the prepared Kit
-environment. The first client disconnect closes this worker. No automatic
+environment. For the car or shampoo demo, add --gallery for the fixed 1080p
+side view. The first client disconnect closes this worker. No automatic
 restart or second reset. An unused listener also has a finite idle timeout.
 """
 
@@ -13,15 +14,15 @@ import socket
 from pathlib import Path
 
 from streamrua.v05.dojo.socket import seal
-from streamrua.v05.dojo.view import NAME, SIZE, register
+from streamrua.v05.dojo.view import GALLERY_NAME, NAME, SIZE, register
 
 
-def serve(listener, path, app, root, timeout):
+def serve(listener, path, app, root, timeout, *, view=NAME):
     from tools.v04_dojo_server import FILM_VIEWS, Rendering, _physics_workers, episode
 
     options = Rendering(
         size=SIZE,
-        view=NAME,
+        view=view,
         fabric=True,
         fast_reads=True,
         timed_substeps=True,
@@ -31,7 +32,7 @@ def serve(listener, path, app, root, timeout):
     )
     listener.listen(1)
     listener.settimeout(timeout)
-    with register(FILM_VIEWS), _physics_workers(2):
+    with register(FILM_VIEWS, view), _physics_workers(2):
         marker, identity = seal(path)
         with marker.open("x", encoding="ascii") as out:
             out.write(identity)
@@ -61,6 +62,11 @@ def main(argv=None):
     ):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--idle-seconds", type=int, default=600)
+    parser.add_argument(
+        "--gallery",
+        action="store_true",
+        help="Fixed side view for demo car and shampoo. The head camera is unchanged.",
+    )
     args = parser.parse_args(argv)
     if not 1 <= args.idle_seconds <= 3600:
         parser.error("Idle timeout must be between 1 and 3600 seconds")
@@ -88,7 +94,14 @@ def main(argv=None):
             launcher = native.launch(root, experience, kit)
             try:
                 _layer = offline(root, cache)
-                serve(listener, path, launcher.app, root, args.idle_seconds)
+                serve(
+                    listener,
+                    path,
+                    launcher.app,
+                    root,
+                    args.idle_seconds,
+                    view=GALLERY_NAME if args.gallery else NAME,
+                )
             finally:
                 path.unlink(missing_ok=True)
                 launcher.app.close()

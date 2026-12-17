@@ -15,11 +15,22 @@ from PIL import Image
 
 from streamrua.actions.isaac_audit import _ARM, _JAW
 from streamrua.v04.dojo import pose
-from streamrua.v04.dojo.scene import describe
+from streamrua.v04.dojo.layout import FILM_VIEWS, spectator
+from streamrua.v04.dojo.scene import describe, film_pixel
 from streamrua.v05.dojo import showcase
+from streamrua.v05.dojo.adapter import Adapter
+from streamrua.v05.dojo.physical import _rotated
 from streamrua.v05.dojo.showcase_audit import Reference, _elevated, _sensors
 from streamrua.v05.dojo.showcase_view import Frame
 from streamrua.v05.dojo.transit import Transit
+from streamrua.v05.dojo.view import (
+    GALLERY_NAME,
+    GALLERY_TRIPOD,
+    NAME,
+    SIZE,
+    register,
+    verify,
+)
 
 # Arbitrary reachable translation, unrelated to either gallery object.
 LINE = "MOVE6 180 -180 145 8 -14 -80 78 16"
@@ -35,6 +46,40 @@ def pose_start():
         np.zeros(6),
         BIAS,
     )
+
+
+def test_gallery_side_view_is_explicit_and_does_not_change_operator():
+    assert Adapter.film_views == (NAME,)
+    assert showcase.Showcase.film_views == (NAME, GALLERY_NAME)
+    original = FILM_VIEWS.copy()
+    with register(FILM_VIEWS, GALLERY_NAME):
+        assert NAME not in FILM_VIEWS and FILM_VIEWS[GALLERY_NAME] == GALLERY_TRIPOD
+        spec = spectator(*FILM_VIEWS[GALLERY_NAME])
+        with pytest.raises(RuntimeError), register(FILM_VIEWS, GALLERY_NAME):
+            pass
+    with pytest.raises(ValueError), register(FILM_VIEWS, "arbitrary"):
+        pass
+    assert FILM_VIEWS == original
+    world = np.eye(4)
+    world[:3, :3] = np.array([_rotated(spec["ori"], v) for v in np.eye(3)]).T
+    world[:3, 3] = spec["pos"]
+    focal = 1603.4359341445956
+    camera = {
+        "size": list(SIZE),
+        "intrinsic_matrix": [[focal, 0, 960], [0, focal, 540], [0, 0, 1]],
+        "extrinsic_matrix": world.astype(np.float32).tolist(),
+    }
+    verify(camera, GALLERY_NAME)
+    with pytest.raises(ValueError):
+        verify(camera)
+    aim = np.array(GALLERY_TRIPOD[1]) - [0, 0, 0.765]
+    np.testing.assert_allclose(film_pixel(camera, aim), [960, 540], atol=0.001)
+    # A translation toward the operator reads as lateral travel. The motion
+    # and lift remain visible above the lower caption band.
+    for point in (aim, aim + [0, -0.18, 0], aim + [0, -0.18, 0.16]):
+        x, y = film_pixel(camera, point)
+        assert 0 < x < 1920 and 0 < y < 0.78 * 1080
+    assert film_pixel(camera, aim + [0, -0.18, 0])[0] < 810
 
 
 def test_same_autonomous_grammar_and_no_implicit_worker(tmp_path, monkeypatch):

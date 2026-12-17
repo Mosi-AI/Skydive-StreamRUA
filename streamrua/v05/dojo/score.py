@@ -144,13 +144,14 @@ def _verify_first(folder, doc, first):
         )
 
 
-def _exposures(root, rows, info):
-    _require(info["worker"]["film_view"] == NAME, "unexpected film view")
-    verify(info["film_camera"])
+def _exposures(root, rows, info, *, film_views=(NAME,)):
+    name = info["worker"]["film_view"]
+    _require(name in film_views, "unexpected film view")
+    verify(info["film_camera"], name)
     receipts = {}
     host = renderer = -1
     for shot in _rows(root / "exposures.jsonl"):
-        verify(dict(shot["calibration"], size=SIZE))
+        verify(dict(shot["calibration"], size=SIZE), name)
         tick = _integer(shot["step"])
         state = rows[tick]["state"]
         _require(

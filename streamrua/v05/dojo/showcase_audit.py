@@ -37,7 +37,7 @@ from ...v04.dojo.score import LIMITS, physical
 from .adapter import LAYOUT, SEED
 from .audit import JointReference, _calibration, physical_timing, timeline
 from .score import _exposures, _json, _rows
-from .showcase import _check_key
+from .showcase import Showcase, _check_key
 from .showcase_view import surface_text
 
 
@@ -229,7 +229,7 @@ def _sensors(root, info, rows, shots, seq, doc):
 
 
 def verify_views(root, info, rows, first, drives):
-    shots = _exposures(root, rows, info)
+    shots = _exposures(root, rows, info, film_views=Showcase.film_views)
     inputs = {}
     for path in sorted((root / "queries").glob("*/input.json")):
         seq = int(path.parent.name)
@@ -256,6 +256,7 @@ def verify_views(root, info, rows, first, drives):
     )
     return {
         "after_release_image_step": tick,
+        "spectator": info["worker"]["film_view"],
         "verified_policy_inputs": len(inputs),
         "verified_film_frames": len(shots),
         "max_image_age_ticks": max(
