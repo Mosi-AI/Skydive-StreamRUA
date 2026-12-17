@@ -213,6 +213,7 @@ def test_sample_retains_solver_times_even_after_state_capture():
         **packet(),
         "step": 7,
         "sim_steps": 170,
+        "film": {},
         "substep_joints": [{}] * 10,
         "profile_ns": profile,
         "dispatcher_time": None,

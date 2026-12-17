@@ -2,17 +2,51 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 
 import pytest
+from PIL import Image
 
 from streamrua.v04.dojo.audit import _PoseReference
 from streamrua.v04.dojo.pose import segment
 from streamrua.v05.dojo.audit import JointReference, _commands, timeline
 from streamrua.v05.dojo.motion import joint_segment, parse
 from streamrua.v05.dojo.physical import BOTTLE, CAR, _carry, _centre, _flatness
-from streamrua.v05.dojo.score import evaluate
+from streamrua.v05.dojo.score import _verify_first, _verify_frame, evaluate
+from streamrua.v05.dojo.view import SIZE
+
+
+def test_reject_reencoded_frame_with_changed_pixel_or_history(tmp_path):
+    image = Image.new("RGB", SIZE)
+    receipt = {"film_sha256": hashlib.sha256(image.tobytes()).hexdigest()}
+    frame = {"path": "pixel.png"}
+    path = tmp_path / frame["path"]
+    image.save(path)
+    frame["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    _verify_frame(tmp_path, frame, receipt)
+    image.putpixel((0, 0), (1, 0, 0))
+    image.save(path)
+    frame["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="exposure"):
+        _verify_frame(tmp_path, frame, receipt)
+    first = image.crop((0, 0, 640, 480))
+    first.save(tmp_path / "first.png")
+    prior = {
+        "rgb": hashlib.sha256(first.tobytes()).hexdigest(),
+        "image_step": 0,
+        "sensors": "history",
+    }
+    doc = {
+        "previous": None,
+        "image_step": 12,
+        "first_rgb": prior["rgb"],
+        "prompt": "history",
+    }
+    _verify_first(tmp_path, doc, prior)
+    with pytest.raises(ValueError, match="memory"):
+        _verify_first(tmp_path, dict(doc, prompt="changed"), prior)
 
 
 def test_native_bottom_origin_and_unrestricted_horizontal_rotation():

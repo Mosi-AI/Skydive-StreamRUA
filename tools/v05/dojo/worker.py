@@ -25,7 +25,9 @@ def serve(listener, path, app, root, timeout):
         fabric=True,
         fast_reads=True,
         timed_substeps=True,
-        physics_inference=True,
+        # Prior matched ticks did not show a reproducible gain from wrapping
+        # take_action in torch.inference_mode. Keep native execution.
+        physics_inference=False,
     )
     listener.listen(1)
     listener.settimeout(timeout)

@@ -131,6 +131,7 @@ class Adapter(Scene):
                 "physx_step": packet["sim_steps"],
                 "ns": self._last_host,
                 "dispatcher_time": stamp,
+                "calibration": packet["film"],
                 "head_sha256": _digest(rgb),
                 "depth_sha256": _digest(depth),
                 "film_sha256": _digest(film),

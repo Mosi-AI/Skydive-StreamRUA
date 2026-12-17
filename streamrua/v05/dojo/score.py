@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import bisect
 import hashlib
+import io
 import json
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +19,7 @@ from ...v04.dojo.scene import describe
 from .adapter import LAYOUT, SEED
 from .audit import controls, physical_timing, timeline
 from .physical import BOTTLE, CAR, STABLE, physical
-from .view import NAME, verify
+from .view import NAME, SIZE, verify
 
 
 def _json(path):
@@ -110,12 +112,45 @@ def _sensors(root, info, row, receipt, seq):
     return doc
 
 
+def _verify_frame(root, frame, receipt):
+    pixels = (root / frame["path"]).read_bytes()
+    _require(hashlib.sha256(pixels).hexdigest() == frame["sha256"], "altered film PNG")
+    with Image.open(io.BytesIO(pixels), formats=("PNG",)) as image:
+        _require(
+            image.mode == "RGB"
+            and image.size == SIZE
+            and hashlib.sha256(image.tobytes()).hexdigest() == receipt["film_sha256"],
+            "film differs from the spectator exposure",
+        )
+
+
+def _verify_first(folder, doc, first):
+    path = folder / "first.png"
+    restore = doc["previous"] is None and doc["image_step"] != first["image_step"]
+    if restore:
+        with Image.open(path, formats=("PNG",)) as im:
+            _require(
+                im.mode == "RGB"
+                and im.size == (640, 480)
+                and hashlib.sha256(im.tobytes()).hexdigest()
+                == first["rgb"]
+                == doc["first_rgb"]
+                and first["sensors"] in doc["prompt"],
+                "changed first sensor memory",
+            )
+    else:
+        _require(
+            not path.exists() and doc["first_rgb"] is None, "unexpected memory image"
+        )
+
+
 def cameras(root, rows, info, drives):
     _require(info["worker"]["film_view"] == NAME, "unexpected film view")
     verify(info["film_camera"])
     receipts = {}
     host = renderer = -1
     for shot in _rows(root / "exposures.jsonl"):
+        verify(dict(shot["calibration"], size=SIZE))
         tick = _integer(shot["step"])
         state = rows[tick]["state"]
         _require(
@@ -141,7 +176,18 @@ def cameras(root, rows, info, drives):
             "unexpected film frame",
         )
         seen.add(tick)
-    _require(0 in seen and len(rows) - 1 in seen, "incomplete film")
+    _require(
+        0 in seen
+        and len(rows) - 1 in seen
+        and [f["step"] for f in frames] == list(receipts) == sorted(receipts),
+        "incomplete or reordered film",
+    )
+    with ThreadPoolExecutor(2, "film-audit") as pool:
+        checks = [
+            pool.submit(_verify_frame, root, f, receipts[f["step"]]) for f in frames
+        ]
+        for check in checks:
+            check.result()
     for tick, row in enumerate(rows):
         if not row["hold"]:
             _require(tick in seen, "missing motion frame")
@@ -151,6 +197,7 @@ def cameras(root, rows, info, drives):
         seq = int(path.parent.name)
         tick = _integer(_json(path)["image_step"])
         inputs[seq] = _sensors(root, info, rows[tick], receipts[tick], seq)
+        _verify_first(path.parent, inputs[seq], inputs[1])
         query_count += 1
     for row in rows:
         if not row["hold"]:
