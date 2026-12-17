@@ -236,6 +236,11 @@ class Adapter(Scene):
 
 
 def create(run_dir: Path):
+    return _attach(run_dir, Adapter)
+
+
+def _attach(run_dir, constructor):
+    """Only the explicitly selected v0.5 socket may receive a reset."""
     path = os.getenv("STREAMRUA_V05_ISAAC_SOCKET")
     if not path:
         raise RuntimeError("Set STREAMRUA_V05_ISAAC_SOCKET to your isolated worker")
@@ -245,7 +250,7 @@ def create(run_dir: Path):
         )
         connection = connect(path)
         try:
-            env = Adapter(connection, run_dir, receipts)
+            env = constructor(connection, run_dir, receipts)
         except BaseException:
             connection.close()
             raise

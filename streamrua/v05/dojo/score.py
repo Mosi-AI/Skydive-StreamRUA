@@ -144,7 +144,7 @@ def _verify_first(folder, doc, first):
         )
 
 
-def cameras(root, rows, info, drives):
+def _exposures(root, rows, info):
     _require(info["worker"]["film_view"] == NAME, "unexpected film view")
     verify(info["film_camera"])
     receipts = {}
@@ -191,6 +191,11 @@ def cameras(root, rows, info, drives):
     for tick, row in enumerate(rows):
         if not row["hold"]:
             _require(tick in seen, "missing motion frame")
+    return receipts
+
+
+def cameras(root, rows, info, drives):
+    receipts = _exposures(root, rows, info)
     query_count = 0
     inputs = {}
     for path in sorted((root / "queries").glob("*/input.json")):
@@ -222,7 +227,7 @@ def cameras(root, rows, info, drives):
         released_views.append(tick)
     return {
         "native_exposures": len(receipts),
-        "recorded_frames": len(seen),
+        "recorded_frames": len(receipts),
         "verified_policy_inputs": query_count,
         "after_release_image_ticks": released_views,
     }
