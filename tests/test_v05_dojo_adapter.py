@@ -6,6 +6,8 @@ import io
 import json
 import math
 import socket
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from unittest.mock import Mock, patch
 
 import numpy as np
@@ -146,6 +148,40 @@ def packet():
         "joint_action": {s + "_arm_joint_state": [0.0] * 6 for s in ("left", "right")},
         "fingers": {s: [0.044, 0.044] for s in ("left", "right")},
     }
+
+
+def test_depth_archival_keeps_identical_plane_after_next_packet(tmp_path):
+    client = Adapter.__new__(Adapter)
+    client._connection = Mock()
+    client._cleanup = ExitStack()
+    client._feedback = {
+        **packet(),
+        "head": {"intrinsic_matrix": np.eye(3).tolist()},
+        "arms": {"right": [0.0] * 7},
+    }
+    client._rgb, client._drive, client.step = b"ready", 1, 24
+    depth = np.arange(640 * 480, dtype="<f4").reshape(480, 640)
+    depth[1, 1] = np.nan
+    client._depth = depth.tobytes()
+    client._observation = None
+    client._saves = []
+    client._encoder = ThreadPoolExecutor(1)
+    client.run_dir = tmp_path
+    (tmp_path / "depth").mkdir()
+    client.proprioception = lambda: "encoder"
+    with patch(
+        "streamrua.v05.dojo.adapter.describe", return_value="encoder\nsurfaces"
+    ) as read:
+        assert client.observe() == client.observe() == "surfaces"
+        read.assert_called_once()
+        assert read.call_args.args[-1].tobytes() == depth.tobytes()
+    client.step += 1
+    client._depth = bytes(len(client._depth))
+    client.close()
+    recorded = np.load(tmp_path / "depth/step-0024.npy", allow_pickle=False)
+    assert recorded.dtype == depth.dtype and recorded.shape == depth.shape
+    assert recorded.tobytes() == depth.tobytes()
+    assert not (tmp_path / "depth/step-0025.npy").exists()
 
 
 def test_camera_cadence_guard_and_encoder_motion():

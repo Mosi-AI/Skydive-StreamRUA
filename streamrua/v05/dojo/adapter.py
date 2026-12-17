@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import math
 import os
@@ -13,7 +14,8 @@ from pathlib import Path
 import numpy as np
 
 from ...actions.dojo_isaac import _angle, _tool
-from ...v04.dojo.scene import Scene
+from ...v04.dojo.protocol import SENSOR_SIZE
+from ...v04.dojo.scene import Scene, describe
 from .cues import Cues, Reading
 from .motion import JointMove, joint_segment, parse
 from .socket import connect
@@ -47,6 +49,15 @@ def _fingers(packet):
     return tuple(v for side in ("left", "right") for v in packet["fingers"][side])
 
 
+def _save_depth(path, depth):
+    # Build the complete small record first. A network-mounted archive then
+    # receives a single write without an intervening ndarray.tofile seek.
+    with io.BytesIO() as record:
+        np.save(record, depth, allow_pickle=False)
+        with path.open("xb") as out:
+            out.write(record.getbuffer())
+
+
 class Adapter(Scene):
     """The model sees head pixels, visible depth surfaces and measured encoders.
 
@@ -72,6 +83,7 @@ class Adapter(Scene):
         ):
             raise RuntimeError("Expected the fixed X5 worker with solver clocks")
         verify(self.info["film_camera"])
+        (self.run_dir / "depth").mkdir()
         self.info.update(
             task="A desk in progress",
             sensor_protocol=self.instructions,
@@ -155,9 +167,32 @@ class Adapter(Scene):
         return self.frame()
 
     def observe(self):
-        # The common prompt appends proprioception separately. Preserve all
-        # measured depth rows without repeating the encoder sentence.
-        return super().observe().partition("\n")[2]
+        self._ensure_frame()
+        if self._observation is not None:
+            return self._observation
+        # read_exact returns immutable bytes. Retain that same plane for both
+        # the sensor description and the asynchronous NPY sink. Bound pending
+        # writes and propagate errors here or in Scene.close().
+        depth = np.frombuffer(self._depth, dtype="<f4").reshape(SENSOR_SIZE[::-1])
+        while self._saves and (len(self._saves) >= 4 or self._saves[0].done()):
+            self._saves.pop(0).result()
+        path = self.run_dir / "depth" / f"step-{self.step:04d}.npy"
+        self._saves.append(self._encoder.submit(_save_depth, path, depth))
+        data = self._feedback
+        encoders, _, surfaces = describe(
+            self.step,
+            data["arms"]["right"],
+            data["joint_action"]["right_arm_joint_state"],
+            1000 * sum(data["fingers"]["right"]),
+            self._drive,
+            data["head"],
+            depth,
+            pose6d=True,
+        ).partition("\n")
+        if encoders != self.proprioception():
+            raise RuntimeError("X5 sensors out of sync")
+        self._observation = surfaces
+        return surfaces
 
     def proprioception(self):
         data = self._feedback
