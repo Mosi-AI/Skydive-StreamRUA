@@ -21,6 +21,11 @@ def main():
     policy = launch.add_mutually_exclusive_group()
     policy.add_argument("--serial", action="store_true")
     policy.add_argument(
+        "--breakfast",
+        action="store_true",
+        help="One continuous spoken LIBERO breakfast session",
+    )
+    policy.add_argument(
         "--flow",
         action="store_true",
         help="LIBERO only. Continuous RGB-D, NEXT and motion blending.",
@@ -39,9 +44,27 @@ def main():
                 if (registry / scene / f"attempt-{i}").exists()
             ]
             print(f"{scene:<10} {len(used)}/{cap}", " ".join(used))
+        from .ledger import CAP
+
+        used = sorted((registry / "breakfast/libero").glob("attempt-*"))
+        print(f"libero/breakfast {len(used)}/{CAP}")
         return
     if opts.op == "run":
         from .session import run
+
+        if opts.breakfast:
+            if opts.scene != "libero":
+                p.error("--breakfast is only available for LIBERO")
+            from .libero.breakfast.runtime import record
+
+            with attempt(
+                registry / "breakfast",
+                "libero",
+                {"mode": "stream", "task": "breakfast"},
+            ) as root:
+                record(root)
+            print("Recorded", root)
+            return
 
         if opts.flow:
             if opts.scene != "libero":
@@ -68,8 +91,14 @@ def main():
         return
     from .audit import verify_run
 
-    score = importlib.import_module(f"streamrua.v05.{opts.scene}.score")
-    result = verify_run(opts.directory, opts.scene, score.evaluate)
+    ticket = json.loads((opts.directory / "ticket.json").read_text())
+    if opts.scene == "libero" and ticket["settings"].get("task") == "breakfast":
+        from .libero.breakfast.audit import inspect_take
+
+        result = inspect_take(opts.directory)
+    else:
+        score = importlib.import_module(f"streamrua.v05.{opts.scene}.score")
+        result = verify_run(opts.directory, opts.scene, score.evaluate)
     print(json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
     if not result["success"]:
         raise SystemExit(1)

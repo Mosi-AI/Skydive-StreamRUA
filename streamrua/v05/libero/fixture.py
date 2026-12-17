@@ -205,7 +205,7 @@ def scene_xml(source: str) -> str:
     return ET.tostring(xml, encoding="unicode")
 
 
-def initial_state(model, initial):
+def initial_state(model, initial, *, breakfast=False):
     """Copy the base task state, place the free props once and append the rail DOF."""
     import numpy as np
 
@@ -222,6 +222,13 @@ def initial_state(model, initial):
         "butter_1": (0.156, -0.203, 0.010),
         "cream_cheese_1": (0.075, 0.297, 0.010),
     }
+    if breakfast:
+        # Leave room between the centre of the table and the breakfast items.
+        placements.update(
+            orange_juice_1=(0.035, 0.164, 0.070),
+            chocolate_pudding_1=(-0.264, 0.016, 0.015),
+            cream_cheese_1=(0.147, 0.276, 0.010),
+        )
     for name, xyz in placements.items():
         joint = model.joint(f"{name}_joint0").id
         if model.jnt_type[joint] != 0:
@@ -232,7 +239,13 @@ def initial_state(model, initial):
     return np.insert(state, [1 + model.nq, 1 + model.nq + model.nv], 0.0)
 
 
-def open_scene():
+def breakfast_force(step: int) -> float:
+    """A slow conveyor motor for conversation. Independent of the robot and speech."""
+    t = max(0.0, (step + 0.5) / HZ - 3.0)
+    return DAMPING * 0.0055 * min(1.0, t, max(0.0, (42.0 - t) / 4.0))
+
+
+def open_scene(*, breakfast=False):
     """Prepare the native controller and the registered initial frame."""
     import mujoco
     import numpy as np
@@ -249,7 +262,7 @@ def open_scene():
     try:
         model = sim.rs.sim.model._model
         slot = init_index(SEED, len(sim.init_states))
-        state = initial_state(model, sim.init_states[slot])
+        state = initial_state(model, sim.init_states[slot], breakfast=breakfast)
         nq, nv = model.nq, model.nv
         xml = scene_xml(sim.rs.model.get_xml())
         sim.scene_xml = xml

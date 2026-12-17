@@ -51,7 +51,7 @@ def _norm(delta):
     return float(np.linalg.norm(delta))
 
 
-def _physics(rows):
+def _physics(rows, motor=force):
     errors = []
     before = rows[0]["state"]["sim_time"]
     for step, row in enumerate(rows):
@@ -63,7 +63,7 @@ def _physics(rows):
             or digest(state["qpos"]) != state["qpos_sha256"]
             or len(samples) != (25 if step else 0)
             or any(external[:-1])
-            or external[-1] != (force(step - 1) if step else 0.0)
+            or external[-1] != (motor(step - 1) if step else 0.0)
             or abs(state["sim_time"] - before - step / HZ) > 1e-7
         ):
             errors.append(step)

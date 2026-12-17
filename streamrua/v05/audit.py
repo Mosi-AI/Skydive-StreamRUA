@@ -47,13 +47,14 @@ def verify_files(folder):
     return len(inventory)
 
 
-def verify_voice(folder, scene, events):
+def verify_voice(folder, scene, events, *, count=None, factory=None):
+    count = TURNS[scene] if count is None else count
     finals = [e for e in events if e["event"] == "final"]
     demand(
-        [e["version"] for e in finals] == list(range(1, TURNS[scene] + 1)),
+        [e["version"] for e in finals] == list(range(1, count + 1)),
         "Missing speech",
     )
-    with closing(Recognizer()) as decoder:
+    with closing((factory or Recognizer)()) as decoder:
         demand(
             decoder.meta == load(folder / "audio/model.json"),
             "Different ASR configuration",

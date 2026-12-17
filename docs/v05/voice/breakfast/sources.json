@@ -1,0 +1,62 @@
+{
+  "engine": "Kokoro v1.1 Chinese",
+  "source": "Synthetic speech. Live ASR receives only PCM.",
+  "clips": [
+    {
+      "text": "帮我把橙汁放进篮子里。",
+      "speaker": 3,
+      "rate": 0.98,
+      "samples": 34790,
+      "sha256": "d438f28f36047175e1408ebff8a314837e4002edbc0e92a334081bd268ee8ce2"
+    },
+    {
+      "text": "诶，先拿牛奶吧。",
+      "speaker": 3,
+      "rate": 1.08,
+      "samples": 24126,
+      "sha256": "50d5c29f63baa78802b74d9603c0f4538b09d219712d676988c4939aeea780bb"
+    },
+    {
+      "text": "对，就是那盒。放进篮子里。",
+      "speaker": 3,
+      "rate": 1.12,
+      "samples": 38858,
+      "sha256": "8610f04efeca4f8f91dfb8a2d6db8a6cb6876a3b06ab8cffc2c5877702867d1f"
+    },
+    {
+      "text": "算了，牛奶放桌子中间。",
+      "speaker": 3,
+      "rate": 1.1,
+      "samples": 30200,
+      "sha256": "5798efb800db85e4e2f6f72dc09e2d9615a7859de0bd820cf71df86f912acd1f"
+    },
+    {
+      "text": "再往左边一点……对，就这儿。",
+      "speaker": 3,
+      "rate": 1.04,
+      "samples": 37600,
+      "sha256": "6985ba968ec23b700854659ada5f16c5b4a20be87fbe48f7246b15b7218cab81"
+    },
+    {
+      "text": "等等，先别松手。",
+      "speaker": 3,
+      "rate": 1.12,
+      "samples": 22824,
+      "sha256": "11cc5920dc122f4b953052bd57a209fc4392858b8739623bba192c59662cf121"
+    },
+    {
+      "text": "好了，放下吧，继续刚才没做完的事。",
+      "speaker": 3,
+      "rate": 1.08,
+      "samples": 51222,
+      "sha256": "b0a24d05798477faaa3039e9c391849f50e87b2b74d04bd3f66e681da7fdb3e5"
+    },
+    {
+      "text": "对，还是放进篮子里。",
+      "speaker": 3,
+      "rate": 1.07,
+      "samples": 26480,
+      "sha256": "ea54b65724e031d02ab84b7abc0218cad8ae20d46bdf23bed8571651a44411b1"
+    }
+  ]
+}

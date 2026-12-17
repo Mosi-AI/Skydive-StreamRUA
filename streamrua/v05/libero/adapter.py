@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .fixture import HZ, JOINT, SEED, force, open_scene
+from .fixture import HZ, JOINT, SEED, breakfast_force, force, open_scene
 from .motion import SYNTAX, Motion, edit_due, parse, proprioception
 from .observer import Observer
 from .trace import Recorder, archive_sim, load_sim, restore
@@ -26,11 +26,12 @@ class Adapter:
     instructions = INSTRUCTIONS
     parse = staticmethod(parse)
 
-    def __init__(self, run_dir: Path, *, continuous=False):
+    def __init__(self, run_dir: Path, *, continuous=False, breakfast=False):
         import mujoco as mj
 
         with ExitStack() as stack:
-            self.sim = open_scene()
+            self.sim = open_scene(breakfast=True) if breakfast else open_scene()
+            self.force = breakfast_force if breakfast else force
             stack.callback(self.sim.close)
             self.motion = Motion(self.sim)
             self.recorder = Recorder(self.sim)
@@ -70,6 +71,12 @@ class Adapter:
             }
             if continuous:
                 self.info["continuous_rgbd"] = True
+            if breakfast:
+                self.info.update(
+                    task_id="breakfast",
+                    task="帮我收拾一下早餐",
+                    motor="breakfast_force",
+                )
             self.resources = stack.pop_all()
 
     @property
@@ -116,7 +123,7 @@ class Adapter:
         # The only externally driven generalized force is the carriage motor.
         # No object pose, predicate, reward or contact enters either command.
         sim = self.sim
-        sim.data.qfrc_applied[self.motor] = force(sim.steps)
+        sim.data.qfrc_applied[self.motor] = self.force(sim.steps)
         sim.env.step(command)
         sim.steps += 1
         # Synchronize world transforms to the integrated qpos at the boundary.

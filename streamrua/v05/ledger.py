@@ -37,7 +37,7 @@ def limit(root: Path, scene: str) -> int:
     return CAP
 
 
-def sources(scene):
+def sources(scene, *, task=None):
     paths = [
         BASE / "run.sh",
         BASE / "tools/v05.sh",
@@ -46,6 +46,13 @@ def sources(scene):
         *(BASE / "tools").rglob("*.sh"),
         *(SOUNDS / scene / f"{i}.wav" for i in range(1, TURNS[scene] + 1)),
     ]
+    if task == "breakfast":
+        from .libero.breakfast import COUNT
+
+        paths.extend(SOUNDS / task / f"{i}.wav" for i in range(1, COUNT + 1))
+        paths.extend(
+            (SOUNDS / task / "sources.json", BASE / "tools/v05/libero/breakfast.json")
+        )
     return {str(p.relative_to(BASE)): hashfile(p) for p in sorted(paths) if p.is_file()}
 
 
@@ -101,7 +108,7 @@ def attempt(root, scene, settings):
             "pid": os.getpid(),
             **revision(),
             "settings": settings,
-            "sources": sources(scene),
+            "sources": sources(scene, task=settings.get("task")),
         }
         save(folder / "ticket.json", ticket)
         print(f"{scene}  {number}/{cap}  {folder}", flush=True)
