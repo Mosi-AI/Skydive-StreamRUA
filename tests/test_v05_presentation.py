@@ -196,6 +196,58 @@ def test_portable_clock_provenance():
             assert w["line_before_reply_end_ms"] >= w["solver_before_reply_end_ms"]
 
 
+def test_insert_floor_and_exact_source_rate():
+    pytest.importorskip("PIL")
+    from tools.v05.lenses import SEC, schedule
+
+    zero = 2**54
+    stamps = [zero + i * SEC // 250 for i in range(251)]
+    schedule_rows = list(schedule(stamps, zero, 0, 10, 3))
+    assert [r[:2] for r in schedule_rows] == [(3 * i, 25 * i) for i in range(10)]
+    assert schedule_rows[0][2] == 0 and schedule_rows[-1][2] == 1
+    with pytest.raises(ValueError, match="Out of range"):
+        list(schedule(stamps, zero, 26, 4, 2))
+
+
+def test_cut_order_and_real_voice_only(monkeypatch):
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("av")
+    pytest.importorskip("scipy")
+    from types import SimpleNamespace
+
+    from tools.v05 import edit
+
+    shot = edit.Shot("libero", 0, 15, 2, "track")
+    with pytest.raises(ValueError, match="Overlap"):
+        edit.boundaries([shot, edit.Shot("libero", 29, 1, 1, "track")])
+    assert edit.boundaries([shot, edit.Shot("libero", 30, 2, 1, "track")]) == [(0, 17)]
+    fixture = object.__new__(edit.Programme)
+    fixture.total = 15
+    fixture.first = []
+    fixture.edits = []
+    fixture.clips = []
+    fixture.annotations = []
+    fixture.samples = np.zeros(fixture.total * edit.SPF)
+    fixture.shots = [shot]
+    mono = np.arange(edit.AUDIO, dtype=float) / edit.AUDIO
+    take = SimpleNamespace(
+        total=30,
+        trace={"events": []},
+        audio=[{"v": 1, "start": 0.1, "end": 0.4, "sha256": "test"}],
+    )
+    fixture.takes = {"libero": SimpleNamespace(take=take)}
+    monkeypatch.setattr(edit, "sound", lambda _: mono)
+    with pytest.raises(ValueError, match="retimed"):
+        fixture._layout()
+    fixture.first.clear()
+    fixture.edits.clear()
+    fixture.shots = [edit.Shot("libero", 3, 15, 1, "voice")]
+    fixture._layout()
+    assert fixture.clips[0]["program_samples"] == [0, 14400]
+    assert np.array_equal(fixture.samples[:14400], mono[4800:19200])
+    assert not fixture.samples[14400:].any()
+
+
 @pytest.mark.parametrize("corruption", ["speech", "control", "clock", "raw", "owner"])
 def test_portable_crosscheck_detects_corruption(corruption):
     from streamrua.v05.ledger import BASE
