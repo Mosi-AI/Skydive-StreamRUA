@@ -196,6 +196,15 @@ def run_data(source, report, dest):
         begin = next((e["received"] for e in workers if e["kind"] == "begin"), None)
         finish = next((e for e in workers if e["kind"] in ("finish", "fault")), None)
         done = finish["received"] if finish else end
+        cancelled = (finish or {}).get("signal_ns")
+        sent = (finish or {}).get("interrupt_sent_ns")
+        if sent is not None:
+            demand(
+                cancelled is not None
+                and doc["created_ns"] <= cancelled <= sent <= done
+                and finish["cancelled"],
+                "Invalid interrupt transport clocks",
+            )
         if doc["kind"] == "action" and begin:
             prompts.append((begin, done))
         jobs.append(
@@ -216,6 +225,8 @@ def run_data(source, report, dest):
                 "prompt": doc["prompt"],
                 "raw": q["raw"],
                 "cancelled": bool((finish or {}).get("cancelled")),
+                "cancel_signal": sec(cancelled) if cancelled is not None else None,
+                "interrupt_written": sec(sent) if sent is not None else None,
                 "parts": [[sec(received), delta] for received, delta in q["parts"]],
             }
         )

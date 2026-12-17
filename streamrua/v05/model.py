@@ -6,7 +6,9 @@ import copy
 import queue
 import threading
 import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -16,6 +18,25 @@ from .evidence import Picture, materialize
 
 now = time.monotonic_ns
 MODEL = "gpt-6.3-astra"
+
+
+class Cancellation(threading.Event):
+    """Wake an idle decoder once. The caller never writes to the RPC pipe."""
+
+    def __init__(self, wake=None):
+        super().__init__()
+        self._once = threading.Lock()
+        self._wake = wake
+        self.signal_ns = None
+
+    def set(self):
+        with self._once:
+            if self.is_set():
+                return
+            self.signal_ns = now()
+            super().set()
+            if self._wake is not None:
+                self._wake()
 
 
 @dataclass
@@ -31,7 +52,7 @@ class Request:
     previous: int | None = None
     reuse_image: bool = False
     first: Picture | None = None
-    cancel: threading.Event = field(default_factory=threading.Event)
+    cancel: Cancellation = field(default_factory=Cancellation)
     created: int = field(default_factory=now)
     text: str = ""
     ended: bool = False
@@ -59,6 +80,17 @@ class CameraThread(Conversation):
     max_prefix_tokens = 24_576
     first_image = None
 
+    def wake(self):
+        # The transport filters out packets without a matching thread or RPC id.
+        # Wake its blocking queue.get immediately without racing a stdin writer.
+        # A pending turn/start must still yield an id before it can be interrupted.
+        self._queue.put_nowait({})
+
+    def _send(self, obj):
+        super()._send(obj)
+        if obj.get("method") == "turn/interrupt":
+            self.turn["interrupt_sent_ns"] = now()
+
     def _inputs(self, prompt, image):
         values = super()._inputs(prompt, image)
         if self.first_image is not None:
@@ -73,7 +105,9 @@ class Lane:
         self.latest = None
         self.wire_seq = 0
         self.pool = ThreadPoolExecutor(1, "vision-policy")
-        self.archiver = ThreadPoolExecutor(1, "model-input")
+        self.archiver = ThreadPoolExecutor(1, "model-evidence")
+        self.writes = deque()
+        self.write_error = None
         self.futures = []
 
     def submit(self, q):
@@ -114,16 +148,41 @@ class Lane:
             },
         )
 
+    def _archive(self, fn, *args):
+        # Two requests worth of outstanding evidence at most. A slow disk
+        # applies backpressure. Do not silently lose an input or partial reply.
+        while self.writes and (len(self.writes) >= 4 or self.writes[0].done()):
+            self._completed(self.writes.popleft())
+        job = self.archiver.submit(fn, *args)
+        job.add_done_callback(self._completed)
+        self.writes.append(job)
+
+    def _completed(self, job):
+        error = job.exception()
+        if error is not None and self.write_error is None:
+            self.write_error = error
+
+    def check(self):
+        if self.write_error is not None:
+            raise RuntimeError("Failed to record model evidence") from self.write_error
+
+    @staticmethod
+    def _raw(folder, text):
+        with (folder / "raw.txt").open("x", encoding="utf-8") as out:
+            out.write(text)
+
     def _run(self, q):
         values = []
 
         def emit(event, **data):
             self.output.put(Reply(q, now(), event, data))
 
-        receipt = self.archiver.submit(self._persist, q)
         try:
+            self._archive(self._persist, q)
             if q.cancel.is_set():
-                emit("finish", cancelled=True, resume=False)
+                emit(
+                    "finish", cancelled=True, resume=False, signal_ns=q.cancel.signal_ns
+                )
                 return
             self.wire_seq += 1
             self.actor.prepare_request(
@@ -133,6 +192,11 @@ class Lane:
                 q.first.ready.result() if q.first is not None else None
             )
             image = None if q.reuse_image else q.picture.ready.result()
+            if q.cancel.is_set():
+                emit(
+                    "finish", cancelled=True, resume=False, signal_ns=q.cancel.signal_ns
+                )
+                return
             emit("begin")
             for delta in self.actor.stream(q.prompt, image, q.cancel):
                 if not delta:
@@ -146,13 +210,16 @@ class Lane:
             meta = {
                 k: v for k, v in self.actor.turn.items() if k not in {"id", "thread"}
             }
-            emit("finish", cancelled=q.cancel.is_set(), **copy.deepcopy(meta))
+            emit(
+                "finish",
+                cancelled=q.cancel.is_set(),
+                signal_ns=q.cancel.signal_ns,
+                **copy.deepcopy(meta),
+            )
         except Exception as error:  # noqa: BLE001 - owner decides whether a failed request was stale
             emit("fault", error=f"{type(error).__name__}: {str(error)[:420]}")
         finally:
-            with (q.folder / "raw.txt").open("x", encoding="utf-8") as out:
-                out.write("".join(values))
-            receipt.result()
+            self._archive(self._raw, q.folder, "".join(values))
 
     def close(self):
         if self.latest is not None and not self.latest.ended:
@@ -160,6 +227,7 @@ class Lane:
         self.pool.shutdown(wait=True)
         self.archiver.shutdown(wait=True)
         self.actor.close()
+        self.check()
         for future in self.futures:
             future.result()
 
@@ -199,6 +267,7 @@ class Inference:
             lane,
             folder,
             step,
+            cancel=Cancellation(getattr(self.lanes[lane].actor, "wake", None)),
             previous=previous.seq if previous else None,
             reuse_image=bool(previous and previous.picture.rgb == picture.rgb),
             first=first,
@@ -207,6 +276,8 @@ class Inference:
         return req
 
     def poll(self):
+        for lane in self.lanes:
+            lane.check()
         while True:
             try:
                 msg = self.inbox.get_nowait()
@@ -227,5 +298,8 @@ class Inference:
             yield msg
 
     def close(self):
-        for lane in self.lanes:
-            lane.close()
+        with ExitStack() as stack:
+            for lane in self.lanes:
+                stack.callback(lane.close)
+                if lane.latest and not lane.latest.ended:
+                    lane.latest.cancel.set()

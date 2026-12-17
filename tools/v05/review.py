@@ -32,6 +32,16 @@ def check_sources(data):
     )
     for idx, q in enumerate(requests, 1):
         demand(idx == q["id"] and q["sent"] <= q["end"], "Missing request")
+        if q.get("interrupt_written") is not None:
+            demand(
+                q["cancelled"]
+                and q.get("cancel_signal") is not None
+                and q["sent"]
+                <= q["cancel_signal"]
+                <= q["interrupt_written"]
+                <= q["end"],
+                "Inconsistent cancellation signal",
+            )
         prior = q["previous"]
         if prior is not None:
             demand(0 < prior < idx, "Orphaned predecessor")
@@ -157,6 +167,11 @@ def summarize(data):
         "cancelled_prefills": sum(
             q["cancelled"] and q["kind"] == "prefill" for q in requests
         ),
+        "interrupt_write_ms": [
+            {"q": q["id"], "ms": elapsed(q["cancel_signal"], q["interrupt_written"])}
+            for q in requests
+            if q.get("interrupt_written") is not None
+        ],
         "usage_receipts": len(receipts),
         "cached_input_tokens": reused,
         "input_tokens": total,

@@ -26,6 +26,12 @@ The reference projects have their own presets and supported devices. All work he
 6. A complete line goes through syntax, range and environment-specific IK checks. Motion can begin at the next boundary while further output arrives. A rejection goes back to the model for a fresh decision.
 7. The [offline auditor](../../streamrua/v05/audit.py) runs ASR again on the archived audio, reconstructs deltas and ties each drive to a raw line and its first native physics sample. Task-specific audits read rigid-body and contact evidence separately.
 
+## What cancellation guarantees
+
+After the first LIBERO and RoboTwin runs, the audio thread gained a direct notification that wakes the decoder's blocked queue. Only the original request thread writes the interrupt. Cancellation during image encoding can skip the request entirely. A request still waiting for its turn ID has to receive it before the worker can write the interrupt. A bounded writer handles both inputs and raw replies. Any failed write invalidates the run.
+
+The new `cancel_signal` and `interrupt_written` clocks delimit a local notification and a completed local write. They cannot measure provider acknowledgement, physical braking or takeover. The review leaves missing samples empty. The former 50 ms wait was the timeout of one read, so it cannot be reported as a measured saving.
+
 ## Reading the comparisons
 
 The [Duplex RT-Bench report](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/73a3a81967dc2407dc02afef97377eea4de26bf6/docs/PYRUA_DUPLEX.md#rt-bench) reports a mean 0.567 s from redirect to next tool call, with 2.303 s in its paired baseline. It reports 13/15 moving-target successes at displacements of 5.70–5.85 cm. The recordings here use final ASR to actual solver drive and a separate measured reversal clock. The tasks, inputs, denominators, models and timing boundaries differ. These data cannot establish superiority over Duplex.

@@ -86,7 +86,9 @@ class Listener:
                 # owner is still completing a control interval.
                 if self.cancel_token is not None:
                     self.cancel_token.set()
-                    self.signal_ns = now()
+                    self.signal_ns = (
+                        getattr(self.cancel_token, "signal_ns", None) or now()
+                    )
                 self.updates.put(Heard("onset", version, delivered, n, onset=delivered))
             text = self.asr.accept(part)
             produced = now()
