@@ -11,6 +11,7 @@ case "${1:-}" in
     echo 'Skydive StreamRUA 0.5'
     echo '  ./run.sh v05 preview [PORT]           Local player on loopback'
     echo '  ./run.sh v05 verify                   Check released media and measured timing'
+    echo '  ./run.sh v05 doctor SCENE             Inspect local prerequisites without a trial'
     echo '  ./run.sh v05 budget                   Inspect the three run counters'
     echo '  ./run.sh v05 run SCENE [--serial]    Spend one slot, including on failure'
     echo '  ./run.sh v05 audit SCENE DIRECTORY   Verify an existing recording only'
@@ -23,11 +24,15 @@ case "${1:-}" in
   verify)
     shift
     exec python3 -B -m tools.v05.review "$@" ;;
-  run|audit)
+  run|audit|doctor)
     case "${2:-}" in
       libero|twin|dojo) source "tools/v05/$2/env.sh" ;;
       *) echo 'Choose exactly one of libero, twin and dojo' >&2; exit 2 ;;
     esac
+    if [[ "$1" == doctor ]]; then
+        shift
+        exec "$V05_SIM_PY" -B -m tools.v05.doctor "$@"
+    fi
     exec "$V05_SIM_PY" -B -m streamrua.v05 "$@" ;;
   *) echo 'See ./run.sh v05 --help' >&2; exit 2 ;;
 esac
