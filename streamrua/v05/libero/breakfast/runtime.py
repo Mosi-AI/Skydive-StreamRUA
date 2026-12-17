@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from statistics import median
 from contextlib import ExitStack, closing
 from dataclasses import asdict, replace
 
@@ -33,6 +34,14 @@ class Breakfast(Session):
         self.origins = {}
         self.after = self.last_speech = 0
         self.verified_seq = None
+        self.first_moves_s = []
+
+    def planning_window(self):
+        # A voice can start anywhere in a segment. Include spoken duration
+        # as well as time to the first executable line, not just the first token.
+        if not self.first_moves_s:
+            return 6.5
+        return max(5.5, median(self.first_moves_s[-4:]) + 2.4)
 
     def _play(self):
         self.listening = self.version + 1
@@ -51,6 +60,8 @@ class Breakfast(Session):
     def _request(self, reason):
         if reason == "speech":
             self.waiting = True
+        if reason == "observe" and self.last:
+            self.verified_seq = self.last.seq
         if self.current and not self.current.ended:
             self._cancel(self.current, "new speech")
             # Completed lines remain available. Unseen suffixes cannot count
@@ -148,6 +159,7 @@ class Breakfast(Session):
             self.event("stop", seq=q.seq, reason=line)
             return
         if index == 0:
+            self.first_moves_s.append((received - q.created) / 1e9)
             if mode == "REPLACE":
                 self._stop("policy replacement")
             self.waiting = self.paused = False
@@ -342,7 +354,6 @@ class Breakfast(Session):
         if (
             0 < self.version < COUNT
             and not self.listening
-            and not self.waiting
             and not self.mic.task.is_alive()
             and ready
         ):
@@ -354,7 +365,6 @@ class Breakfast(Session):
             and self.camera.frame.step >= self.after
         ):
             self.quiet = 0
-            self.verified_seq = self.last.seq
             self._request("observe")
         if self.env.step - self.last_speech > 2400:
             raise TimeoutError("No progress to the next speech cue in 120 s")

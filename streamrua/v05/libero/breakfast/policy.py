@@ -21,7 +21,9 @@ OBSERVE = you require visual feedback AFTER execution before deciding.
 END = your block completes all current work. Use END after a pickup if no destination yet. Stay ready.
 You can also reply OBSERVE alone if a fresh view is essential.
 
-Make significant progress with each call. Chain safe actions continuously through contact, transport, placement and retreat when confident. A first line can start before you finish writing. Use natural gentle human-supervised speed (about 35-55 mm/s approaching or carrying so a human can intervene, 55-90 on clear longer transits). No redundant waits, poses, or detours. Release close to the supporting surface, account for carried height, slip, obstacle rims and palm clearance. Do not squeeze above a tapered top: choose opposing vertical faces below it accounting for the palm clearance and visible support height. Take advantage of the FULL jaw pressure for a secure hold. Check the actual gap. After release first clear the object before lateral travel. If uncertain, verify and recover autonomously. A new voice does not stop motion. Pending changes of finger drive are interlocked until you respond. Prefix a line with GUARD if it must also wait for any outstanding speech decision (e.g. a final descent into a container). Through motion can continue meanwhile.
+A human can speak at any moment. Match your speed to the measured conversational window below. Do NOT race to contact then wait. Give the human that window during initial approach and again while raising a new load: unhurried approach (around 35-42 mm/s), deliberate loaded lift (around 20-26 mm/s) all the way to safe transport height above surrounding obstacles, steady carry (around 30-45 mm/s). Choose the actual speeds, paths and heights yourself. Distance/speed + 0.25s per segment. Stream several useful actions, no duplicate poses, detours or filler. Include the entire lift in the same block as contact when safe. Avoid OBSERVE in the middle of a confident movement.
+New voice keeps free transit going, interlocks new finger drive changes and any lines you prefix GUARD until your decision arrives. Use GUARD on final entry around a pickup or into confined space. Leave open-space motions, including ordinary lowering onto an open surface, uninterrupted. Old transit may still finish during generation. When changing course from low down, ensure fingers clear obstacles before lateral motion.
+Account for palm clearance and slip. Opposing vertical faces below tapered tops can be better than squeezing the top. Consider full pressure for a secure grasp. Check actual gap. Release close to support, then clear the object vertically before lateral travel. Verify and recover yourself if uncertain.
 
 For a moving surface you may optionally use LOCAL i dx dy z pitch yaw roll speed grip. Same as MOVE, but XY are literal offsets in mm from YOUR chosen numbered depth surface i. Origin XY sampled ONCE, from latest visible reciprocal track when your first LOCAL i begins executing, then frozen for your whole reply. Z is ALWAYS absolute. No automatic lead. YOU must specify all offsets including travel during descent/closure. Prefer an absolute approach with NEXT, then LOCAL on final short descent if track is visible. No coordinates carried into the next reply. Use MOVE for absolute poses."""
 
@@ -114,6 +116,10 @@ def prompt(session, picture, *, reason, restored):
     )
     lines.append("Remaining authorized queue, not yet begun:")
     lines.extend([a.line for a in session.pending] or ["(empty)"])
+    lines.append(
+        f"Estimated speech plus response window: {session.planning_window():.1f}s. "
+        "Allow this much smooth purposeful motion at each major interaction. No wait commands."
+    )
     if memory.problem:
         lines.append("Rejected, no substitution. Reassess: " + memory.problem)
     if reason == "next":
