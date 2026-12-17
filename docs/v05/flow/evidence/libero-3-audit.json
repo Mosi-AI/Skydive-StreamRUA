@@ -1,0 +1,771 @@
+{
+  "scene": "libero",
+  "mode": "stream",
+  "success": true,
+  "scope": "Custom task. One physical run. Speech comes from the recorded PCM.",
+  "clock": "First native solver sample under the new drive",
+  "files": 188,
+  "commands": 11,
+  "obsolete_ticks": 0,
+  "replayed_asr": true,
+  "turns": [
+    {
+      "version": 1,
+      "speech": "帮我拿一下橙汁",
+      "step": 117,
+      "seq": 2,
+      "line": "MOVE 574 67 221 90 0 0 250 100",
+      "onset_to_final_ms": 1683.078,
+      "onset_to_interrupt_ms": null,
+      "final_to_request_ms": 60.778,
+      "request_to_first_delta_ms": 3826.213,
+      "final_to_first_delta_ms": 3886.992,
+      "final_to_line_ms": 4364.887,
+      "final_to_tick_entry_ms": 4406.389,
+      "final_to_physics_ms": 4409.027,
+      "onset_to_physics_ms": 6092.105,
+      "driving_before_reply_end_ms": 237.054,
+      "camera_age_at_request_ms": 474.016
+    },
+    {
+      "version": 2,
+      "speech": "等等换成牛奶托盘还在动",
+      "step": 242,
+      "seq": 5,
+      "line": "MOVE 489 -105 220 90 0 0 250 100",
+      "onset_to_final_ms": 2932.445,
+      "onset_to_interrupt_ms": 1.474,
+      "final_to_request_ms": 5.26,
+      "request_to_first_delta_ms": 2761.481,
+      "final_to_first_delta_ms": 2766.741,
+      "final_to_line_ms": 3174.606,
+      "final_to_tick_entry_ms": 3203.587,
+      "final_to_physics_ms": 3206.311,
+      "onset_to_physics_ms": 6138.756,
+      "driving_before_reply_end_ms": 400.602,
+      "camera_age_at_request_ms": 448.999
+    }
+  ],
+  "physics": {
+    "success": true,
+    "checks": {
+      "spoken_edit": true,
+      "moving_interrupt": true,
+      "new_authority": true,
+      "physical_displacement": true,
+      "explicit_visual_correction": true,
+      "stable_grasp": true,
+      "unbroken_physics": true
+    },
+    "risks": [],
+    "asr": [
+      "帮我拿一下橙汁",
+      "等等换成牛奶托盘还在动"
+    ],
+    "interrupt": {
+      "event": "interrupt",
+      "step": 121,
+      "version": 2,
+      "ns": 19350801316766083,
+      "prior": 1,
+      "seq": 2,
+      "line": "MOVE 574 67 221 90 0 0 250 100",
+      "index": 0
+    },
+    "onset": {
+      "event": "onset",
+      "step": 121,
+      "version": 2,
+      "ns": 19350801316563947,
+      "onset_ns": 19350801315292337
+    },
+    "approach_progress_mm": 28.34844092433218,
+    "interrupt_tcp_speed_mm_s": 197.7114387370077,
+    "supported_motion_after_edit_mm": 225.38324237930317,
+    "stale_steps": [],
+    "invalid_physics_steps": [],
+    "commands": [
+      {
+        "seq": 2,
+        "version": 1,
+        "image_step": 25,
+        "depth": "depth/000025.npz",
+        "rgb": "8fe665edc0e5d787836cffd401ffae5a5a11db9f6ddbe86d99f365535fee0cd0",
+        "measured_xy_mm": [
+          375.30664093017583,
+          -172.50442169189455
+        ],
+        "audit_xy_mm": [
+          374.00000017398384,
+          -172.00000165246274
+        ],
+        "index": 0,
+        "line": "MOVE 574 67 221 90 0 0 250 100",
+        "start": 117,
+        "command_xy_mm": [
+          574.0,
+          67.0
+        ],
+        "last": 121
+      },
+      {
+        "seq": 5,
+        "version": 2,
+        "image_step": 170,
+        "depth": "depth/000170.npz",
+        "rgb": "aa0dbeb13ec6cdcb95d79aa99b4714f5e08ad9442d4e038f2a9b3a345846fede",
+        "measured_xy_mm": [
+          423.68907135009766,
+          -172.52561485290528
+        ],
+        "audit_xy_mm": [
+          422.3560997173461,
+          -172.00000165246922
+        ],
+        "index": 0,
+        "line": "MOVE 489 -105 220 90 0 0 250 100",
+        "start": 242,
+        "command_xy_mm": [
+          489.0,
+          -105.0
+        ],
+        "last": 256
+      },
+      {
+        "seq": 5,
+        "version": 2,
+        "image_step": 170,
+        "depth": "depth/000170.npz",
+        "rgb": "aa0dbeb13ec6cdcb95d79aa99b4714f5e08ad9442d4e038f2a9b3a345846fede",
+        "measured_xy_mm": [
+          423.68907135009766,
+          -172.52561485290528
+        ],
+        "audit_xy_mm": [
+          422.3560997173461,
+          -172.00000165246922
+        ],
+        "index": 1,
+        "line": "MOVE 516 -172.5 181 90 0 0 220 100",
+        "start": 257,
+        "command_xy_mm": [
+          516.0,
+          -172.5
+        ],
+        "last": 273
+      },
+      {
+        "seq": 7,
+        "version": 2,
+        "image_step": 405,
+        "depth": "depth/000405.npz",
+        "rgb": "77b2821af7a9b398f9353836b409475da033bde8787faffd6746445b944091f1",
+        "measured_xy_mm": [
+          590.6542327880859,
+          -172.54238918304443
+        ],
+        "audit_xy_mm": [
+          589.5502125643925,
+          -171.99995464140122
+        ],
+        "index": 0,
+        "line": "MOVE 617 -172.5 178 90 0 0 250 100",
+        "start": 544,
+        "command_xy_mm": [
+          617.0,
+          -172.5
+        ],
+        "last": 561
+      },
+      {
+        "seq": 7,
+        "version": 2,
+        "image_step": 405,
+        "depth": "depth/000405.npz",
+        "rgb": "77b2821af7a9b398f9353836b409475da033bde8787faffd6746445b944091f1",
+        "measured_xy_mm": [
+          590.6542327880859,
+          -172.54238918304443
+        ],
+        "audit_xy_mm": [
+          589.5502125643925,
+          -171.99995464140122
+        ],
+        "index": 1,
+        "line": "MOVE 624 -172.5 142 90 0 0 160 100",
+        "start": 562,
+        "command_xy_mm": [
+          624.0,
+          -172.5
+        ],
+        "last": 571
+      },
+      {
+        "seq": 8,
+        "version": 2,
+        "image_step": 565,
+        "depth": "depth/000565.npz",
+        "rgb": "7b3ee434978beebbf7190976ad129c6e201f20d0ba04c52f7807f203cf796d92",
+        "measured_xy_mm": [
+          609.3708767700195,
+          -173.34024127960205
+        ],
+        "audit_xy_mm": [
+          608.1721871198437,
+          -171.99995464140122
+        ],
+        "index": 0,
+        "line": "MOVE 609.4 -173.3 136 90 0 0 100 100",
+        "start": 711,
+        "command_xy_mm": [
+          609.4,
+          -173.3
+        ],
+        "last": 720
+      },
+      {
+        "seq": 8,
+        "version": 2,
+        "image_step": 565,
+        "depth": "depth/000565.npz",
+        "rgb": "7b3ee434978beebbf7190976ad129c6e201f20d0ba04c52f7807f203cf796d92",
+        "measured_xy_mm": [
+          609.3708767700195,
+          -173.34024127960205
+        ],
+        "audit_xy_mm": [
+          608.1721871198437,
+          -171.99995464140122
+        ],
+        "index": 1,
+        "line": "MOVE 609.4 -173.3 130 90 0 0 40 100",
+        "start": 721,
+        "command_xy_mm": [
+          609.4,
+          -173.3
+        ],
+        "last": 728
+      },
+      {
+        "seq": 8,
+        "version": 2,
+        "image_step": 565,
+        "depth": "depth/000565.npz",
+        "rgb": "7b3ee434978beebbf7190976ad129c6e201f20d0ba04c52f7807f203cf796d92",
+        "measured_xy_mm": [
+          609.3708767700195,
+          -173.34024127960205
+        ],
+        "audit_xy_mm": [
+          608.1721871198437,
+          -171.99995464140122
+        ],
+        "index": 2,
+        "line": "MOVE 609.4 -173.3 130 90 0 0 30 0",
+        "start": 729,
+        "command_xy_mm": [
+          609.4,
+          -173.3
+        ],
+        "last": 738
+      },
+      {
+        "seq": 8,
+        "version": 2,
+        "image_step": 565,
+        "depth": "depth/000565.npz",
+        "rgb": "7b3ee434978beebbf7190976ad129c6e201f20d0ba04c52f7807f203cf796d92",
+        "measured_xy_mm": [
+          609.3708767700195,
+          -173.34024127960205
+        ],
+        "audit_xy_mm": [
+          608.1721871198437,
+          -171.99995464140122
+        ],
+        "index": 3,
+        "line": "MOVE 609.4 -173.3 181 90 0 0 85 0",
+        "start": 739,
+        "command_xy_mm": [
+          609.4,
+          -173.3
+        ],
+        "last": 755
+      },
+      {
+        "seq": 8,
+        "version": 2,
+        "image_step": 565,
+        "depth": "depth/000565.npz",
+        "rgb": "7b3ee434978beebbf7190976ad129c6e201f20d0ba04c52f7807f203cf796d92",
+        "measured_xy_mm": [
+          609.3708767700195,
+          -173.34024127960205
+        ],
+        "audit_xy_mm": [
+          608.1721871198437,
+          -171.99995464140122
+        ],
+        "index": 4,
+        "line": "MOVE 570 -173.3 265 90 0 0 150 0",
+        "start": 756,
+        "command_xy_mm": [
+          570.0,
+          -173.3
+        ],
+        "last": 773
+      },
+      {
+        "seq": 8,
+        "version": 2,
+        "image_step": 565,
+        "depth": "depth/000565.npz",
+        "rgb": "7b3ee434978beebbf7190976ad129c6e201f20d0ba04c52f7807f203cf796d92",
+        "measured_xy_mm": [
+          609.3708767700195,
+          -173.34024127960205
+        ],
+        "audit_xy_mm": [
+          608.1721871198437,
+          -171.99995464140122
+        ],
+        "index": 5,
+        "line": "MOVE 447 -173.3 280 90 0 0 200 0",
+        "start": 774,
+        "command_xy_mm": [
+          447.0,
+          -173.3
+        ],
+        "last": 795
+      }
+    ],
+    "corrections": [
+      {
+        "earlier": [
+          5,
+          0
+        ],
+        "later": [
+          7,
+          0
+        ],
+        "image_steps": [
+          170,
+          405
+        ],
+        "target_shift_mm": 167.19411284705296,
+        "old_offset_from_prior_measurement_mm": [
+          65.31092864990234,
+          67.52561485290528
+        ],
+        "visible_shift_mm": 166.96516228061355,
+        "explicit_xy_change_mm": 144.7074635255556,
+        "gain_to_fresh_measurement_mm": 95.70155580821616,
+        "new_offset_from_measurement_mm": [
+          26.345767211914108,
+          0.04238918304443473
+        ],
+        "new_offset_from_body_mm": [
+          27.449787435607504,
+          -0.5000453585987827
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          1
+        ],
+        "later": [
+          7,
+          0
+        ],
+        "image_steps": [
+          170,
+          405
+        ],
+        "target_shift_mm": 167.19411284705296,
+        "old_offset_from_prior_measurement_mm": [
+          92.31092864990234,
+          0.025614852905277985
+        ],
+        "visible_shift_mm": 166.96516228061355,
+        "explicit_xy_change_mm": 101.0,
+        "gain_to_fresh_measurement_mm": 48.308443509459195,
+        "new_offset_from_measurement_mm": [
+          26.345767211914108,
+          0.04238918304443473
+        ],
+        "new_offset_from_body_mm": [
+          27.449787435607504,
+          -0.5000453585987827
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          0
+        ],
+        "later": [
+          7,
+          1
+        ],
+        "image_steps": [
+          170,
+          405
+        ],
+        "target_shift_mm": 167.19411284705296,
+        "old_offset_from_prior_measurement_mm": [
+          65.31092864990234,
+          67.52561485290528
+        ],
+        "visible_shift_mm": 166.96516228061355,
+        "explicit_xy_change_mm": 150.9345884812358,
+        "gain_to_fresh_measurement_mm": 88.70156296677987,
+        "new_offset_from_measurement_mm": [
+          33.34576721191411,
+          0.04238918304443473
+        ],
+        "new_offset_from_body_mm": [
+          34.449787435607504,
+          -0.5000453585987827
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          1
+        ],
+        "later": [
+          7,
+          1
+        ],
+        "image_steps": [
+          170,
+          405
+        ],
+        "target_shift_mm": 167.19411284705296,
+        "old_offset_from_prior_measurement_mm": [
+          92.31092864990234,
+          0.025614852905277985
+        ],
+        "visible_shift_mm": 166.96516228061355,
+        "explicit_xy_change_mm": 108.0,
+        "gain_to_fresh_measurement_mm": 41.30845066802291,
+        "new_offset_from_measurement_mm": [
+          33.34576721191411,
+          0.04238918304443473
+        ],
+        "new_offset_from_body_mm": [
+          34.449787435607504,
+          -0.5000453585987827
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          0
+        ],
+        "later": [
+          8,
+          0
+        ],
+        "image_steps": [
+          170,
+          565
+        ],
+        "target_shift_mm": 185.81608740250348,
+        "old_offset_from_prior_measurement_mm": [
+          65.31092864990234,
+          67.52561485290528
+        ],
+        "visible_shift_mm": 185.6835923828942,
+        "explicit_xy_change_mm": 138.4234445460739,
+        "gain_to_fresh_measurement_mm": 138.36830353772197,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          1
+        ],
+        "later": [
+          8,
+          0
+        ],
+        "image_steps": [
+          170,
+          565
+        ],
+        "target_shift_mm": 185.81608740250348,
+        "old_offset_from_prior_measurement_mm": [
+          92.31092864990234,
+          0.025614852905277985
+        ],
+        "visible_shift_mm": 185.6835923828942,
+        "explicit_xy_change_mm": 93.40342606136028,
+        "gain_to_fresh_measurement_mm": 93.32498317510986,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          7,
+          0
+        ],
+        "later": [
+          8,
+          0
+        ],
+        "image_steps": [
+          405,
+          565
+        ],
+        "target_shift_mm": 18.621974555451175,
+        "old_offset_from_prior_measurement_mm": [
+          26.345767211914108,
+          0.04238918304443473
+        ],
+        "visible_shift_mm": 18.733641661845535,
+        "explicit_xy_change_mm": 7.641989269817143,
+        "gain_to_fresh_measurement_mm": 7.6255800065685735,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          0
+        ],
+        "later": [
+          8,
+          1
+        ],
+        "image_steps": [
+          170,
+          565
+        ],
+        "target_shift_mm": 185.81608740250348,
+        "old_offset_from_prior_measurement_mm": [
+          65.31092864990234,
+          67.52561485290528
+        ],
+        "visible_shift_mm": 185.6835923828942,
+        "explicit_xy_change_mm": 138.4234445460739,
+        "gain_to_fresh_measurement_mm": 138.36830353772197,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          1
+        ],
+        "later": [
+          8,
+          1
+        ],
+        "image_steps": [
+          170,
+          565
+        ],
+        "target_shift_mm": 185.81608740250348,
+        "old_offset_from_prior_measurement_mm": [
+          92.31092864990234,
+          0.025614852905277985
+        ],
+        "visible_shift_mm": 185.6835923828942,
+        "explicit_xy_change_mm": 93.40342606136028,
+        "gain_to_fresh_measurement_mm": 93.32498317510986,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          7,
+          0
+        ],
+        "later": [
+          8,
+          1
+        ],
+        "image_steps": [
+          405,
+          565
+        ],
+        "target_shift_mm": 18.621974555451175,
+        "old_offset_from_prior_measurement_mm": [
+          26.345767211914108,
+          0.04238918304443473
+        ],
+        "visible_shift_mm": 18.733641661845535,
+        "explicit_xy_change_mm": 7.641989269817143,
+        "gain_to_fresh_measurement_mm": 7.6255800065685735,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          0
+        ],
+        "later": [
+          8,
+          2
+        ],
+        "image_steps": [
+          170,
+          565
+        ],
+        "target_shift_mm": 185.81608740250348,
+        "old_offset_from_prior_measurement_mm": [
+          65.31092864990234,
+          67.52561485290528
+        ],
+        "visible_shift_mm": 185.6835923828942,
+        "explicit_xy_change_mm": 138.4234445460739,
+        "gain_to_fresh_measurement_mm": 138.36830353772197,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          5,
+          1
+        ],
+        "later": [
+          8,
+          2
+        ],
+        "image_steps": [
+          170,
+          565
+        ],
+        "target_shift_mm": 185.81608740250348,
+        "old_offset_from_prior_measurement_mm": [
+          92.31092864990234,
+          0.025614852905277985
+        ],
+        "visible_shift_mm": 185.6835923828942,
+        "explicit_xy_change_mm": 93.40342606136028,
+        "gain_to_fresh_measurement_mm": 93.32498317510986,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      },
+      {
+        "earlier": [
+          7,
+          0
+        ],
+        "later": [
+          8,
+          2
+        ],
+        "image_steps": [
+          405,
+          565
+        ],
+        "target_shift_mm": 18.621974555451175,
+        "old_offset_from_prior_measurement_mm": [
+          26.345767211914108,
+          0.04238918304443473
+        ],
+        "visible_shift_mm": 18.733641661845535,
+        "explicit_xy_change_mm": 7.641989269817143,
+        "gain_to_fresh_measurement_mm": 7.6255800065685735,
+        "new_offset_from_measurement_mm": [
+          0.029123229980427823,
+          0.04024127960204282
+        ],
+        "new_offset_from_body_mm": [
+          1.227812880156307,
+          -1.300045358598794
+        ],
+        "explicit_correction": true
+      }
+    ],
+    "grasp": {
+      "first_bilateral_step": 733,
+      "sustained_bilateral_step": 733,
+      "min_terminal_lift_mm": 148.20435277277394,
+      "slip_relative_to_hand_mm": 0.0778893277083061,
+      "terminal_two_pad_substeps": 250,
+      "terminal_expected_substeps": 250,
+      "bilateral_steps_at_end": 77,
+      "stable": true,
+      "first_grasp_offset_xyz_mm": [
+        1.1564756343910858,
+        -0.4767164436489395,
+        39.321361557186364
+      ],
+      "first_grasp_tray_speed_mm_s": 5.294482154631582,
+      "actual_grasp_offset_xyz_mm": [
+        1.1564756343910858,
+        -0.4767164436489395,
+        39.321361557186364
+      ],
+      "opening_mm": 53.86544018716595,
+      "tray_speed_mm_s": 5.294482154631582
+    }
+  }
+}

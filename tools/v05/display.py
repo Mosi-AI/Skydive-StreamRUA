@@ -153,6 +153,12 @@ class Take:
         self.audio = self.trace["speech"]
         self.actions = self.trace["actions"]
         self.jobs = self.trace["requests"]
+        self.flow = self.scene == "libero" and any(
+            q["kind"] == "anticipate" for q in self.jobs
+        )
+        self.foreground = (
+            [q for q in self.jobs if q["kind"] == "action"] if self.flow else self.jobs
+        )
         self.keys = self.trace["samples"]
         self.times = [r[0] for r in self.keys]
         self.total = math.ceil(self.length * FPS)
@@ -189,7 +195,7 @@ class Take:
     def at(self, t):
         key = self.keys[bisect_right(self.times, t) - 1]
         voice = previous(self.audio, "start", t)
-        job = previous(self.jobs, "sent", t)
+        job = previous(self.foreground, "sent", t)
         move = previous(self.actions, "first", t)
         badge = previous(self.badges, "at", t)
         return key, voice, job, move, badge
@@ -242,6 +248,8 @@ class Take:
             rendered = "".join(s for at, s in job["parts"] if at <= t)
             if not active:
                 label, color = "Decoding", LILAC
+            elif self.flow:
+                label = "Moving + decoding"
             if rendered.strip():
                 line = rendered.rstrip().splitlines()[-1]
                 seq, role = job["id"], "MODEL"
@@ -261,6 +269,15 @@ class Take:
             received = "".join(s for a, s in q["parts"] if a <= t)
             if received.strip():
                 line = received.rstrip().splitlines()[-1]
+            if self.flow:
+                line = next(
+                    (
+                        e["line"]
+                        for e in self.trace["events"]
+                        if e["type"] == "discard" and e["q"] == seq and e["at"] <= t
+                    ),
+                    line,
+                )
         elif (
             job
             and job["raw"].strip() == "END"
