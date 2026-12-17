@@ -30,6 +30,7 @@ class Surface:
     vx: float
     vy: float
     span: float
+    origin: tuple[int, int] | None = None
 
     def error(self, patch, dt):
         if max(abs(self.w - patch["dx"]), abs(self.h - patch["dy"])) > 18:
@@ -50,7 +51,16 @@ class Tracks:
         if self.frames and frame.step <= self.frames[-1].step:
             raise ValueError("Nonmonotonic exposure")
         items = []
-        for candidate in frame.patches:
+        for i, candidate in enumerate(frame.patches):
+            # Preserve identity only across uninterrupted reciprocal depth matches.
+            # Reject sudden jumps even if a similar patch later reappears.
+            origin = (frame.step, i)
+            prior = candidate.get("previous_index")
+            if self.frames and prior is not None:
+                delta = (frame.step - self.frames[-1].step) / HZ
+                prev = self.surfaces[prior]
+                if delta <= 0.9 and prev.error(candidate, delta) <= 18:
+                    origin = prev.origin
             step = frame.step
             old = candidate
             for earlier in reversed(self.frames):
@@ -71,6 +81,7 @@ class Tracks:
                     vx,
                     vy,
                     span,
+                    origin,
                 )
             )
         self.frames.append(frame)
@@ -89,7 +100,7 @@ class Tracks:
         )
 
 
-def compare(anchor, surfaces, latest, end_xy):
+def compare(anchor, surfaces, latest, end_xy, observed=()):
     """Return an accept/revoke decision. No command is synthesized or retargeted.
 
     Recent change near the proposed path matters even in a largely static scene.
@@ -119,8 +130,36 @@ def compare(anchor, surfaces, latest, end_xy):
     for residual, i, j in candidates:
         if i in paired or j in taken or residual > 18:
             continue
+        if observed and (
+            len(observed) != len(latest.patches)
+            or surfaces[i].origin != observed[j].origin
+        ):
+            continue
         paired[i] = round(residual, 3)
         taken.add(j)
+    # Extrapolation over a whole remote inference can fail during deceleration.
+    # Accept a divergence only with uninterrupted optical support AND the
+    # original model endpoint close to that same observed surface. No snapping.
+    confirmed = []
+    for j, p in enumerate(observed):
+        if j in taken or len(observed) != len(latest.patches) or p.origin is None:
+            continue
+        patch = latest.patches[j]
+        if (patch["x"], patch["y"]) != (p.x, p.y):
+            continue
+        offset = math.dist(end_xy, (p.x, p.y))
+        for i, original in enumerate(surfaces):
+            if (
+                i not in paired
+                and original.origin == p.origin
+                and original.origin[0] <= anchor.step
+                and offset <= 18
+                and max(abs(original.w - p.w), abs(original.h - p.h)) <= 18
+            ):
+                paired[i] = round(original.error(patch, dt), 3)
+                taken.add(j)
+                confirmed.append([i, j, round(offset, 3)])
+                break
     local = {
         i
         for i, p in enumerate(surfaces)
@@ -144,4 +183,5 @@ def compare(anchor, surfaces, latest, end_xy):
         "nearby_before": sorted(local),
         "nearby_now": sorted(nearby),
         "matched_mm": sorted(paired.items()),
+        "optical_endpoint_mm": confirmed,
     }

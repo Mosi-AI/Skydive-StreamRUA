@@ -1,8 +1,8 @@
 """A bounded asynchronous RGB-D pair for the moving-tray simulator.
 
 The physics owner freezes both complete visual scenes before dispatch. Each
-OSMesa worker owns a single scene and context. The exposure stays in flight
-until analysis and archival finish, preventing both scene reuse and backlog.
+OSMesa worker owns a single scene and context. Only immutable arrays are
+passed to a bounded evidence writer so disk compression never delays a view.
 """
 
 from __future__ import annotations
@@ -180,6 +180,19 @@ class _Archive:
         self.folder = Path(folder)
         self.folder.mkdir()
         self.previous = self.current = None
+        self._writer = ThreadPoolExecutor(1, thread_name_prefix="depth-archive")
+        self._pending = None
+
+    def _save(self, step, evidence, archive):
+        with (self.folder / f"{step:06d}.npz").open("xb") as out:
+            np.savez_compressed(
+                out, evidence=json.dumps(evidence, allow_nan=False), **archive
+            )
+
+    def close(self):
+        self._writer.shutdown(wait=True)
+        if self._pending is not None:
+            self._pending.result()
 
     def finish(self, step, freeze, tasks, references):
         frames = tuple(task.result() for task in tasks)
@@ -215,10 +228,9 @@ class _Archive:
             archive[name] = depth
             archive[name + "_camera_to_arm"] = features.pin.camera_to_arm
             archive[name + "_focal"] = features.pin.focal
-        with (self.folder / f"{step:06d}.npz").open("xb") as out:
-            np.savez_compressed(
-                out, evidence=json.dumps(evidence, allow_nan=False), **archive
-            )
+        if self._pending is not None:
+            self._pending.result()
+        self._pending = self._writer.submit(self._save, step, evidence, archive)
         self.previous = updated
         self.current = result
         return result
@@ -242,6 +254,7 @@ class LiveView:
         self._archive = _Archive(folder)
         self._last = self._job = None
         with ExitStack() as stack:
+            stack.callback(self._archive.close)
             limit = sim.rs.sim._render_context_offscreen.scn.maxgeom
             self._lenses = []
             for name in VIEWS:

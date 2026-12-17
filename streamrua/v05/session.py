@@ -241,12 +241,15 @@ class Session:
         self.event("rejected", seq=self.current.seq, reason=self.memory.problem)
         print("Rejected", self.current.seq, self.memory.problem, flush=True)
 
+    def _active(self, q):
+        return q is self.prefill or q is self.current
+
     def collect(self):
         for msg in self.model.poll():
             q, kind, data = msg.request, msg.event, msg.data
             stale = (
                 q.cancel.is_set()
-                or (q is not self.prefill and q is not self.current)
+                or not self._active(q)
                 or (
                     q is self.current
                     and (
@@ -290,16 +293,20 @@ class Session:
         if self.confirmed:
             self._request()
 
+    def _owner(self, cmd):
+        return self.current
+
     def _start(self):
         if self.driving or not self.pending or self.listening:
             return
         if not self.stream and not self.current.ended:
             return
         cmd = self.pending[0]
+        owner = self._owner(cmd)
         if (
             cmd.version != self.version
-            or self.current.seq != cmd.seq
-            or self.current.cancel.is_set()
+            or owner.seq != cmd.seq
+            or owner.cancel.is_set()
         ):
             raise RuntimeError("Obsolete action at control boundary")
         before = now()

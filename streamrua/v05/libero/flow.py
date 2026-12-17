@@ -18,9 +18,9 @@ from .forecast import Tracks, compare, recent
 
 class FlowMemory(Memory):
     rules = """You alone control the simulated arm. Follow the latest FINAL spoken instruction in context. Choose the object, contact points, all poses, speeds, finger commands, observation timing and any recovery yourself. Read images, depth and encoders. No automatic grasp, interception, correction or release. Never assume planned moves ran.
-Minimize gaps. Stream complete numeric lines immediately. Group consecutive compatible waypoints into one reply, typically 2 to 5 MOVEs. Same-drive transits can blend at the specified poses. Plan the whole safe sequence, avoiding single-line round trips.
+Stream the first numeric MOVE immediately, then all consecutive safe waypoints in the same reply. Each round trip costs several seconds. Chain compatible poses at useful speeds for continuous motion; do not slow a motion just to hide latency. Use the newest view to correct your earlier approach. Once confident, include the whole remaining sequence in one response, including consecutive finger and transport commands you decide on.
 Finish your reply with one of these separate lines:
-NEXT after a multi-waypoint transit to request the next decision DURING its last segment. You receive new visual measurements, actual TCP and the still active endpoint. The next block starts only after arrival and validation. Prefer NEXT on a moving approach. Use successive observations to revise aim before contact. Account for measured model latency and object motion yourself. Nothing tracks your aim for you.
+NEXT after a multi-waypoint transit to request your next decision DURING motion. Keep enough safe transit queued for the new inference. You receive new visual measurements, actual TCP and outstanding endpoints. The next block starts only after arrival and validation. Prefer NEXT for moving approaches. Account for model latency and changes in optical velocity yourself. Nothing tracks your aim for you.
 OBSERVE to require a new view AFTER all moves, e.g. if you need to see the outcome before deciding. OBSERVE alone requests remeasurement.
 END after the final motion block if it completes the instruction. No prose, comments, tools or markup. A speech interruption invalidates all queued moves. Simulation and vision advance continuously."""
     ending = "Stream consecutive MOVE lines now. Finish with NEXT, OBSERVE or END."
@@ -92,12 +92,25 @@ class FlowSession(Session):
         self.latency = deque(maxlen=4)
         self.first_output = set()
         self.last_partial = ""
+        self.reserve = None
+        self.transit = None
+
+    def _active(self, q):
+        return q is self.reserve or super()._active(q)
+
+    def _owner(self, cmd):
+        if self.guard and self.transit and cmd.seq == self.transit.seq:
+            return self.transit
+        return super()._owner(cmd)
 
     def _record(self, hold, begin, end):
         super()._record(hold, begin, end)
         self.camera.pump(self.env)
         if not hold and not self.driving:
             self.evidence_after = self.env.step
+            if self.guard and not self.env.motion.status.startswith("segment finished"):
+                self.reject("Active transit failed. Check encoders and reobserve.")
+                self.guard = self.transit = None
 
     def event(self, name, *, version=None, **fields):
         super().event(name, version=version, **fields)
@@ -119,6 +132,7 @@ class FlowSession(Session):
         self.waiting_view = False
         self.last_partial = ""
         self.lead = self.guard = self.preview_key = None
+        self.transit = None
         self.evidence_after = self.env.step
 
     def _ready(self):
@@ -128,6 +142,7 @@ class FlowSession(Session):
         frame = self.camera.frame
         if not self._ready() or frame.step < self.evidence_after:
             return
+        first = bool(self.confirmed and self.version == 1)
         if self.prefill and self.prefill.kind == "anticipate":
             prefix = self.memory.partial
             matched = bool(prefix and self.memory.utterances[-1].startswith(prefix))
@@ -147,21 +162,48 @@ class FlowSession(Session):
             f"Camera at tick {frame.step}, current tick {self.env.step}, {HZ} Hz.",
             self.camera.tracks.summary(),
         ]
+        if self.reserve and (self.version > 1 or self.invalid):
+            # If the streaming thread was interrupted, reconstruct just the
+            # actions begun since the independent first-turn scene prefill.
+            cache, self.reserve = self.reserve, None
+            if (
+                self.version > 1
+                and not self.prefill
+                and not self.current.trusted
+                and cache.trusted
+                and cache.text.strip() == "READY"
+            ):
+                self.prefill = cache
+                notes.append("All lines that actually began since prefill, in order:")
+                notes.extend(m.line for m in self.memory.begun)
+                notes.append(self.memory.status)
+                self.event("context_restore", seq=cache.seq)
+            else:
+                self._cancel(cache, "independent context not needed")
         if self.latency:
             notes.append(
                 f"Recent median request to first output {statistics.median(self.latency):.2f} wall seconds. "
                 "The scene keeps moving while you generate. Optical speed can change."
             )
         if self.lead:
+            self.transit = self.current
             notes.append(
                 "NEXT request. Still executing "
                 + self.last.line
-                + ". This image is mid-motion. Plan from its future endpoint if it succeeds, "
-                "without repeating it. Check current measurements and update your commands."
+                + ".\nQueued transit lines: "
+                + ("\n".join(c.line for c in self.pending) or "none")
+                + "\nPlan from the final queued endpoint if reached. Do not repeat those lines. "
+                "Use this mid-motion image to revise aim. Chain all remaining safe movements."
             )
         self.memory.extra = "\n".join(notes)
         super()._request()
         self.parser.stops = ("OBSERVE", "NEXT", "END")
+        if first:
+            # Keep the camera context useful if speech interrupts a partially
+            # streamed reply. This lane has no drive permission or future input.
+            self.reserve = self._send(
+                "prefill", 1 - self.current.lane, None, self.version
+            )
         if self.lead:
             self.guard = (
                 self.current.seq,
@@ -174,11 +216,12 @@ class FlowSession(Session):
                 seq=self.current.seq,
                 parent=self.lead.seq,
                 index=self.lead.index,
+                active_index=self.last.index,
                 image_step=frame.step,
             )
             self.lead = None
         else:
-            self.guard = None
+            self.guard = self.transit = None
 
     def collect(self):
         super().collect()
@@ -191,33 +234,56 @@ class FlowSession(Session):
                 and self._ready()
                 and self.camera.frame.step >= self.evidence_after
             ):
+                prev = None
+                lane = 1 - self.current.lane
+                if self.reserve:
+                    if self.current.cancel.is_set():
+                        # Keep the only intact prefix out of reach of speculative work.
+                        lane = self.current.lane
+                    elif not self.reserve.ended:
+                        return
+                    else:
+                        if (
+                            self.reserve.trusted
+                            and self.reserve.text.strip() == "READY"
+                        ):
+                            prev = self.reserve
+                        self.reserve = None
                 self.memory.partial = self.last_partial
                 self.event(
                     "anticipate", version=self.listening, prefix=self.last_partial
                 )
-                self.prefill = self._send(
-                    "anticipate", 1 - self.current.lane, None, self.listening
-                )
+                self.prefill = self._send("anticipate", lane, prev, self.listening)
             return
         if not self.current or self.invalid or self.confirmed or not self.current.ended:
             return
         if self.guard and not self.pending and self.parser.stop == "END":
             self.reject("End needs a fresh observation after the predicted arrival.")
             self.guard = None
-        if self.parser.stop == "NEXT" and not self.pending:
+        if self.parser.stop == "NEXT":
             if not self.driving:
-                self.parser.stop = "OBSERVE"
+                if not self.pending:
+                    self.parser.stop = "OBSERVE"
             elif (
                 self.last.seq == self.current.seq
+                and not self.guard
                 and self._ready()
                 and self.camera.frame.step >= self.start_tick
                 and self.env.step > self.start_tick
+                and all(
+                    c.seq == self.last.seq
+                    and c.version == self.version
+                    and c.move.grip == self.last.move.grip
+                    for c in self.pending
+                )
+                # Observe at least one reached waypoint on a multi-line transit.
+                and (self.last.index > 0 or not self.pending)
             ):
                 # The model explicitly opted into lookahead. Never infer the success
                 # of an unfinished change in jaw pressure.
                 robot = self.env.motion.robot
                 if abs(robot.level() - robot.grip_goal) < 1e-6:
-                    self.lead = self.last
+                    self.lead = self.pending[-1] if self.pending else self.last
                     self._request()
 
     def _validate(self, cmd):
@@ -230,13 +296,19 @@ class FlowSession(Session):
         goal = parent.move
         measured = 1000 * self.env.sim.tcp()[:3, 3]
         err = math.dist(measured, (goal.x, goal.y, goal.z))
-        verdict = compare(anchor, surfaces, latest, (cmd.move.x, cmd.move.y))
+        verdict = compare(
+            anchor,
+            surfaces,
+            latest,
+            (cmd.move.x, cmd.move.y),
+            self.camera.tracks.surfaces,
+        )
         if err > 12 or not self.env.motion.status.startswith("segment finished"):
             verdict.update(
                 ok=False, reason="prior motion did not reach the commanded pose"
             )
         self.event("arrival", seq=seq, parent=parent.seq, error_mm=err, **verdict)
-        self.guard = None
+        self.guard = self.transit = None
         if not verdict["ok"]:
             self.reject(
                 "Prediction revoked: " + verdict["reason"] + ". Reobserve and revise."
@@ -250,6 +322,7 @@ class FlowSession(Session):
             and self.pending
             and not self.listening
             and self.guard
+            and self.pending[0].seq == self.guard[0]
             and not self._validate(self.pending[0])
         ):
             return
