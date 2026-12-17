@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 
 from . import SCENES
-from .ledger import BASE, CAP, attempt
+from .ledger import BASE, attempt, limit
 
 
 def main():
@@ -32,12 +32,13 @@ def main():
     registry = Path(os.environ.get("V05_REGISTRY", BASE.parent / "runs"))
     if opts.op == "budget":
         for scene in SCENES:
+            cap = limit(registry, scene)
             used = [
                 str(i)
-                for i in range(1, CAP + 1)
+                for i in range(1, cap + 1)
                 if (registry / scene / f"attempt-{i}").exists()
             ]
-            print(f"{scene:<10} {len(used)}/{CAP}", " ".join(used))
+            print(f"{scene:<10} {len(used)}/{cap}", " ".join(used))
         return
     if opts.op == "run":
         from .session import run

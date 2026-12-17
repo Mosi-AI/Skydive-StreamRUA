@@ -85,7 +85,12 @@ def setup(tmp_path, sensor):
         instructions="test",
         parse=int,
         proprioception=lambda: "enc",
-        motion=NS(robot=NS(level=lambda: 0, grip_goal=0), status="segment finished"),
+        motion=NS(
+            robot=NS(level=lambda: 0, grip_goal=0),
+            status="segment finished",
+            path=range(20),
+            index=3,
+        ),
         sim=NS(tcp=lambda: np.eye(4)),
     )
     s = FlowSession(tmp_path, "libero", arm, Channel(), NS(), out, sensor)
@@ -97,8 +102,26 @@ def setup(tmp_path, sensor):
     s.parser = Lines(int)
     s.parser.stop = "NEXT"
     s.driving = True
-    s.start_tick = 0
+    s.block_tick = 0
     return s, events
+
+
+def test_lookahead_uses_remaining_time_even_during_first_move(tmp_path):
+    with closing(FlowCamera(tmp_path)) as camera:
+        s, events = setup(tmp_path, camera)
+        s.last.move.grip = 80
+        tail = Action(1, 1, 1, "2", NS(x=100, y=0, z=0, grip=80, speed=80))
+        s.pending.append(tail)
+        assert s._remaining() == pytest.approx(2.3)
+        s.env.motion.path = range(210)
+        s.collect()
+        assert s.current.seq == 1
+        s.env.motion.index = 180
+        s.collect()
+        assert s.current.seq == 2 and s.last.index == 0
+        assert s._owner(tail).seq == 1 and s.guard[1] == tail
+        assert any(k == "lookahead" and e["queued"] == 1 for k, e in events)
+        assert "Queued transit lines: 2" in s.current.prompt
 
 
 def test_previous_motion_remains_owner_and_newer_pixels_required(tmp_path):

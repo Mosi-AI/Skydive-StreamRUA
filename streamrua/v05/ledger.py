@@ -1,7 +1,7 @@
 """Reserve one run atomically before constructing any simulation or policy.
 
 All attempts, including abandoned attempts, consume a slot. There is deliberately
-no bulk runner, override, cleanup command or mechanism to release a spent ticket.
+no bulk runner, cleanup command or mechanism to release a spent ticket.
 """
 
 from __future__ import annotations
@@ -20,6 +20,21 @@ from . import SCENES, TURNS
 BASE = Path(__file__).resolve().parents[2]
 SOUNDS = BASE / "docs/v05/voice"
 CAP = 3
+
+
+def limit(root: Path, scene: str) -> int:
+    """One owner-authorized LIBERO continuation tied to its sealed predecessor."""
+    if scene == "libero":
+        approval = root / scene / "flow-4.approved"
+        prior = root / scene / "attempt-3" / "receipts.json"
+        if (
+            approval.is_file()
+            and not approval.is_symlink()
+            and prior.is_file()
+            and approval.read_text().strip() == hashfile(prior)
+        ):
+            return CAP + 1
+    return CAP
 
 
 def sources(scene):
@@ -48,14 +63,15 @@ def revision():
     }
 
 
-def register(root: Path, scene: str):
+def register(root: Path, scene: str, *, flow=False):
     if scene not in SCENES:
         raise ValueError("Select one registered environment")
     base = root / scene
     if base.is_symlink():
         raise ValueError("Linked run registry")
     base.mkdir(parents=True, exist_ok=True, mode=0o700)
-    for number in range(1, CAP + 1):
+    cap = limit(root, scene) if flow else CAP
+    for number in range(1, cap + 1):
         folder = base / f"attempt-{number}"
         try:
             folder.mkdir(mode=0o700)
@@ -63,7 +79,7 @@ def register(root: Path, scene: str):
             continue
         return number, folder
     raise RuntimeError(
-        f"{scene} has spent all {CAP} independent runs. Ask the owner before another."
+        f"{scene} has spent all {cap} independent runs. Ask the owner before another."
     )
 
 
@@ -74,11 +90,12 @@ def attempt(root, scene, settings):
     base.mkdir(exist_ok=True, parents=True, mode=0o700)
     with (base / ".live").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        number, folder = register(base, scene)
+        number, folder = register(base, scene, flow=settings.get("flow") is True)
+        cap = max(CAP, number)
         ticket = {
             "scene": scene,
             "attempt": number,
-            "cap": CAP,
+            "cap": cap,
             "started_utc_ns": time.time_ns(),
             "python": platform.python_version(),
             "pid": os.getpid(),
@@ -87,7 +104,7 @@ def attempt(root, scene, settings):
             "sources": sources(scene),
         }
         save(folder / "ticket.json", ticket)
-        print(f"{scene}  {number}/{CAP}  {folder}", flush=True)
+        print(f"{scene}  {number}/{cap}  {folder}", flush=True)
         try:
             yield folder
         except BaseException as err:
