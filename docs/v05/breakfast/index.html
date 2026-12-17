@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f6f2">
+<meta name="description" content="一次 LIBERO 连续对话。观看流式模型在真实 MuJoCo 物理仿真中处理改口、夹持与任务恢复。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath fill='%23109170' d='M0 0h40l-5 7H5zm7 11h26l-5 7H12zm7 11h12l-6 9z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="player.css">
+<title>帮我收拾一下早餐 · Skydive StreamRUA</title>
+<script type="module" src="player.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<symbol id="mark" viewBox="0 0 42 32"><path fill="currentColor" stroke="none" d="M0 1h42l-6 7H6zm8 11h26l-6 7H14zm7 11h12l-6 8z"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4a1 1 0 011.5-.9l13 8a1 1 0 010 1.8l-13 8A1 1 0 016 20z"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zM14 4h5v16h-5z"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 010 8M19 5a10 10 0 010 14"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="get" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></symbol>
+</svg>
+<header>
+  <a class="brand" href="../../v05.html"><svg aria-hidden="true"><use href="#mark"/></svg>Skydive StreamRUA<small>v0.5</small></a>
+  <nav><a href="breakfast.mp4" download><svg aria-hidden="true"><use href="#get"/></svg><span data-en="Download">下载原片</span></a><button id="lang" type="button">EN</button></nav>
+</header>
+<main>
+<div class="lead">
+  <div><p class="kicker">LIBERO &nbsp; / &nbsp; MUJOCO</p><h1 data-en="Clear the breakfast table">帮我收拾一下早餐</h1></div>
+  <p class="caption" data-en="Eight spoken turns · One uncut run · Mandarin audio">八句语音 · 一次连续操作 · 中文原声</p>
+</div>
+<section class="layout" aria-label="LIBERO">
+  <div class="media">
+    <div id="cinema">
+      <div class="screen">
+        <video id="film" src="breakfast.mp4" poster="cover.webp" preload="metadata" playsinline controls aria-label="LIBERO"></video>
+        <button type="button" id="overlay" hidden aria-label="播放"><svg><use href="#go"/></svg></button>
+      </div>
+      <div class="controls" id="controls" hidden>
+        <button type="button" id="play" aria-label="播放或暂停"><svg><use href="#go"/></svg></button>
+        <span id="clock">00:00</span>
+        <div class="rail"><div id="markers"></div><input type="range" id="slider" min="0" step="any" value="0" aria-label="时间"></div>
+        <span id="total"></span>
+        <button type="button" id="volume" aria-label="静音或恢复声音"><svg><use href="#sound"/></svg></button>
+        <button type="button" id="wide" aria-label="全屏"><svg><use href="#full"/></svg></button>
+      </div>
+    </div>
+    <div class="foot">
+      <span>GPT-6.3 Astra &nbsp; · &nbsp; 1080p &nbsp; · &nbsp; 1×</span>
+      <div class="steps"><button id="prev" aria-label="上一帧"><svg><use href="#next"/></svg></button>
+      <output id="tick"></output><button id="step" aria-label="下一帧"><svg><use href="#next"/></svg></button></div>
+    </div>
+  </div>
+  <aside>
+    <div class="chapter-title"><b data-en="Conversation">对话</b><span data-en="Select a turn to play">点选跳转</span></div>
+    <div id="chapters"></div>
+  </aside>
+</section>
+<p role="alert" id="error" hidden></p>
+<p class="note" data-en="Voice tracks the recorded PCM, Model spans each request through completion, and Motion uses tool or finger displacement. The 1.93 s wait after lifting the milk is intact.">Voice 来自识别器收到的原声，Model 记录请求起止，Motion 取自末端或夹爪的实测位移。牛奶抬起后的 1.93 秒等待完整保留。</p>
+<details id="inspect">
+  <summary><span data-en="Inspect this instant">查看当前时刻的记录</span><time id="instant"></time></summary>
+  <div class="detail">
+    <div><h2 data-en="Executed command">执行动作</h2><pre id="actual"></pre><h2 data-en="Robot state">机械臂状态</h2><pre id="robot"></pre></div>
+    <div><h2 data-en="Model stream">模型原始输出</h2><pre id="raw"></pre></div>
+  </div>
+  <details class="request" id="request"><summary data-en="Input to the displayed model request">查看这次请求的模型输入</summary><div class="views"><img id="original" alt="Initial RGB" hidden><img id="view" alt="RGB" hidden></div><pre id="prompt"></pre></details>
+</details>
+<footer><span data-en="Custom interaction · Simulation only">自定义交互任务 · 仅仿真</span><div><a href="trace.json" data-en="Trace">时间线数据</a><a href="audit.json" data-en="Audit">核验结果</a><a href="notes.md" data-en="Method">复现说明</a></div></footer>
+</main>
+</body></html>
