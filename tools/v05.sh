@@ -11,7 +11,7 @@ case "${1:-}" in
     echo 'Skydive StreamRUA 0.5'
     echo '  ./run.sh v05 preview [PORT]           Local player on loopback'
     echo '  ./run.sh v05 verify                   Check released media and measured timing'
-    echo '  ./run.sh v05 doctor SCENE             Inspect local prerequisites without a trial'
+    echo '  ./run.sh v05 doctor SCENE [--external] Inspect local prerequisites without a trial'
     echo '  ./run.sh v05 budget                   Inspect independent run counters'
     echo '  ./run.sh v05 check KEY                Verify PCM and ASR only'
     echo '  ./run.sh v05 demo KEY                 One full run, one slot per key'

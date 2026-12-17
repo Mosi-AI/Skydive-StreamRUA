@@ -24,7 +24,9 @@ const get = async path => {
 }
 const bilingual = [...document.querySelectorAll('[data-en]')]
 bilingual.forEach(el => el.dataset.zh = el.textContent)
-let english = false
+const params = new URLSearchParams(location.search)
+let english = params.get('lang') === 'en'
+let studio = null, base = ''
 let trace, sample = 0
 const buttons = []
 
@@ -32,7 +34,11 @@ function translate() {
   document.documentElement.lang = english ? 'en' : 'zh-CN'
   $('lang').textContent = english ? '中文' : 'EN'
   bilingual.forEach(el => el.textContent = english ? el.dataset.en : el.dataset.zh)
-  buttons.forEach((el,i) => el.querySelector('div').textContent = english ? en[i] : trace.audio[i].caption)
+  buttons.forEach((el,i) => {
+    const a=trace.audio[i]
+    el.querySelector('div').textContent = english ? a.en || en[i] : a.zh || a.caption
+  })
+  studio?.translate(english)
   const labels = {play:'Play or pause',overlay:'Play',volume:'Mute or unmute',wide:'Fullscreen',
     slider:'Seek',prev:'Previous control sample',step:'Next control sample'}
   for (const [id,label] of Object.entries(labels)) {
@@ -74,8 +80,13 @@ function paint() {
   $('robot').textContent=[
     'TCP   '+xyz.map(v=>number(v*1000,1)).join('  ')+' mm',
     'Gap   '+number(gap,2)+' mm',
-    'J1–7  '+joints.map(v=>number(v,3)).join('  ')+' rad'
+    'J1–'+joints.length+'  '+joints.map(v=>number(v,3)).join('  ')+' rad'
   ].join('\n')
+  if (row[11]) {
+    $('robot').textContent+='\n\nR TCP '+row[11].map(v=>number(v*1000,1)).join('  ')+' mm'
+      +'\nR Gap '+number(row[12],2)+' mm'
+      +'\nR J1–7 '+row[13].map(v=>number(v,3)).join('  ')+' rad'
+  }
   const q=trace.models.findLast(m=>m.start<=t)
   if ($('request').open) {
     for (const [id,hash] of [['original',q?.first_rgb],['view',q?.wire_image && q.rgb]]) {
@@ -83,7 +94,7 @@ function paint() {
       el.hidden=!hash
       if(hash && el.dataset.hash!==hash) {
         el.dataset.hash=hash
-        el.src='views/'+hash+'.webp'
+        el.src=base+'views/'+hash+'.webp'
       }
     }
   }
@@ -91,7 +102,7 @@ function paint() {
   if (!q) { $('raw').textContent='—'; return }
   const stream=q.deltas.filter(a=>a[0]<=t).map(a=>a[1]).join('')
   const status=t<q.end?'…':q.cancelled?(english?'cancelled':'已取消'):''
-  $('raw').textContent='#'+q.seq+'   '+time(q.start)+'   '+status+'\n'+stream
+  $('raw').textContent='#'+q.seq+'   '+(q.start<0?'PRE':time(q.start))+'   '+status+'\n'+stream
 }
 
 function seek(seconds) {
@@ -120,7 +131,12 @@ function sync(){
   else requestAnimationFrame(sync)
 }
 async function init() {
-  trace=await get('trace.json')
+  if (document.body.hasAttribute('data-studio')) {
+    const {prepare}=await import('../demos/studio.js')
+    studio=await prepare(params)
+    base=studio.base
+  }
+  trace=await get(base+'trace.json')
   $('total').textContent=time(trace.length)
   slider.max=trace.length
   trace.audio.forEach((cue,i)=>{

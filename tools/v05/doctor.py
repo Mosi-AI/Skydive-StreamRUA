@@ -70,10 +70,10 @@ def check_asr():
     ).strip()
 
 
-def inspect(scene):
+def inspect(scene, *, external=False):
     if os.getenv("CUDA_VISIBLE_DEVICES") != "":
         raise RuntimeError("Use the CPU client launcher ./run.sh v05 doctor")
-    if not shutil.which("codex"):
+    if not external and not shutil.which("codex"):
         raise FileNotFoundError("Astra requires an authorized codex executable on PATH")
     result = {
         "scene": scene,
@@ -82,7 +82,11 @@ def inspect(scene):
         "voice_samples": check_voice(scene),
         "sherpa-onnx": check_asr(),
         "png": png.backend.__name__,
-        "policy": "codex on PATH. No authentication or model call attempted.",
+        "policy": (
+            "External vision API selected. No connection attempted."
+            if external
+            else "codex on PATH. No authentication or model call attempted."
+        ),
     }
     if scene == "libero":
         mesa = Path(os.environ["STREAMRUA_MESA"]) / "usr/lib/x86_64-linux-gnu"
@@ -108,9 +112,12 @@ def inspect(scene):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("scene", choices=SCENES)
+    cli.add_argument(
+        "--external", action="store_true", help="Using --api-base instead of Codex"
+    )
     args = cli.parse_args()
     try:
-        print(json.dumps(inspect(args.scene), indent=2))
+        print(json.dumps(inspect(args.scene, external=args.external), indent=2))
     except (
         OSError,
         ImportError,

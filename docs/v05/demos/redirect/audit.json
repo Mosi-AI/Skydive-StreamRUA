@@ -1,0 +1,175 @@
+{
+  "success": true,
+  "key": "redirect",
+  "scene": "twin",
+  "files": 212,
+  "commit": "28f03aa6ce91af2d6b3344091f81c0b6555c77d4",
+  "source": "d8ee8ca46128f366968f9646ca9a79503b8cded09ef9d2b696aca22eaa112385",
+  "model": "gpt-6.3-astra",
+  "evidence": {
+    "requests": 6,
+    "decisions": {
+      "REPLACE": 2,
+      "APPEND": 2,
+      "KEEP": 1
+    },
+    "model_lines": 26,
+    "executed": 24,
+    "discarded": 2,
+    "interrupts": 1,
+    "verified_controls": 448,
+    "reused_images": 0,
+    "continued_sessions": 5,
+    "max_image_age_ms": 548.568142
+  },
+  "score": {
+    "success": true,
+    "checks": {
+      "edit_while_lifted": true,
+      "carrying_at_speech": true,
+      "carrying_at_recognition": true,
+      "continuous_contact": true,
+      "redirected_while_gripping": true,
+      "release_in_revised_bin": true,
+      "stable_on_floor": true,
+      "other_objects_undisturbed": true,
+      "original_physics": true,
+      "encoder_cue": true,
+      "finalized": true,
+      "physical_turn": true
+    },
+    "original_score": {
+      "passed": true,
+      "checks": {
+        "edit_while_lifted": true,
+        "carrying_at_speech": true,
+        "carrying_at_recognition": true,
+        "continuous_contact": true,
+        "redirected_while_gripping": true,
+        "release_in_revised_bin": true,
+        "stable_on_floor": true,
+        "other_objects_undisturbed": true
+      },
+      "object": "red",
+      "destination": "right",
+      "speech_step": 239,
+      "accepted_step": 249,
+      "takeover_step": 274,
+      "turn_step": 276,
+      "turn_ms": 3558.108804,
+      "peak_lift_m": 0.08549439907073975,
+      "lift_at_speech_m": 0.07939934730529785,
+      "lift_at_acceptance_m": 0.08028709888458252,
+      "lift_at_takeover_m": 0.08033782243728638,
+      "old_direction_travel_m": 0.07654724270105362,
+      "bilateral_substeps": 6550,
+      "transfer_substeps": 6550,
+      "min_finger_impulse_Ns": 0.014916153884769301,
+      "transfer_step_interval": [
+        202,
+        463
+      ],
+      "max_relative_drift_m": 0.00010721275630941987,
+      "entry_step": 399,
+      "last_finger_contact_step": 476,
+      "first_bin_contact_step": 476,
+      "unused_bin_contact_ticks": 0,
+      "opening_mm": 79.96295392513275,
+      "settled_edge_clearance_m": 0.04777918333383277,
+      "settled_floor_error_m": 2.5206567038152383e-07,
+      "settled_drift_m": 0.0,
+      "other_objects": {
+        "jade": {
+          "max_displacement_m": 0.0,
+          "finger_contact_substeps": 0
+        },
+        "violet": {
+          "max_displacement_m": 0.0,
+          "finger_contact_substeps": 0
+        }
+      },
+      "motion": {
+        "peak_speed_m_s": 0.039626749230685016,
+        "max_delta_v_m_s": 0.01598158963642187,
+        "takeover_delta_v_m_s": 0.013489924472631873,
+        "max_delta_yaw_deg": 0.13537271644437698,
+        "max_joint_step_rad": 0.018085002899169922
+      },
+      "thresholds": {
+        "speech_lift_m": 0.06,
+        "contact_interval_lift_m": 0.02,
+        "min_impulse_each_Ns": 1e-06,
+        "max_disturbance_m": 0.005,
+        "min_directional_motion_m_per_tick": 0.0001,
+        "stable_sim_s": 0.5,
+        "max_settle_drift_m": 0.0015,
+        "max_floor_error_m": 0.003
+      }
+    },
+    "cue_step": 239,
+    "measured": {
+      "carrier": "left",
+      "onset_sample": 5986,
+      "takeover_sample": 6826,
+      "turn_sample": 6906,
+      "onset_to_first_solver_ms": 4552.573094,
+      "onset_to_durable_turn_ms": 4998.523536,
+      "block_lift_at_onset_mm": 79.34707403182983
+    },
+    "audit": {
+      "max_fk_error_mm": 0.0005984342842903338,
+      "max_fk_error_rad": 1.1491259659770127e-06,
+      "commands": 24,
+      "balanced_transitions": 1,
+      "max_ik_error_mm": 0.0027474405246637494,
+      "max_ik_error_rad": 1.2241134127219762e-06
+    },
+    "optics": {
+      "exposures": 181,
+      "queries": 6,
+      "query_age_ms": [
+        395.748337,
+        513.44323,
+        342.928638,
+        222.395219,
+        548.568142,
+        197.281601
+      ]
+    },
+    "physics_steps": 13775,
+    "control_steps": 551
+  },
+  "response": [
+    {
+      "version": 1,
+      "speech_ms": 5033.740367,
+      "ttft_ms": 3854.354462,
+      "final_to_line_ms": 4690.320349,
+      "final_to_tick_ms": 4725.31078,
+      "final_to_solver_ms": 4725.764433,
+      "onset_to_solver_ms": 9759.5048
+    },
+    {
+      "version": 2,
+      "speech_ms": 1304.705248,
+      "ttft_ms": 2642.603731,
+      "final_to_line_ms": 3019.486245,
+      "final_to_tick_ms": 3246.088381,
+      "final_to_solver_ms": 3247.867846,
+      "onset_to_solver_ms": 4552.573094
+    }
+  ],
+  "metrics": {
+    "motion_s": 53.88362285800001,
+    "model_s": 24.84759748900001,
+    "overlap_s": 16.58923332400001,
+    "motion_during_speech_s": 1.2206249999999983,
+    "all_three_s": 0,
+    "motion_fraction": 0.9316397620927582,
+    "model_fraction_in_motion": 0.6676393293695311
+  },
+  "length": 71.713596964,
+  "lookahead": 2,
+  "joins": 14,
+  "rejections": 0
+}

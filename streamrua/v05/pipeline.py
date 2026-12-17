@@ -171,7 +171,9 @@ class Pipeline(Session):
                 reason=why,
             )
         self.hint = None
-        self.memory.status = "Motion interrupted. Holding measured pose and drive."
+        self.memory.status = (
+            "Motion interrupted. Holding the last control target and drive."
+        )
         self.after = self.env.step
 
     def _reject(self, err):

@@ -98,7 +98,7 @@ if __name__ == "__main__":
     select.add_argument("--v05", action="store_true", help="Open the v0.5 gallery")
     args = parser.parse_args()
     if args.v05:
-        Gallery.homepage = "v05.html"
+        Gallery.homepage = "v05-showcase.html"
 
     with ThreadingHTTPServer(("127.0.0.1", args.port), Gallery) as server:
         print(

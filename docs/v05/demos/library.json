@@ -1,0 +1,13 @@
+{
+  "available": [
+    "juice",
+    "redirect",
+    "milk"
+  ],
+  "durations": {
+    "juice": 63.333333,
+    "redirect": 71.766667,
+    "milk": 61.566667
+  },
+  "feature": 96.633333
+}

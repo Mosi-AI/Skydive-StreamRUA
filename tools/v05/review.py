@@ -269,6 +269,8 @@ def verify_one(root, scene):
 
 
 def review(root):
+    from .verify_gallery import verify
+
     catalog = load(root / "catalog.json")
     reports = [verify_one(root, s) for s in catalog["available"]]
     if catalog["film"]:
@@ -284,6 +286,7 @@ def review(root):
         )
     return {
         "scope": "Single custom recordings. Signed windows compare two clocks in the same response. No serial baseline is inferred.",
+        "gallery": verify(root) if (root / "demos/library.json").is_file() else [],
         "records": reports,
     }
 

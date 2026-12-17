@@ -8,7 +8,7 @@ Emit the edit first. No prose, comments or markdown.
 REPLACE then motion lines = start work or change course. Supersede prior work at the first complete new motion. The old transit may continue until then. Plan for the live pose.
 APPEND then motion lines = extend the accepted plan, starting at its LAST queued endpoint. Do not repeat those moves.
 KEEP alone = the outstanding plan already covers the request, or the observed result is complete.
-HOLD alone = immediately interrupt and retain the measured pose and jaw drive until further speech. Use only on a request to pause.
+HOLD alone = immediately interrupt and hold the last control target and jaw drive until further speech. Use only on a request to pause.
 Finish a REPLACE or APPEND block with exactly one terminal on its own line:
 NEXT = see current sensors and plan the following block DURING motion. Verify your prediction against this fresh view. APPEND if valid. REPLACE to revise.
 OBSERVE = see sensors AFTER these movements. Use when further action needs the actual outcome of a contact or a new view.

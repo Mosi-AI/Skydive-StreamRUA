@@ -1,0 +1,145 @@
+{
+  "success": true,
+  "key": "juice",
+  "scene": "libero",
+  "files": 283,
+  "commit": "b53d429562ba81c3b39a0d7077ca1db1eae196e4",
+  "source": "5a80529011392374b94060c64272bc9d38e4754812105665230f9a5409cb5759",
+  "model": "gpt-6.3-astra",
+  "evidence": {
+    "requests": 8,
+    "decisions": {
+      "REPLACE": 4,
+      "APPEND": 2,
+      "KEEP": 1
+    },
+    "model_lines": 34,
+    "executed": 30,
+    "discarded": 4,
+    "interrupts": 2,
+    "verified_controls": 960,
+    "reused_images": 0,
+    "continued_sessions": 7,
+    "max_image_age_ms": 3195.504996
+  },
+  "score": {
+    "success": true,
+    "checks": {
+      "original_layout": true,
+      "uninterrupted_native_physics": true,
+      "three_visual_decisions": true,
+      "spoken_recall": true,
+      "two_edits_during_motion": true,
+      "grasp_only_after_recall": true,
+      "correct_grasp": true,
+      "lift_transport_and_stable_release": true
+    },
+    "physical": {
+      "target": "orange_juice_1",
+      "physical_pass": true,
+      "peak_lift_mm": 176.928,
+      "consecutive_grasp_lift_steps": 342,
+      "released_and_settled_steps": 123,
+      "last_half_second_max_mm": 0.0,
+      "unrelated_max_mm": {
+        "milk_1": 0.0,
+        "cream_cheese_1": 0.0,
+        "tomato_sauce_1": 0.0,
+        "butter_1": 0.0,
+        "chocolate_pudding_1": 0.0
+      },
+      "first_bilateral_step": 587,
+      "solver_bilateral_samples": {
+        "orange_juice_1": 11658
+      },
+      "premature_grasp_samples": 0,
+      "wrong_body_grasp_samples": 0
+    },
+    "optics": {
+      "exposures": 245,
+      "verified_queries": 8,
+      "image_age_ticks": {
+        "1": 0,
+        "2": 11,
+        "3": 7,
+        "4": 9,
+        "5": 7,
+        "6": 5,
+        "7": 6,
+        "8": 5
+      },
+      "speech_versions": [
+        1,
+        2,
+        3
+      ]
+    },
+    "edits": [
+      {
+        "version": 2,
+        "onset_step": 125,
+        "owner": 1,
+        "toward_prior_request_mm": 26.682,
+        "speed_mm_s": 37.592,
+        "during_approach": true
+      },
+      {
+        "version": 3,
+        "onset_step": 256,
+        "owner": 2,
+        "toward_prior_request_mm": 29.77,
+        "speed_mm_s": 38.616,
+        "during_approach": true
+      }
+    ],
+    "speech": [
+      "帮我把橙汁放进篮子里",
+      "等等我想要牛奶",
+      "还是拿我最开始说的那个吧"
+    ],
+    "physics_errors": [],
+    "interrupts": 2
+  },
+  "response": [
+    {
+      "version": 1,
+      "speech_ms": 2060.909567,
+      "ttft_ms": 2715.1522,
+      "final_to_line_ms": 3326.490018,
+      "final_to_tick_ms": 3343.26845,
+      "final_to_solver_ms": 3346.647252,
+      "onset_to_solver_ms": 5407.556819
+    },
+    {
+      "version": 2,
+      "speech_ms": 1707.310735,
+      "ttft_ms": 3321.194926,
+      "final_to_line_ms": 3731.604406,
+      "final_to_tick_ms": 3773.864036,
+      "final_to_solver_ms": 3776.067246,
+      "onset_to_solver_ms": 5483.377981
+    },
+    {
+      "version": 3,
+      "speech_ms": 2449.414583,
+      "ttft_ms": 3038.251395,
+      "final_to_line_ms": 3411.614988,
+      "final_to_tick_ms": 3456.741424,
+      "final_to_solver_ms": 3458.709883,
+      "onset_to_solver_ms": 5908.124466
+    }
+  ],
+  "metrics": {
+    "motion_s": 48.848385779,
+    "model_s": 34.044676723,
+    "overlap_s": 23.242196598,
+    "motion_during_speech_s": 3.9930167540000006,
+    "all_three_s": 1.3202292989999984,
+    "motion_fraction": 0.9085246592190563,
+    "model_fraction_in_motion": 0.6826969392926551
+  },
+  "length": 63.267337735,
+  "lookahead": 2,
+  "joins": 20,
+  "rejections": 0
+}
