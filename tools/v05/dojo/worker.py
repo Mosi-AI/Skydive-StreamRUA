@@ -13,14 +13,15 @@ import socket
 from pathlib import Path
 
 from streamrua.v05.dojo.socket import seal
+from streamrua.v05.dojo.view import NAME, SIZE, register
 
 
 def serve(listener, path, app, root, timeout):
-    from tools.v04_dojo_server import Rendering, _physics_workers, episode
+    from tools.v04_dojo_server import FILM_VIEWS, Rendering, _physics_workers, episode
 
     options = Rendering(
-        size=(1920, 1080),
-        view="studio",
+        size=SIZE,
+        view=NAME,
         fabric=True,
         fast_reads=True,
         timed_substeps=True,
@@ -28,7 +29,7 @@ def serve(listener, path, app, root, timeout):
     )
     listener.listen(1)
     listener.settimeout(timeout)
-    with _physics_workers(2):
+    with register(FILM_VIEWS), _physics_workers(2):
         marker, identity = seal(path)
         with marker.open("x", encoding="ascii") as out:
             out.write(identity)

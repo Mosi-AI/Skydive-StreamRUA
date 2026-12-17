@@ -17,6 +17,7 @@ from ...v04.dojo.scene import Scene
 from .cues import Cues, Reading
 from .motion import JointMove, joint_segment, parse
 from .socket import connect
+from .view import NAME, verify
 
 SEED = 1
 LAYOUT = "164125c0f871492d2d897ce21e63aac1243a3624b345033e2698d07815b69d4d"
@@ -66,11 +67,11 @@ class Adapter(Scene):
         if (
             self.info["layout_sha256"] != LAYOUT
             or self.info["joint_trace_hz"] != 250
-            or worker.get("film_view") != "studio"
+            or worker.get("film_view") != NAME
             or worker.get("timed_substeps") is not True
-            or self.info["film_camera"]["size"] != [1920, 1080]
         ):
-            raise RuntimeError("Expected the fixed X5 studio worker with solver clocks")
+            raise RuntimeError("Expected the fixed X5 worker with solver clocks")
+        verify(self.info["film_camera"])
         self.info.update(
             task="A desk in progress",
             sensor_protocol=self.instructions,

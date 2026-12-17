@@ -17,6 +17,7 @@ from ...v04.dojo.scene import describe
 from .adapter import LAYOUT, SEED
 from .audit import controls, physical_timing, timeline
 from .physical import BOTTLE, CAR, STABLE, physical
+from .view import NAME, verify
 
 
 def _json(path):
@@ -110,6 +111,8 @@ def _sensors(root, info, row, receipt, seq):
 
 
 def cameras(root, rows, info, drives):
+    _require(info["worker"]["film_view"] == NAME, "unexpected film view")
+    verify(info["film_camera"])
     receipts = {}
     host = renderer = -1
     for shot in _rows(root / "exposures.jsonl"):

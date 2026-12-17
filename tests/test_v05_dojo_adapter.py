@@ -13,13 +13,47 @@ import pytest
 
 from streamrua.actions.isaac_audit import _ARM, _forward
 from streamrua.v04.dojo import pose
+from streamrua.v04.dojo.layout import FILM_VIEWS, spectator
+from streamrua.v04.dojo.scene import film_pixel
 from streamrua.v04.pose6 import PoseMove
 from streamrua.v05.dojo.adapter import INSTRUCTIONS, Adapter, create
 from streamrua.v05.dojo.cues import Cues, Reading
 from streamrua.v05.dojo.motion import JointMove, joint_segment, parse
+from streamrua.v05.dojo.physical import _rotated
 from streamrua.v05.dojo.socket import connect, seal
+from streamrua.v05.dojo.view import NAME, SIZE, TRIPOD, register, verify
 
 LINE = "MOVEJ6 140 -180 145 8 -14 7 65 50"
+
+
+def test_operator_film_matches_speech_axes_and_preserves_legacy_views():
+    original = FILM_VIEWS.copy()
+    with register(FILM_VIEWS):
+        tripod = spectator(*FILM_VIEWS[NAME])
+        with pytest.raises(RuntimeError), register(FILM_VIEWS):
+            pass
+    assert FILM_VIEWS == original
+    rotation = np.array([_rotated(tripod["ori"], v) for v in np.eye(3)]).T
+    extrinsic = np.eye(4)
+    extrinsic[:3, :3], extrinsic[:3, 3] = rotation, tripod["pos"]
+    focal = 1603.4359341445956
+    camera = {
+        "size": list(SIZE),
+        "intrinsic_matrix": [[focal, 0, 960], [0, focal, 540], [0, 0, 1]],
+        "extrinsic_matrix": extrinsic.astype(np.float32).tolist(),
+    }
+    verify(camera)
+    aim = np.array(TRIPOD[1]) - [0, 0, 0.765]
+    np.testing.assert_allclose(film_pixel(camera, aim), [960, 540], atol=0.001)
+    assert film_pixel(camera, aim + [0.2, 0, 0])[0] > 960
+    assert film_pixel(camera, aim - [0, 0.2, 0])[1] > 540
+    for edited in (
+        dict(camera, size=[1280, 720]),
+        dict(camera, intrinsic_matrix=[[1, 0, 960], [0, 1, 540], [0, 0, 1]]),
+        dict(camera, extrinsic_matrix=extrinsic.T.tolist()),
+    ):
+        with pytest.raises(ValueError):
+            verify(edited)
 
 
 def test_two_strict_path_types_and_no_numeric_defaults():
