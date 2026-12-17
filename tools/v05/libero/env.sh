@@ -1,0 +1,21 @@
+# Source from the project root. V05_LIBERO_HOME is a read-only simulation install.
+: "${V:?set V to the working root}" "${VL:?set VL to the private local cache root}"
+if [ -z "${V05_LIBERO_HOME:-}" ] && [ -f "$VL/libero/runtime-root" ]; then
+    IFS= read -r V05_LIBERO_HOME < "$VL/libero/runtime-root"
+fi
+: "${V05_LIBERO_HOME:?set V05_LIBERO_HOME to the native LIBERO runtime root}"
+if [ ! -x "$V05_LIBERO_HOME/sim/bin/python" ] || [ ! -d "$V05_LIBERO_HOME/upstream/harness/src" ]; then
+    printf '%s\n' "Expected a simulation environment and the Fast-RUA harness in $V05_LIBERO_HOME" >&2
+    return 1
+fi
+export V05_SIM_PY="$V05_LIBERO_HOME/sim/bin/python"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 CUDA_VISIBLE_DEVICES=''
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LIBERO_CONFIG_PATH="$VL/libero/pro/config"
+export LIBERO_PRO_ASSET_PATH="$V05_LIBERO_HOME/pro/assets"
+export NUMBA_CACHE_DIR="$VL/libero/numba" MPLCONFIGDIR="$VL/libero/mpl"
+export XDG_CACHE_HOME="$VL/libero/cache" TMPDIR="$VL/libero/tmp"
+mkdir -p -- "$LIBERO_CONFIG_PATH" "$NUMBA_CACHE_DIR" "$MPLCONFIGDIR" "$XDG_CACHE_HOME" "$TMPDIR"
+export PYTHONPATH="$V/Skydive-StreamRUA:$V05_LIBERO_HOME/upstream/harness/src"
+export LD_LIBRARY_PATH="$V05_LIBERO_HOME/lib:$V05_LIBERO_HOME/mesa/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LP_NUM_THREADS=2
