@@ -52,50 +52,7 @@ class Movie:
         self.total = math.ceil(self.length * FPS) + 1
         self.times = [(r["end"] - t["origin_ns"]) / 1e9 for r in st]
         self.times[0] = 0.0
-        self.decisions = [
-            dict(
-                seq=e["seq"],
-                v=e["version"],
-                at=(e["ns"] - t["origin_ns"]) / 1e9,
-                mode=e["mode"],
-            )
-            for e in ev
-            if e["event"] == "decision"
-        ]
-        self.models = []
-        for e in ev:
-            if e["event"] != "dispatch" or not e["version"]:
-                continue
-            folder = path / "queries" / f"{e['seq']:04d}"
-            q = load(folder / "input.json")
-            chunks = [
-                p for p in ev if p.get("seq") == e["seq"] and p["event"] == "worker"
-            ]
-            began = next((p["received"] for p in chunks if p["kind"] == "begin"), None)
-            if began is None:
-                continue
-            self.models.append(
-                dict(
-                    seq=e["seq"],
-                    v=e["version"],
-                    kind=e["kind"],
-                    step=q["step"],
-                    image_step=q["image_step"],
-                    rgb=q["rgb"],
-                    first_rgb=q["first_rgb"],
-                    wire_image=q["wire_image"],
-                    prompt=q["prompt"],
-                    raw=(folder / "raw.txt").read_text(),
-                    start=(began - t["origin_ns"]) / 1e9,
-                    end=(chunks[-1]["received"] - t["origin_ns"]) / 1e9,
-                    cancelled=bool(chunks[-1].get("cancelled")),
-                    deltas=[
-                        [(p["received"] - t["origin_ns"]) / 1e9, p["text"]]
-                        for p in chunks
-                        if p["kind"] == "delta"
-                    ],
-                )
-            )
+        self._streams(ev, t)
         self.packets = [
             [
                 r["step"],
@@ -133,6 +90,55 @@ class Movie:
                     and digest == hashfile(frames / name),
                     "Invalid camera sample",
                 )
+        self._waveform(t)
+
+    def _streams(self, ev, t, *, prefill=False):
+        path = self.path
+        self.decisions = [
+            dict(
+                seq=e["seq"],
+                v=e["version"],
+                at=(e["ns"] - t["origin_ns"]) / 1e9,
+                mode=e["mode"],
+            )
+            for e in ev
+            if e["event"] == "decision"
+        ]
+        self.models = []
+        for e in ev:
+            if e["event"] != "dispatch" or (not prefill and not e["version"]):
+                continue
+            folder = path / "queries" / f"{e['seq']:04d}"
+            q = load(folder / "input.json")
+            chunks = [
+                p for p in ev if p.get("seq") == e["seq"] and p["event"] == "worker"
+            ]
+            began = next((p["received"] for p in chunks if p["kind"] == "begin"), None)
+            if began is None:
+                continue
+            self.models.append(
+                dict(
+                    seq=e["seq"],
+                    v=e["version"],
+                    kind=e["kind"],
+                    step=q["step"],
+                    image_step=q["image_step"],
+                    rgb=q["rgb"],
+                    first_rgb=q["first_rgb"],
+                    wire_image=q["wire_image"],
+                    prompt=q["prompt"],
+                    raw=(folder / "raw.txt").read_text(),
+                    start=(began - t["origin_ns"]) / 1e9,
+                    end=(chunks[-1]["received"] - t["origin_ns"]) / 1e9,
+                    cancelled=bool(chunks[-1].get("cancelled")),
+                    deltas=[
+                        [(p["received"] - t["origin_ns"]) / 1e9, p["text"]]
+                        for p in chunks
+                        if p["kind"] == "delta"
+                    ],
+                )
+            )
+    def _waveform(self, t):
         self.track = sound(self)
         self.ranges = [t["voice"], t["model"], t["motion"]]
         self.wave = []
