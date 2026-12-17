@@ -1,0 +1,672 @@
+{
+  "schema": "libero.continuity.1",
+  "run": "attempt-4",
+  "definitions": {
+    "bounds": "Within a final ASR version, first through last driven control only.",
+    "held_idle_ms": "First held solver sample to first resumed solver sample.",
+    "boundary_host_ms": "Last driven solver sample to next first, including sensing and cadence.",
+    "low_mm_s": 20,
+    "low": "TCP displacement / simulation dt. Holds excluded. Jaw-only motion can be slow.",
+    "inference": "Union of measured action worker begin..finish/fault, intersected with each command's first..last solver sample. Solver-only uses each driven tick separately.",
+    "host_interval": "Consecutive non-hold TCP measurements, last solver to last solver.",
+    "request": "Creation to measured worker finish/fault, including any queue delay. Unmeasured intervals contribute zero."
+  },
+  "calls": [
+    {
+      "seq": 1,
+      "version": 1,
+      "kind": "prefill",
+      "created_ns": 19351599384315841,
+      "begin_ns": 19351599412249121,
+      "end_ns": 19351602551409537,
+      "parsed_lines": 0
+    },
+    {
+      "seq": 2,
+      "version": 1,
+      "kind": "action",
+      "created_ns": 19351604295517641,
+      "begin_ns": 19351604296194487,
+      "end_ns": 19351609895857417,
+      "parsed_lines": 1,
+      "inference_on_earlier_sequences_ms": 0.0,
+      "request_on_earlier_sequences_ms": 0.0
+    },
+    {
+      "seq": 3,
+      "version": 1,
+      "kind": "prefill",
+      "created_ns": 19351604301285106,
+      "begin_ns": 19351604317350399,
+      "end_ns": 19351607951280238,
+      "parsed_lines": 0
+    },
+    {
+      "seq": 4,
+      "version": 2,
+      "kind": "anticipate",
+      "created_ns": 19351611695110843,
+      "begin_ns": 19351611695412938,
+      "end_ns": 19351612859953377,
+      "parsed_lines": 0
+    },
+    {
+      "seq": 5,
+      "version": 2,
+      "kind": "action",
+      "created_ns": 19351612875905750,
+      "begin_ns": 19351612919040966,
+      "end_ns": 19351617526410105,
+      "parsed_lines": 5,
+      "inference_on_earlier_sequences_ms": 0.0,
+      "request_on_earlier_sequences_ms": 0.0
+    },
+    {
+      "seq": 6,
+      "version": 2,
+      "kind": "action",
+      "created_ns": 19351617528118942,
+      "begin_ns": 19351617528337678,
+      "end_ns": 19351623534929422,
+      "parsed_lines": 5,
+      "inference_on_earlier_sequences_ms": 4246.968487,
+      "request_on_earlier_sequences_ms": 4247.187223
+    },
+    {
+      "seq": 7,
+      "version": 2,
+      "kind": "action",
+      "created_ns": 19351627095936016,
+      "begin_ns": 19351627154070675,
+      "end_ns": 19351629392501850,
+      "parsed_lines": 0,
+      "inference_on_earlier_sequences_ms": 0.0,
+      "request_on_earlier_sequences_ms": 0.0
+    }
+  ],
+  "turns": [
+    {
+      "version": 1,
+      "text": "帮我拿一下橙汁",
+      "calls_by_kind": {
+        "prefill": 2,
+        "action": 1
+      },
+      "action_calls": 1,
+      "calls_with_motion": 1,
+      "parsed_action_lines": 1,
+      "started_actions": 1,
+      "completed_actions": 0,
+      "first_step": 137,
+      "last_step": 144,
+      "final_to_first_solver_ms": 5222.507927,
+      "driven_ticks": 8,
+      "driven_sim_ms": 400.0,
+      "driven_command_span_ms": 374.350572,
+      "gap_count": 0,
+      "held_ticks": 0,
+      "held_idle_ms": 0,
+      "held_sim_ms": 0,
+      "longest_held_ms": 0,
+      "full_gap_host_ms": 0,
+      "longest_full_gap_ms": 0,
+      "driven_host_interval_ms": {
+        "n": 7,
+        "min": 48.458734,
+        "median": 50.438902,
+        "p95": 51.69972,
+        "max": 51.69972
+      },
+      "driven_sim_interval_ms": {
+        "n": 8,
+        "min": 50.0,
+        "median": 50.0,
+        "p95": 50.0,
+        "max": 50.0
+      },
+      "tcp_sim_mm_s": {
+        "n": 8,
+        "min": 21.830608,
+        "median": 64.313419,
+        "p95": 73.634693,
+        "max": 73.634693
+      },
+      "tcp_host_mm_s": {
+        "n": 7,
+        "min": 33.771233,
+        "median": 68.637613,
+        "p95": 75.805044,
+        "max": 75.805044
+      },
+      "low_speed_segments": [],
+      "low_speed_sim_ms": 0,
+      "longest_low_speed_sim_ms": 0,
+      "action_inference_overlap_ms": 374.350572,
+      "different_seq_inference_overlap_ms": 0.0,
+      "action_inference_overlap_fraction": 1.0,
+      "different_seq_inference_overlap_fraction": 0.0,
+      "solver_only_inference_overlap_ms": 192.238983,
+      "commands": [
+        {
+          "seq": 2,
+          "index": 0,
+          "line": "MOVE 472 7 248 88 0 0 80 100",
+          "first_step": 137,
+          "last_step": 144,
+          "completed": false,
+          "host_ms": 374.350572,
+          "cross_seq_inference_ms": 0.0
+        }
+      ],
+      "boundaries": []
+    },
+    {
+      "version": 2,
+      "text": "等等换成牛奶托盘还在动",
+      "calls_by_kind": {
+        "anticipate": 1,
+        "action": 3
+      },
+      "action_calls": 3,
+      "calls_with_motion": 2,
+      "parsed_action_lines": 10,
+      "started_actions": 10,
+      "completed_actions": 10,
+      "first_step": 271,
+      "last_step": 478,
+      "final_to_first_solver_ms": 3427.350624,
+      "driven_ticks": 202,
+      "driven_sim_ms": 10100.0,
+      "driven_command_span_ms": 9926.872529,
+      "gap_count": 1,
+      "held_ticks": 6,
+      "held_idle_ms": 310.636887,
+      "held_sim_ms": 300.0,
+      "longest_held_ms": 310.636887,
+      "full_gap_host_ms": 332.075682,
+      "longest_full_gap_ms": 332.075682,
+      "driven_host_interval_ms": {
+        "n": 200,
+        "min": 25.490092,
+        "median": 49.888336,
+        "p95": 63.892527,
+        "max": 86.330031
+      },
+      "driven_sim_interval_ms": {
+        "n": 202,
+        "min": 50.0,
+        "median": 50.0,
+        "p95": 50.0,
+        "max": 50.0
+      },
+      "tcp_sim_mm_s": {
+        "n": 202,
+        "min": 3.800382,
+        "median": 44.539625,
+        "p95": 70.145853,
+        "max": 83.935638
+      },
+      "tcp_host_mm_s": {
+        "n": 200,
+        "min": 3.984553,
+        "median": 42.75829,
+        "p95": 81.332766,
+        "max": 122.1578
+      },
+      "low_speed_segments": [
+        {
+          "first_step": 271,
+          "last_step": 271,
+          "sim_ms": 50.0,
+          "host_ms": 13.967883
+        },
+        {
+          "first_step": 283,
+          "last_step": 285,
+          "sim_ms": 150.0,
+          "host_ms": 127.164946
+        },
+        {
+          "first_step": 309,
+          "last_step": 310,
+          "sim_ms": 100.0,
+          "host_ms": 92.011203
+        },
+        {
+          "first_step": 335,
+          "last_step": 337,
+          "sim_ms": 150.0,
+          "host_ms": 153.535263
+        },
+        {
+          "first_step": 359,
+          "last_step": 363,
+          "sim_ms": 250.0,
+          "host_ms": 233.977686
+        },
+        {
+          "first_step": 380,
+          "last_step": 381,
+          "sim_ms": 100.0,
+          "host_ms": 78.411231
+        },
+        {
+          "first_step": 388,
+          "last_step": 388,
+          "sim_ms": 50.0,
+          "host_ms": 21.055781
+        },
+        {
+          "first_step": 404,
+          "last_step": 421,
+          "sim_ms": 900.0,
+          "host_ms": 913.948569
+        },
+        {
+          "first_step": 434,
+          "last_step": 435,
+          "sim_ms": 100.0,
+          "host_ms": 70.108421
+        },
+        {
+          "first_step": 456,
+          "last_step": 458,
+          "sim_ms": 150.0,
+          "host_ms": 115.486347
+        },
+        {
+          "first_step": 476,
+          "last_step": 478,
+          "sim_ms": 150.0,
+          "host_ms": 121.358993
+        }
+      ],
+      "low_speed_sim_ms": 2150.0,
+      "longest_low_speed_sim_ms": 900.0,
+      "action_inference_overlap_ms": 6745.614467,
+      "different_seq_inference_overlap_ms": 4246.968487,
+      "action_inference_overlap_fraction": 0.6795306827294911,
+      "different_seq_inference_overlap_fraction": 0.42782542785686656,
+      "solver_only_inference_overlap_ms": 3387.156255,
+      "commands": [
+        {
+          "seq": 5,
+          "index": 0,
+          "line": "MOVE 481 -23 244 90 0 0 75 100",
+          "first_step": 271,
+          "last_step": 284,
+          "completed": true,
+          "host_ms": 686.637368,
+          "cross_seq_inference_ms": 0.0
+        },
+        {
+          "seq": 5,
+          "index": 1,
+          "line": "MOVE 516 -73 227 90 0 0 65 100",
+          "first_step": 285,
+          "last_step": 309,
+          "completed": true,
+          "host_ms": 1218.422041,
+          "cross_seq_inference_ms": 682.545615
+        },
+        {
+          "seq": 5,
+          "index": 2,
+          "line": "MOVE 550 -121 209 90 0 0 60 100",
+          "first_step": 310,
+          "last_step": 335,
+          "completed": true,
+          "host_ms": 1300.818063,
+          "cross_seq_inference_ms": 1300.818063
+        },
+        {
+          "seq": 5,
+          "index": 3,
+          "line": "MOVE 578 -158 190 90 0 0 52 100",
+          "first_step": 336,
+          "last_step": 360,
+          "completed": true,
+          "host_ms": 1233.63691,
+          "cross_seq_inference_ms": 1233.63691
+        },
+        {
+          "seq": 5,
+          "index": 4,
+          "line": "MOVE 601 -172.5 175 90 0 0 40 100",
+          "first_step": 361,
+          "last_step": 381,
+          "completed": true,
+          "host_ms": 1029.967899,
+          "cross_seq_inference_ms": 1029.967899
+        },
+        {
+          "seq": 6,
+          "index": 0,
+          "line": "MOVE 608 -172.5 130 90 0 0 75 100",
+          "first_step": 388,
+          "last_step": 405,
+          "completed": true,
+          "host_ms": 883.059951,
+          "cross_seq_inference_ms": 0.0
+        },
+        {
+          "seq": 6,
+          "index": 1,
+          "line": "MOVE 615 -172.5 129 90 0 0 18 0",
+          "first_step": 406,
+          "last_step": 419,
+          "completed": true,
+          "host_ms": 697.301621,
+          "cross_seq_inference_ms": 0.0
+        },
+        {
+          "seq": 6,
+          "index": 2,
+          "line": "MOVE 622 -172.5 156 90 0 0 52 0",
+          "first_step": 420,
+          "last_step": 435,
+          "completed": true,
+          "host_ms": 771.631086,
+          "cross_seq_inference_ms": 0.0
+        },
+        {
+          "seq": 6,
+          "index": 3,
+          "line": "MOVE 619 -172.5 215 90 0 0 75 0",
+          "first_step": 436,
+          "last_step": 457,
+          "completed": true,
+          "host_ms": 1078.858033,
+          "cross_seq_inference_ms": 0.0
+        },
+        {
+          "seq": 6,
+          "index": 4,
+          "line": "MOVE 580 -153 255 90 0 0 85 0",
+          "first_step": 458,
+          "last_step": 478,
+          "completed": true,
+          "host_ms": 1026.539557,
+          "cross_seq_inference_ms": 0.0
+        }
+      ],
+      "boundaries": [
+        {
+          "last_step": 284,
+          "next_step": 285,
+          "held_ticks": 0,
+          "held_sim_ms": 0,
+          "held_idle_ms": 0,
+          "boundary_host_ms": 46.907102,
+          "pre_hold_host_ms": 0,
+          "from": [
+            5,
+            0
+          ],
+          "to": [
+            5,
+            1
+          ],
+          "different_seq": false,
+          "exit_tcp_mm_s": 16.413196,
+          "entry_tcp_mm_s": 14.91975,
+          "exit_low": true,
+          "entry_low": true,
+          "exit_low_sim_ms": 100.0,
+          "entry_low_sim_ms": 50.0,
+          "next_request_minus_last_sample_ms": -4069.6484,
+          "next_inference_on_prior_move_ms": 686.637368,
+          "next_request_on_prior_move_ms": 686.637368,
+          "next_inference_in_gap_ms": 46.907102
+        },
+        {
+          "last_step": 309,
+          "next_step": 310,
+          "held_ticks": 0,
+          "held_sim_ms": 0,
+          "held_idle_ms": 0,
+          "boundary_host_ms": 51.588909,
+          "pre_hold_host_ms": 0,
+          "from": [
+            5,
+            1
+          ],
+          "to": [
+            5,
+            2
+          ],
+          "different_seq": false,
+          "exit_tcp_mm_s": 17.856963,
+          "entry_tcp_mm_s": 15.232477,
+          "exit_low": true,
+          "entry_low": true,
+          "exit_low_sim_ms": 50.0,
+          "entry_low_sim_ms": 50.0,
+          "next_request_minus_last_sample_ms": -5334.977543,
+          "next_inference_on_prior_move_ms": 533.948853,
+          "next_request_on_prior_move_ms": 533.948853,
+          "next_inference_in_gap_ms": 0.0
+        },
+        {
+          "last_step": 335,
+          "next_step": 336,
+          "held_ticks": 0,
+          "held_sim_ms": 0,
+          "held_idle_ms": 0,
+          "boundary_host_ms": 45.805147,
+          "pre_hold_host_ms": 0,
+          "from": [
+            5,
+            2
+          ],
+          "to": [
+            5,
+            3
+          ],
+          "different_seq": false,
+          "exit_tcp_mm_s": 16.946801,
+          "entry_tcp_mm_s": 14.027219,
+          "exit_low": true,
+          "entry_low": true,
+          "exit_low_sim_ms": 50.0,
+          "entry_low_sim_ms": 100.0,
+          "next_request_minus_last_sample_ms": -6687.384515,
+          "next_inference_on_prior_move_ms": 0.0,
+          "next_request_on_prior_move_ms": 0.0,
+          "next_inference_in_gap_ms": 0.0
+        },
+        {
+          "last_step": 360,
+          "next_step": 361,
+          "held_ticks": 0,
+          "held_sim_ms": 0,
+          "held_idle_ms": 0,
+          "boundary_host_ms": 26.262226,
+          "pre_hold_host_ms": 0,
+          "from": [
+            5,
+            3
+          ],
+          "to": [
+            5,
+            4
+          ],
+          "different_seq": false,
+          "exit_tcp_mm_s": 14.424592,
+          "entry_tcp_mm_s": 11.684542,
+          "exit_low": true,
+          "entry_low": true,
+          "exit_low_sim_ms": 100.0,
+          "entry_low_sim_ms": 150.0,
+          "next_request_minus_last_sample_ms": -7966.826572,
+          "next_inference_on_prior_move_ms": 0.0,
+          "next_request_on_prior_move_ms": 0.0,
+          "next_inference_in_gap_ms": 0.0
+        },
+        {
+          "last_step": 381,
+          "next_step": 388,
+          "held_ticks": 6,
+          "held_sim_ms": 300.0,
+          "held_idle_ms": 310.636887,
+          "boundary_host_ms": 332.075682,
+          "pre_hold_host_ms": 21.438795,
+          "from": [
+            5,
+            4
+          ],
+          "to": [
+            6,
+            0
+          ],
+          "different_seq": true,
+          "exit_tcp_mm_s": 9.650671,
+          "entry_tcp_mm_s": 14.801554,
+          "exit_low": true,
+          "entry_low": true,
+          "exit_low_sim_ms": 100.0,
+          "entry_low_sim_ms": 50.0,
+          "next_request_minus_last_sample_ms": -4370.843505,
+          "next_inference_on_prior_move_ms": 1029.967899,
+          "next_request_on_prior_move_ms": 1029.967899,
+          "next_inference_in_gap_ms": 332.075682
+        },
+        {
+          "last_step": 405,
+          "next_step": 406,
+          "held_ticks": 0,
+          "held_sim_ms": 0,
+          "held_idle_ms": 0,
+          "boundary_host_ms": 25.831534,
+          "pre_hold_host_ms": 0,
+          "from": [
+            6,
+            0
+          ],
+          "to": [
+            6,
+            1
+          ],
+          "different_seq": false,
+          "exit_tcp_mm_s": 7.385263,
+          "entry_tcp_mm_s": 3.800382,
+          "exit_low": true,
+          "entry_low": true,
+          "exit_low_sim_ms": 100.0,
+          "entry_low_sim_ms": 700.0,
+          "next_request_minus_last_sample_ms": -5585.979138,
+          "next_inference_on_prior_move_ms": 883.059951,
+          "next_request_on_prior_move_ms": 883.059951,
+          "next_inference_in_gap_ms": 25.831534
+        },
+        {
+          "last_step": 419,
+          "next_step": 420,
+          "held_ticks": 0,
+          "held_sim_ms": 0,
+          "held_idle_ms": 0,
+          "boundary_host_ms": 42.031021,
+          "pre_hold_host_ms": 0,
+          "from": [
+            6,
+            1
+          ],
+          "to": [
+            6,
+            2
+          ],
+          "different_seq": false,
+          "exit_tcp_mm_s": 4.045235,
+          "entry_tcp_mm_s": 9.944685,
+          "exit_low": true,
+          "entry_low": true,
+          "exit_low_sim_ms": 700.0,
+          "entry_low_sim_ms": 100.0,
+          "next_request_minus_last_sample_ms": -6309.112293,
+          "next_inference_on_prior_move_ms": 394.999808,
+          "next_request_on_prior_move_ms": 394.999808,
+          "next_inference_in_gap_ms": 0.0
+        },
+        {
+          "last_step": 435,
+          "next_step": 436,
+          "held_ticks": 0,
+          "held_sim_ms": 0,
+          "held_idle_ms": 0,
+          "boundary_host_ms": 37.506889,
+          "pre_hold_host_ms": 0,
+          "from": [
+            6,
+            2
+          ],
+          "to": [
+            6,
+            3
+          ],
+          "different_seq": false,
+          "exit_tcp_mm_s": 7.663753,
+          "entry_tcp_mm_s": 21.656348,
+          "exit_low": true,
+          "entry_low": false,
+          "exit_low_sim_ms": 100.0,
+          "entry_low_sim_ms": 0,
+          "next_request_minus_last_sample_ms": -7122.7744,
+          "next_inference_on_prior_move_ms": 0.0,
+          "next_request_on_prior_move_ms": 0.0,
+          "next_inference_in_gap_ms": 0.0
+        },
+        {
+          "last_step": 457,
+          "next_step": 458,
+          "held_ticks": 0,
+          "held_sim_ms": 0,
+          "held_idle_ms": 0,
+          "boundary_host_ms": 42.01625,
+          "pre_hold_host_ms": 0,
+          "from": [
+            6,
+            3
+          ],
+          "to": [
+            6,
+            4
+          ],
+          "different_seq": false,
+          "exit_tcp_mm_s": 18.570128,
+          "entry_tcp_mm_s": 16.631326,
+          "exit_low": true,
+          "entry_low": true,
+          "exit_low_sim_ms": 100.0,
+          "entry_low_sim_ms": 50.0,
+          "next_request_minus_last_sample_ms": -8239.139322,
+          "next_inference_on_prior_move_ms": 0.0,
+          "next_request_on_prior_move_ms": 0.0,
+          "next_inference_in_gap_ms": 0.0
+        }
+      ]
+    }
+  ],
+  "excluded_switches": [
+    {
+      "last_step": 144,
+      "next_step": 271,
+      "held_ticks": 126,
+      "held_sim_ms": 6300.0,
+      "held_idle_ms": 6342.02,
+      "boundary_host_ms": 6368.228344,
+      "pre_hold_host_ms": 26.208344,
+      "previous": 1,
+      "version": 2,
+      "onset_to_final_ms": 2936.233827,
+      "onset_to_first_solver_ms": 6363.584451
+    }
+  ],
+  "excluded_tail": {
+    "held_ticks": 61,
+    "held_sim_ms": 3050.0,
+    "held_idle_ms": 3253.436064,
+    "last_drive_to_record_end_ms": 3282.110748,
+    "last_drive_to_end_confirmation_ms": 2585.350215,
+    "settled": true
+  }
+}

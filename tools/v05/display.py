@@ -207,6 +207,8 @@ class Take:
         d.line((487, 54, 487, 84), fill=GRAY, width=1)
         text(d, 518, 69, n, 26, MINT, weight=720)
         text(d, 572, 69, title, 29)
+        if self.trace.get("diagnostic"):
+            text(d, 910, 69, "LAB   /   Task audit failed", 25, AMBER, weight=720)
         text(d, 1858, 57, stamp(t), 33, right=True, weight=700)
         text(d, 1858, 96, f"{scene}  /  {engine}    {rate:g}×", 22, GRAY, right=True)
 

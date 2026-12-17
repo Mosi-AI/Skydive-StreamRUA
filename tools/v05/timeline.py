@@ -155,6 +155,21 @@ def sheet(folder, jobs, output):
 
 
 def run_data(source, report, dest):
+    demand(load(report)["success"] is True, "Unverified attempt")
+    return _trace(source, report, dest, accepted=True)
+
+
+def diagnostic_data(source, report, dest):
+    """Local LIBERO review only. Never pass a failed take to the gallery."""
+    audit = load(report)
+    demand(
+        audit["scene"] == "libero" and audit["success"] is False,
+        "Expected a failed LIBERO audit",
+    )
+    return _trace(source, report, dest, accepted=False)
+
+
+def _trace(source, report, dest, *, accepted):
     ticket = load(source / "ticket.json")
     scene = ticket["scene"]
     demand(
@@ -167,7 +182,7 @@ def run_data(source, report, dest):
     states = rows(source / "states.jsonl")
     finals = [e for e in events if e["event"] == "final"]
     demand(
-        findings["success"]
+        findings["success"] is accepted
         and count == findings["files"]
         and findings["scene"] == scene,
         "Unverified attempt",
@@ -326,6 +341,9 @@ def run_data(source, report, dest):
         "generation_ns": sum(b - a for a, b in prompts),
     }
     output = dest / f"{scene}.json"
+    if not accepted:
+        manifest["diagnostic"] = True
+        manifest["success"] = False
     write(output, manifest)
     print(
         scene,
