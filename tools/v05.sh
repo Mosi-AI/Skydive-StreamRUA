@@ -10,6 +10,7 @@ case "${1:-}" in
   ''|--help|-h)
     echo 'Skydive StreamRUA 0.5'
     echo '  ./run.sh v05 preview [PORT]           Local player on loopback'
+    echo '  ./run.sh v05 verify                   Check released media and measured timing'
     echo '  ./run.sh v05 budget                   Inspect the three run counters'
     echo '  ./run.sh v05 run SCENE [--serial]    Spend one slot, including on failure'
     echo '  ./run.sh v05 audit SCENE DIRECTORY   Verify an existing recording only'
@@ -19,6 +20,9 @@ case "${1:-}" in
     exec python3 -B tools/preview.py --v05 "${1:-8135}" ;;
   budget)
     exec python3 -B -m streamrua.v05 budget ;;
+  verify)
+    shift
+    exec python3 -B -m tools.v05.review "$@" ;;
   run|audit)
     case "${2:-}" in
       libero|twin|dojo) source "tools/v05/$2/env.sh" ;;

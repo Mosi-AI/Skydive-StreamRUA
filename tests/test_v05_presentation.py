@@ -179,3 +179,38 @@ def test_refuse_replacing_film(tmp_path):
     with pytest.raises(ValueError, match="Refusing"):
         copy(a, b)
     assert b.read_bytes() == b"source"
+
+
+def test_portable_clock_provenance():
+    from streamrua.v05.ledger import BASE
+    from tools.v05.review import review
+
+    docs = BASE / "docs/v05"
+    records = review(docs)["records"]
+    assert {x["scene"] for x in records} == set(
+        json.loads((docs / "catalog.json").read_text())["available"]
+    )
+    for row in records:
+        assert row["solver_before_reply_count"] <= len(row["first_drive_per_reply"])
+        for w in row["first_drive_per_reply"]:
+            assert w["line_before_reply_end_ms"] >= w["solver_before_reply_end_ms"]
+
+
+@pytest.mark.parametrize("corruption", ["speech", "control", "clock", "raw", "owner"])
+def test_portable_crosscheck_detects_corruption(corruption):
+    from streamrua.v05.ledger import BASE
+    from tools.v05.review import check_sources
+
+    record = json.loads((BASE / "docs/v05/trace/libero.json").read_text())
+    if corruption == "speech":
+        record["requests"][0]["prompt"] += record["speech"][-1]["asr"]
+    elif corruption == "control":
+        record["actions"][0]["line"] += " 1"
+    elif corruption == "clock":
+        record["timing"][1]["final_to_physics_ms"] -= 500
+    elif corruption == "raw":
+        record["requests"][-1]["parts"] = []
+    else:
+        record["samples"][-1][2] += 1
+    with pytest.raises(ValueError):
+        check_sources(record)
