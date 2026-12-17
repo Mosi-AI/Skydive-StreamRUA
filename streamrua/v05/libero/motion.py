@@ -1,0 +1,164 @@
+"""One model-authored absolute pose per segment, on the native Panda OSC."""
+
+from __future__ import annotations
+
+import math
+import re
+from dataclasses import dataclass
+
+import numpy as np
+
+SYNTAX = "MOVE x y z pitch yaw roll speed grip"
+_NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)")
+
+
+@dataclass(frozen=True)
+class Move:
+    x: float
+    y: float
+    z: float
+    pitch: float
+    yaw: float
+    roll: float
+    speed: float
+    grip: float
+
+    def __post_init__(self):
+        for name, low, high in (
+            ("x", 50, 880),
+            ("y", -650, 650),
+            ("z", 10, 720),
+            ("pitch", -180, 180),
+            ("yaw", -180, 180),
+            ("roll", -180, 180),
+            ("speed", 10, 250),
+            ("grip", 0, 100),
+        ):
+            value = getattr(self, name)
+            if not math.isfinite(value) or not low <= value <= high:
+                raise ValueError(f"{name} must be between {low} and {high}")
+        if self.grip % 10:
+            raise ValueError("Native Panda finger drive uses multiples of 10 percent")
+
+
+def parse(line: str) -> Move:
+    parts = line.split()
+    if (
+        len(parts) != 9
+        or parts[0] != "MOVE"
+        or "\n" in line
+        or "\r" in line
+        or not all(_NUMBER.fullmatch(s) for s in parts[1:])
+    ):
+        raise ValueError("Supply one complete absolute command " + SYNTAX)
+    return Move(*map(float, parts[1:]))
+
+
+def _path(robot, move):
+    """FK and the arm Jacobian only. The IK result gates a request, never rewrites it."""
+    from rua_harness.benches.arm import PANDA_SITE_TO_TOOL, hand_path, reach
+    from rua_harness.benches.pose import rotation_of
+
+    goal = np.eye(4)
+    goal[:3, 3] = np.array([move.x, move.y, move.z]) / 1000
+    tool = rotation_of(move.pitch, move.yaw, move.roll)
+    goal[:3, :3] = tool @ PANDA_SITE_TO_TOOL.T
+    check = reach(robot.sim, goal)
+    if not check["ok"]:
+        raise ValueError(
+            f"IK outside reach. Residual {1000 * check['err_m']:.1f} mm, "
+            f"{check['err_deg']:.1f} deg. No motion applied"
+        )
+    base, start = robot.site_now()
+    end = np.linalg.inv(base) @ goal
+    poses = hand_path(start, end, room=robot.elbow.room, speed=move.speed / 1000)
+    return [start, *(poses or [end])]
+
+
+class Motion:
+    """Drive at most one 20 Hz sample. Caller alone advances the physical clock."""
+
+    def __init__(self, sim):
+        from rua_harness.benches.libero.control import Robot
+
+        self.robot = Robot(sim)
+        self.path = []
+        self.index = 0
+        self.extra = 0
+        self.status = "ready"
+
+    def start(self, move: Move) -> None:
+        path = _path(self.robot, move)
+        # Complete validation before replacing a motion already in flight.
+        self.path, self.index, self.extra = path, 0, 0
+        self.robot.integral[:] = 0
+        self.robot.set_grip(move.grip / 100)
+        self.status = "driving"
+
+    def interrupt(self, reason="interrupted") -> None:
+        """Brake at measured pose. No further finger increments or retreat."""
+        self.path = []
+        self.robot.integral[:] = 0.0
+        _, self.robot.hold = self.robot.site_now()
+        self.robot.grip_goal = self.robot.level()
+        self.status = reason
+
+    def command(self, *, hold: bool):
+        if hold and self.path:
+            raise RuntimeError("Cannot hold until in-flight authority has been revoked")
+        if not hold and not self.path:
+            raise RuntimeError("No active command")
+        if hold or self.index == len(self.path) - 1:
+            before = goal = after = self.robot.hold
+            if not hold:
+                self.extra += 1
+        else:
+            before = self.path[self.index]
+            self.index += 1
+            goal = self.path[self.index]
+            after = self.path[min(self.index + 1, len(self.path) - 1)]
+            self.robot.hold = goal
+        arm6 = self.robot.arm_command(before, goal, after)
+        return self.robot.action(arm6, self.robot._grip_sign())
+
+    def after_tick(self) -> bool:
+        if not self.path:
+            raise RuntimeError("No active command")
+        robot = self.robot
+        if robot.straining():
+            self.interrupt("torque limit, segment stopped")
+            return True
+        if self.index < len(self.path) - 1:
+            return False
+        if abs(robot.level() - robot.grip_goal) > 1e-6:
+            return False
+        # Keep the commanded pressure even when contact blocks the fingers.
+        if not robot.resting() and self.extra < 5:
+            return False
+        translation, rotation = robot._lag(self.path[-1])
+        self.status = (
+            f"segment finished, residual {1000 * translation:.1f} mm "
+            f"{math.degrees(rotation):.1f} deg"
+        )
+        self.path = []
+        return True
+
+
+def proprioception(sim, motion) -> str:
+    from rua_harness.benches.pose import angles_of
+
+    tcp = sim.tcp()
+    xyz = " ".join(f"{x:.1f}" for x in tcp[:3, 3] * 1000)
+    angles = " ".join(f"{a:.1f}" for a in angles_of(tcp[:3, :3]))
+    joints = " ".join(f"{q:.3f}" for q in sim.arm_joints())
+    return (
+        f"TCP xyz {xyz} mm, pitch yaw roll {angles} deg. "
+        f"Finger gap {sim.finger_width() * 1000:.1f} mm, "
+        f"drive {50 * (1 - motion.robot.level()):.0f}%. "
+        f"Joints rad {joints}. Controller {motion.status}."
+    )
+
+
+def edit_due(version, active, home, now):
+    """The audio cue consumes Cartesian encoder readings only."""
+    return bool(version == 1 and active and np.linalg.norm(now - home) >= 0.018)
