@@ -108,6 +108,11 @@ class FlowSession(Session):
         self.camera.pump(self.env)
         if not hold and not self.driving:
             self.evidence_after = self.env.step
+            # A completed first waypoint makes its pre-arrival pixels obsolete.
+            # The arm continues the queued transit while the camera catches up.
+            # Later waypoints must not keep moving the observation deadline.
+            if self.last.index == 0:
+                self.block_tick = self.env.step
             if self.guard and not self.env.motion.status.startswith("segment finished"):
                 self.reject("Active transit failed. Check encoders and reobserve.")
                 self.guard = self.transit = None

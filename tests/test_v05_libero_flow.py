@@ -124,6 +124,25 @@ def test_lookahead_uses_remaining_time_even_during_first_move(tmp_path):
         assert "Queued transit lines: 2" in s.current.prompt
 
 
+def test_reached_first_waypoint_excludes_older_pixels(tmp_path, monkeypatch):
+    from streamrua.v05.session import Session
+
+    with closing(FlowCamera(tmp_path)) as camera:
+        s, _ = setup(tmp_path, camera)
+        monkeypatch.setattr(Session, "_record", lambda *args: None)
+        monkeypatch.setattr(camera, "pump", lambda env: None)
+        s.driving = False
+        s._record(False, 0, 1)
+        s.driving = True
+        s.env.step += 1
+        s.last = Action(1, 1, 1, "2", s.last.move)
+        s.collect()
+        assert s.current.seq == 1
+        camera.ingest(view(s.env.step))
+        s.collect()
+        assert s.current.seq == 2 and s.current.picture.step == s.env.step
+
+
 def test_previous_motion_remains_owner_and_newer_pixels_required(tmp_path):
     with closing(FlowCamera(tmp_path)) as camera:
         s, events = setup(tmp_path, camera)
