@@ -40,6 +40,7 @@ class Session:
         self.driving = False
         self.invalid = False
         self.onset = None
+        self.waiting_view = False
         self.due = 0
         self.previous_step = -1
         self.confirmed = None
@@ -76,11 +77,19 @@ class Session:
         if not self.stream:
             return
         self._brake(version)
-        if version > 1:
-            self._prefill(version)
+        self.waiting_view = version > 1
 
     def _brake(self, version):
-        self._cancel(self.current, "speech")
+        if self.current and getattr(self.mic, "signal_ns", None) is not None:
+            self.event(
+                "cancel",
+                version=self.current.version,
+                seq=self.current.seq,
+                reason="speech",
+                signal_ns=self.mic.signal_ns,
+            )
+        else:
+            self._cancel(self.current, "speech")
         self._discard("speech")
         if self.driving:
             self.env.interrupt()
@@ -137,6 +146,9 @@ class Session:
             captured_ns=picture.ns,
             sent_ns=q.created,
         )
+        # A sensor request can expose a new spectator frame between idle
+        # heartbeats. Retain it before the following physics tick replaces it.
+        self.log.capture(self.env)
         return q
 
     def _prefill(self, version):
@@ -171,7 +183,12 @@ class Session:
     def _play(self):
         self.listening = self.version + 1
         self.onset = None
-        self.mic.play(self.listening, SOUNDS / self.scene / f"{self.listening}.wav")
+        token = None
+        if self.stream and self.current and not self.current.ended:
+            token = self.current.cancel
+        self.mic.play(
+            self.listening, SOUNDS / self.scene / f"{self.listening}.wav", cancel=token
+        )
 
     def inputs(self):
         for packet in self.mic.poll():
@@ -200,6 +217,7 @@ class Session:
                 if not self.stream:
                     self._brake(packet.version)
                 self.version = packet.version
+                self.waiting_view = False
                 self.listening = 0
                 self.replies = 0
                 self.memory.hear(self.version, packet.text)
@@ -341,6 +359,9 @@ class Session:
                 f"Finished driving {self.last.line}. Check actual measured result."
             )
         self._record(hold, begin, end)
+        if self.waiting_view:
+            self.waiting_view = False
+            self._prefill(self.listening)
         settled = (
             self.current
             and self.current.ended

@@ -58,7 +58,7 @@ class Lines:
 
 
 RULES = """You have sole control of the simulated robot. Follow the latest spoken instruction in context. Resolve references using prior speech, the first view and actual motions. Use only sensor evidence. Never presume a planned line ran. Choose the object, hands, contact points, rotations, paths, speed, timing, grasp pressure, observation times and recovery yourself.
-Stream executable lines as soon as decided. Every motion is literal. One or more lines can be sent together. Finish each reply with a separate OBSERVE line to request fresh RGB-D and encoders after the moves, or END only when you decide the request is fulfilled. OBSERVE alone can request new measurements. No prose, tools, markup or comments. No positional correction, grasp assistance or automatic release exists. An interrupted motion leaves the last drive applied. Check new measurements if uncertain or an object is moving. The simulation keeps advancing as you think."""
+Stream executable lines as soon as decided. Every motion is literal. One or more lines can be sent together. Finish each reply with a separate OBSERVE line to request fresh RGB-D and encoders after the moves, or END only when you decide the request is fulfilled. OBSERVE alone can request new measurements. No prose, tools, markup or comments. No positional correction, grasp assistance or automatic release exists. An interrupted motion leaves the last drive applied. The simulation keeps advancing as you think. Check fresh measurements before committing to uncertain contact. For a moving target, compare successive exposures and revise your own aim. Inspect evidence of success and recover if needed."""
 
 
 class Memory:

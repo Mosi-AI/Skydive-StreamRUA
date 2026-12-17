@@ -3,17 +3,16 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
-import os
 import queue
 import threading
 import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from pathlib import Path
 
-from ..bench.recorder import hashfile, save
+from ..bench.recorder import hashfile
 
 now = time.monotonic_ns
 
@@ -25,32 +24,29 @@ class Picture:
     sensors: str
     encoders: str
     rgb: str
-    path: Path
     ready: object
 
 
-def _png(image, path, digest):
+@dataclass(frozen=True)
+class Payload:
+    data: bytes
+    encode_ns: int
+
+    def read_bytes(self):
+        return self.data
+
+
+def _png(image):
     began = now()
-    with path.open("xb") as out:
+    with io.BytesIO() as out:
         image.save(out, format="PNG", compress_level=1)
-    save(
-        path.with_suffix(".json"),
-        {
-            "encoded_ns": now() - began,
-            "size": list(image.size),
-            "rgb": digest,
-            "sha256": hashfile(path),
-        },
-    )
-    return path
+        return Payload(out.getvalue(), now() - began)
 
 
 class Camera:
     """Pin the first observation. Hash exact RGB, but measure depth at every new step."""
 
     def __init__(self, folder):
-        self.folder = folder / "sensors"
-        self.folder.mkdir()
         self.worker = ThreadPoolExecutor(2, "encode")
         self.first = self.last = None
         self.recent = OrderedDict()
@@ -64,19 +60,18 @@ class Camera:
         rgb = hashlib.sha256(image.tobytes()).hexdigest()
         key = image.size, rgb
         if key in self.recent:
-            path, ready = self.recent[key]
+            ready = self.recent[key]
             self.recent.move_to_end(key)
         else:
-            path = self.folder / f"{env.step:06d}.png"
-            ready = self.worker.submit(_png, image, path, rgb)
+            ready = self.worker.submit(_png, image)
             self.pending.append(ready)
-            self.recent[key] = path, ready
+            self.recent[key] = ready
             if len(self.recent) > 5:
                 self.recent.popitem(last=False)
         sensors, encoders = env.observe(), env.proprioception()
         if not isinstance(sensors, str) or not isinstance(encoders, str):
             raise TypeError("Expected explicit RGB-D and encoder readouts")
-        self.last = Picture(env.step, ns, sensors, encoders, rgb, path, ready)
+        self.last = Picture(env.step, ns, sensors, encoders, rgb, ready)
         if self.first is None:
             self.first = self.last
         return self.last
@@ -88,15 +83,11 @@ class Camera:
 
 
 def materialize(picture, path):
-    """Keep an independent reference in the request, never touch historical recordings."""
-    import shutil
-
-    source = picture.ready.result()
-    try:
-        os.link(source, path)
-    except OSError:
-        with path.open("xb") as out, source.open("rb") as inp:
-            shutil.copyfileobj(inp, out)
+    """Persist the same immutable bytes passed to the provider."""
+    payload = picture.ready.result()
+    with path.open("xb") as out:
+        out.write(payload.data)
+    return payload
 
 
 class Log:

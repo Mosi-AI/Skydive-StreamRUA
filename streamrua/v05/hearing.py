@@ -42,13 +42,17 @@ class Listener:
         self.failure = None
         self.onset = 0
         self.latest = 0
+        self.cancel_token = None
+        self.signal_ns = None
 
-    def play(self, version, path):
+    def play(self, version, path, *, cancel=None):
         if self.task is not None and self.task.is_alive():
             raise RuntimeError("One utterance is active")
         if version != self.latest + 1 or self.stopping.is_set():
             raise ValueError("Invalid utterance order")
         self.latest = version
+        self.cancel_token = cancel
+        self.signal_ns = None
         self.onset = 0
         self.task = threading.Thread(
             target=self._source, args=(version, path), name="speech", daemon=True
@@ -78,6 +82,11 @@ class Listener:
             n = len(played) // 2
             if not self.onset and voiced_offset(part)[1]:
                 self.onset = delivered
+                # No renderer lock here. Stop decode even when the simulation
+                # owner is still completing a control interval.
+                if self.cancel_token is not None:
+                    self.cancel_token.set()
+                    self.signal_ns = now()
                 self.updates.put(Heard("onset", version, delivered, n, onset=delivered))
             text = self.asr.accept(part)
             produced = now()

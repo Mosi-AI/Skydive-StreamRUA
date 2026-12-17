@@ -36,7 +36,6 @@ class Request:
     text: str = ""
     ended: bool = False
     resume: bool = False
-    timed_out: bool = False
 
     @property
     def trusted(self):
@@ -70,6 +69,7 @@ class Lane:
         self.latest = None
         self.wire_seq = 0
         self.pool = ThreadPoolExecutor(1, "vision-policy")
+        self.archiver = ThreadPoolExecutor(1, "model-input")
         self.futures = []
 
     def submit(self, q):
@@ -83,36 +83,41 @@ class Lane:
         self.latest = q
         self.futures.append(self.pool.submit(self._run, q))
 
+    @staticmethod
+    def _persist(q):
+        encoded = materialize(q.picture, q.folder / "image.png")
+        if q.first is not None:
+            materialize(q.first, q.folder / "first.png")
+        save(
+            q.folder / "input.json",
+            {
+                "seq": q.seq,
+                "version": q.version,
+                "kind": q.kind,
+                "step": q.step,
+                "image_step": q.picture.step,
+                "captured_ns": q.picture.ns,
+                "sensors": q.picture.sensors,
+                "encoders": q.picture.encoders,
+                "rgb": q.picture.rgb,
+                "encode_ns": encoded.encode_ns,
+                "wire_image": not q.reuse_image,
+                "first_rgb": q.first.rgb if q.first is not None else None,
+                "previous": q.previous,
+                "created_ns": q.created,
+                "lane": q.lane,
+                "prompt": q.prompt,
+            },
+        )
+
     def _run(self, q):
         values = []
 
         def emit(event, **data):
             self.output.put(Reply(q, now(), event, data))
 
+        receipt = self.archiver.submit(self._persist, q)
         try:
-            materialize(q.picture, q.folder / "image.png")
-            if q.first is not None:
-                materialize(q.first, q.folder / "first.png")
-            save(
-                q.folder / "input.json",
-                {
-                    "seq": q.seq,
-                    "version": q.version,
-                    "kind": q.kind,
-                    "step": q.step,
-                    "image_step": q.picture.step,
-                    "captured_ns": q.picture.ns,
-                    "sensors": q.picture.sensors,
-                    "encoders": q.picture.encoders,
-                    "rgb": q.picture.rgb,
-                    "wire_image": not q.reuse_image,
-                    "first_rgb": q.first.rgb if q.first is not None else None,
-                    "previous": q.previous,
-                    "created_ns": q.created,
-                    "lane": q.lane,
-                    "prompt": q.prompt,
-                },
-            )
             if q.cancel.is_set():
                 emit("finish", cancelled=True, resume=False)
                 return
@@ -121,9 +126,9 @@ class Lane:
                 self.wire_seq, self.wire_seq - 1 if q.previous else None
             )
             self.actor.first_image = (
-                q.folder / "first.png" if q.first is not None else None
+                q.first.ready.result() if q.first is not None else None
             )
-            image = None if q.reuse_image else q.folder / "image.png"
+            image = None if q.reuse_image else q.picture.ready.result()
             emit("begin")
             for delta in self.actor.stream(q.prompt, image, q.cancel):
                 if not delta:
@@ -143,11 +148,13 @@ class Lane:
         finally:
             with (q.folder / "raw.txt").open("x", encoding="utf-8") as out:
                 out.write("".join(values))
+            receipt.result()
 
     def close(self):
         if self.latest is not None and not self.latest.ended:
             self.latest.cancel.set()
         self.pool.shutdown(wait=True)
+        self.archiver.shutdown(wait=True)
         self.actor.close()
         for future in self.futures:
             future.result()
