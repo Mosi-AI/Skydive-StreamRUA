@@ -12,7 +12,11 @@ case "${1:-}" in
     echo '  ./run.sh v05 preview [PORT]           Local player on loopback'
     echo '  ./run.sh v05 verify                   Check released media and measured timing'
     echo '  ./run.sh v05 doctor SCENE             Inspect local prerequisites without a trial'
-    echo '  ./run.sh v05 budget                   Inspect the three run counters'
+    echo '  ./run.sh v05 budget                   Inspect independent run counters'
+    echo '  ./run.sh v05 check KEY                Verify PCM and ASR only'
+    echo '  ./run.sh v05 demo KEY                 One full run, one slot per key'
+    echo '      [--api-base URL --model NAME]     Optional streaming vision API'
+    echo '  KEY can be juice, milk, redirect, team, car or shampoo.'
     echo '  ./run.sh v05 run SCENE [--serial]    Spend one slot, including on failure'
     echo '  ./run.sh v05 run libero --flow       Continuous moving-tray session, one slot'
     echo '  ./run.sh v05 run libero --breakfast  One spoken breakfast task, one slot'
@@ -26,6 +30,16 @@ case "${1:-}" in
   verify)
     shift
     exec python3 -B -m tools.v05.review "$@" ;;
+  check)
+    exec python3 -B -m streamrua.v05 "$@" ;;
+  demo)
+    case "${2:-}" in
+      juice|milk) source tools/v05/libero/env.sh ;;
+      redirect|team) source tools/v05/twin/env.sh ;;
+      car|shampoo) source tools/v05/dojo/env.sh ;;
+      *) echo 'Choose one of juice, milk, redirect, team, car or shampoo' >&2; exit 2 ;;
+    esac
+    exec "$V05_SIM_PY" -B -m streamrua.v05 "$@" ;;
   run|audit|doctor)
     case "${2:-}" in
       libero|twin|dojo) source "tools/v05/$2/env.sh" ;;

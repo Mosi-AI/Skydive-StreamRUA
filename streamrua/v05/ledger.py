@@ -53,6 +53,11 @@ def sources(scene, *, task=None):
         paths.extend(
             (SOUNDS / task / "sources.json", BASE / "tools/v05/libero/breakfast.json")
         )
+    elif task:
+        from .catalog import DEMOS
+
+        paths.extend(DEMOS[task].clips)
+        paths.append(BASE / f"docs/data/{task}.json")
     return {str(p.relative_to(BASE)): hashfile(p) for p in sorted(paths) if p.is_file()}
 
 
@@ -97,8 +102,27 @@ def attempt(root, scene, settings):
     base.mkdir(exist_ok=True, parents=True, mode=0o700)
     with (base / ".live").open("a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        number, folder = register(base, scene, flow=settings.get("flow") is True)
-        cap = max(CAP, number)
+        if settings.get("showcase") is True:
+            from .catalog import DEMOS
+
+            task = settings["task"]
+            if task not in DEMOS or DEMOS[task].scene != scene:
+                raise ValueError("Unknown demonstration or environment")
+            parent = base / "showcase"
+            if parent.is_symlink():
+                raise ValueError("Linked run registry")
+            parent.mkdir(exist_ok=True, mode=0o700)
+            number = cap = 1
+            folder = parent / task
+            try:
+                folder.mkdir(mode=0o700)
+            except FileExistsError as error:
+                raise RuntimeError(
+                    f"{task} already spent its single attempt"
+                ) from error
+        else:
+            number, folder = register(base, scene, flow=settings.get("flow") is True)
+            cap = max(CAP, number)
         ticket = {
             "scene": scene,
             "attempt": number,

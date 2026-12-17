@@ -55,7 +55,39 @@ class Lines:
                 self.count += 1
                 yield self.count - 1, line, move
         if final and not self.stop:
-            raise ValueError("Missing final OBSERVE or END")
+            raise ValueError("Missing final " + " or ".join(self.stops))
+
+
+class Program:
+    """Parse complete directives only. Incomplete lines confer no permission."""
+
+    def __init__(self, parse):
+        self.mode = None
+        self.lines = Lines(parse)
+        self.lines.stops = ("NEXT", "OBSERVE", "END")
+        self.header = ""
+
+    def feed(self, text, *, final=False):
+        if self.mode is None:
+            self.header += text
+            if len(self.header) > 8192:
+                raise ValueError("Oversized policy stream")
+            first, newline, text = self.header.lstrip().partition("\n")
+            if not newline and not final:
+                return
+            self.mode = first.strip()
+            if self.mode not in ("REPLACE", "APPEND", "KEEP", "HOLD", "OBSERVE"):
+                raise ValueError(
+                    "Expected REPLACE, APPEND, KEEP, HOLD or OBSERVE first"
+                )
+            yield -1, self.mode, None
+        if self.mode in ("HOLD", "KEEP", "OBSERVE"):
+            if text.strip():
+                raise ValueError("Single-word directive has trailing content")
+            return
+        yield from self.lines.feed(text, final=final)
+        if final and not self.lines.count and self.lines.stop != "OBSERVE":
+            raise ValueError("An empty block cannot move the robot")
 
 
 RULES = """You have sole control of the simulated robot. Follow the latest spoken instruction in context. Resolve references using prior speech, the first view and actual motions. Use only sensor evidence. Never presume a planned line ran. Choose the object, hands, contact points, rotations, paths, speed, timing, grasp pressure, observation times and recovery yourself.

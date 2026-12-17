@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 
 from . import SCENES
+from .catalog import DEMOS, check_audio
 from .ledger import BASE, attempt, limit
 
 
@@ -16,6 +17,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(required=True, dest="op")
     sub.add_parser("budget")
+    check = sub.add_parser("check", help="Verify only PCM and ASR, no simulation")
+    check.add_argument("key", choices=DEMOS)
+    demo = sub.add_parser("demo", help="One attempt, including on failure")
+    demo.add_argument("key", choices=DEMOS)
+    demo.add_argument("--model")
+    demo.add_argument("--api-base", help="Chat Completions base, including /v1")
     launch = sub.add_parser("run")
     launch.add_argument("scene", choices=SCENES)
     policy = launch.add_mutually_exclusive_group()
@@ -48,6 +55,18 @@ def main():
 
         used = sorted((registry / "breakfast/libero").glob("attempt-*"))
         print(f"libero/breakfast {len(used)}/{CAP}")
+        for key in DEMOS:
+            present = (registry / "showcase" / key).exists()
+            print(f"showcase/{key:<9} {int(present)}/1")
+        return
+    if opts.op == "check":
+        check_audio(opts.key, decode=True)
+        return
+    if opts.op == "demo":
+        from .showcase import record
+
+        directory = record(registry, opts.key, api_base=opts.api_base, model=opts.model)
+        print("Recorded", directory)
         return
     if opts.op == "run":
         from .session import run
@@ -92,7 +111,13 @@ def main():
     from .audit import verify_run
 
     ticket = json.loads((opts.directory / "ticket.json").read_text())
-    if opts.scene == "libero" and ticket["settings"].get("task") == "breakfast":
+    if ticket["scene"] != opts.scene:
+        p.error("The selected scene differs from the recording")
+    if ticket["settings"].get("showcase"):
+        from .provenance import inspect_take
+
+        result = inspect_take(opts.directory)
+    elif opts.scene == "libero" and ticket["settings"].get("task") == "breakfast":
         from .libero.breakfast.audit import inspect_take
 
         result = inspect_take(opts.directory)

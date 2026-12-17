@@ -235,14 +235,14 @@ class Lane:
 class Inference:
     """One foreground stream, one replaceable stream. Each has its own app-server process."""
 
-    def __init__(self, root, factory=CameraThread):
+    def __init__(self, root, factory=CameraThread, *, model=MODEL):
         self.root = Path(root)
         self.lanes = []
         self.inbox = queue.SimpleQueue()
         self.sequence = 0
         try:
             for _ in range(2):
-                actor = factory(model=MODEL, reuse=True, steer=True, timeout=75)
+                actor = factory(model=model, reuse=True, steer=True, timeout=75)
                 self.lanes.append(Lane(actor, self.inbox))
             save(
                 self.root / "provider.json",

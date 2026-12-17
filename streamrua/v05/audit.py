@@ -47,7 +47,7 @@ def verify_files(folder):
     return len(inventory)
 
 
-def verify_voice(folder, scene, events, *, count=None, factory=None):
+def verify_voice(folder, scene, events, *, count=None, factory=None, clips=None):
     count = TURNS[scene] if count is None else count
     finals = [e for e in events if e["event"] == "final"]
     demand(
@@ -64,8 +64,9 @@ def verify_voice(folder, scene, events, *, count=None, factory=None):
             clip = folder / "audio" / f"{v}.wav"
             sound = read_pcm(clip)
             evidence = load(clip.with_suffix(".json"))
+            source = SOUNDS / scene / f"{v}.wav" if clips is None else clips[v - 1]
             demand(
-                sound == read_pcm(SOUNDS / scene / f"{v}.wav")
+                sound == read_pcm(source)
                 and hashlib.sha256(sound).hexdigest() == evidence["pcm_sha256"],
                 "Changed audio",
             )

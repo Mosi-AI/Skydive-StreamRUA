@@ -5,8 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from ...protocol import Lines
-from ..motion import parse, Move
+from ...protocol import Program as StreamingProgram
+from ..motion import Move, parse
 
 RULES = """You have sole control of a physical Panda in a continuous tabletop simulation. Act ONLY on spoken requests already received, in Chinese, in context. Remember unfinished work across intervening instructions. Decide objects, approach, interception, alignment, timing, gripper, placement and recovery yourself from images, depth and encoders. Nothing grasps, follows, corrects, releases or resumes for you. Base XY of the middle of the workspace is about (580,0) mm. Left is +Y.
 
@@ -52,36 +52,9 @@ def read_action(line):
     return Relative(int(tok[1]), values)
 
 
-class Program:
-    """Parse complete directives only. Incomplete lines confer no permission."""
-
+class Program(StreamingProgram):
     def __init__(self):
-        self.mode = None
-        self.lines = Lines(read_action)
-        self.lines.stops = ("NEXT", "OBSERVE", "END")
-        self.header = ""
-
-    def feed(self, text, *, final=False):
-        if self.mode is None:
-            self.header += text
-            if len(self.header) > 8192:
-                raise ValueError("Oversized policy stream")
-            first, newline, text = self.header.lstrip().partition("\n")
-            if not newline and not final:
-                return
-            self.mode = first.strip()
-            if self.mode not in ("REPLACE", "APPEND", "KEEP", "HOLD", "OBSERVE"):
-                raise ValueError(
-                    "Expected REPLACE, APPEND, KEEP, HOLD or OBSERVE first"
-                )
-            yield -1, self.mode, None
-        if self.mode in ("HOLD", "KEEP", "OBSERVE"):
-            if text.strip():
-                raise ValueError("Single-word directive has trailing content")
-            return
-        yield from self.lines.feed(text, final=final)
-        if final and not self.lines.count and self.lines.stop != "OBSERVE":
-            raise ValueError("An empty block cannot move the robot")
+        super().__init__(read_action)
 
 
 def prompt(session, picture, *, reason, restored):
