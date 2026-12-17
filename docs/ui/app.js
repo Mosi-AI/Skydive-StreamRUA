@@ -2,10 +2,14 @@ import { mountComparison } from './comparison.js'
 
 const $ = (sel, parent = document) => parent.querySelector(sel)
 const params = new URLSearchParams(location.search)
-const zh = (params.get('lang') ?? navigator.language.slice(0, 2)) === 'zh'
+const zh = params.get('lang') !== 'en'
 const t = (en, cn) => zh ? cn : en
 document.documentElement.lang = t('en', 'zh-CN')
-if (zh) document.querySelectorAll('[data-zh]').forEach(el => { el.textContent = el.dataset.zh })
+if (!zh) {
+  document.querySelectorAll('[data-en]').forEach(el => { el.textContent = el.dataset.en })
+  $('#guide').href = $('#guide').href.replace('RUNTIME.zh-CN.md', 'RUNTIME.md')
+  $('#filters').setAttribute('aria-label', 'Select an environment')
+}
 $('#language').onclick = () => {
   const url = new URL(location.href)
   url.searchParams.set('lang', t('zh', 'en'))
@@ -178,7 +182,7 @@ function card(episode, i) {
     </video>
     <h4></h4>
     <p class="meta"><span>${stamp(Math.round(frames / fps))}　·　${audio === 'zh' ? t('Mandarin', '中文') : t('English', '英文')}　·　1080p</span>
-      <a href="media/${file}" download>${t('Download ↓', '下载 ↓')}</a></p>
+      <a href="media/${file}" download>${t('Download', '下载')}</a></p>
     <div class="steps"></div>
     <details>
       <summary>${t('Inspect voice and model output', '查看语音和模型原文')}</summary>
@@ -190,7 +194,7 @@ function card(episode, i) {
       <p class="kicker">${t('Latest speech', '最近一句语音')}</p><p class="caption"></p>
       <p class="kicker">${t('Model output so far', '截至此刻的模型输出')}</p><pre class="raw"></pre>
       <p class="kicker">${t('Last command started', '最近启动的命令')}</p><pre class="action"></pre>
-      <a href="data/${id}.json">${t('Open full trace ↗', '完整记录 ↗')}</a>
+      <a href="data/${id}.json">${t('Open full trace', '完整记录')}</a>
     </details>`
   $('h4', card).textContent = title
   const video = $('video', card)
@@ -262,8 +266,28 @@ function mountDemos(episodes) {
     $('#pairs').append(section)
     attachPair(section, pair)
   })
-  const target = document.getElementById(location.hash.slice(1))
-  if (target) target.scrollIntoView()
+  const panels = [...document.querySelectorAll('.bench')]
+  function selectGroup() {
+    const id = location.hash.slice(1)
+    const group = panels.find(el => el.id === id)
+    const filter = group?.id ?? 'demos'
+    if ($('#pairs').dataset.filter !== filter) {
+      stopPair()
+      panels.forEach(el => {
+        el.hidden = Boolean(group && el !== group)
+        if (el.hidden) el.querySelectorAll('video').forEach(video => video.pause())
+      })
+      $('#pairs').dataset.filter = filter
+      document.querySelectorAll('#filters a').forEach(link => {
+        if (link.hash === '#' + filter) link.setAttribute('aria-current', 'true')
+        else link.removeAttribute('aria-current')
+      })
+    }
+    const target = group ? $('#filters') : document.getElementById(id)
+    if (target) target.scrollIntoView()
+  }
+  window.addEventListener('hashchange', selectGroup)
+  selectGroup()
 }
 
 try {

@@ -1,5 +1,6 @@
 """Fast regression tests for GitHub links and loopback media delivery."""
 
+import re
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -9,6 +10,37 @@ from unittest import TestCase
 
 from tools.check_release import check_links
 from tools.preview import DOCS, Gallery
+
+
+class ProjectPages(TestCase):
+    def test_chinese_landing_page_and_language_switch(self):
+        root = DOCS.parent
+        home = (root / "README.md").read_text(encoding="utf-8")
+        english = (root / "README.en.md").read_text(encoding="utf-8")
+        self.assertEqual(home, (root / "README.zh-CN.md").read_text(encoding="utf-8"))
+        self.assertIn("## 快速开始", home)
+        self.assertIn("[English](README.en.md)", home)
+        self.assertIn("[简体中文](README.md)", english)
+        for page in (home, english):
+            self.assertEqual(
+                re.findall(r"^# (.+)$", page, re.MULTILINE), ["Skydive StreamRUA"]
+            )
+            self.assertIn("docs/media/trailer.mp4?raw=true", page)
+
+    def test_both_demo_rows_have_the_same_environment_order(self):
+        for filename in ("README.md", "README.en.md"):
+            body = (DOCS.parent / filename).read_text(encoding="utf-8")
+            rows = re.findall(r"<tr>(.*?)</tr>", body, re.DOTALL)
+            covers = [re.findall(r'<img src="docs/media/(\w+)\.webp"', r) for r in rows]
+            self.assertEqual(
+                [r for r in covers if r],
+                [["juice", "redirect", "car"], ["milk", "team", "shampoo"]],
+            )
+            for row in rows:
+                for cell in re.findall(r"<td[^>]*>(.*?)</td>", row, re.DOTALL):
+                    for movie in re.findall(r'<img src="docs/media/(\w+)\.webp"', cell):
+                        self.assertIn(f"docs/media/{movie}.mp4?raw=true", cell)
+                        self.assertIn(f"docs/data/{movie}.json", cell)
 
 
 class Links(TestCase):

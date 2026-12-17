@@ -11,7 +11,6 @@ a{color:var(--mint);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:4px}
 .brand{margin-right:auto;gap:9px;color:var(--ink);font-size:1.16rem;font-weight:720;letter-spacing:-.04em;white-space:nowrap}
 .brand:hover{text-decoration:none}
-.brand small{color:var(--mint);font-weight:530;font-size:.79rem;letter-spacing:0}
 .jump{color:var(--dim)}
 button,select{font:inherit;color:var(--ink);font-weight:560;cursor:pointer;line-height:1.25;border-radius:30px;border:1px solid #3d5156;background:#132125;padding:10px 16px;font-size:.9rem;min-height:40px;transition:border-color .18s}
 button:hover,select:hover{border-color:var(--mint)}
@@ -33,7 +32,7 @@ h4{font-size:1.23rem;font-weight:650}
 video{display:block;width:100%;aspect-ratio:16/9;background:black;object-fit:contain;border-radius:14px;outline:1px solid #ffffff16}
 .screen{position:relative}
 .play-film{position:absolute;inset:0;border-radius:14px;width:100%;background:linear-gradient(transparent 62%,#030d1077);border:0}
-.play-film span{display:inline-flex;align-items:center;gap:10px;padding:13px 20px 13px 15px;border-radius:30px;background:var(--mint);color:#0c211a;box-shadow:0 5px 30px #041b1b40;transition:transform .2s}
+.play-film span{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:30px;background:var(--mint);color:#0c211a;box-shadow:0 5px 30px #041b1b40;transition:transform .2s}
 .play-film:hover span{transform:scale(1.04)}
 .play-film b{font-weight:720}
 video::cue{font-family:DM,"PingFang SC",Han,sans-serif;color:white;background:#071313d9}
@@ -97,8 +96,6 @@ footer span{margin-right:auto}
 @media(max-width:680px){
   nav{height:57px;gap:10px}
   .brand{font-size:1rem;gap:6px}
-  .brand small{font-size:.72rem}
-  .brand img{width:23px}
   .jump{display:none}
   button.lang{font-size:.79rem;padding:6px 10px}
   .headline{padding:36px 0 21px}
@@ -126,4 +123,32 @@ footer span{margin-right:auto}
   #replay{min-width:63px;padding:6px 12px}
   #time{font-size:.9rem;min-width:56px}
   footer{flex-wrap:wrap;gap:10px 18px;font-size:.83rem}
+}
+#filters{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;scroll-margin-top:18px}
+#filters a{color:var(--dim);padding:7px 10px;font-size:.94rem;font-weight:580;border-bottom:2px solid transparent}
+#filters a:hover{color:var(--ink);text-decoration:none}
+#filters a[aria-current]{color:var(--mint);border-color:var(--mint)}
+#pairs .bench[hidden]{display:none}
+#pairs .bench,#pairs .bench+.bench{margin-top:22px}
+@media(min-width:960px){
+  #pairs[data-filter=demos]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:22px}
+  #pairs[data-filter=demos] .bench{min-width:0;display:grid;grid-template-rows:subgrid;grid-row:span 5;align-content:start;padding-top:26px}
+  #pairs[data-filter=demos] .eyebrow{font-size:.75rem;letter-spacing:.055em;line-height:1.7;margin-bottom:7px}
+  #pairs[data-filter=demos] .section-top{align-items:flex-start;flex-direction:column;justify-content:space-between;gap:15px}
+  #pairs[data-filter=demos] h3{font-size:clamp(1.33rem,1.85vw,1.72rem)}
+  #pairs[data-filter=demos] .bench-note{font-size:.93rem;line-height:1.6;margin-block:14px 18px}
+  #pairs[data-filter=demos] .pair{display:contents}
+  #pairs[data-filter=demos] .card{margin-bottom:28px}
+  #pairs[data-filter=demos] .card h4{font-size:1.04rem;line-height:1.3;margin:12px 0 7px}
+  #pairs[data-filter=demos] .steps{gap:5px}
+  #pairs[data-filter=demos] .steps button{padding:6px 8px;font-size:.77rem}
+  #pairs[data-filter=demos] .meta{font-size:.81rem}
+  #pairs[data-filter=demos] details{margin-top:11px;padding:10px 12px}
+  #pairs[data-filter=demos] summary{font-size:.84rem}
+  #pairs[data-filter=demos] .pair-buttons button{font-size:.83rem;padding:9px 13px}
+}
+@media(max-width:680px){
+  #filters{gap:5px;justify-content:space-between}
+  #filters a{padding:6px 2px;font-size:.82rem}
+  .play-film span{padding:10px 15px;font-size:.8rem}
 }

@@ -1,6 +1,6 @@
 # 核验与局限
 
-[English](validation.md) · [六个 Demo](../../README.zh-CN.md) · [串行对比](../../COMPARISON.zh-CN.md) · [运行说明](../../RUNTIME.md)
+[English](validation.md) · [项目首页](../../README.md) · [串行对比](../../COMPARISON.zh-CN.md) · [运行说明](../../RUNTIME.zh-CN.md)
 
 在仓库根目录运行 `python3 -B tools/check_release.py`，只需 Python 3.10 或以上版本。[CI](../../.github/workflows/ci.yml) 使用同一条命令。在 Git 检出目录中，文档所引用的本地文件必须存在且受 Git 跟踪。在解压的源码包中，检查以实际文件树为准。
 

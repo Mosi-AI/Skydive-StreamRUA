@@ -1,6 +1,6 @@
 # Local guide · 本地运行
 
-[English overview](README.md) · [中文首页](README.zh-CN.md) · [Paired timings](COMPARISON.md)
+[English overview](README.en.md) · [中文运行指南](RUNTIME.zh-CN.md) · [Paired timings](COMPARISON.md)
 
 ## Watch and audit · 播放与核验
 
@@ -23,7 +23,7 @@ The [film manifest](docs/data/verification.json) lists SHA-256 digests of both t
 
 ## Scope · 版本范围
 
-This is a standalone presentation snapshot of the v0.4 runtime at `7189d53c039bc2fcba566eb999b7bfccd9e0b425`. Its root commit omits the historical media and experimental Git history. Setup and simulation use separate environments. The lightweight launcher exposes the documented v0.4 commands, without earlier release launchers or the full research campaign toolkit.
+The simulation runtime and experiment data originate from `7189d53c039bc2fcba566eb999b7bfccd9e0b425`. This branch excludes the historical media and archived experimental history. Setup and simulation use separate environments. The lightweight launcher exposes the documented v0.4 commands, without earlier release launchers or the full research campaign toolkit.
 
 本分支为独立快照。影片来自已有实验，按照两个回合一个环境筛选。保留运行代码、必要的语音输入、配对统计和精选回合的记录摘录。旧版入口、全量原始数据、逐回合多份编码、权重和外部资产未打包。以下命令用于新实验，随机生成与外部服务会导致结果不同。
 
@@ -81,6 +81,12 @@ Use the local CPU simulator with Mesa software Vulkan. A separately authorized m
 )
 ```
 
+To try the two-arm follow-up, use an English trial with the reverse direction.
+
+```bash
+./run.sh v04 run robotwin --seed 1 --lang en --mode stream --context session --dual-arm --team --reverse
+```
+
 Use the separate browser console for interactive speech. The console reports its own loopback URL on startup.
 
 ```bash
@@ -128,6 +134,17 @@ The optional [gateway](streamrua/v04/gateway.py) exposes Chat Completions over l
 ```
 
 In a second shell, with any gateway authentication configured as required, check `GET /health` and `GET /v1/models` on `127.0.0.1:8124`. The gateway accepts `POST /v1/chat/completions` with streaming and `POST /v1/streamrua/interrupt`. The server returns model text and tool data. The client controls simulation. Serving options and available weight manifests do not imply completed-task validation for every backend.
+
+### External model clients
+
+The RoboTwin and RoboDojo commands use `--provider codex` by default. For a compatible model, set `STREAMRUA_BASE_URL` to a provider endpoint ending in `/v1` and supply `STREAMRUA_API_KEY` in the environment if required. Use HTTPS for remote services. Loopback servers may use HTTP. The Responses client reads `OPENAI_API_KEY`. Keep credentials outside the repository. Both clients send text and images.
+
+```bash
+./run.sh v04 live robotwin --lang en --provider chat --model "${VISION_MODEL:?}" \
+  --mode stream --context explicit --keep-alive
+```
+
+The `session` and `steer` context options are specific to the Codex adapter. `--keep-alive` applies to `chat` and `responses`. The [gateway tests](tests/test_v04_gateway_http.py) exercise versioned interruption, cancellation and streaming. Pair `X-StreamRUA-Session` with a positive, increasing `X-StreamRUA-Version` on completion requests. Send the same headers and no body to the interrupt endpoint to retire all work through that version. The next completion must have a higher version. Set `STREAMRUA_SERVE_KEY` to require Bearer authentication.
 
 ## Regression checks · 回归检查
 

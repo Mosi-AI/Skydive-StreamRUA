@@ -1,6 +1,6 @@
 # Verification and limitations
 
-[中文](validation.zh.md) · [Demos](../../README.md) · [Serial vs streaming](../../COMPARISON.md) · [Runtime](../../RUNTIME.md)
+[中文](validation.zh.md) · [Overview](../../README.en.md) · [Serial vs streaming](../../COMPARISON.md) · [Runtime](../../RUNTIME.md)
 
 From the repository root run `python3 -B tools/check_release.py`. Python 3.10+ is sufficient. The same command runs in [CI](../../.github/workflows/ci.yml). A file that exists only in a developer’s working directory cannot satisfy a link in a Git checkout. An extracted source archive is checked against its own file tree.
 

@@ -133,6 +133,9 @@ def inspect_tree(root=ROOT):
     for required in (
         "README.md",
         "README.zh-CN.md",
+        "README.en.md",
+        "RUNTIME.md",
+        "RUNTIME.zh-CN.md",
         "docs/v04/validation.md",
         "docs/v04/validation.zh.md",
         "docs/index.html",

@@ -1,6 +1,6 @@
 # From spoken correction to physical control
 
-[Back to the demos](README.md) · [简体中文](COMPARISON.zh-CN.md) · [Timing CSV](docs/data/timings.csv) · [Actions and source digests](docs/data/comparison.json)
+[Project overview](README.en.md) · [简体中文](COMPARISON.zh-CN.md) · [Timing CSV](docs/data/timings.csv) · [Actions and source digests](docs/data/comparison.json)
 
 A robot is carrying a red block toward one of two bins in RoboTwin 2.0. The speaker switches the destination in flight. We start at **the first audible packet of that correction** and stop at the first control step driven by the new request. Speech duration, recognition, model inference and the wait for actuation all count.
 
