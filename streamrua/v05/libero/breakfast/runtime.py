@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import math
 from statistics import median
 from contextlib import ExitStack, closing
 from dataclasses import asdict, replace
@@ -35,6 +36,7 @@ class Breakfast(Session):
         self.after = self.last_speech = 0
         self.verified_seq = None
         self.first_moves_s = []
+        self.drain_seq = None
 
     def planning_window(self):
         # A voice can start anywhere in a segment. Include spoken duration
@@ -42,6 +44,20 @@ class Breakfast(Session):
         if not self.first_moves_s:
             return 6.5
         return max(5.5, median(self.first_moves_s[-4:]) + 2.4)
+
+    def runway(self):
+        """Lower bound from the active samples and known absolute endpoints."""
+        control = self.env.motion
+        count = max(0, len(control.path) - 1 - control.index) if self.driving else 0
+        seconds = count / self.hz
+        p = self.last.move if self.driving else None
+        for cmd in self.pending:
+            m = cmd.move
+            if not p or isinstance(m, Relative):
+                break
+            seconds += math.dist((p.x, p.y, p.z), (m.x, m.y, m.z)) / m.speed
+            p = m
+        return seconds
 
     def _play(self):
         self.listening = self.version + 1
@@ -204,6 +220,23 @@ class Breakfast(Session):
             except ValueError as err:
                 self._reject(err)
         if self.confirmed:
+            # A complete terminal can precede its transport receipt by a few
+            # milliseconds. Preserve the prefix in this one case. Never wait
+            # for more content, and keep servicing the arm and the microphone.
+            q = self.current
+            tail = q.text.strip().splitlines() if q else []
+            if (
+                q
+                and not q.ended
+                and not q.cancel.is_set()
+                and tail
+                and tail[-1].strip() in ("OBSERVE", "NEXT", "END", "KEEP", "HOLD")
+                and now() - self.confirmed.ns < 220_000_000
+            ):
+                if self.drain_seq != q.seq:
+                    self.drain_seq = q.seq
+                    self.event("terminal_pending", seq=q.seq)
+                return
             self._request("speech")
         if not self.version or self.listening or self.paused:
             return
@@ -211,6 +244,17 @@ class Breakfast(Session):
         if not done or not recent(self.camera.frame, self.env.step, now()):
             return
         if self.terminal == "NEXT":
+            if self.pending and not self.driving:
+                return
+            remaining = self.runway()
+            if remaining > self.planning_window():
+                return
+            self.event(
+                "lookahead",
+                seq=self.current.seq,
+                remaining_s=remaining,
+                lead_s=self.planning_window(),
+            )
             self.terminal = "OBSERVE"
             self._request("next")
         elif (

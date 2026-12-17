@@ -50,7 +50,9 @@ class Cues:
         if f.turn == 4:
             return holding and (distance > 27 or f.finished)
         if f.turn == 5:
-            return holding and (distance >= 10 or f.finished or f.paused)
+            return holding and (
+                (distance >= 10 and f.position[2] < 178) or f.finished or f.paused
+            )
         if f.turn == 6:
             # A speaker sees the stationary hand, not a network completion.
             # This can overlap audio with a still-pending policy decision.
@@ -60,5 +62,5 @@ class Cues:
                 if not self.release:
                     self.release = True
                     self.opened = f.position
-                return math.dist(self.opened, f.position) > 22 or f.finished
+                return math.dist(self.opened, f.position) > 8 or f.finished
         return False

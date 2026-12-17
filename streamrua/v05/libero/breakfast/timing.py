@@ -91,8 +91,11 @@ def tracks(folder, ev, states):
     voice = [[e["start"], e["end"]] for e in audio]
     model = union(models)
     overlap = shared(model, motion)
-    window = [[motion[0][0], motion[-1][1]]] if motion else []
-    gaps = [[a[1], b[0]] for a, b in pairwise(motion) if b[0] - a[1] >= 0.5]
+    # Keep initial finger settling on the real track. It is outside the
+    # manipulation interval and must not create a spurious mid-task stop.
+    active_motion = shared(motion, [[actions[0]["start"], ts(end)]]) if actions else []
+    window = [[active_motion[0][0], active_motion[-1][1]]] if active_motion else []
+    gaps = [[a[1], b[0]] for a, b in pairwise(active_motion) if b[0] - a[1] >= 0.5]
     return dict(
         origin_ns=start,
         length=ts(end),
@@ -108,7 +111,9 @@ def tracks(folder, ev, states):
             overlap_s=duration(overlap),
             motion_during_speech_s=duration(shared(motion, voice)),
             all_three_s=duration(shared(overlap, voice)),
-            motion_fraction=duration(motion) / duration(window) if window else None,
+            motion_fraction=duration(active_motion) / duration(window)
+            if window
+            else None,
             model_fraction_in_motion=duration(overlap) / duration(model)
             if model
             else None,

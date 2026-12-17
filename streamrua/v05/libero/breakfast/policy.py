@@ -116,9 +116,19 @@ def prompt(session, picture, *, reason, restored):
     )
     lines.append("Remaining authorized queue, not yet begun:")
     lines.extend([a.line for a in session.pending] or ["(empty)"])
+    if session.driving and reason == "speech":
+        controller = session.env.motion
+        left = max(0, len(controller.path) - 1 - controller.index) / session.hz
+        lines.append(
+            f"Only {left:.2f}s of this segment remain. Expect roughly "
+            f"{session.planning_window() - 2.4:.1f}s of progress BEFORE your new action arrives. "
+            "Unguarded transit with the same drive continues, including lowering. "
+            "For small adjustments preserve this progress; avoid climbing back to a stale waypoint."
+        )
     lines.append(
         f"Estimated speech plus response window: {session.planning_window():.1f}s. "
-        "Allow this much smooth purposeful motion at each major interaction. No wait commands."
+        "Allow this much smooth purposeful motion at each major interaction. "
+        "Once the queue covers this window, use a natural pace on long clear paths. No wait commands."
     )
     if memory.problem:
         lines.append("Rejected, no substitution. Reassess: " + memory.problem)
