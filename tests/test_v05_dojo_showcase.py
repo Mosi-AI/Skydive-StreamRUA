@@ -20,7 +20,7 @@ from streamrua.v04.dojo.scene import describe, film_pixel
 from streamrua.v05.dojo import showcase
 from streamrua.v05.dojo.adapter import Adapter
 from streamrua.v05.dojo.physical import _rotated
-from streamrua.v05.dojo.showcase_audit import Reference, _elevated, _sensors
+from streamrua.v05.dojo.showcase_audit import Reference, _at_speech, _elevated, _sensors
 from streamrua.v05.dojo.showcase_view import Frame
 from streamrua.v05.dojo.transit import Transit
 from streamrua.v05.dojo.view import (
@@ -176,7 +176,7 @@ def test_late_cancellation_preserves_every_issued_reference():
 
 
 def test_distinct_joint_path_and_modified_evidence_fail_closed():
-    line = "MOVEJ6 140 -180 145 8 -14 7 65 50"
+    line = "MOVEJ6\t140 -180 145 8 -14 7 65 50"
     q = [0.0] * 6
     plan = Transit(showcase.read_action(line, "shampoo"), q, 0.60, BIAS)
     assert not plan.preview(0, showcase.Showcase.parse(NEXT))
@@ -257,8 +257,45 @@ def test_idle_image_has_truthful_clock_and_live_encoder_text(tmp_path):
     }
     args = tmp_path, {"head_camera": k}, [{}, {"state": state}], {0: record}, 1
     _sensors(*args, doc)
+    args[3][1] = dict(record, ns=257)
+    _sensors(*args, doc)  # Later exposure did not exist at dispatch.
+    args[3][1]["ns"] = 255
+    with pytest.raises(ValueError, match="exposure"):
+        _sensors(*args, doc)
+    args[3].pop(1)
     with pytest.raises(ValueError, match="measurement"):
         _sensors(*args, dict(doc, encoders="changed"))
+
+
+def test_at_speech_uses_only_completed_contact_and_joint_samples():
+    s = 0.5**0.5
+    initial = {
+        "arms": {"right": [0, 0, 0, s, 0, 0, s]},
+        "joints": {_ARM: [0] * 6},
+    }
+
+    def tick(first, angle):
+        q = [0] * 8 + [angle] + [0] * 7
+        return {
+            "hold": False,
+            "state": {
+                "objects": {"body": {"bilateral": 1 << 4, "supported": 1 << 5}},
+                "profile_ns": {"encoder_samples": list(range(first, first + 100, 10))},
+                "substep_joints": [{"qpos": q} for _ in range(10)],
+            },
+        }
+
+    rows = [{"state": initial}, tick(100, 0), tick(200, 0.2), tick(300, 0.2)]
+    with pytest.raises(ValueError, match="not enough"):
+        _at_speech(rows, "body", 199)
+    now = _at_speech(rows, "body", 249)
+    assert (now["tick"], now["substep_zero_based"]) == (2, 4)
+    assert now["bilateral"] and not now["supported"] and now["driving"]
+    assert now["sample_age_ms"] == pytest.approx(9 / 1e6)
+    assert now["tcp_travel_last_10_substeps_mm"] > 0.1
+    later = _at_speech(rows, "body", 250)
+    assert later["supported"] and not later["bilateral"]
+    assert _at_speech(rows, "body", 330)["tcp_travel_last_10_substeps_mm"] == 0
 
 
 def test_no_disappearance_of_midair_contact_gaps():

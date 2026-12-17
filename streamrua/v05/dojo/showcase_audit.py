@@ -36,9 +36,14 @@ from ...v04.dojo.scene import describe
 from ...v04.dojo.score import LIMITS, physical
 from .adapter import LAYOUT, SEED
 from .audit import JointReference, _calibration, physical_timing, timeline
+from .physical import _centre
 from .score import _exposures, _json, _rows
 from .showcase import Showcase, _check_key
 from .showcase_view import surface_text
+
+# Additional gallery checks. The thresholds in v04.dojo.score stay unchanged.
+ELEVATED_MM = 40
+MIN_TRAVEL_MM = 0.1
 
 
 class Reference:
@@ -46,7 +51,7 @@ class Reference:
 
     def __init__(self, line, joints, drive, bias, entry, prior_speed):
         raw = line.removeprefix("GUARD ")
-        self.joint = raw.startswith("MOVEJ6 ")
+        self.joint = raw.split()[:1] == ["MOVEJ6"]
         self.linear = None
         if self.joint:
             self.path = JointReference(raw, joints, drive, bias)
@@ -195,9 +200,15 @@ def verify_drives(rows):
 def _sensors(root, info, rows, shots, seq, doc):
     image, live = _integer(doc["image_step"]), _integer(doc["step"])
     exposure = shots[image]
+    # A final film-only exposure may arrive at the same control tick after
+    # dispatch. Compare host receipt times, not merely image step numbers.
+    latest = max(
+        (tick for tick, shot in shots.items() if shot["ns"] <= doc["created_ns"]),
+        default=-1,
+    )
     _require(
         doc["seq"] == seq
-        and image <= live
+        and image == latest <= live
         and doc["captured_ns"] == exposure["ns"] <= doc["created_ns"]
         and doc["rgb"] == exposure["head_sha256"],
         "unexpected camera step or exposure",
@@ -230,6 +241,18 @@ def _sensors(root, info, rows, shots, seq, doc):
 
 def verify_views(root, info, rows, first, drives):
     shots = _exposures(root, rows, info, film_views=Showcase.film_views)
+    for tick, shot in shots.items():
+        row = rows[tick]
+        state = row["state"]
+        # The optional final still can be requested after a physics-only
+        # hold. Every drive is captured synchronously at its own solver state.
+        if not row["hold"] or state["head_sha256"] is not None:
+            _require(
+                state["head_sha256"] == shot["head_sha256"]
+                and state["depth_sha256"] == shot["depth_sha256"]
+                and state["dispatcher_time"] == shot["dispatcher_time"],
+                "image differs from X5 solver receipt",
+            )
     inputs = {}
     for path in sorted((root / "queries").glob("*/input.json")):
         seq = int(path.parent.name)
@@ -268,7 +291,9 @@ def verify_views(root, info, rows, first, drives):
 def _elevated(states, key):
     items = [s["objects"][key] for s in states]
     initial = items[0]["pose"][2]
-    above = [i for i, o in enumerate(items) if o["pose"][2] - initial > 0.04]
+    above = [
+        i for i, o in enumerate(items) if o["pose"][2] - initial > ELEVATED_MM / 1000
+    ]
     span = items[above[0] : above[-1] + 1] if above else []
     missing = sum(10 - item["bilateral"].bit_count() for item in span)
     insufficient = sum(
@@ -282,6 +307,46 @@ def _elevated(states, key):
         "supported_ticks": supported,
         "continuous": bool(span) and not insufficient and not supported,
     }
+
+
+def _at_speech(rows, first, stamp):
+    """Last measured substep at a host timestamp, without look-ahead.
+
+    Finger and support bits are per solver sample. Body poses are available
+    only at each complete control tick and are never interpolated here.
+    """
+    boundaries = [r["state"]["profile_ns"]["encoder_samples"][0] for r in rows[1:]]
+    index = bisect.bisect_right(boundaries, stamp)
+    _require(index >= 2, "not enough X5 samples before the spoken edit")
+    row = rows[index]
+    state = row["state"]
+    clock = state["profile_ns"]["encoder_samples"]
+    sub = bisect.bisect_right(clock, stamp) - 1
+    bias = _calibration(rows[0]["state"])
+
+    def point(r):
+        qpos = r["state"]["substep_joints"][sub]["qpos"]
+        return _forward(qpos[8:14], bias)[0]
+
+    prior, current = point(rows[index - 1]), point(row)
+    item = state["objects"][first]
+    return {
+        "tick": index,
+        "substep_zero_based": sub,
+        "sample_age_ms": (stamp - clock[sub]) / 1e6,
+        "driving": not row["hold"],
+        "bilateral": bool(item["bilateral"] & (1 << sub)),
+        "supported": bool(item["supported"] & (1 << sub)),
+        "tcp_travel_last_10_substeps_mm": 1000 * math.dist(prior, current),
+        "toward_operator_last_10_substeps_mm": 1000 * (prior[1] - current[1]),
+    }
+
+
+def _lift(states, key, tick):
+    def height(i):
+        return _centre(key, states[i]["objects"][key]["pose"])[2]
+
+    return height(tick) - height(0)
 
 
 def _timing(rows, events):
@@ -341,19 +406,33 @@ def evaluate(root: Path):
         outcome = physical(states, anchors, reverse=key == "shampoo", carry=True)
         outcome.pop("passed")
         result.update(outcome)
+        result["limits"].update(
+            elevated_mm=ELEVATED_MM,
+            undo_min_travel_last_10_substeps_mm=MIN_TRAVEL_MM,
+        )
         result["playback_steps"] = speech
         result["audible_steps"] = onset
         first, second = result["first"], result["second"]
         result["elevated"] = {k: _elevated(states, k) for k in (first, second)}
+        result["undo_onset_center_lift_mm"] = _lift(states, first, onset[1])
+        result["final_center_lift_mm"] = _lift(states, second, -1)
+        result["undo_samples"] = {
+            k: _at_speech(rows, first, finals[1][k]) for k in ("onset_ns", "final_ns")
+        }
         result["profile"] = physical_timing(rows, drives, finals)
         checks = result["checks"]
         checks["continuous_grasps"] = all(
             x["continuous"] for x in result["elevated"].values()
         )
+        audible = result["undo_samples"]["onset_ns"]
         checks["carrying_in_motion_at_undo"] = (
             not rows[speech[1]]["hold"]
             and not rows[speech[1]]["done"]
             and not rows[onset[1]]["hold"]
+            and audible["driving"]
+            and audible["bilateral"]
+            and not audible["supported"]
+            and audible["tcp_travel_last_10_substeps_mm"] > MIN_TRAVEL_MM
             and states[onset[1]]["objects"][first]["bilateral"].bit_count()
             >= LIMITS["bilateral_substeps"]
         )
