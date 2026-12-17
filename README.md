@@ -94,8 +94,8 @@
 只需 Git、Bash、Python 3.10 或更高版本，以及支持 H.264 和 AAC 的浏览器。离线核验和回放无需 GPU、模型权重或 API 密钥。
 
 ```bash
-git clone --depth 1 --single-branch --branch showcase/v04-demos https://github.com/yuhongwei22/StreamRUA.git
-cd StreamRUA
+git clone --depth 1 --single-branch --branch showcase/v04-demos https://github.com/Mosi-AI/Skydive-StreamRUA.git
+cd Skydive-StreamRUA
 ./run.sh verify
 ./run.sh preview 8127
 ```

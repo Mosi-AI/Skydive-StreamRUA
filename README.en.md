@@ -94,8 +94,8 @@ The **33.43%** reduction includes image reuse and more concise numeric formattin
 Use Git, Bash, Python 3.10+ and a browser that plays H.264 and AAC. Verification and replay run locally without model weights, a GPU or API credentials.
 
 ```bash
-git clone --depth 1 --single-branch --branch showcase/v04-demos https://github.com/yuhongwei22/StreamRUA.git
-cd StreamRUA
+git clone --depth 1 --single-branch --branch showcase/v04-demos https://github.com/Mosi-AI/Skydive-StreamRUA.git
+cd Skydive-StreamRUA
 ./run.sh verify
 ./run.sh preview 8127
 ```
