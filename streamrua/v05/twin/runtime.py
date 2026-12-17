@@ -9,12 +9,12 @@ from ...v04.pose6 import ORIENTATION
 from ...v04.robotwin.dual_pose import SYNTAX, DualPoseMove
 from ...v04.robotwin.environment import capture, projection
 from ...v04.robotwin.pose import DualPoseDestination
-from ...v04.robotwin.vision import describe
 from .cue import STRIDE, Encoder, TransferCue
 from .feedback import SUBSTEPS, Feedback, schema
 from .guard import PairCheck
 from .layout import FILM, RIM, SEED, TRAY_HALF
 from .studio import assets
+from .vision import describe
 
 PROTOCOL = f"""Absolute numeric commands, one line each:
 {SYNTAX}
@@ -91,9 +91,11 @@ class Twin(DualPoseDestination):
         )
         return "\n".join(
             [
-                "D435 RGB-D 640x480. UV pixels from top left. Visible high-chroma "
-                "surfaces only, table mm. Top XY = visible upper-face rectangle "
-                "center, width × height, angle of width from +X toward +Y.",
+                (
+                    "D435 RGB-D 640x480. UV pixels from top left. Visible high-chroma "
+                    "surfaces only, table mm. Top XY = visible upper-face rectangle "
+                    "center, width × height, angle of width from +X toward +Y."
+                ),
                 *(regions or ["No visible regions."]),
             ]
         )

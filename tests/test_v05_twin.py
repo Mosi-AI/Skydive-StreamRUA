@@ -26,6 +26,55 @@ def test_import_requires_explicit_cpu_setup(monkeypatch):
         adapter._check_cpu()
 
 
+def test_d435_message_matches_full_plane():
+    pytest.importorskip("cv2")
+    from streamrua.v04.robotwin.vision import describe as legacy
+    from streamrua.v05.twin.vision import describe
+
+    rgb = np.full((81, 120, 3), 128, np.uint8)
+    depth = np.full(rgb.shape[:2], 600.0)
+    args = [rgb, depth, np.eye(3), np.eye(4)[:3], 0.74]
+    assert describe(*args) == legacy(*args) == []
+    # Two same-size patches, adjacent colors across the hue wrap, a masked
+    # column, and a depth cut at the original 50 mm inclusive threshold.
+    rgb[11:31, 15:35] = (255, 0, 1)
+    rgb[11:31, 35:55] = (255, 1, 0)
+    rgb[47:67, 70:110] = (100, 202, 40)
+    depth[11:31, 35:55] += 50
+    assert describe(*args) == legacy(*args)
+    depth[11:31, 35:55] += 0.5
+    depth[47:67, 90] = np.nan
+    rgb[0, 0:30] = (76, 0, 0)
+    rgb[-1, -30:] = (75, 0, 0)
+    assert describe(*args) == legacy(*args)
+    args[2] = np.array([[500.0, 0.0, 68.0], [0.0, 500.0, 42.0], [0.0, 0.0, 1.0]])
+    assert describe(*args) == legacy(*args)
+    with pytest.raises(ValueError, match="registered"):
+        describe(rgb, depth[:-1], *args[2:])
+
+
+def test_d435_sparse_components_and_even_medians():
+    pytest.importorskip("cv2")
+    from streamrua.v04.robotwin.vision import components
+    from streamrua.v05.twin.vision import median8, regions
+
+    rgb = np.zeros((19, 24, 3), np.uint8)
+    depth = np.ones(rgb.shape[:2])
+    rgb[6, 12] = (255, 25, 5)
+    v, u, labels = regions(rgb, depth)
+    assert list(zip(v, u, labels, strict=True)) == [(6, 12, 1)]
+    rgb[7, 13] = (255, 25, 5)
+    rgb[8, 12:14] = (5, 25, 255)
+    v, u, labels = regions(rgb, depth)
+    expected = components(rgb, depth)
+    assert np.array_equal(labels, expected[v, u])
+    values = np.array(
+        [[24, 12, 0], [26, 1, 255], [80, 11, 254], [31, 45, 250]], np.uint8
+    )
+    for n in (1, 2, 3, 4):
+        assert median8(values[:n]) == np.median(values[:n], axis=0).astype(int).tolist()
+
+
 @pytest.mark.parametrize(
     "bad",
     [
@@ -245,16 +294,16 @@ def test_capture_detects_changed_byte_and_render_geometry(tmp_path):
     sample["bar"][0, 3] = 1
     assert check_links(sample)["max_fk_error_mm"] < 0.001
     (tmp_path / "feedback.bin").write_bytes(sample.tobytes())
-    state = dict(
-        step=0,
-        physics_steps=0,
-        solver_sha256=hashlib.sha256(sample.tobytes()).hexdigest(),
-        qpos=[0] * 9,
-        qvel=[0] * 9,
-        right_qpos=[0] * 9,
-        right_qvel=[0] * 9,
-        objects={"bar": [0.0, 0.0, -0.74, 1.0, 0.0, 0.0, 0.0]},
-    )
+    state = {
+        "step": 0,
+        "physics_steps": 0,
+        "solver_sha256": hashlib.sha256(sample.tobytes()).hexdigest(),
+        "qpos": [0] * 9,
+        "qvel": [0] * 9,
+        "right_qpos": [0] * 9,
+        "right_qvel": [0] * 9,
+        "objects": {"bar": [0.0, 0.0, -0.74, 1.0, 0.0, 0.0, 0.0]},
+    }
     steps = [{"step": 0, "state": state}]
     assert len(read_samples(tmp_path, steps)) == 1
     sample["links"][0, 1, 4, 0] += 0.001
