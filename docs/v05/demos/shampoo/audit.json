@@ -1,0 +1,221 @@
+{
+  "success": false,
+  "key": "shampoo",
+  "scene": "dojo",
+  "files": 904,
+  "commit": "df1e74738e236d414bb38e7f4b5b3694bce784f1",
+  "source": "23784f26b7b4a9ef8d76b2950731180c8376d36be4369fd29673a2cf65e38526",
+  "model": "gpt-6.3-astra",
+  "evidence": {
+    "requests": 11,
+    "decisions": {
+      "REPLACE": 6,
+      "APPEND": 2,
+      "KEEP": 2
+    },
+    "model_lines": 44,
+    "executed": 43,
+    "discarded": 1,
+    "interrupts": 1,
+    "verified_controls": 736,
+    "reused_images": 0,
+    "continued_sessions": 9,
+    "max_image_age_ms": 1217.099296
+  },
+  "score": {
+    "success": false,
+    "official_benchmark": false,
+    "checks": {
+      "holding_at_undo": false,
+      "carry": false,
+      "placed_before_new_request": true,
+      "restore_persists": true,
+      "next_after_return": true,
+      "new_stable_grasp": true,
+      "other_items": true,
+      "continuous_grasps": true,
+      "carrying_in_motion_at_undo": true,
+      "post_release_observation": true,
+      "finished": true
+    },
+    "limits": {
+      "lift_mm": 80,
+      "carry_mm": 40,
+      "stable_ticks": 5,
+      "bilateral_substeps": 5,
+      "restore_mm": 25,
+      "restore_degrees": 25,
+      "open_mm": 75,
+      "disturbance_mm": 15,
+      "elevated_mm": 40,
+      "undo_min_travel_last_10_substeps_mm": 0.1
+    },
+    "first": "shampoo_0_6",
+    "second": "car_11_1",
+    "carry_requested": true,
+    "speech_ticks": [
+      0,
+      300,
+      633
+    ],
+    "takeover_ticks": [
+      72,
+      339,
+      695
+    ],
+    "undo_lift_mm": 45.412302017211914,
+    "undo_toward_operator_mm": 17.979025840759277,
+    "first_bilateral_fraction": 1.0,
+    "first_held_ticks_required": 43,
+    "restore_at_change_mm": 2.025177116537334,
+    "restore_final_mm": 2.0252410799826785,
+    "restore_max_mm": 2.0254063775531272,
+    "restore_max_degrees": 2.229614983971898,
+    "next_before_change_mm": 3.960037906741593e-05,
+    "second_min_final_lift_mm": 221.72075510025024,
+    "second_final_lift_mm": 221.72075510025024,
+    "second_bilateral_fraction": 1.0,
+    "disturbance_max_mm": 0.0008111301018829689,
+    "other_max_mm": {
+      "baseball_bat_0_11": 0.0006212640618214896,
+      "cake_1_2": 0.00015200827839302394,
+      "can_0_9": 0.00019082797281243946,
+      "minecraft_blocks_12_5": 0.00010490512728936019,
+      "pen_0_10": 3.725290298461914e-05,
+      "phone_stand_1_4": 0.0008111301018829689,
+      "racket_1_7": 0.00013328003749250113,
+      "screwdriver_0_8": 0.00020212918469683134,
+      "tissue_2_3": 2.9860473315941913e-05
+    },
+    "playback_steps": [
+      0,
+      300,
+      633
+    ],
+    "audible_steps": [
+      0,
+      300,
+      633
+    ],
+    "elevated": {
+      "shampoo_0_6": {
+        "ticks": 73,
+        "missing_bilateral_substeps": 0,
+        "insufficient_ticks": 0,
+        "supported_ticks": 0,
+        "continuous": true
+      },
+      "car_11_1": {
+        "ticks": 194,
+        "missing_bilateral_substeps": 0,
+        "insufficient_ticks": 0,
+        "supported_ticks": 0,
+        "continuous": true
+      }
+    },
+    "undo_onset_center_lift_mm": 108.30645872755235,
+    "final_center_lift_mm": 221.72075510025024,
+    "undo_samples": {
+      "onset_ns": {
+        "tick": 301,
+        "substep_zero_based": 1,
+        "sample_age_ms": 8.350868,
+        "driving": true,
+        "bilateral": true,
+        "supported": false,
+        "tcp_travel_last_10_substeps_mm": 3.9357422941327154,
+        "toward_operator_last_10_substeps_mm": 3.2728512055402446
+      },
+      "final_ns": {
+        "tick": 315,
+        "substep_zero_based": 9,
+        "sample_age_ms": 53.910546,
+        "driving": true,
+        "bilateral": true,
+        "supported": false,
+        "tcp_travel_last_10_substeps_mm": 3.1248740276417344,
+        "toward_operator_last_10_substeps_mm": 2.845652831824447
+      }
+    },
+    "profile": [
+      {
+        "version": 1,
+        "drive_step": 72,
+        "onset_to_first_solver_sample_ms": 10969.829428,
+        "final_to_first_solver_sample_ms": 7791.782467,
+        "final_to_changed_packet_sample_ms": 7791.782467
+      },
+      {
+        "version": 2,
+        "drive_step": 339,
+        "onset_to_first_solver_sample_ms": 12879.278161,
+        "final_to_first_solver_sample_ms": 8468.597959,
+        "final_to_changed_packet_sample_ms": 8468.597959,
+        "undo_final_to_positive_y_2mm_ms": 9320.718711
+      },
+      {
+        "version": 3,
+        "drive_step": 695,
+        "onset_to_first_solver_sample_ms": 9638.749282,
+        "final_to_first_solver_sample_ms": 6569.963503,
+        "final_to_changed_packet_sample_ms": 6569.963503
+      }
+    ],
+    "controls": {
+      "moves": 43,
+      "joint_moves": 1,
+      "joined_translations": 22,
+      "holds": 311,
+      "solver_samples": 10470
+    },
+    "camera": {
+      "after_release_image_step": 655,
+      "spectator": "gallery",
+      "verified_policy_inputs": 11,
+      "verified_film_frames": 845,
+      "max_image_age_ticks": 0
+    }
+  },
+  "response": [
+    {
+      "version": 1,
+      "speech_ms": 3178.046961,
+      "ttft_ms": 6777.010813,
+      "final_to_line_ms": 7486.397919,
+      "final_to_tick_ms": 7779.012581,
+      "final_to_solver_ms": 7791.782467,
+      "onset_to_solver_ms": 10969.829428
+    },
+    {
+      "version": 2,
+      "speech_ms": 4410.680202,
+      "ttft_ms": 7424.390592,
+      "final_to_line_ms": 8198.441454,
+      "final_to_tick_ms": 8450.301159,
+      "final_to_solver_ms": 8468.597959,
+      "onset_to_solver_ms": 12879.278161
+    },
+    {
+      "version": 3,
+      "speech_ms": 3068.785779,
+      "ttft_ms": 5736.60181,
+      "final_to_line_ms": 6361.169846,
+      "final_to_tick_ms": 6557.413352,
+      "final_to_solver_ms": 6569.963503,
+      "onset_to_solver_ms": 9638.749282
+    }
+  ],
+  "metrics": {
+    "motion_s": 194.022106632,
+    "model_s": 76.33077318399995,
+    "overlap_s": 29.411210099999966,
+    "motion_during_speech_s": 4.309375000000003,
+    "all_three_s": 0,
+    "motion_fraction": 0.7712486090058824,
+    "model_fraction_in_motion": 0.38531261866170885
+  },
+  "length": 270.991121913,
+  "lookahead": 2,
+  "joins": 23,
+  "rejections": 0
+}

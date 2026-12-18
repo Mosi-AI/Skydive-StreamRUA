@@ -14,6 +14,8 @@ From the repository root, use Linux, Bash and Python 3.10 or newer. Playback req
 
 Open `http://127.0.0.1:8145/`. Scrub to inspect the camera input, voice, raw model output and measured drive at the same instant. The server binds only to loopback and serves files under `docs`. Forward the port over SSH for a remote host. The portable review checks the films, audio and input sheet, command attribution, audit digest and takeover timings. Physics audits also need the private logs and scene dependencies.
 
+A successful `verify` confirms that the evidence is complete and consistent. The last line reports the six task outcomes separately. In the RoboDojo player, “Inspect the final grasp” and “Inspect the undo request” jump to the control samples used for the [missed thresholds](performance.md#robodojo-physics-checks).
+
 ## Prepare a simulation client
 
 This section applies to auditing private data or starting a new task. The reference platform is Ubuntu 22.04 x86-64 with `uv`, Git, system build tools and isolated Python environments. Set the following variables in a new development directory. Keep one registry across sessions. Each of the six `demo` keys has one independent slot, including failed and interrupted attempts after registration.
@@ -149,6 +151,8 @@ run="$V05_REGISTRY/showcase/$key"
 out="$(mktemp -d)"
 ./run.sh audit "$scene" "$run" > "$out/audit.json"
 ```
+
+For an unsuccessful task, `audit` writes `success: false` and the failed conditions to the report, then exits with status 1. Inspect `score.checks`. If the evidence is missing or corrupt, inspect the original recording first.
 
 Export from existing states needs scratch space, media packages from `./run.sh setup sim`, FFmpeg 7 and DejaVu Sans Mono. RoboDojo reads native frames directly. Use new output subdirectories.
 

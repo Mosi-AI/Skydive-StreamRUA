@@ -33,25 +33,24 @@ class ProjectPages(TestCase):
 
     def test_both_demo_rows_have_the_same_environment_order(self):
         base = DOCS / "v05/demos"
-        choices = json.loads((base / "library.json").read_text())["available"]
+        library = json.loads((base / "library.json").read_text())
+        choices = library["available"]
         self.assertEqual(
             set(choices), {m.parent.name for m in base.glob("*/replay.mp4")}
         )
         grid = [["juice", "redirect", "car"], ["milk", "team", "shampoo"]]
-        self.assertEqual(choices, [k for row in grid for k in row if k in choices])
-        self.assertTrue(all(any(k in choices for k in row) for row in grid))
+        self.assertEqual(choices, [k for row in grid for k in row])
         poster = r'<img src="docs/v05/demos/(\w+)/poster\.webp"'
         for filename in ("README.md", "README.en.md"):
             body = (DOCS.parent / filename).read_text(encoding="utf-8")
             rows = re.findall(r"<tr>(.*?)</tr>", body, re.DOTALL)
             covers = [re.findall(poster, r) for r in rows]
-            self.assertEqual(
-                [r for r in covers if r],
-                [[k for k in row if k in choices] for row in grid],
-            )
+            self.assertEqual([r for r in covers if r], grid)
+            missed = "未通过" if filename == "README.md" else "Incomplete"
             for row in rows:
                 for cell in re.findall(r"<td[^>]*>(.*?)</td>", row, re.DOTALL):
                     for movie in re.findall(poster, cell):
+                        self.assertEqual(missed in cell, not library["outcomes"][movie])
                         for asset in (
                             "replay.mp4?raw=true",
                             "trace.json",
@@ -138,8 +137,11 @@ class Player(TestCase):
     def test_all_media_seekable(self):
         files = sorted((DOCS / "media").glob("*.mp4"))
         self.assertEqual(len(files), 7)
+        films = sorted((DOCS / "v05/demos").glob("*/replay.mp4"))
+        self.assertEqual(len(films), 6)
+        files.extend([DOCS / "v05/breakfast/breakfast.mp4", *films])
         for file in files:
-            path = "/media/" + file.name
+            path = "/" + file.relative_to(DOCS).as_posix()
             size = file.stat().st_size
             body, headers = self.fetch(path, method="HEAD")
             self.assertFalse(body)

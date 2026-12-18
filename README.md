@@ -31,8 +31,9 @@
 
 <table>
 <tr>
-  <th width="50%" align="center">LIBERO · MuJoCo</th>
-  <th width="50%" align="center">RoboTwin 2.0 · SAPIEN</th>
+  <th width="33%" align="center">LIBERO · MuJoCo</th>
+  <th width="33%" align="center">RoboTwin 2.0 · SAPIEN</th>
+  <th width="33%" align="center">RoboDojo · Isaac Sim</th>
 </tr>
 <tr>
   <td valign="top" align="center">
@@ -44,6 +45,11 @@
     <a href="docs/v05/demos/redirect/replay.mp4?raw=true"><img src="docs/v05/demos/redirect/poster.webp" width="100%" alt="拿稳红块，改放右边"></a><br>
     <strong>拿稳红块，改放右边</strong><br>
     <a href="docs/v05/demos/redirect/replay.mp4?raw=true">01:12 · 中文</a> · <a href="docs/v05/demos/redirect/trace.json">动作</a> · <a href="docs/v05/demos/redirect/audit.json">核验</a>
+  </td>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/car/replay.mp4?raw=true"><img src="docs/v05/demos/car/poster.webp" width="100%" alt="放回玩具车，再拿洗发水"></a><br>
+    <strong>放回玩具车，再拿洗发水 · 未通过</strong><br>
+    <a href="docs/v05/demos/car/replay.mp4?raw=true">04:02 · 中文</a> · <a href="docs/v05/demos/car/trace.json">动作</a> · <a href="docs/v05/demos/car/audit.json">核验</a>
   </td>
 </tr>
 <tr>
@@ -57,10 +63,17 @@
     <strong>双臂分工，各放一盒</strong><br>
     <a href="docs/v05/demos/team/replay.mp4?raw=true">03:12 · 英文</a> · <a href="docs/v05/demos/team/trace.json">动作</a> · <a href="docs/v05/demos/team/audit.json">核验</a>
   </td>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/shampoo/replay.mp4?raw=true"><img src="docs/v05/demos/shampoo/poster.webp" width="100%" alt="放回洗发水，再拿玩具车"></a><br>
+    <strong>放回洗发水，再拿玩具车 · 未通过</strong><br>
+    <a href="docs/v05/demos/shampoo/replay.mp4?raw=true">04:31 · 英文</a> · <a href="docs/v05/demos/shampoo/trace.json">动作</a> · <a href="docs/v05/demos/shampoo/audit.json">核验</a>
+  </td>
 </tr>
 </table>
 
 两次 LIBERO 对话以同一段“还是拿我最开始说的那个吧”收尾，考察模型是否记得不同的初始目标。RoboTwin 在夹持方块时改口，双臂任务还展示了路径被拒绝后模型如何让另一只手避让。RoboDojo 要求放回第一件物品、松手、重新观察，再拿第二件。
+
+两条 RoboDojo 都完成了归位和第二次抓取。洗发水瓶底在中文任务末段抬升不足，英文任务在撤销时的抬升和前移距离都不足。两条均标为未通过。[查看判据和实测值](docs/v05/performance.zh-CN.md#robodojo-物理核验)
 
 ## 串行与流式对比
 
@@ -140,7 +153,7 @@ MOVE -125 -48 115 5.2 54 26
 | Fast-RUA + SAM 3 | LIBERO 原生 Python 工具，支持 `robot.find()`、`robot.measure()`、`robot.goto()` 和 `robot.gripper()` | Fast-RUA 9B 完成连续对话任务，部署细节见[运行指南](RUNTIME.zh-CN.md#libero) |
 | 兼容视觉 API | `--api-base` 与 `--model` 指定支持图片和 SSE 的 Chat Completions 服务 | 本地接口测试通过，具体模型需单独验证任务表现 |
 
-[模型服务与打断接口](RUNTIME.zh-CN.md#模型服务与接口) · [单卡与多卡部署](RUNTIME.zh-CN.md#模型服务与接口) · [外部视觉服务](docs/v05/setup.zh-CN.md)
+[模型服务、打断接口与单卡多卡部署](RUNTIME.zh-CN.md#模型服务与接口) · [外部视觉服务](docs/v05/setup.zh-CN.md)
 
 ## 开发与复现
 

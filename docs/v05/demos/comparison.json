@@ -83,6 +83,36 @@
       ]
     },
     {
+      "key": "car",
+      "source": "9af2e8f57698c74da83b5b4e9061c530041dc6a042eec1913f80e7544a5246ae",
+      "model": "gpt-6.3-astra",
+      "success": false,
+      "length_s": 241.78167,
+      "request_s": 50.42899,
+      "motion_s": 177.44252,
+      "overlap_s": 23.01237,
+      "overlap_pct": 45.633223,
+      "pauses_ge_500ms": 17,
+      "longest_pause_s": 16.27999,
+      "responses": [
+        {
+          "version": 1,
+          "final_to_tick_ms": 4083.206064,
+          "final_to_solver_ms": 4094.752158
+        },
+        {
+          "version": 2,
+          "final_to_tick_ms": 4156.237676,
+          "final_to_solver_ms": 4173.285023
+        },
+        {
+          "version": 3,
+          "final_to_tick_ms": 8117.368434,
+          "final_to_solver_ms": 8129.504031
+        }
+      ]
+    },
+    {
       "key": "milk",
       "source": "beaecd52dc79f1b1cdd63bd8b4ab55c574e62d02d6244bafbe058e544c97b8cc",
       "model": "gpt-6.3-astra",
@@ -139,6 +169,36 @@
           "version": 3,
           "final_to_tick_ms": 4229.290127,
           "final_to_solver_ms": 4230.637007
+        }
+      ]
+    },
+    {
+      "key": "shampoo",
+      "source": "23784f26b7b4a9ef8d76b2950731180c8376d36be4369fd29673a2cf65e38526",
+      "model": "gpt-6.3-astra",
+      "success": false,
+      "length_s": 270.99112,
+      "request_s": 76.33077,
+      "motion_s": 194.02211,
+      "overlap_s": 29.41121,
+      "overlap_pct": 38.531262,
+      "pauses_ge_500ms": 18,
+      "longest_pause_s": 16.57201,
+      "responses": [
+        {
+          "version": 1,
+          "final_to_tick_ms": 7779.012581,
+          "final_to_solver_ms": 7791.782467
+        },
+        {
+          "version": 2,
+          "final_to_tick_ms": 8450.301159,
+          "final_to_solver_ms": 8468.597959
+        },
+        {
+          "version": 3,
+          "final_to_tick_ms": 6557.413352,
+          "final_to_solver_ms": 6569.963503
         }
       ]
     }

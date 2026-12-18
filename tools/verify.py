@@ -126,10 +126,10 @@ def check_movies():
     check(cursor == film["frames"] == records["trailer"]["frames"], "film duration")
     check(film["source_sha256"] == records["trailer"]["origin_sha256"], "film source")
     print(
-        f"7 video hashes OK · {sum(r['frames'] for r in records.values()):,} frames in manifest"
+        f"docs/media · 7 video hashes OK · {sum(r['frames'] for r in records.values()):,} frames in manifest"
     )
     print(
-        f"6 distinct runs · {total} model commands matched to raw text and control steps"
+        f"docs/data · 6 distinct runs · {total} model commands matched to raw text and control steps"
     )
 
 

@@ -129,10 +129,13 @@ function seek(seconds, tick=null) {
   video.currentTime=seconds>=trace.length ? last : Math.max(0,seconds)
   paint()
 }
-function step(delta) {
+function selectTick(target) {
   video.pause()
-  const next=Math.max(0,Math.min(trace.packets.length-1,sample+delta))
+  const next=Math.max(0,Math.min(trace.packets.length-1,target))
   seek(Math.ceil(trace.packets[next][1]*30)/30+.0001,next)
+}
+function step(delta) {
+  selectTick(sample+delta)
 }
 function change() {
   attr('play',video.paused?'go':'stop')
@@ -153,7 +156,10 @@ function sync(){
 async function init() {
   if (document.body.hasAttribute('data-studio')) {
     const {prepare}=await import('../demos/studio.js')
-    studio=await prepare(params)
+    studio=await prepare(params,tick=>{
+      panel.open=true
+      selectTick(tick<0 ? trace.packets.length+tick : tick)
+    })
     base=studio.base
   }
   trace=await get(base+'trace.json')

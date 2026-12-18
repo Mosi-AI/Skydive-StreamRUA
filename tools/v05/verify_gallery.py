@@ -141,6 +141,13 @@ def verify_artifacts(root, key):
     actual = duration(shared(trace["model"], trace["motion"]))
     demand(abs(actual - trace["metrics"]["overlap_s"]) < 1e-7, "Incorrect intersection")
     if not feature:
+        checks = audit["score"]["checks"]
+        demand(
+            checks
+            and all(isinstance(value, bool) for value in checks.values())
+            and audit["success"] is audit["score"]["success"] is all(checks.values()),
+            "Task outcome does not match the recorded checks",
+        )
         demand(
             audit["metrics"] == trace["metrics"]
             and audit["evidence"]["executed"] == len(moves)
@@ -161,10 +168,14 @@ def verify(root):
     manifest = load(root / "demos/library.json")
     names = manifest["available"]
     demand(
-        names == [k for k in ORDER if (root / "demos" / k / "replay.mp4").is_file()],
-        "Gallery order",
+        names == list(ORDER) and set(names) == set(DEMOS),
+        "Incomplete gallery or unexpected demo order",
     )
     results = [verify_artifacts(root, k) for k in ("breakfast", *names)]
+    demand(
+        manifest.get("outcomes") == {r["key"]: r["passed"] for r in results[1:]},
+        "Gallery outcome labels do not match the physical audits",
+    )
     demand(
         {r["key"]: r["duration"] for r in results[1:]} == manifest["durations"]
         and results[0]["duration"] == manifest["feature"],
@@ -180,9 +191,16 @@ def verify(root):
 if __name__ == "__main__":
     from .paired import DOCS
 
-    for result in verify(DOCS / "v05"):
+    results = verify(DOCS / "v05")
+    for result in results:
         outcome = "pass" if result["passed"] else "incomplete"
         print(
             f"{result['key']} · {result['duration']:.2f} s · "
             f"{result['actions']} traced actions · {outcome}"
         )
+    demos = results[1:]
+    print(
+        f"All replay evidence verified · {len(demos)} named demos excluding breakfast · "
+        f"{sum(r['actions'] for r in demos)} traced actions · "
+        f"{sum(r['passed'] for r in demos)}/{len(demos)} passed physics checks"
+    )

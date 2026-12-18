@@ -31,8 +31,9 @@ Each column shows one physics simulator. Open a cover for the **uncut 1080p film
 
 <table>
 <tr>
-  <th width="50%" align="center">LIBERO · MuJoCo</th>
-  <th width="50%" align="center">RoboTwin 2.0 · SAPIEN</th>
+  <th width="33%" align="center">LIBERO · MuJoCo</th>
+  <th width="33%" align="center">RoboTwin 2.0 · SAPIEN</th>
+  <th width="33%" align="center">RoboDojo · Isaac Sim</th>
 </tr>
 <tr>
   <td valign="top" align="center">
@@ -44,6 +45,11 @@ Each column shows one physics simulator. Open a cover for the **uncut 1080p film
     <a href="docs/v05/demos/redirect/replay.mp4?raw=true"><img src="docs/v05/demos/redirect/poster.webp" width="100%" alt="Change the destination"></a><br>
     <strong>Change the destination</strong><br>
     <a href="docs/v05/demos/redirect/replay.mp4?raw=true">01:12 · ZH</a> · <a href="docs/v05/demos/redirect/trace.json">Trace</a> · <a href="docs/v05/demos/redirect/audit.json">Audit</a>
+  </td>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/car/replay.mp4?raw=true"><img src="docs/v05/demos/car/poster.webp" width="100%" alt="Return the car, fetch shampoo"></a><br>
+    <strong>Return the car, fetch shampoo · Incomplete</strong><br>
+    <a href="docs/v05/demos/car/replay.mp4?raw=true">04:02 · ZH</a> · <a href="docs/v05/demos/car/trace.json">Trace</a> · <a href="docs/v05/demos/car/audit.json">Audit</a>
   </td>
 </tr>
 <tr>
@@ -57,10 +63,17 @@ Each column shows one physics simulator. Open a cover for the **uncut 1080p film
     <strong>Two arms, two deliveries</strong><br>
     <a href="docs/v05/demos/team/replay.mp4?raw=true">03:12 · EN</a> · <a href="docs/v05/demos/team/trace.json">Trace</a> · <a href="docs/v05/demos/team/audit.json">Audit</a>
   </td>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/shampoo/replay.mp4?raw=true"><img src="docs/v05/demos/shampoo/poster.webp" width="100%" alt="Return the bottle, fetch the car"></a><br>
+    <strong>Return the bottle, fetch the car · Incomplete</strong><br>
+    <a href="docs/v05/demos/shampoo/replay.mp4?raw=true">04:31 · EN</a> · <a href="docs/v05/demos/shampoo/trace.json">Trace</a> · <a href="docs/v05/demos/shampoo/audit.json">Audit</a>
+  </td>
 </tr>
 </table>
 
 Both LIBERO conversations end with the same recording, “Get the one I mentioned first.” RoboTwin changes the destination while the block is held. The two-arm example includes a collision check and the model’s decision to move one arm clear. RoboDojo asks the robot to return the first item, release it, look again and pick up another.
+
+Both RoboDojo runs returned the first item and grasped the second. In Mandarin the bottle base fell short of the final lift requirement. In English it fell short of both lift and forward travel at the undo request. Both are marked incomplete. [Check the measurements](docs/v05/performance.md#robodojo-physics-checks)
 
 ## Serial vs streaming
 

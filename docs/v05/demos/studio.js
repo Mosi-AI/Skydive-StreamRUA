@@ -25,7 +25,7 @@ const node = (tag, text) => {
   return n
 }
 
-export async function prepare(params) {
+export async function prepare(params, inspectTick) {
   const manifest = await get('v05/demos/library.json')
   const list = ['breakfast',...manifest.available]
   const choice=params.get('demo')
@@ -64,14 +64,38 @@ export async function prepare(params) {
     const duration=key==='breakfast'?manifest.feature:manifest.durations[key]
     const timer=node('time',stamp(duration))
     screen.append(img,timer)
+    let badge
+    if (manifest.outcomes?.[key]===false) {
+      badge=node('b')
+      badge.className='missed'
+      screen.append(badge)
+    }
     link.append(screen,meta,name)
     if (key===id) link.setAttribute('aria-current','page')
-    cards.push({link,name,key,cn,eg})
+    cards.push({link,name,key,cn,eg,badge})
     $('cards').append(link)
   }
   const notes={
     breakfast:['牛奶抬起后有 1.93 秒等待。','The 1.93 s wait after lifting the milk remains in the film.'],
     team:['双臂碰撞预检拒绝过一条动作。模型收到反馈后让左臂避让。','A collision check rejected one motion. The model moved the left arm clear.']
+  }
+  const score=audit.score
+  let checkpoint
+  if (score?.checks?.new_stable_grasp===false && score.second_min_final_lift_mm<score.limits.lift_mm) {
+    const measured=score.second_min_final_lift_mm.toFixed(2)
+    const target=score.limits.lift_mm
+    notes[id]=[
+      '最后 '+score.limits.stable_ticks+' 个控制步内，洗发水瓶底最低抬升 '+measured+' mm，要求至少 '+target+' mm。',
+      'Minimum lift of the bottle base over the last '+score.limits.stable_ticks+' control ticks was '+measured+' mm. The task requires '+target+' mm.'
+    ]
+    checkpoint={tick:-score.limits.stable_ticks, label:['查看末段夹持','Inspect the final grasp']}
+  } else if (score?.checks?.holding_at_undo===false && score.checks.carry===false) {
+    const height=score.undo_lift_mm.toFixed(2), travel=score.undo_toward_operator_mm.toFixed(2)
+    notes[id]=[
+      '撤销语音开始时，洗发水瓶底抬升 '+height+' mm，向用户移动 '+travel+' mm，分别要求至少 '+score.limits.lift_mm+' 和 '+score.limits.carry_mm+' mm。',
+      'At the start of the undo request the bottle base had risen '+height+' mm and moved '+travel+' mm toward the user. The minimum distances are '+score.limits.lift_mm+' and '+score.limits.carry_mm+' mm.'
+    ]
+    checkpoint={tick:score.speech_ticks[1], label:['查看撤销时刻','Inspect the undo request']}
   }
   const voice=language==='zh'?['中文原声','Mandarin audio']:['英文原声','English audio']
   const follow=$('follow')
@@ -95,11 +119,18 @@ export async function prepare(params) {
       $('result').classList.toggle('missed',!audit.success)
       const note=$('note')
       note.textContent=(english?note.dataset.en:note.dataset.zh)+(notes[id]?' '+notes[id][l]:'')
+      if (checkpoint) {
+        const jump=node('button',checkpoint.label[l])
+        jump.type='button'
+        jump.onclick=()=>inspectTick(checkpoint.tick)
+        note.append(' ',jump)
+      }
       for (const card of cards) {
         const arg=card.key==='breakfast'?'':'demo='+card.key
         const query=[arg,english?'lang=en':''].filter(Boolean).join('&')
         card.link.href='v05-showcase.html'+(query?'?'+query:'')
         card.name.textContent=english?card.eg:card.cn
+        if (card.badge) card.badge.textContent=english?'Incomplete':'未通过'
       }
       const current = new URL(location.href)
       if (english) current.searchParams.set('lang','en')
