@@ -2,29 +2,124 @@
 
 # Skydive StreamRUA
 
-**A streaming robot agent framework for spoken interruptions, continuous dialogue and task replanning.**
+**A high-performance streaming robot agent framework · Listen, plan and move at the same time**
 
-[简体中文](README.md) · [Quick start](#quick-start) · [Demos](#simulation-demos) · [Serial vs streaming](#serial-vs-streaming) · [Architecture](#how-streaming-control-works) · [Models](#model-integration) · [Runtime guide](RUNTIME.md)
+[简体中文](README.md) · [Demos](#demos) · [Architecture](#architecture) · [Performance](#performance) · [Quick start](#quick-start) · [Models and API](docs/v05/setup.md)
 
-<a href="docs/media/trailer.mp4?raw=true"><img src="docs/media/trailer.webp" width="820" alt="A simulated robot changes direction mid-carry, recalls an earlier request and returns an object"></a>
+<a href="docs/v05/breakfast/breakfast.mp4?raw=true"><img src="docs/v05/demos/hero.webp" width="896" alt="A robot redirects the milk while listening. Three synchronized tracks show speech, model requests and measured motion."></a>
 
-[Watch the 44-second film](docs/media/trailer.mp4?raw=true) · Mandarin audio · English captions · Speed changes marked
+**[▶ Clear the breakfast table](docs/v05/breakfast/breakfast.mp4?raw=true)** · 8 spoken turns · 01:37 · Mandarin audio · 1080p at 1×
+
+[Interactive replay](#quick-start) · [Key moments in Chinese](docs/v05/breakfast/notes.md) · [Model output](docs/v05/breakfast/trace.json) · [Physics audit](docs/v05/breakfast/audit.json)
 
 </div>
 
-## Key features
+“Wait, get the milk first.” The arm turns toward the moving carton. As it lifts, you change the destination from the basket to the table and ask for a small adjustment to the left. When you say “finish what you were doing,” it remembers the orange juice.
 
-A robot is carrying a block to the left. You say, “Wait, put it on the right!” It needs to hear the correction, maintain its grip and plan from its current position. Skydive StreamRUA keeps recognition, visual observations, model inference and physical control running within one conversation.
+The three tracks come from one uninterrupted run. **Voice** shows the audio fed to recognition. **Model** covers in-flight requests. **Motion** comes from measured tool and gripper movement. The arm moved during **39.56 of 55.58 seconds** of model requests. The film includes the 1.93-second wait after lifting and the pause after “don’t let go.”
 
-- **Interrupt during motion.** Use push-to-talk, hands-free speech or text. When a new request takes effect, queued commands from the previous request expire.
-- **Use feedback across turns.** The model can refer to earlier dialogue, measure objects, ask for fresh images and respond to execution results.
-- **Execute complete commands as they arrive.** With the line-based protocol, the model can keep generating while the robot starts a validated action.
-- **Let the model choose the motion.** Fast-RUA calls Python tools. In RoboTwin and RoboDojo the model can specify a target pose, gripper setting and move duration for each command.
-- **Trace a correction.** Follow the model output, discarded commands, control steps and simulated feedback. Serial and streaming runs use the same clock definitions.
+## Core features
 
-## Simulation demos
+- **Plan during execution.** The [scheduler](streamrua/v05/pipeline.py) estimates when to take the next observation from recent first-action delays, control periods and remaining motion. The model can request `NEXT` during motion or `OBSERVE` after contact.
+- **Generate a sequence, execute one line at a time.** The [stream parser](streamrua/v05/protocol.py) admits complete commands. The first can start while the rest arrive. The model decides whether to append, replace, keep or pause the plan.
+- **Observe continuously.** [Vision and session state](streamrua/v05/model.py) retain timestamped observations. The model can compare its earlier view with the latest available RGB-D, current encoders and pending commands before extending a plan.
+- **Join compatible segments.** The [Panda](streamrua/v05/libero/smoothing.py), [dual-arm](streamrua/v05/twin/profile.py) and [X5](streamrua/v05/dojo/transit.py) adapters carry speed across aligned segments when the gripper and motion constraints allow it. Model waypoints stay fixed. Sharp turns, contact and confirmation may require a stop.
 
-Each column shows one environment. Open a preview for the **1080p recording at 1× speed with sound**. These are six selected successes. The recognizer received prerecorded speech at playback speed. The timing study uses separate trials.
+## Demos
+
+Six fixed tasks share one streaming loop with one attempt per task. Open a cover for the **uncut 1080p film with sound**, or select Trace to inspect observations, speech and model output. 4 new recordings are available. Pending tasks are excluded from comparisons.
+
+<table>
+<tr>
+  <th width="50%" align="center">LIBERO · MuJoCo</th>
+  <th width="50%" align="center">RoboTwin 2.0 · SAPIEN</th>
+</tr>
+<tr>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/juice/replay.mp4?raw=true"><img src="docs/v05/demos/juice/poster.webp" width="100%" alt="Orange juice came first"></a><br>
+    <strong>Orange juice came first</strong><br>
+    <a href="docs/v05/demos/juice/replay.mp4?raw=true">01:03 · ZH</a> · <a href="docs/v05/demos/juice/trace.json">Trace</a> · <a href="docs/v05/demos/juice/audit.json">Audit</a>
+  </td>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/redirect/replay.mp4?raw=true"><img src="docs/v05/demos/redirect/poster.webp" width="100%" alt="Change the destination"></a><br>
+    <strong>Change the destination</strong><br>
+    <a href="docs/v05/demos/redirect/replay.mp4?raw=true">01:12 · ZH</a> · <a href="docs/v05/demos/redirect/trace.json">Trace</a> · <a href="docs/v05/demos/redirect/audit.json">Audit</a>
+  </td>
+</tr>
+<tr>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/milk/replay.mp4?raw=true"><img src="docs/v05/demos/milk/poster.webp" width="100%" alt="Milk came first"></a><br>
+    <strong>Milk came first</strong><br>
+    <a href="docs/v05/demos/milk/replay.mp4?raw=true">01:02 · ZH</a> · <a href="docs/v05/demos/milk/trace.json">Trace</a> · <a href="docs/v05/demos/milk/audit.json">Audit</a>
+  </td>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/team/replay.mp4?raw=true"><img src="docs/v05/demos/team/poster.webp" width="100%" alt="Two arms, two deliveries"></a><br>
+    <strong>Two arms, two deliveries</strong><br>
+    <a href="docs/v05/demos/team/replay.mp4?raw=true">03:12 · EN</a> · <a href="docs/v05/demos/team/trace.json">Trace</a> · <a href="docs/v05/demos/team/audit.json">Audit</a>
+  </td>
+</tr>
+</table>
+
+**RoboDojo · Isaac Sim** runs are pending. The two tasks start with the car and the shampoo bottle respectively. See the [archive](#archive) for v0.4 films.
+
+Both LIBERO runs end with the same recording, “Get the one I mentioned first.” In RoboTwin the red block is already 79 mm up when the destination changes. The two-arm film includes a rejected collision check and the model’s new route. RoboDojo asks the robot to return one object before fetching another.
+
+## Architecture
+
+![The breakfast timeline and control loop. Speech and perception inform the policy. One physics loop executes validated actions and returns observations.](docs/v05/demos/architecture.en.svg)
+
+In [Change the destination](docs/v05/demos/redirect/trace.json), the user speaks at 31.31 s. Recognition finalizes at 32.61 s. Request 4 begins its response with `REPLACE`, followed by `MOVE -125 -48 115 5.2 54 26`. Motion starts at 35.86 s and the response ends at 37.69 s. **The arm is already executing the first line while the model generates the remaining waypoints.**
+
+The [audit](streamrua/v05/provenance.py) links every active control tick to a request, line and utterance version. The model selects the object, path, pose, speed and grip. The simulator validates commands, solves inverse kinematics and integrates physics. Object ground truth stays in evaluation. During speech, queued grip changes and `GUARD` lines wait for a decision. Authorized transit can continue.
+
+## Performance
+
+[![Earlier main and v0.5 compared per task by fraction of model time in motion and time to take over after an edit](docs/v05/demos/performance.en.svg)](docs/v05/performance.md)
+
+**Motion is more continuous. Takeover still takes seconds.** In the RoboTwin redirect with GPT-6.3 Astra on both sides, the arm moved during **38.9% → 66.8%** of request time and the longest pause fell from **3.09 s to 0.63 s**. The delay from final recognition to the new command’s first control tick increased from **2.34 s to 3.25 s**. The task took longer overall. The two-arm case also took longer to respond.
+
+Each task has one archived example and at most one new attempt, with matching audio verified per utterance. LIBERO changed from Fast-RUA 9B to Astra alongside the runtime changes. These custom examples do not establish a general speedup or subsecond takeover.
+
+[Method and results](docs/v05/performance.md) · [Data](docs/v05/demos/comparison.json) · [Recompute](tools/v05/paired.py) · [Separate 12-pair study from v0.4](COMPARISON.md)
+
+## Quick start
+
+Run from a [Skydive StreamRUA](https://github.com/Mosi-AI/Skydive-StreamRUA) checkout containing v0.5. Playback and public verification require Bash, Python 3.10+ and an H.264/AAC browser. No GPU or credentials are required.
+
+```bash
+./run.sh v05 verify
+./run.sh v05 preview 8145
+```
+
+Open `http://127.0.0.1:8145/?lang=en`. Select an utterance, inspect the input and raw output, and step through control samples with the arrow keys. Append `&demo=redirect` to open the red block example.
+
+### Run one demo
+
+Follow the [installation guide](docs/v05/setup.md) for the selected simulator, speech runtime and model access. In this RoboTwin example only the last command starts a simulation. It consumes the single slot for that task even on failure or interruption.
+
+```bash
+./run.sh v05 budget
+./run.sh v05 doctor twin
+./run.sh v05 check redirect
+./run.sh v05 demo redirect
+```
+
+### Models and API
+
+| Entry point | Usage | Evidence |
+| --- | --- | --- |
+| `v05 demo` · GPT-6.3 Astra | Authorized Codex CLI with streaming image and text sessions | Individual films and audits above |
+| `v05 demo KEY --api-base … --model …` | Chat Completions with images and SSE | Local interface tests only. No external model task result |
+| `v04` · Fast-RUA and SAM 3 | Native Python tools, resident model serving and interrupts | Archived 9B films. See the deployment guide for other weights |
+
+[Deployment, API and tests](docs/v05/setup.md) · [Fast-RUA and live microphone](RUNTIME.md) · [Policy protocol](streamrua/v05/steering.py) · [Third-party notices](THIRD_PARTY.md) · [Citation](CITATION.cff)
+
+## Archive
+
+<details>
+<summary>Show the original six v0.4 films and trailer</summary>
+
+[![Previous trailer](docs/media/trailer.webp)](docs/media/trailer.mp4?raw=true)
 
 <table>
 <tr>
@@ -73,102 +168,6 @@ Each column shows one environment. Open a preview for the **1080p recording at 1
 </tr>
 </table>
 
-Both LIBERO runs end with exactly the same audio asking for “the first one.” In RoboTwin the gripper is already carrying the block when the destination changes. RoboDojo measures the first item’s maximum return error as the second one is picked up. Each scene runs continuously.
+</details>
 
-## Serial vs streaming
-
-Serial execution waits for the entire model response. Streaming starts with the first validated action. Our primary clock runs **from the first audible packet of a correction to the first control step driven by the new request**, including speech and recognition.
-
-[![RoboTwin median takeover time drops from 6.604 s to 4.396 s across 12 matched layouts](docs/ui/comparison.en.svg)](COMPARISON.md)
-
-Across 12 paired RoboTwin layouts, median takeover fell from **6.604 to 4.396 seconds**, saving 2.208 seconds. Each pair matched on model, initial state and audio. Both conditions completed 12/12 tasks.
-
-The **33.43%** reduction includes image reuse and more concise numeric formatting. A separate eight-pair comparison using the same session policy and fresh images on both sides measured **22.68%**. All takeovers in both studies exceeded one second.
-
-[Paired results and interval](COMPARISON.md) · [24 timing rows](docs/data/timings.csv) · [Measured block motion](docs/data/movement.json)
-
-## Quick start
-
-### Inspect the recordings
-
-Use Git, Bash, Python 3.10+ and a browser that plays H.264 and AAC. Verification and replay run locally without model weights, a GPU or API credentials.
-
-```bash
-git clone --depth 1 https://github.com/Mosi-AI/Skydive-StreamRUA.git
-cd Skydive-StreamRUA
-./run.sh verify
-./run.sh preview 8127
-```
-
-Open `http://127.0.0.1:8127/?lang=en`. Select **Play at correction** to start both movies one second before their respective first corrections. Expand **Inspect voice and model output** to step through the recording. The comparison view replays both measured trajectories by seed.
-
-### Run a simulation
-
-The RoboTwin example uses Ubuntu 22.04 x86-64, `uv`, software rendering and a signed-in Codex CLI with access to GPT-6.3 Astra. See [model integration](#model-integration) for other providers.
-
-```bash
-export STREAMRUA_HOME="$PWD/.local"
-export STREAMRUA_RUNS="$PWD/runs"
-./run.sh v04 setup voice
-./run.sh v04 setup robotwin
-./run.sh v04 run robotwin --seed 0 --lang zh --mode stream --context session
-```
-
-The `run` command uses recorded prompts for reproducible experiments. Use `live` to speak or type in the browser. The terminal prints the console address.
-
-```bash
-./run.sh v04 live robotwin --lang en --context steer
-```
-
-[Installation](RUNTIME.md) · [Fast-RUA and SAM 3](streamrua/v04/libero) · [RoboTwin control](streamrua/v04/robotwin) · [Isaac Sim worker](tools/v04_dojo_server.py)
-
-## Interaction guide
-
-| Goal | Live control |
-| --- | --- |
-| Issue one instruction | Allow microphone access and hold the talk button. Release it to submit. Space and Enter also work while that button has focus. |
-| Change the task while the arm moves | Enable hands-free mode. Pause between requests and refer to earlier observations or instructions. |
-| Type a correction | Enter the request and select Send. The current episode stays active. |
-| Cancel input or end the episode | Press `Esc` to close audio capture. Use the stop button to end the episode. |
-
-## How streaming control works
-
-![A correction invalidates queued actions. The model issues a new command from the current robot state and receives fresh observations. Scoring stays offline.](docs/v04/architecture.svg)
-
-In the [red block run](docs/data/redirect.json) the speaker started correcting the robot at 21.485 s. ASR finalized the request at 22.799 s. The model produced the following command.
-
-```text
-MOVE -371.3 -80.3 120 5.2 45 85
-```
-
-The first three values specify the target position in millimeters, followed by yaw, gripper drive percentage and control ticks. Control step 198 started at 25.140 s. The direction change was confirmed at 25.370 s. **Takeover and physical reversal are measured separately.**
-
-1. [Speech and session handling](streamrua/v04/session.py) assigns each request a revision. Speech onset or final recognition can cancel inference. Stale results cannot start new moves.
-2. [Observation and prompting](streamrua/v04/perception.py) supplies the current view, robot state and dialogue so far. The model can request another observation.
-3. [Execution](streamrua/v04/robotwin/environment.py) validates commands, solves inverse kinematics and interpolates motion. Until takeover, the active command can continue or hold its final setpoint.
-4. [Measurement](streamrua/v04/metrics.py) separates recognition, first output, first action, takeover and turning. The scorer also checks grasp stability, release and disturbance to nearby objects.
-
-## Model integration
-
-| Route | Configuration | Evidence in this branch |
-| --- | --- | --- |
-| Fast-RUA + SAM 3 | Native LIBERO Python tools with backend options including `cached`, `vllm` and `sglang` | Both selected conversations use Fast-RUA 9B |
-| GPT-6.3 Astra | Default RoboTwin and RoboDojo adapter, `--provider codex` | Four selected runs and independent paired experiments |
-| Compatible API | `--provider chat` with `STREAMRUA_BASE_URL`, or `--provider responses` | Streaming adapters. Task performance depends on the model |
-| Local vision models | `--provider hf` or a resident gateway | `./run.sh v04 models available` lists checkpoint manifests. Each task needs separate evaluation |
-
-The local gateway exposes Chat Completions, streaming and per-session cancellation. Check device allocation and available memory before serving a model. [Deployment and API notes](RUNTIME.md)
-
-## Development and reproducibility
-
-- **Check a release.** `python3 -B tools/check_release.py` verifies links, video digests, model text and command correspondence, then recalculates the paired statistics.
-- **Inspect a new experiment.** Retain the complete RoboTwin or RoboDojo episode directory. Run `./run.sh v04 audit "$EPISODE"` and `./run.sh v04 metrics "$EPISODE"`.
-- **Open questions.** Larger samples across layouts, comparable serial LIBERO trials and the success rate at lower latencies remain open. These custom simulation tasks do not establish official benchmark scores or real-world performance.
-
-[Verification](docs/v04/validation.md) · [Experiment design](COMPARISON.md) · [Regression tests](RUNTIME.md) · [Citation](CITATION.cff) · [Third-party notices](THIRD_PARTY.md)
-
-## Previous version
-
-The [earlier release](https://github.com/Mosi-AI/Skydive-StreamRUA/tree/0dccd9ffc3138a87d6db0d7af141b43b751a1cbd) includes the original `./run.sh bench` commands, experiment records and 91 videos. Use that revision to reproduce earlier runs. The commands on this page use `./run.sh v04`.
-
-This release includes the simulation runtime, model adapters, speech recognition and seven selected films. Weights and external simulator assets are installed separately. The LIBERO integration uses [Fast-RUA](https://github.com/roboterax/Fast-RUA).
+[Previous main · 7d99668](https://github.com/Mosi-AI/Skydive-StreamRUA/tree/7d99668a239d219d40edfdb28998cba1b15a6487) · [Earlier experiments and films](https://github.com/Mosi-AI/Skydive-StreamRUA/tree/0dccd9ffc3138a87d6db0d7af141b43b751a1cbd) · `./run.sh preview 8127` opens the original viewer.

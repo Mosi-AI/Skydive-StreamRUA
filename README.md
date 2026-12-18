@@ -2,29 +2,124 @@
 
 # Skydive StreamRUA
 
-**面向机器人操作的流式智能体框架，支持实时语音打断、连续对话与任务重规划。**
+**高性能流式机器人智能体框架 · 边听，边想，边执行**
 
-[English](README.en.md) · [快速开始](#快速开始) · [仿真演示](#仿真演示) · [串行对比](#串行与流式对比) · [系统架构](#流式控制原理) · [模型接入](#模型接入) · [中文运行指南](RUNTIME.zh-CN.md)
+[English](README.en.md) · [仿真演示](#仿真演示) · [系统架构](#系统架构) · [性能对比](#性能对比) · [快速开始](#快速开始) · [模型与 API](docs/v05/setup.zh-CN.md)
 
-<a href="docs/media/trailer.mp4?raw=true"><img src="docs/media/trailer.webp" width="820" alt="机械臂在搬运时听到改口，更换目的地、找回最初的目标，再把拿错的物品放回原处"></a>
+<a href="docs/v05/breakfast/breakfast.mp4?raw=true"><img src="docs/v05/demos/hero.webp" width="896" alt="机械臂夹着牛奶听到改口，底部时间线同步显示语音、模型请求和实际运动"></a>
 
-[观看 44 秒宣传片](docs/media/trailer.mp4?raw=true) · 中文原声 · 英文字幕 · 已标注变速片段
+**[▶ 帮我收拾一下早餐](docs/v05/breakfast/breakfast.mp4?raw=true)**　·　8 轮中文对话　·　01:37　·　1080p 原速有声
+
+[交互回放](#快速开始) · [关键时刻](docs/v05/breakfast/notes.md) · [模型原文](docs/v05/breakfast/trace.json) · [物理核验](docs/v05/breakfast/audit.json)
 
 </div>
 
+“诶，先拿牛奶吧。”机械臂转向移动中的牛奶。夹起来后，你把目的地从篮子改到桌面，又说“再往左边一点”。听到“继续刚才没做完的事”，它还记得最早那盒橙汁。
+
+片中三条时间线来自同一回合。**Voice** 是送入识别器的语音，**Model** 是模型请求在途时间，**Motion** 取自实测末端和夹爪运动。模型请求共持续 55.58 秒，其中 **39.56 秒**机械臂仍在运动。抬升后的 1.93 秒等待和“先别松手”后的停顿也完整保留。
+
 ## 核心特性
 
-机械臂正夹着方块往左走。你说“等等，放右边”。机器人需要听清新指令，保留当前的夹持状态，再从此刻的位置规划下一步。Skydive StreamRUA 把语音识别、视觉观察、模型推理和物理执行放在同一段持续运行的会话里。
-
-- **运动中插话。** 浏览器支持按住说话、连续收音和文字输入。新请求生效后，上一轮尚未启动的动作失效。
-- **多轮视觉反馈。** 模型可以查阅已听到的对话、测量物体、请求新画面，并根据执行结果修改计划。
-- **流式执行。** 在支持逐行动作的环境里，第一条完整指令通过校验就能执行。模型可以同时继续生成后续动作。
-- **模型自主操作。** Fast-RUA 通过 Python 工具观察和移动。RoboTwin 与 RoboDojo 支持模型逐条给出目标位姿、夹爪开度和运动时长。
-- **动作可追溯。** 从一句改口可以查到对应的模型原文、作废的动作、实际控制步和仿真反馈。串行与流式模式共用计时口径。
+- **边执行，边推理。** [调度器](streamrua/v05/pipeline.py)根据近期首条动作延迟、控制周期和队列剩余时长决定何时重新取图。模型用 `NEXT` 提前续写，用 `OBSERVE` 等待接触结果。
+- **一次生成一段，逐行执行。** [流式协议](streamrua/v05/protocol.py)只接收完整动作。第一行通过校验即可启动，后续行可以继续到达。改口时，主模型决定追加、替换、保持或暂停。
+- **持续观察。** [视觉与会话](streamrua/v05/model.py)保留带时间戳的观测。模型结合历史参考、最新可用的 RGB-D、编码器读数和未执行队列，判断下一段是否仍然合适。
+- **平滑衔接。** [Panda](streamrua/v05/libero/smoothing.py)、[双臂](streamrua/v05/twin/profile.py)和 [X5](streamrua/v05/dojo/transit.py)在方向、夹爪和运动约束允许时衔接相邻段的速度。保留模型给出的路点，急转、接触或等待确认时仍可减速和停下。
 
 ## 仿真演示
 
-每列是一个仿真环境，点击任意预览可打开 **1080p 原速有声录像**。六回均为精选成功案例，预录语音按播放时钟送入识别器。下方的性能对比使用独立实验。
+六个固定任务共用同一套流式控制流程，每个任务只运行一次。点击封面看 **1080p 原速有声录像**，点击“动作”查阅当时的画面、对话和模型输出。 当前有 4 条新版录像，未运行的项目不计入对比。
+
+<table>
+<tr>
+  <th width="50%" align="center">LIBERO · MuJoCo</th>
+  <th width="50%" align="center">RoboTwin 2.0 · SAPIEN</th>
+</tr>
+<tr>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/juice/replay.mp4?raw=true"><img src="docs/v05/demos/juice/poster.webp" width="100%" alt="最先说的是橙汁"></a><br>
+    <strong>最先说的是橙汁</strong><br>
+    <a href="docs/v05/demos/juice/replay.mp4?raw=true">01:03 · 中文</a> · <a href="docs/v05/demos/juice/trace.json">动作</a> · <a href="docs/v05/demos/juice/audit.json">核验</a>
+  </td>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/redirect/replay.mp4?raw=true"><img src="docs/v05/demos/redirect/poster.webp" width="100%" alt="拿稳红块，改放右边"></a><br>
+    <strong>拿稳红块，改放右边</strong><br>
+    <a href="docs/v05/demos/redirect/replay.mp4?raw=true">01:12 · 中文</a> · <a href="docs/v05/demos/redirect/trace.json">动作</a> · <a href="docs/v05/demos/redirect/audit.json">核验</a>
+  </td>
+</tr>
+<tr>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/milk/replay.mp4?raw=true"><img src="docs/v05/demos/milk/poster.webp" width="100%" alt="换个顺序，先说牛奶"></a><br>
+    <strong>换个顺序，先说牛奶</strong><br>
+    <a href="docs/v05/demos/milk/replay.mp4?raw=true">01:02 · 中文</a> · <a href="docs/v05/demos/milk/trace.json">动作</a> · <a href="docs/v05/demos/milk/audit.json">核验</a>
+  </td>
+  <td valign="top" align="center">
+    <a href="docs/v05/demos/team/replay.mp4?raw=true"><img src="docs/v05/demos/team/poster.webp" width="100%" alt="双臂分工，各放一盒"></a><br>
+    <strong>双臂分工，各放一盒</strong><br>
+    <a href="docs/v05/demos/team/replay.mp4?raw=true">03:12 · 英文</a> · <a href="docs/v05/demos/team/trace.json">动作</a> · <a href="docs/v05/demos/team/audit.json">核验</a>
+  </td>
+</tr>
+</table>
+
+**RoboDojo · Isaac Sim** 待实测。两项任务分别从玩具车和洗发水开始，旧版录像见[历史版本](#历史版本)。
+
+两次 LIBERO 的最后一句使用同一段录音“还是拿我最开始说的那个吧”。RoboTwin 单臂任务在红块已抬起 79 mm 时改口，双臂任务保留了一次碰撞预检拒绝和模型重新选路。RoboDojo 要求先把第一件物品放回原位，再拿第二件。
+
+## 系统架构
+
+![早餐整理实测时间线，语音和感知进入模型，通过校验的动作交给同一个物理执行循环，新的观测返回模型](docs/v05/demos/architecture.zh.svg)
+
+在[持物改向](docs/v05/demos/redirect/trace.json)中，第 31.31 秒用户开口，32.61 秒识别定稿。模型用 `REPLACE` 开始第 4 次请求的回答，第一条动作是 `MOVE -125 -48 115 5.2 54 26`。第 35.86 秒机械臂开始执行，直到 37.69 秒模型才输出完整段。**手在执行第一行，模型还在生成后面的路点。**
+
+[执行记录](streamrua/v05/provenance.py)把每个非保持控制步关联到请求、原始行号和语音版本。模型决定目标、路径、姿态、速度和夹爪指令。仿真器负责校验、逆运动学和物理积分。物体真值只用于事后评分。用户说话时，队列中新的夹爪变化和标记 `GUARD` 的动作暂缓，已获准的平移可以继续。
+
+## 性能对比
+
+[![旧版 main 与 v0.5 按任务对比模型请求期间的运动占比和改口接管秒数](docs/v05/demos/performance.zh.svg)](docs/v05/performance.zh-CN.md)
+
+**连续性提高，接管仍需数秒。** 同用 GPT-6.3 Astra 的 RoboTwin 持物改向中，模型请求期间的运动占比从 **38.9% 升至 66.8%**，最长停顿从 **3.09 秒缩至 0.63 秒**。识别定稿到新动作首个控制步从 **2.34 秒增至 3.25 秒**，整段任务也更长。双臂任务同样出现接管变慢。
+
+每项只有一条旧记录和最多一次新版运行，输入语音逐句校验。LIBERO 从 Fast-RUA 9B 切换到 Astra，模型与执行策略同时发生了变化。结果仅描述自定义仿真样例，尚未实现亚秒接管。
+
+[测量方法与逐项结果](docs/v05/performance.zh-CN.md) · [计时数据](docs/v05/demos/comparison.json) · [重算脚本](tools/v05/paired.py) · [旧版独立的 12 对实验](COMPARISON.zh-CN.md)
+
+## 快速开始
+
+在包含 v0.5 的 [Skydive StreamRUA](https://github.com/Mosi-AI/Skydive-StreamRUA) 仓库根目录运行。回放和公开记录核验只需 Bash、Python 3.10+ 和支持 H.264/AAC 的浏览器，无需 GPU 或密钥。
+
+```bash
+./run.sh v05 verify
+./run.sh v05 preview 8145
+```
+
+打开 `http://127.0.0.1:8145/`。选一句语音跳转，展开模型输入和原始输出，按左右方向键逐个检查控制步。加上 `?demo=redirect` 可直接看持物改向。
+
+### 运行一个演示
+
+先按[安装与复现](docs/v05/setup.zh-CN.md)准备所选环境、语音识别和模型访问权限。以下以 RoboTwin 为例，前三行不启动仿真，最后一行会消耗该任务唯一一次运行机会。失败或中断也会留下记录。
+
+```bash
+./run.sh v05 budget
+./run.sh v05 doctor twin
+./run.sh v05 check redirect
+./run.sh v05 demo redirect
+```
+
+### 模型与 API
+
+| 入口 | 适用范围 | 验证情况 |
+| --- | --- | --- |
+| `v05 demo` · GPT-6.3 Astra | 已获授权的 Codex CLI，流式图文会话 | 见上方逐条录像和审计 |
+| `v05 demo KEY --api-base … --model …` | 支持图片和 SSE 的 Chat Completions 服务 | 已做本地接口测试，外部模型未做完整任务验证 |
+| `v04` · Fast-RUA 与 SAM 3 | 原生 Python 工具、常驻模型服务和打断接口 | 旧版 9B 录像独立保留，其他权重见部署指南 |
+
+[模型部署、API 与测试](docs/v05/setup.zh-CN.md) · [Fast-RUA 服务与实时麦克风](RUNTIME.zh-CN.md) · [动作协议](streamrua/v05/steering.py) · [第三方声明](THIRD_PARTY.md) · [引用](CITATION.cff)
+
+## 历史版本
+
+<details>
+<summary>展开 v0.4 的六个原始演示与宣传片</summary>
+
+[![旧版宣传片](docs/media/trailer.webp)](docs/media/trailer.mp4?raw=true)
 
 <table>
 <tr>
@@ -73,102 +168,6 @@
 </tr>
 </table>
 
-两次 LIBERO 对话最后一句“还是拿我最开始说的那个吧”用了同一段录音。RoboTwin 在夹持方块时改口。RoboDojo 在同一场景中放回第一件物品、松手、重新观察，再拿起另一件。表中归位误差为放回后测得的最大位置偏差。
+</details>
 
-## 串行与流式对比
-
-串行模式等待模型完成整轮回答。流式模式在可执行的动作到达后就能交给控制器。我们关心的是从**改口的首个有声包到新动作开始驱动机械臂**，这段时间包含说话和识别。
-
-[![RoboTwin 的 12 组配对实验中，接管耗时中位数从 6.604 秒降至 4.396 秒](docs/ui/comparison.zh.svg)](COMPARISON.zh-CN.md)
-
-在 RoboTwin 的 12 组配对实验中，接管耗时中位数从 **6.604 秒降到 4.396 秒**，缩短 2.208 秒。每对使用相同模型、初始场景和录音。两组都完成了 12/12 次任务。
-
-整套流式配置还启用了近期画面复用和更简短的数字表达，综合降幅为 **33.43%**。另有 8 对沿用相同会话策略、两边都上传新画面的实验，降幅为 **22.68%**。这两组都没有达到亚秒接管。
-
-[查看逐对结果和统计区间](COMPARISON.zh-CN.md) · [下载 24 条计时记录](docs/data/timings.csv) · [查看方块实测轨迹](docs/data/movement.json)
-
-## 快速开始
-
-### 在本地查看回放
-
-只需 Git、Bash、Python 3.10 或更高版本，以及支持 H.264 和 AAC 的浏览器。离线核验和回放无需 GPU、模型权重或 API 密钥。
-
-```bash
-git clone --depth 1 https://github.com/Mosi-AI/Skydive-StreamRUA.git
-cd Skydive-StreamRUA
-./run.sh verify
-./run.sh preview 8127
-```
-
-打开 `http://127.0.0.1:8127/`。点击“对齐改口播放”，两段录像都会从各自首次改口前一秒开始。展开“查看语音和模型原文”可逐帧查看动作。切换到“串行对比”，可以按种子重放两条实测轨迹。
-
-### 跑一次真实仿真
-
-以 RoboTwin 为例。参考环境为 Ubuntu 22.04 x86-64，需要 `uv`、CPU 软件渲染环境，以及已登录且可访问 GPT-6.3 Astra 的 Codex CLI。也可按[模型接入](#模型接入)切换到兼容视觉模型。
-
-```bash
-export STREAMRUA_HOME="$PWD/.local"
-export STREAMRUA_RUNS="$PWD/runs"
-./run.sh v04 setup voice
-./run.sh v04 setup robotwin
-./run.sh v04 run robotwin --seed 0 --lang zh --mode stream --context session
-```
-
-`run` 使用预录语音，适合对照实验。改用 `live` 就能在浏览器中发出自己的指令，控制台地址会打印到终端。
-
-```bash
-./run.sh v04 live robotwin --lang zh --context steer
-```
-
-[安装与环境要求](RUNTIME.zh-CN.md) · [Fast-RUA 与 SAM 3](RUNTIME.zh-CN.md#libero) · [双臂任务与串行复现](RUNTIME.zh-CN.md#robotwin) · [原生 Isaac Sim](RUNTIME.zh-CN.md#robodojo)
-
-## 交互速查
-
-| 想做什么 | 在实时控制台操作 |
-| --- | --- |
-| 只说一句话 | 授予麦克风权限后按住语音按钮，松开提交。按钮聚焦时也可以按住空格或回车。 |
-| 运动中连续改口 | 点击“开启连续收音”，说完一句稍作停顿，再直接说下一句。切换任务时可以引用此前的描述。 |
-| 暂时不用语音 | 输入文字并点击“发送”。同一回合的历史会保留。 |
-| 取消收音或结束任务 | 按 `Esc` 关闭当前语音输入。要结束仿真，点击“停止本回合”。 |
-
-## 流式控制原理
-
-![语音改口使旧队列失效。模型根据当前观测重新规划，校验通过的新动作接管机械臂。物理仿真返回新观测，评分数据单独记录。](docs/v04/architecture.zh.svg)
-
-以[红色方块改向回合](docs/data/redirect.json)为例。用户在录像第 21.485 秒开口，识别器在第 22.799 秒给出终稿。模型结合新目标和当前观察，生成了这条动作。
-
-```text
-MOVE -371.3 -80.3 120 5.2 45 85
-```
-
-前三个数是目标位置，单位为毫米。后面依次是偏航角、夹爪驱动百分比和控制步数。第 198 个控制步在第 25.140 秒开始执行它，第 25.370 秒确认转向。**接管和物体转向是两个独立事件。**
-
-1. [语音与会话](streamrua/v04/session.py)为指令分配版本号。插话可以在检测到语音或识别终稿时取消旧推理，过期结果不能启动新动作。
-2. [观察与提示](streamrua/v04/perception.py)把当前可用的画面、机器人状态和已发生的对话交给模型。模型可继续请求观察。
-3. [仿真执行](streamrua/v04/robotwin/environment.py)校验动作、求解逆运动学并插值。新动作到来前，当前动作可以继续执行或保持末端设定值。
-4. [记录与评估](streamrua/v04/metrics.py)分别计算识别、首段输出、首条动作、物理接管和转向时间。评分时再核对夹持、释放与旁物扰动。
-
-## 模型接入
-
-| 路径 | 配置方式 | 当前验证范围 |
-| --- | --- | --- |
-| Fast-RUA + SAM 3 | LIBERO 原生 Python 工具，可选 `cached`、`vllm`、`sglang` 等后端 | 本页两个连续对话回合使用 Fast-RUA 9B |
-| GPT-6.3 Astra | RoboTwin、RoboDojo 默认使用 `--provider codex` | 本页四个持物改向和撤销回合，以及独立配对实验 |
-| OpenAI 兼容服务 | `--provider chat` 配合 `STREAMRUA_BASE_URL`，或 `--provider responses` | 提供流式接口适配，实际操作能力取决于模型 |
-| 本地视觉模型 | `--provider hf` 或通过常驻网关调用模型 | 可用权重由 `./run.sh v04 models available` 列出，清单不代表任务通过率 |
-
-本地网关支持 Chat Completions、流式返回和按会话中断。部署前请确认所用模型、显存和设备分配。[配置模型、鉴权与多卡服务](RUNTIME.zh-CN.md#模型服务与接口)
-
-## 开发与复现
-
-- **验证当前提交。** `python3 -B tools/check_release.py` 检查本地链接、影片摘要、模型输出与控制步的对应关系，并重算配对统计。
-- **分析新实验。** RoboTwin 和 RoboDojo 运行完成后，对输出目录执行 `./run.sh v04 audit "$EPISODE"` 和 `./run.sh v04 metrics "$EPISODE"`。保留完整回合目录才能复核。
-- **继续研究。** 当前还需要扩大不同布局下的样本量、补充 LIBERO 同口径串行对照，并验证更低延迟下的操作成功率。所有结果均来自自定义仿真任务，不代表官方榜单成绩或真机表现。
-
-[核验与局限](docs/v04/validation.zh.md) · [实验方法](COMPARISON.zh-CN.md) · [回归测试](RUNTIME.zh-CN.md#测试与复核) · [引用信息](CITATION.cff) · [第三方声明](THIRD_PARTY.md)
-
-## 历史版本
-
-[查看上一版完整仓库](https://github.com/Mosi-AI/Skydive-StreamRUA/tree/0dccd9ffc3138a87d6db0d7af141b43b751a1cbd)，其中保留了 `./run.sh bench` 等旧命令、实验记录和 91 条录像。复现旧实验请使用该提交。本页的仿真命令使用 `./run.sh v04`。
-
-当前版本包含仿真运行环境、模型接入、语音识别和七条精选影片。模型权重和外部仿真资产需单独安装。LIBERO 接入基于 [Fast-RUA](https://github.com/roboterax/Fast-RUA)。
+[旧版 main · 7d99668](https://github.com/Mosi-AI/Skydive-StreamRUA/tree/7d99668a239d219d40edfdb28998cba1b15a6487) · [更早的实验和录像](https://github.com/Mosi-AI/Skydive-StreamRUA/tree/0dccd9ffc3138a87d6db0d7af141b43b751a1cbd) · 仍可用 `./run.sh preview 8127` 打开原播放器。
