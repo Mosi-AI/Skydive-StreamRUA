@@ -10,7 +10,7 @@
 
 **[▶ 帮我收拾一下早餐](docs/v05/breakfast/breakfast.mp4?raw=true)**　·　8 轮中文对话　·　01:37　·　1080p 原速有声
 
-[交互回放](#快速开始) · [关键时刻](docs/v05/breakfast/notes.md) · [模型原文](docs/v05/breakfast/trace.json) · [物理核验](docs/v05/breakfast/audit.json)
+[交互回放](#快速开始) · [关键时刻](docs/v05/breakfast/guide.zh-CN.md) · [模型原文](docs/v05/breakfast/trace.json) · [物理核验](docs/v05/breakfast/audit.json)
 
 </div>
 

@@ -26,7 +26,7 @@ case "${1:-}" in
     shift
     exec python3 -B tools/preview.py --v05 "${1:-8135}" ;;
   budget)
-    exec python3 -B -m streamrua.v05 budget ;;
+    exec python3 -B -m streamrua.v05 "$@" ;;
   verify)
     shift
     exec python3 -B -m tools.v05.review "$@" ;;

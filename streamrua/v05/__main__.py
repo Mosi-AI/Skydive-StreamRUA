@@ -14,9 +14,10 @@ from .ledger import BASE, attempt, limit
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(prog="./run.sh", description=__doc__)
     sub = p.add_subparsers(required=True, dest="op")
-    sub.add_parser("budget")
+    budget = sub.add_parser("budget")
+    budget.add_argument("--demos", action="store_true", help="Only the six named demos")
     check = sub.add_parser("check", help="Verify only PCM and ASR, no simulation")
     check.add_argument("key", choices=DEMOS)
     demo = sub.add_parser("demo", help="One attempt, including on failure")
@@ -42,7 +43,7 @@ def main():
     verify.add_argument("directory", type=Path)
     opts = p.parse_args()
     registry = Path(os.environ.get("V05_REGISTRY", BASE.parent / "runs"))
-    if opts.op == "budget":
+    if opts.op == "budget" and not opts.demos:
         for scene in SCENES:
             cap = limit(registry, scene)
             used = [
@@ -55,6 +56,9 @@ def main():
 
         used = sorted((registry / "breakfast/libero").glob("attempt-*"))
         print(f"libero/breakfast {len(used)}/{CAP}")
+    if opts.op == "budget":
+        if opts.demos:
+            print("Recording directory", registry / "showcase")
         for key in DEMOS:
             present = (registry / "showcase" / key).exists()
             print(f"showcase/{key:<9} {int(present)}/1")

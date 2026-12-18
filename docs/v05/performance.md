@@ -46,7 +46,7 @@ Open a task to inspect scoring, contact evidence and timing. The two-arm film re
 - **Utterance delays** run from final recognition to the first active control tick for that utterance. The first is initial startup. A dash means no new command took over. First line, solver and turn times are separate.
 - **Video** uses MuJoCo state playback, SAPIEN rigid transform playback or native Isaac Sim frames, sampled at 30 fps on the host clock. Presentation and model cameras are independent.
 
-Inspect the separate [eight-turn breakfast feature](breakfast/notes.md) for key moments, raw output and 500 Hz physics checks.
+Inspect the separate [eight-turn breakfast feature](breakfast/guide.md) for key moments, raw output and 500 Hz physics checks.
 
 ## Recompute offline
 

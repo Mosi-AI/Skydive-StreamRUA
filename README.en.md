@@ -10,7 +10,7 @@
 
 **[▶ Clear the breakfast table](docs/v05/breakfast/breakfast.mp4?raw=true)** · 8 spoken turns · 01:37 · Mandarin audio · 1080p at 1×
 
-[Interactive replay](#quick-start) · [Key moments in Chinese](docs/v05/breakfast/notes.md) · [Model output](docs/v05/breakfast/trace.json) · [Physics audit](docs/v05/breakfast/audit.json)
+[Interactive replay](#quick-start) · [Key moments](docs/v05/breakfast/guide.md) · [Model output](docs/v05/breakfast/trace.json) · [Physics audit](docs/v05/breakfast/audit.json)
 
 </div>
 

@@ -8,7 +8,8 @@ case "${1:-}" in
         shift
         if (( $# == 0 )); then set -- 8145; fi
         exec python3 -B tools/preview.py --v05 "$@" ;;
-    demo|doctor|check|budget|audit) exec bash tools/v05.sh "$@" ;;
+    demo|doctor|check|audit) exec bash tools/v05.sh "$@" ;;
+    budget) shift; exec bash tools/v05.sh budget --demos "$@" ;;
     live|serve|models|guard|voice-check) exec bash tools/v04.sh "$@" ;;
     preview) shift; exec python3 -B tools/preview.py "$@" ;;
     verify)
