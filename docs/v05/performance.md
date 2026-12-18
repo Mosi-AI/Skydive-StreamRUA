@@ -1,49 +1,59 @@
-# Motion continuity and response to speech in v0.5
+# Spoken corrections and motion continuity
 
 [简体中文](performance.zh-CN.md) · [Home](../../README.en.md) · [Setup](setup.md)
 
-## One archived and one new run per row
+## Serial vs streaming
 
-The arrow runs from main at `7d99668` to v0.5. The PCM digest of every utterance matches across each pair. Times are in seconds. The table includes custom tasks with complete timing data.
+A user changes the destination while the robot carries a red block. Each of 12 pairs matches the initial layout, model, first observation, audio and task direction. The clock starts at the first audible packet. Takeover occurs at the first active control tick owned by the new utterance.
 
-| Task | Moving during requests | Longest pause | Takeover | Elapsed | Passed |
-| --- | ---: | ---: | ---: | ---: | --- |
-| [Orange juice came first](demos/juice/audit.json) | 16.1% → 68.3% | 9.49 → 4.12 | 7.16 → 3.62 | 59.97 → 63.23 | Yes → Yes |
-| [Milk came first](demos/milk/audit.json) | 12.0% → 82.9% | 12.96 → 0.00 | 9.34 → 4.05 | 73.66 → 61.49 | Yes → Yes |
-| [Change the destination](demos/redirect/audit.json) | 38.9% → 66.8% | 3.09 → 0.63 | 2.34 → 3.25 | 46.16 → 71.67 | Yes → Yes |
-| [Two arms, two deliveries](demos/team/audit.json) | 24.6% → 68.1% | 18.61 → 11.78 | 3.25 → 3.74 | 171.71 → 192.32 | Yes → Yes |
+![Matched serial and streaming stages](demos/performance.en.svg)
 
-Both RoboTwin runs retained GPT-6.3 Astra. Motion overlapping requests rose from 6.84 s to 16.59 s on redirect, which took another 25.52 s overall. The two-arm task includes a rejected path and a model-planned recovery. Both had shorter maximum pauses and slower takeover.
+| Metric | Serial | Streaming |
+| --- | ---: | ---: |
+| Onset to ASR final | 2.108 s | 2.107 s |
+| Onset to complete action | 5.999 s | 4.292 s |
+| Onset to takeover | 6.604 s | 4.396 s |
+| Onset to confirmed turn | 6.903 s | 4.696 s |
+| ASR final to takeover | 4.408 s | 2.314 s |
 
-LIBERO switched from Fast-RUA 9B to GPT-6.3 Astra. The model, chosen speeds, block lengths, observation cadence and speech timing can all differ. Longer moves alone can raise overlap. A single example cannot isolate causal effects, estimate reliability or establish an official benchmark score.
+Each row reports a median. For the final row, subtract ASR final time from takeover within each episode before taking the median. Both groups succeeded in 12/12 runs with zero stale starts. Median onset-to-takeover time fell by 33.43%, with a 95% paired bootstrap interval of 26.03% to 40.77%.
 
-## Commands and requests
+Serial waits for the full reply. Streaming can start at the first valid action and also permits recent image reuse and more compact numbers. The 33.43% reflects this complete configuration. A separate eight-pair study held session policy fixed and used fresh images on both sides, yielding 22.68%. [Methods and individual pairs](../../COMPARISON.md) · [Timing CSV](../data/timings.csv)
 
-Follow a task link for prompts, streamed deltas, image references and encoders. This table covers v0.5. Request time includes network latency.
+## Motion in individual demonstrations
 
-| Task | Request s | Overlap s | Lookaheads | Actions started | Joins | Active ticks | Rejections | Run commit |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| [juice](demos/juice/trace.json) | 34.04 | 23.24 | 2 | 30 | 20 | 960 | 0 | `b53d429` |
-| [milk](demos/milk/trace.json) | 36.70 | 30.41 | 3 | 30 | 19 | 1015 | 0 | `b53d429` |
-| [redirect](demos/redirect/trace.json) | 24.85 | 16.59 | 2 | 24 | 14 | 448 | 0 | `28f03aa` |
-| [team](demos/team/trace.json) | 73.49 | 50.07 | 8 | 67 | 31 | 1235 | 1 | `28f03aa` |
+Each row below describes a single, separate custom simulation. Different tasks, cameras, instructions and model behavior preclude inferring a speedup or official benchmark score from the films. All times are in seconds.
 
-## Timing and event definitions
+| Demo | Duration | Request time | Overlap | Moving during requests | Longest pause | Physics checks |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [Orange juice came first](demos/juice/audit.json) | 63.27 | 34.04 | 23.24 | 68.3% | 4.12 | Pass |
+| [Milk came first](demos/milk/audit.json) | 61.53 | 36.70 | 30.41 | 82.9% | 0.00 | Pass |
+| [Change the destination](demos/redirect/audit.json) | 71.71 | 24.85 | 16.59 | 66.8% | 0.63 | Pass |
+| [Two arms, two deliveries](demos/team/audit.json) | 192.36 | 73.49 | 50.07 | 68.1% | 11.78 | Pass |
 
-- **Motion during requests** divides the duration of the intersection of motion and request intervals by the duration of the union of requests. Requests span worker start through completion or cancellation, excluding prefill. Overlaps count once. These intervals do not measure internal computation or GPU load.
-- **Motion** requires at least 3 mm/s in the larger of measured 3D tool travel and finger separation change across adjacent samples on the host clock. For two arms take the maximum. Pure wrist rotation can be missed. Unsampled gaps over 0.5 s before the next control starts receive no motion credit.
-- **Longest pause** considers gaps of at least 0.5 s between motion spans after the first active control. Zero means none reached the threshold. Gaps can include observation, planning, contact or a requested pause. **Elapsed** runs from first audible packet to last control sample and can differ slightly from video duration.
-- **Takeover** runs from final recognition to the start of the first active control tick owned by the new utterance. Use the median of edits 2 and 3 for LIBERO and edit 2 elsewhere. Missing controls stay missing. First action, first solver step and object reversal are separate events.
-- **Video** uses MuJoCo state playback, SAPIEN rigid transform playback or native Isaac Sim frames, sampled at 30 fps on the host clock with the run’s original speech. The presentation camera is separate from the policy view.
+Open a task to inspect scoring, contact evidence and timing. The two-arm film retains a pause after a rejected collision check. The model moved one arm clear and planned again.
 
-## Read-only reproduction
+| Model output | Lookaheads | Actions | Joins | Active ticks | Rejections | ASR final to control by utterance (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [juice](demos/juice/trace.json) | 2 | 30 | 20 | 960 | 0 | 3.34 / 3.77 / 3.46 |
+| [milk](demos/milk/trace.json) | 3 | 30 | 19 | 1015 | 0 | 3.71 / 3.68 / 4.43 |
+| [redirect](demos/redirect/trace.json) | 2 | 24 | 14 | 448 | 0 | 4.73 / 3.25 |
+| [team](demos/team/trace.json) | 8 | 67 | 31 | 1235 | 1 | 3.16 / 3.74 / 4.23 |
+
+- **Overlap** divides the duration of simultaneous motion and requests by the union of request intervals. Each spans worker start through completion or cancellation, including network waits. Pre-playback warmup is excluded.
+- **Motion** requires at least 3 mm/s in the larger of tool displacement and finger travel over adjacent host samples. For two arms take the maximum. Pure wrist rotation can be missed.
+- **Longest pause** includes gaps of at least 0.5 s between motion spans after the first active control, including sensing, planning or contact. Zero means none reached the threshold.
+- **Utterance delays** run from final recognition to the first active control tick for that utterance. The first is initial startup. A dash means no new command took over. First line, solver and turn times are separate.
+- **Video** uses MuJoCo state playback, SAPIEN rigid transform playback or native Isaac Sim frames, sampled at 30 fps on the host clock. Presentation and model cameras are independent.
+
+Inspect the separate [eight-turn breakfast feature](breakfast/notes.md) for key moments, raw output and 500 Hz physics checks.
+
+## Recompute offline
 
 ```bash
-./run.sh v05 verify
+./run.sh verify
 python3 -B -m tools.v05.paired --check
 python3 -B -m tools.v05.paired
 ```
 
-The [script](../../tools/v05/paired.py) reads the [archived traces](../data/episodes.json) and v0.5 ticks to produce the [full comparison](demos/comparison.json). The original two-arm public trace only contained the left hand. The [right-hand supplement](demos/previous-arm.json) comes from the same original recording, checked against time, left pose and command owner at every step.
-
-The [eight-turn breakfast session](breakfast/notes.md) is separate. The [earlier 12-pair study](../../COMPARISON.md) starts at speech onset, so its numbers are not directly comparable to delays from ASR finalization.
+The [script](../../tools/v05/paired.py) reads [paired timings](../data/comparison.json) separately from the recorded motion traces to produce the [statistics](demos/comparison.json).

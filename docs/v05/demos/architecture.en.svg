@@ -4,7 +4,7 @@
 <g font-family="Inter,Arial,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
 <rect x="0" y="0" width="1280" height="707" rx="22" fill="#f4f7f6" stroke="none"/>
 <text x="44" y="60" text-anchor="start" font-size="34" font-weight="730" fill="#132c31">Plan the next motion before the current one ends</text>
-<text x="1235" y="55" text-anchor="end" font-size="18" font-weight="650" fill="#007a60" font-family="ui-monospace,Consolas,monospace">STREAMRUA  /  0.5</text>
+<text x="1235" y="55" text-anchor="end" font-size="18" font-weight="650" fill="#007a60" font-family="ui-monospace,Consolas,monospace">SKYDIVE  /  STREAMRUA</text>
 <rect x="44" y="99" width="287" height="103" rx="16" fill="#ffffff" stroke="#d1dfdc"/>
 <rect x="44" y="225" width="287" height="103" rx="16" fill="#ffffff" stroke="#d1dfdc"/>
 <text x="68" y="139" text-anchor="start" font-size="25" font-weight="700" fill="#132c31">Speech</text>

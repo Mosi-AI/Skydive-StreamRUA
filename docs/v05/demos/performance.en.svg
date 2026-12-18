@@ -1,64 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 608" width="1280" height="608" role="img">
-<title>How often was the arm moving during inference?</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 624" width="1280" height="624" role="img">
+<title>How long does a spoken correction take?</title>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path fill="#007a60" d="M0 0L6 3 0 6z"/></marker></defs>
 <g font-family="Inter,Arial,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">
-<rect x="0" y="0" width="1280" height="608" rx="22" fill="#f4f7f6" stroke="none"/>
-<text x="44" y="57" text-anchor="start" font-size="33" font-weight="730" fill="#132c31">How often was the arm moving during inference?</text>
-<rect x="47" y="89" width="30" height="13" rx="5" fill="#aec2c4" stroke="none"/>
-<text x="89" y="104" text-anchor="start" font-size="21" font-weight="590" fill="#466166">main  ·  7d99668</text>
-<rect x="313" y="89" width="30" height="13" rx="5" fill="#007a60" stroke="none"/>
-<text x="355" y="104" text-anchor="start" font-size="21" font-weight="680" fill="#007a60">v0.5</text>
-<text x="888" y="104" text-anchor="start" font-size="22" font-weight="680" fill="#132c31">Takeover after ASR</text>
-<text x="1226" y="104" text-anchor="end" font-size="18" font-weight="500" fill="#466166">seconds</text>
-<path d="M280 151 V539" stroke="#d1dfdc" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="280" y="140" text-anchor="middle" font-size="16" font-weight="500" fill="#466166">0%</text>
-<path d="M405 151 V539" stroke="#d1dfdc" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="405" y="140" text-anchor="middle" font-size="16" font-weight="500" fill="#466166">25%</text>
-<path d="M530 151 V539" stroke="#d1dfdc" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="530" y="140" text-anchor="middle" font-size="16" font-weight="500" fill="#466166">50%</text>
-<path d="M655 151 V539" stroke="#d1dfdc" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="655" y="140" text-anchor="middle" font-size="16" font-weight="500" fill="#466166">75%</text>
-<path d="M780 151 V539" stroke="#d1dfdc" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="780" y="140" text-anchor="middle" font-size="16" font-weight="500" fill="#466166">100%</text>
-<text x="45" y="188" text-anchor="start" font-size="24" font-weight="700" fill="#132c31">Orange juice</text>
-<text x="45" y="218" text-anchor="start" font-size="18" font-weight="500" fill="#466166">LIBERO *</text>
-<path d="M43 239H1233" stroke="#d1dfdc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="280" y="168" width="80.69" height="18" rx="6" fill="#aec2c4" stroke="none"/>
-<text x="371.69" y="184" text-anchor="start" font-size="20" font-weight="670" fill="#466166">16.1%</text>
-<text x="959" y="204" text-anchor="middle" font-size="27" font-weight="500" fill="#466166" font-family="ui-monospace,Consolas,monospace">7.16</text>
-<rect x="280" y="200" width="341.35" height="18" rx="6" fill="#007a60" stroke="none"/>
-<text x="632.35" y="216" text-anchor="start" font-size="20" font-weight="670" fill="#007a60">68.3%</text>
-<text x="1188" y="204" text-anchor="middle" font-size="27" font-weight="660" fill="#132c31" font-family="ui-monospace,Consolas,monospace">3.62</text>
-<path d="M1030 195h82m-8 -7l8 7l-8 7" stroke="#466166" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="45" y="283" text-anchor="start" font-size="24" font-weight="700" fill="#132c31">Milk</text>
-<text x="45" y="313" text-anchor="start" font-size="18" font-weight="500" fill="#466166">LIBERO *</text>
-<path d="M43 334H1233" stroke="#d1dfdc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="280" y="263" width="60.16" height="18" rx="6" fill="#aec2c4" stroke="none"/>
-<text x="351.15999999999997" y="279" text-anchor="start" font-size="20" font-weight="670" fill="#466166">12.0%</text>
-<text x="959" y="299" text-anchor="middle" font-size="27" font-weight="500" fill="#466166" font-family="ui-monospace,Consolas,monospace">9.34</text>
-<rect x="280" y="295" width="414.25" height="18" rx="6" fill="#007a60" stroke="none"/>
-<text x="705.25" y="311" text-anchor="start" font-size="20" font-weight="670" fill="#007a60">82.9%</text>
-<text x="1188" y="299" text-anchor="middle" font-size="27" font-weight="660" fill="#132c31" font-family="ui-monospace,Consolas,monospace">4.05</text>
-<path d="M1030 290h82m-8 -7l8 7l-8 7" stroke="#466166" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="45" y="378" text-anchor="start" font-size="24" font-weight="700" fill="#132c31">Redirect</text>
-<text x="45" y="408" text-anchor="start" font-size="18" font-weight="500" fill="#466166">RoboTwin</text>
-<path d="M43 429H1233" stroke="#d1dfdc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="280" y="358" width="194.46" height="18" rx="6" fill="#aec2c4" stroke="none"/>
-<text x="485.46000000000004" y="374" text-anchor="start" font-size="20" font-weight="670" fill="#466166">38.9%</text>
-<text x="959" y="394" text-anchor="middle" font-size="27" font-weight="500" fill="#466166" font-family="ui-monospace,Consolas,monospace">2.34</text>
-<rect x="280" y="390" width="333.82" height="18" rx="6" fill="#007a60" stroke="none"/>
-<text x="624.8199999999999" y="406" text-anchor="start" font-size="20" font-weight="670" fill="#007a60">66.8%</text>
-<text x="1188" y="394" text-anchor="middle" font-size="27" font-weight="660" fill="#132c31" font-family="ui-monospace,Consolas,monospace">3.25</text>
-<path d="M1030 385h82m-8 -7l8 7l-8 7" stroke="#466166" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="45" y="473" text-anchor="start" font-size="24" font-weight="700" fill="#132c31">Two arms</text>
-<text x="45" y="503" text-anchor="start" font-size="18" font-weight="500" fill="#466166">RoboTwin</text>
-<path d="M43 524H1233" stroke="#d1dfdc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="280" y="453" width="122.76" height="18" rx="6" fill="#aec2c4" stroke="none"/>
-<text x="413.76" y="469" text-anchor="start" font-size="20" font-weight="670" fill="#466166">24.6%</text>
-<text x="959" y="489" text-anchor="middle" font-size="27" font-weight="500" fill="#466166" font-family="ui-monospace,Consolas,monospace">3.25</text>
-<rect x="280" y="485" width="340.63" height="18" rx="6" fill="#007a60" stroke="none"/>
-<text x="631.63" y="501" text-anchor="start" font-size="20" font-weight="670" fill="#007a60">68.1%</text>
-<text x="1188" y="489" text-anchor="middle" font-size="27" font-weight="660" fill="#132c31" font-family="ui-monospace,Consolas,monospace">3.74</text>
-<path d="M1030 480h82m-8 -7l8 7l-8 7" stroke="#466166" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="43" y="581" text-anchor="start" font-size="20" font-weight="500" fill="#466166">* LIBERO changed models. One recording per task and version. Custom tasks.</text>
+<rect x="0" y="0" width="1280" height="624" rx="22" fill="#f4f7f6" stroke="none"/>
+<text x="44" y="59" text-anchor="start" font-size="34" font-weight="710" fill="#132c31">How long does a spoken correction take?</text>
+<text x="45" y="101" text-anchor="start" font-size="19" font-weight="600" fill="#466166" font-family="ui-monospace,Consolas,monospace">ROBOTWIN  2.0    /    GPT-6.3 ASTRA</text>
+<text x="1235" y="61" text-anchor="end" font-size="42" font-weight="720" fill="#007a60">−33.43%</text>
+<text x="1235" y="100" text-anchor="end" font-size="20" font-weight="550" fill="#466166">Median takeover time</text>
+<rect x="46" y="144" width="26" height="14" rx="5" fill="#aec2c4" stroke="none"/>
+<text x="84" y="159" text-anchor="start" font-size="20" font-weight="600" fill="#132c31">Serial</text>
+<rect x="178" y="144" width="26" height="14" rx="5" fill="#007a60" stroke="none"/>
+<text x="217" y="159" text-anchor="start" font-size="20" font-weight="630" fill="#007a60">Streaming</text>
+<text x="1234" y="159" text-anchor="end" font-size="20" font-weight="550" fill="#466166">Seconds from speech onset</text>
+<rect x="23" y="370" width="1234" height="90" rx="12" fill="#e1f1eb" stroke="none"/>
+<path d="M326 195 V555" stroke="#d1dfdc" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="326" y="192" text-anchor="middle" font-size="17" font-weight="500" fill="#466166">0</text>
+<path d="M540 195 V555" stroke="#d1dfdc" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="540" y="192" text-anchor="middle" font-size="17" font-weight="500" fill="#466166">2</text>
+<path d="M754 195 V555" stroke="#d1dfdc" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="754" y="192" text-anchor="middle" font-size="17" font-weight="500" fill="#466166">4</text>
+<path d="M968 195 V555" stroke="#d1dfdc" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="968" y="192" text-anchor="middle" font-size="17" font-weight="500" fill="#466166">6</text>
+<path d="M1182 195 V555" stroke="#d1dfdc" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="1182" y="192" text-anchor="middle" font-size="17" font-weight="500" fill="#466166">8</text>
+<text x="44" y="250" text-anchor="start" font-size="24" font-weight="700" fill="#132c31">Final transcript</text>
+<rect x="326" y="211" width="225.593" height="18" rx="6" fill="#aec2c4" stroke="none"/>
+<text x="566.593" y="228" text-anchor="start" font-size="21" font-weight="620" fill="#466166" font-family="ui-monospace,Consolas,monospace">2.108</text>
+<rect x="326" y="242" width="225.479" height="18" rx="6" fill="#007a60" stroke="none"/>
+<text x="566.479" y="259" text-anchor="start" font-size="21" font-weight="620" fill="#007a60" font-family="ui-monospace,Consolas,monospace">2.107</text>
+<text x="44" y="337" text-anchor="start" font-size="24" font-weight="700" fill="#132c31">First action line</text>
+<rect x="326" y="298" width="641.857" height="18" rx="6" fill="#aec2c4" stroke="none"/>
+<text x="982.857" y="315" text-anchor="start" font-size="21" font-weight="620" fill="#466166" font-family="ui-monospace,Consolas,monospace">5.999</text>
+<rect x="326" y="329" width="459.266" height="18" rx="6" fill="#007a60" stroke="none"/>
+<text x="800.2660000000001" y="346" text-anchor="start" font-size="21" font-weight="620" fill="#007a60" font-family="ui-monospace,Consolas,monospace">4.292</text>
+<text x="44" y="424" text-anchor="start" font-size="24" font-weight="700" fill="#007a60">Physical takeover</text>
+<rect x="326" y="385" width="706.643" height="18" rx="6" fill="#aec2c4" stroke="none"/>
+<text x="1047.643" y="402" text-anchor="start" font-size="21" font-weight="620" fill="#466166" font-family="ui-monospace,Consolas,monospace">6.604</text>
+<rect x="326" y="416" width="470.414" height="18" rx="6" fill="#007a60" stroke="none"/>
+<text x="811.414" y="433" text-anchor="start" font-size="21" font-weight="620" fill="#007a60" font-family="ui-monospace,Consolas,monospace">4.396</text>
+<text x="44" y="511" text-anchor="start" font-size="24" font-weight="700" fill="#132c31">Turn confirmed</text>
+<rect x="326" y="472" width="738.587" height="18" rx="6" fill="#aec2c4" stroke="none"/>
+<text x="1079.587" y="489" text-anchor="start" font-size="21" font-weight="620" fill="#466166" font-family="ui-monospace,Consolas,monospace">6.903</text>
+<rect x="326" y="503" width="502.456" height="18" rx="6" fill="#007a60" stroke="none"/>
+<text x="843.456" y="520" text-anchor="start" font-size="21" font-weight="620" fill="#007a60" font-family="ui-monospace,Consolas,monospace">4.696</text>
+<text x="44" y="597" text-anchor="start" font-size="20" font-weight="500" fill="#466166">12 matched pairs · Identical initial scene and speech per pair · Medians by stage</text>
 </g></svg>

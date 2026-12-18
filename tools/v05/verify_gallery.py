@@ -175,3 +175,14 @@ def verify(root):
         "Changed paired results",
     )
     return results
+
+
+if __name__ == "__main__":
+    from .paired import DOCS
+
+    for result in verify(DOCS / "v05"):
+        outcome = "pass" if result["passed"] else "incomplete"
+        print(
+            f"{result['key']} · {result['duration']:.2f} s · "
+            f"{result['actions']} traced actions · {outcome}"
+        )

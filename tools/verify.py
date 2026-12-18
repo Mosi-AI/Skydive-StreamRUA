@@ -258,11 +258,30 @@ def check_docs():
             )
         if path.name.startswith("README"):
             check("127.0.0.1" not in body.split("```bash")[0], path.name)
-            for key in data("verification"):
+            library = json.loads(
+                (DOCS / "v05/demos/library.json").read_text(encoding="utf-8")
+            )
+            locale = "en" if path.name == "README.en.md" else "zh"
+            check(
+                "docs/v05/breakfast/breakfast.mp4?raw=true" in body
+                and "docs/v05/demos/hero.webp" in body
+                and f"docs/v05/demos/architecture.{locale}.svg" in body
+                and f"docs/v05/demos/performance.{locale}.svg" in body,
+                path.name,
+            )
+            for key in library["available"]:
+                prefix = f"docs/v05/demos/{key}/"
                 check(
-                    f"docs/media/{key}.mp4?raw=true" in body
-                    and f"docs/media/{key}.webp" in body,
-                    path.name,
+                    all(
+                        prefix + asset in body
+                        for asset in (
+                            "replay.mp4?raw=true",
+                            "poster.webp",
+                            "trace.json",
+                            "audit.json",
+                        )
+                    ),
+                    f"{path.name} → {key}",
                 )
     for name in ("speech", "plain", "dojo-brief"):
         directory = DOCS / "v04" / name

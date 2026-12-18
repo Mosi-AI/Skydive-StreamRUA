@@ -1,5 +1,6 @@
 """Fast regression tests for GitHub links and loopback media delivery."""
 
+import json
 import re
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
@@ -25,22 +26,38 @@ class ProjectPages(TestCase):
             self.assertEqual(
                 re.findall(r"^# (.+)$", page, re.MULTILINE), ["Skydive StreamRUA"]
             )
-            self.assertIn("docs/media/trailer.mp4?raw=true", page)
+            self.assertIn("docs/v05/breakfast/breakfast.mp4?raw=true", page)
+            self.assertIn('src="docs/v05/demos/hero.webp"', page)
+            self.assertIn("./run.sh replay", page)
+            self.assertIn("./run.sh live robotwin", page)
 
     def test_both_demo_rows_have_the_same_environment_order(self):
+        base = DOCS / "v05/demos"
+        choices = json.loads((base / "library.json").read_text())["available"]
+        self.assertEqual(
+            set(choices), {m.parent.name for m in base.glob("*/replay.mp4")}
+        )
+        grid = [["juice", "redirect", "car"], ["milk", "team", "shampoo"]]
+        self.assertEqual(choices, [k for row in grid for k in row if k in choices])
+        self.assertTrue(all(any(k in choices for k in row) for row in grid))
+        poster = r'<img src="docs/v05/demos/(\w+)/poster\.webp"'
         for filename in ("README.md", "README.en.md"):
             body = (DOCS.parent / filename).read_text(encoding="utf-8")
             rows = re.findall(r"<tr>(.*?)</tr>", body, re.DOTALL)
-            covers = [re.findall(r'<img src="docs/media/(\w+)\.webp"', r) for r in rows]
+            covers = [re.findall(poster, r) for r in rows]
             self.assertEqual(
                 [r for r in covers if r],
-                [["juice", "redirect", "car"], ["milk", "team", "shampoo"]],
+                [[k for k in row if k in choices] for row in grid],
             )
             for row in rows:
                 for cell in re.findall(r"<td[^>]*>(.*?)</td>", row, re.DOTALL):
-                    for movie in re.findall(r'<img src="docs/media/(\w+)\.webp"', cell):
-                        self.assertIn(f"docs/media/{movie}.mp4?raw=true", cell)
-                        self.assertIn(f"docs/data/{movie}.json", cell)
+                    for movie in re.findall(poster, cell):
+                        for asset in (
+                            "replay.mp4?raw=true",
+                            "trace.json",
+                            "audit.json",
+                        ):
+                            self.assertIn(f"docs/v05/demos/{movie}/{asset}", cell)
 
 
 class Links(TestCase):

@@ -1,22 +1,22 @@
-# 在本地查看和复核 v0.5
+# 安装、运行和复核 Skydive StreamRUA
 
-[English](setup.md) · [中文首页](../../README.md) · [性能对比](performance.zh-CN.md) · [早期实验设计](research.zh-CN.md)
+[English](setup.md) · [中文首页](../../README.md) · [性能对比](performance.zh-CN.md)
 
 ## 只看成片
 
-在包含 v0.5 的克隆根目录，使用 Linux、Bash 和 Python 3.10 以上版本。以下操作无需登录模型、下载权重或启动仿真。
+在仓库根目录，使用 Linux、Bash 和 Python 3.10 以上版本。以下操作无需登录模型、下载权重或启动仿真。
 
 ```bash
-./run.sh v05 verify
-./run.sh v05 budget
-./run.sh v05 preview 8145
+./run.sh verify
+./run.sh budget
+./run.sh replay 8145
 ```
 
 浏览器打开 `http://127.0.0.1:8145/`，拖动时间轴查看同一时刻的输入图、语音、模型原文和实际动作。服务仅绑定回环地址，只读提供 `docs`。远程开发可通过 SSH 本地转发该端口。`verify` 核对影片、录音、输入图摘要、指令归属、审计摘要和接管时间。原始关节及接触二进制留在私有记录目录，物理复核另需对应环境。
 
 ## 运行前准备
 
-这一步仅用于复核私有记录或启动一次新任务。参考平台为 Ubuntu 22.04 x86-64，使用 `uv`、Git、系统编译工具和独立的 Python 环境。在新的开发目录中设置私有缓存和固定的登记根目录。本次六个 `demo` 各有一个独立名额，登记后失败或中断也会占用。保持同一个登记根目录。
+运行仿真或复核完整记录需要准备对应客户端。参考平台为 Ubuntu 22.04 x86-64，使用 `uv`、Git、系统编译工具和独立的 Python 环境。在新的开发目录中设置私有缓存和固定的登记根目录。六个 `demo` 各有一个独立名额，登记后失败或中断也会占用。保持同一个登记根目录。
 
 ```bash
 umask 077
@@ -32,8 +32,8 @@ export CUDA_VISIBLE_DEVICES=""
 **新安装。** 语音复用既有安装器，双臂使用 SAPIEN 与 CPU Vulkan，第三行准备 OSMesa 和离线媒体工具。只安装所需的组件。
 
 ```bash
-./run.sh v04 setup voice
-./run.sh v04 setup robotwin
+./run.sh setup speech
+./run.sh setup robotwin
 ./run.sh setup sim
 ```
 
@@ -73,7 +73,7 @@ uv pip install --python "$VL/dojo/client/bin/python" -r requirements/robodojo-cl
 
 ## 六个固定任务
 
-每行选一个任务。中英文录音取自旧版。播放器使用公开数据，`demo` 才会产生新的模型费用。旧的 `v05 run` 面向另一组实验，单独计数。早餐录像已经包含在仓库内。
+按环境选择任务名和语音。回放读取仓库中的真实记录，`demo` 会调用模型，可能产生费用。早餐演示可直接回放。
 
 | 环境 | 任务与语音 | 场景参数 |
 | --- | --- | --- |
@@ -83,27 +83,27 @@ uv pip install --python "$VL/dojo/client/bin/python" -r requirements/robodojo-cl
 
 ### 预检与启动
 
-以下示例选持物改向。`doctor` 核对客户端、中文语音模型和依赖，默认检查 Codex 命令是否存在，不验证账户，不连接服务。`check` 核对所选录音与旧版 PCM 摘要，并在 CPU 上识别每句语音。两者都不计入运行次数。
+以下示例选持物改向。`doctor` 核对客户端、中文语音模型和依赖，默认检查 Codex 命令是否存在，不验证账户，不连接服务。`check` 核对所选录音与登记的 PCM 摘要，并在 CPU 上识别每句语音。两者都不计入运行次数。
 
 ```bash
 key=redirect
 scene=twin
-./run.sh v05 budget
-./run.sh v05 doctor "$scene"
-./run.sh v05 check "$key"
+./run.sh budget
+./run.sh doctor "$scene"
+./run.sh check "$key"
 ```
 
 **默认模型。** 需要已登录、有权使用 `gpt-6.3-astra` 的 Codex CLI。两个临时只读会话可以接收观测和已识别的对话。使用前确认这些内容可以发送给所选服务。选择下面两种模型入口之一，只有准备好后再启动。RoboDojo 需先按下文启动单次 worker。
 
 ```bash
-./run.sh v05 demo "$key"
+./run.sh demo "$key"
 ```
 
 **兼容视觉 API。** 在预检时加 `--external` 可跳过 Codex 查找。将 `VISION_MODEL` 设为服务实际提供的视觉模型 ID。可选密钥从环境变量 `STREAMRUA_API_KEY` 读取，勿写入命令或日志。以下为另一种启动方式，与上面的命令共用同一名额。
 
 ```bash
-./run.sh v05 doctor "$scene" --external
-./run.sh v05 demo "$key" --api-base http://127.0.0.1:8000/v1 --model "${VISION_MODEL:?}"
+./run.sh doctor "$scene" --external
+./run.sh demo "$key" --api-base http://127.0.0.1:8000/v1 --model "${VISION_MODEL:?}"
 ```
 
 `--api-base` 使用带 `/v1` 的基址，远端要求 HTTPS。[客户端](../../streamrua/v05/chat.py)发送 `POST /v1/chat/completions`，包含显式历史、文本和 PNG 数据 URL，设置 `stream=true`，读取 SSE 的 `choices[0].delta.content` 直到 `[DONE]`。模型需遵守[动作协议](../../streamrua/v05/steering.py)。本地测试覆盖协议与中断，不保证任意视觉模型能完成任务。
@@ -128,13 +128,13 @@ python -B -m tools.v05.dojo.worker --run --gallery \
 
 ### Fast-RUA 本地服务
 
-原生 Fast-RUA 的 Python 工具与 SAM 3 仍使用 [v0.4 运行入口](../../RUNTIME.zh-CN.md#模型服务与接口)。以下示例需要已获分配的空闲 GPU 和模型下载权限，先确认本地没有可复用的权重。
+原生 Fast-RUA 的 Python 工具与 SAM 3 参见[部署指南](../../RUNTIME.zh-CN.md#模型服务与接口)。以下示例需要已获分配的空闲 GPU 和模型下载权限，先确认本地没有可复用的权重。
 
 ```bash
-./run.sh v04 models available
-./run.sh v04 setup vllm
-./run.sh v04 models download 4b
-./run.sh v04 guard --gpus "${GPU:?}" --idle 60 serve \
+./run.sh models available
+./run.sh setup vllm
+./run.sh models download 4b
+./run.sh guard --gpus "${GPU:?}" --idle 60 serve \
   --engine vllm --model 4b --gpus "$GPU" --tp 1 --port 8124
 ```
 
@@ -147,7 +147,7 @@ python -B -m tools.v05.dojo.worker --run --gallery \
 ```bash
 run="$V05_REGISTRY/showcase/$key"
 out="$(mktemp -d)"
-./run.sh v05 audit "$scene" "$run" > "$out/audit.json"
+./run.sh audit "$scene" "$run" > "$out/audit.json"
 ```
 
 从已有状态导出原速影片需要充足的临时空间、`./run.sh setup sim` 的媒体依赖、FFmpeg 7 和 DejaVu Sans Mono。RoboDojo 直接读取原生帧。输出子目录必须不存在。
@@ -164,11 +164,10 @@ MEDIA_PY="$STREAMRUA_HOME/sim/bin/python"
 
 ## 离线回归
 
-前四行只需 Python 标准库。最后两行需要媒体环境中的 FontTools 和 pytest。接口测试使用本机临时 SSE 服务，无需 GPU、模型或 API 密钥。
+前三行只需 Python 标准库。最后两行需要媒体环境中的 FontTools 和 pytest。接口测试使用本机临时 SSE 服务，无需 GPU、模型或 API 密钥。
 
 ```bash
 ./run.sh verify
-./run.sh v05 verify
 python3 -B -m tools.v05.paired --check
 python3 -B -m unittest discover -s tests -p test_release.py
 "$STREAMRUA_HOME/sim/bin/python" -B -m tools.v05.figures --check

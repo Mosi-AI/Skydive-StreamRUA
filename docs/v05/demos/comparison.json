@@ -1,193 +1,146 @@
 {
-  "baseline": "7d99668",
+  "serial_study": {
+    "source_sha256": "c73800512f50e0b2bbb8a4ea394ab4ce41d1a75bd805effad7f96ebb6f63fbe0",
+    "pairs": 12,
+    "serial": {
+      "successes": 12,
+      "stale_starts": 0,
+      "median_from_onset_ms": {
+        "recognition": 2108.35,
+        "move": 5998.661,
+        "control": 6604.1415,
+        "turn": 6902.681
+      },
+      "median_after_asr_ms": 4407.8575
+    },
+    "stream": {
+      "successes": 12,
+      "stale_starts": 0,
+      "median_from_onset_ms": {
+        "recognition": 2107.2845,
+        "move": 4292.2025,
+        "control": 4396.391,
+        "turn": 4695.8515
+      },
+      "median_after_asr_ms": 2314.36
+    },
+    "control_reduction_pct": 33.43
+  },
   "episodes": [
     {
       "key": "juice",
-      "before": {
-        "request_s": 43.92343,
-        "motion_s": 17.88651,
-        "overlap_s": 7.08861,
-        "overlap_pct": 16.138559,
-        "gaps_over_half_second": 6,
-        "longest_gap_s": 9.48937,
-        "in_motion_pct": 33.94,
-        "takeover_ms": 7161.497,
-        "model": "Fast-RUA 9B",
-        "passed": true,
-        "commands": 10,
-        "wall_s": 59.9713
-      },
-      "after": {
-        "request_s": 34.04468,
-        "motion_s": 48.90272,
-        "overlap_s": 23.2422,
-        "overlap_pct": 68.269694,
-        "gaps_over_half_second": 1,
-        "longest_gap_s": 4.12384,
-        "in_motion_pct": 90.852,
-        "takeover_ms": 3615.302,
-        "model": "gpt-6.3-astra",
-        "passed": true,
-        "commands": 30,
-        "wall_s": 63.2265
-      },
-      "edits": [
+      "source": "5a80529011392374b94060c64272bc9d38e4754812105665230f9a5409cb5759",
+      "model": "gpt-6.3-astra",
+      "success": true,
+      "length_s": 63.26734,
+      "request_s": 34.04468,
+      "motion_s": 48.84839,
+      "overlap_s": 23.2422,
+      "overlap_pct": 68.269694,
+      "pauses_ge_500ms": 1,
+      "longest_pause_s": 4.12384,
+      "responses": [
         {
-          "v": 2,
-          "pcm": "247a1932982c92adf4ccaaca88e64defa222f35e43f9661efd04030bbee3d1a9",
-          "old_final_ms": 5815.538,
-          "new_final_ms": 3773.864,
-          "old_onset_ms": 7518.603,
-          "new_onset_ms": 5481.175
+          "version": 1,
+          "final_to_tick_ms": 3343.26845,
+          "final_to_solver_ms": 3346.647252
         },
         {
-          "v": 3,
-          "pcm": "eb06e9457e234b6fc4261cf44ed8eabae0eb631c6deb20114de1bee7a9b4e90f",
-          "old_final_ms": 8507.457,
-          "new_final_ms": 3456.741,
-          "old_onset_ms": 10956.643,
-          "new_onset_ms": 5906.156
+          "version": 2,
+          "final_to_tick_ms": 3773.864036,
+          "final_to_solver_ms": 3776.067246
+        },
+        {
+          "version": 3,
+          "final_to_tick_ms": 3456.741424,
+          "final_to_solver_ms": 3458.709883
         }
-      ],
-      "archived": "20261217-110454-conversation-9b-zh-1ga_b_q9",
-      "source": "5a80529011392374b94060c64272bc9d38e4754812105665230f9a5409cb5759"
+      ]
     },
     {
       "key": "redirect",
-      "before": {
-        "request_s": 17.59191,
-        "motion_s": 27.33183,
-        "overlap_s": 6.84195,
-        "overlap_pct": 38.892575,
-        "gaps_over_half_second": 4,
-        "longest_gap_s": 3.09471,
-        "in_motion_pct": 78.239,
-        "takeover_ms": 2340.875,
-        "model": "GPT-6.3 Astra",
-        "passed": true,
-        "commands": 13,
-        "wall_s": 46.1565
-      },
-      "after": {
-        "request_s": 24.8476,
-        "motion_s": 53.88362,
-        "overlap_s": 16.58923,
-        "overlap_pct": 66.763933,
-        "gaps_over_half_second": 1,
-        "longest_gap_s": 0.62996,
-        "in_motion_pct": 93.164,
-        "takeover_ms": 3246.088,
-        "model": "gpt-6.3-astra",
-        "passed": true,
-        "commands": 24,
-        "wall_s": 71.6724
-      },
-      "edits": [
+      "source": "d8ee8ca46128f366968f9646ca9a79503b8cded09ef9d2b696aca22eaa112385",
+      "model": "gpt-6.3-astra",
+      "success": true,
+      "length_s": 71.7136,
+      "request_s": 24.8476,
+      "motion_s": 53.88362,
+      "overlap_s": 16.58923,
+      "overlap_pct": 66.763933,
+      "pauses_ge_500ms": 1,
+      "longest_pause_s": 0.62996,
+      "responses": [
         {
-          "v": 2,
-          "pcm": "33f6e61074ee5eef4ce251464419cd8dfeb3d8982996c8917e26fda821d7517c",
-          "old_final_ms": 2340.875,
-          "new_final_ms": 3246.088,
-          "old_onset_ms": 3654.481,
-          "new_onset_ms": 4550.794
+          "version": 1,
+          "final_to_tick_ms": 4725.31078,
+          "final_to_solver_ms": 4725.764433
+        },
+        {
+          "version": 2,
+          "final_to_tick_ms": 3246.088381,
+          "final_to_solver_ms": 3247.867846
         }
-      ],
-      "archived": "20261217-015018-robotwin-zh-stream-lvsb_j94",
-      "source": "d8ee8ca46128f366968f9646ca9a79503b8cded09ef9d2b696aca22eaa112385"
+      ]
     },
     {
       "key": "milk",
-      "before": {
-        "request_s": 54.80018,
-        "motion_s": 19.47415,
-        "overlap_s": 6.59407,
-        "overlap_pct": 12.032932,
-        "gaps_over_half_second": 6,
-        "longest_gap_s": 12.96416,
-        "in_motion_pct": 32.717,
-        "takeover_ms": 9342.36,
-        "model": "Fast-RUA 9B",
-        "passed": true,
-        "commands": 10,
-        "wall_s": 73.6551
-      },
-      "after": {
-        "request_s": 36.69881,
-        "motion_s": 52.12197,
-        "overlap_s": 30.40501,
-        "overlap_pct": 82.850118,
-        "gaps_over_half_second": 0,
-        "longest_gap_s": 0.0,
-        "in_motion_pct": 99.113,
-        "takeover_ms": 4054.583,
-        "model": "gpt-6.3-astra",
-        "passed": true,
-        "commands": 30,
-        "wall_s": 61.4872
-      },
-      "edits": [
+      "source": "beaecd52dc79f1b1cdd63bd8b4ab55c574e62d02d6244bafbe058e544c97b8cc",
+      "model": "gpt-6.3-astra",
+      "success": true,
+      "length_s": 61.52807,
+      "request_s": 36.69881,
+      "motion_s": 52.06247,
+      "overlap_s": 30.40501,
+      "overlap_pct": 82.850118,
+      "pauses_ge_500ms": 0,
+      "longest_pause_s": 0,
+      "responses": [
         {
-          "v": 2,
-          "pcm": "7669e1b99647fa2042f2ccc770b36f86b09e45431a639712616c098346f9ea48",
-          "old_final_ms": 5716.188,
-          "new_final_ms": 3676.831,
-          "old_onset_ms": 7399.676,
-          "new_onset_ms": 5358.225
+          "version": 1,
+          "final_to_tick_ms": 3711.475469,
+          "final_to_solver_ms": 3713.989729
         },
         {
-          "v": 3,
-          "pcm": "eb06e9457e234b6fc4261cf44ed8eabae0eb631c6deb20114de1bee7a9b4e90f",
-          "old_final_ms": 12968.533,
-          "new_final_ms": 4432.335,
-          "old_onset_ms": 15349.554,
-          "new_onset_ms": 6887.446
+          "version": 2,
+          "final_to_tick_ms": 3676.830944,
+          "final_to_solver_ms": 3678.950739
+        },
+        {
+          "version": 3,
+          "final_to_tick_ms": 4432.335131,
+          "final_to_solver_ms": 4436.114112
         }
-      ],
-      "archived": "20261217-110324-conversation-9b-zh-wupt6a3p",
-      "source": "beaecd52dc79f1b1cdd63bd8b4ab55c574e62d02d6244bafbe058e544c97b8cc"
+      ]
     },
     {
       "key": "team",
-      "before": {
-        "request_s": 36.78451,
-        "motion_s": 119.52912,
-        "overlap_s": 9.03163,
-        "overlap_pct": 24.552799,
-        "gaps_over_half_second": 13,
-        "longest_gap_s": 18.60738,
-        "in_motion_pct": 73.977,
-        "takeover_ms": 3250.456,
-        "model": "GPT-6.3 Astra",
-        "passed": true,
-        "commands": 26,
-        "wall_s": 171.71
-      },
-      "after": {
-        "request_s": 73.49305,
-        "motion_s": 146.36541,
-        "overlap_s": 50.06804,
-        "overlap_pct": 68.126218,
-        "gaps_over_half_second": 9,
-        "longest_gap_s": 11.77754,
-        "in_motion_pct": 80.639,
-        "takeover_ms": 3738.981,
-        "model": "gpt-6.3-astra",
-        "passed": true,
-        "commands": 67,
-        "wall_s": 192.3225
-      },
-      "edits": [
+      "source": "9f83fd308d4a82831d6342d8784518b045c5115821beb9443a4cb055253f4761",
+      "model": "gpt-6.3-astra",
+      "success": true,
+      "length_s": 192.36345,
+      "request_s": 73.49305,
+      "motion_s": 146.36541,
+      "overlap_s": 50.06804,
+      "overlap_pct": 68.126218,
+      "pauses_ge_500ms": 9,
+      "longest_pause_s": 11.77754,
+      "responses": [
         {
-          "v": 2,
-          "pcm": "849f8cc2649a26ce1d80be5b58308c4f60ea194c80d8cf2ab64b517c0b491abd",
-          "old_final_ms": 3250.456,
-          "new_final_ms": 3738.981,
-          "old_onset_ms": 5106.029,
-          "new_onset_ms": 5677.752
+          "version": 1,
+          "final_to_tick_ms": 3162.983651,
+          "final_to_solver_ms": 3164.193117
+        },
+        {
+          "version": 2,
+          "final_to_tick_ms": 3738.981067,
+          "final_to_solver_ms": 3740.171259
+        },
+        {
+          "version": 3,
+          "final_to_tick_ms": 4229.290127,
+          "final_to_solver_ms": 4230.637007
         }
-      ],
-      "archived": "20261217-025845-robotwin-en-stream-xu0ssh46",
-      "source": "9f83fd308d4a82831d6342d8784518b045c5115821beb9443a4cb055253f4761"
+      ]
     }
   ]
 }

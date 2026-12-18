@@ -27,7 +27,7 @@ bilingual.forEach(el => el.dataset.zh = el.textContent)
 const params = new URLSearchParams(location.search)
 let english = params.get('lang') === 'en'
 let studio = null, base = ''
-let trace, sample = 0
+let trace, sample = 0, selected = null
 const buttons = []
 
 function translate() {
@@ -62,19 +62,23 @@ function indexAt(t) {
 function paint() {
   if (!trace) return
   // The movie presents the last fully integrated sample at the display PTS.
-  const t=Math.min(trace.length,Math.floor(video.currentTime*30+1e-5)/30)
-  sample=indexAt(t)
+  const pts=Math.min(trace.length,Math.floor(video.currentTime*30+1e-5)/30)
+  const shown=indexAt(pts)
+  sample=selected ?? shown
   const row=trace.packets[sample]
-  $('clock').textContent=time(t)
+  // When two ticks fit into a single 30 fps frame, still allow inspecting
+  // both sets of measurements and only the output received by that tick.
+  const t=selected===null ? pts : row[1]
+  $('clock').textContent=time(video.ended ? Math.round(trace.length) : t)
   $('tick').textContent='#'+String(sample).padStart(4,'0')+' / '+(trace.packets.length-1)
   slider.value=t
   slider.style.setProperty('--value',Math.min(100,t*100/trace.length)+'%')
   const i=trace.audio.findLastIndex(a=>a.start<=t)
   buttons.forEach((el,k)=>el.setAttribute('aria-current',String(i===k)))
-  $('instant').textContent=t.toFixed(2)+' s'
+  $('instant').textContent=t.toFixed(selected===null ? 2 : 3)+' s'
   if (!panel.open) return
   const [, ,xyz,gap,joints,seq,idx,hold]=row
-  const action=trace.actions.find(a=>a.seq===seq && a.index===idx)
+  const action=hold ? null : trace.actions.find(a=>a.seq===seq && a.index===idx)
   $('actual').textContent=hold ? (english?'Holding position':'保持当前位置') : action?.raw || '—'
   const number=(n,d)=>n.toFixed(d)
   $('robot').textContent=[
@@ -87,7 +91,9 @@ function paint() {
       +'\nR Gap '+number(row[12],2)+' mm'
       +'\nR J1–7 '+row[13].map(v=>number(v,3)).join('  ')+' rad'
   }
-  const q=trace.models.findLast(m=>m.start<=t)
+  const latest=trace.models.findLast(m=>m.start<=t)
+  const source=studio?.stream(latest,action,english,sample!==shown)
+  const q=source===undefined || source===latest?.seq ? latest : trace.models.find(m=>m.seq===source)
   if ($('request').open) {
     for (const [id,hash] of [['original',q?.first_rgb],['view',q?.wire_image && q.rgb]]) {
       const el=$(id)
@@ -102,17 +108,31 @@ function paint() {
   if (!q) { $('raw').textContent='—'; return }
   const stream=q.deltas.filter(a=>a[0]<=t).map(a=>a[1]).join('')
   const status=t<q.end?'…':q.cancelled?(english?'cancelled':'已取消'):''
-  $('raw').textContent='#'+q.seq+'   '+(q.start<0?'PRE':time(q.start))+'   '+status+'\n'+stream
+  const raw=$('raw')
+  raw.textContent='#'+q.seq+'   '+(q.start<0?'PRE':time(q.start))+'   '+status+'\n'
+  if (studio && action?.seq===q.seq) {
+    let line=-1
+    for (const part of stream.split(/(?<=\n)/)) {
+      if (part.trim()) line++
+      if (line===action.index+1 && part.trim()===action.raw) {
+        const mark=document.createElement('mark')
+        mark.textContent=part
+        raw.append(mark)
+      } else raw.append(part)
+    }
+  } else raw.append(stream)
 }
 
-function seek(seconds) {
-  video.currentTime=Math.max(0,Math.min(trace.length,seconds))
+function seek(seconds, tick=null) {
+  selected=tick
+  const last=Math.ceil(trace.length*30)/30
+  video.currentTime=seconds>=trace.length ? last : Math.max(0,seconds)
   paint()
 }
 function step(delta) {
   video.pause()
   const next=Math.max(0,Math.min(trace.packets.length-1,sample+delta))
-  seek(Math.ceil(trace.packets[next][1]*30)/30+.0001)
+  seek(Math.ceil(trace.packets[next][1]*30)/30+.0001,next)
 }
 function change() {
   attr('play',video.paused?'go':'stop')
@@ -137,7 +157,7 @@ async function init() {
     base=studio.base
   }
   trace=await get(base+'trace.json')
-  $('total').textContent=time(trace.length)
+  $('total').textContent=time(Math.round(trace.length))
   slider.max=trace.length
   trace.audio.forEach((cue,i)=>{
     const el=document.createElement('button')
@@ -171,7 +191,11 @@ async function init() {
   $('overlay').onclick=$('play').onclick=video.onclick=toggle
   panel.ontoggle=$('request').ontoggle=paint
   slider.oninput=()=>seek(Number(slider.value))
-  video.addEventListener('play',sync)
+  video.addEventListener('seeking',()=>{
+    if(selected!==null && Math.abs(video.currentTime-Math.ceil(trace.packets[selected][1]*30)/30)>.001)
+      selected=null
+  })
+  video.addEventListener('play',()=>{selected=null;sync()})
   for(const k of ['pause','play','volumechange','seeked','loadedmetadata','ended']) video.addEventListener(k,change)
   document.addEventListener('keydown',e=>{
     if(e.target.closest('button,input,summary,a') || e.ctrlKey || e.altKey || e.metaKey) return
@@ -181,6 +205,16 @@ async function init() {
   video.controls=false
   $('controls').hidden=false
   translate()
+  if (studio) {
+    const follow=$('follow')
+    follow.onclick=()=>{
+      follow.setAttribute('aria-pressed',String(follow.getAttribute('aria-pressed')!=='true'))
+      paint()
+    }
+    if(params.get('inspect')==='1') panel.open=true
+    const seconds=Number(params.get('t'))
+    if (Number.isFinite(seconds) && seconds>0) seek(seconds)
+  }
   change()
 }
 init().catch(report)

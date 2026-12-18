@@ -52,10 +52,10 @@ The reduction is **33.43%** using `100 × (1 − streaming median / serial media
 | RoboTwin, same session policy and fresh images | 7.374 → 5.702 s | 22.68% | 7/8 | 8/8 each |
 | RoboDojo, browser voice with two edits | 10.232 → 8.728 s | 14.69% | 15/16 | 7/8 each |
 
-The earlier RoboTwin study repeated four layouts twice. Both arms of that study suggested an 8–11 second lateral move in the prompt. The main study removed this suggestion. Two externally interrupted serial RoboDojo sessions were retried to obtain complete data. Counting interruptions, serial passed 5/8 first attempts and 7/10 total attempts. Streaming passed 7/8. The LIBERO selection has no comparable serial arm. These are custom interaction tests and carry no official benchmark score.
+The supplementary RoboTwin study repeated four layouts twice. Both arms of that study suggested an 8–11 second lateral move in the prompt. The main study removed this suggestion. Two externally interrupted serial RoboDojo sessions were retried to obtain complete data. Counting interruptions, serial passed 5/8 first attempts and 7/10 total attempts. Streaming passed 7/8. The LIBERO selection has no comparable serial arm. These are custom interaction tests and carry no official benchmark score.
 
 ## Inspect the movement
 
 Run `./run.sh verify` to recalculate the statistics. With `./run.sh preview 8127` running, open `http://127.0.0.1:8127/?lang=en#compare`. Select a seed and drag the time slider. The [trajectories](docs/data/movement.json) sample the last completed physics substep every 20 ms. Each run starts at its own block position at speech onset. Positive displacement points toward the new bin. These evaluation readings are collected offline.
 
-The films come from separate showcase runs. The film’s 3.65 seconds is one observed short correction. This snapshot includes 24 timing rows, first actions, digests and sampled displacement. Full physics binaries and additional footage remain in the experimental archive. [Runtime notes](RUNTIME.md)
+The demonstration films are independent of these 12 pairs. Computing final-recognition-to-takeover time within each run gives medians of **4.408 s** for serial and **2.314 s** for streaming. [Motion and response in individual films](docs/v05/performance.md) · [Reproduction guide](docs/v05/setup.md)

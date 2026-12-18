@@ -21,16 +21,6 @@ PAPER = "#f4f7f6"
 LINE = "#d1dfdc"
 WHITE = "#ffffff"
 
-NAMES = {
-    "juice": ("橙汁", "Orange juice"),
-    "milk": ("牛奶", "Milk"),
-    "redirect": ("持物改向", "Redirect"),
-    "team": ("双臂分工", "Two arms"),
-    "car": ("放回玩具车", "Return car"),
-    "shampoo": ("放回洗发水", "Return bottle"),
-}
-ORDER = tuple(NAMES)
-
 
 def box(x, y, w, h, color, r=0, stroke="none"):
     return (
@@ -121,7 +111,7 @@ def architecture(en):
     )
     art = [
         label(44, 60, title, 34, INK, 730),
-        label(1235, 55, "STREAMRUA  /  0.5", 18, GREEN, 650, "end", True),
+        label(1235, 55, "SKYDIVE  /  STREAMRUA", 18, GREEN, 650, "end", True),
         box(44, 99, 287, 103, WHITE, 16, LINE),
         box(44, 225, 287, 103, WHITE, 16, LINE),
         label(68, 139, tr("实时语音", "Speech"), 25, INK, 700),
@@ -243,99 +233,98 @@ def architecture(en):
 
 
 def chart(data, en):
+    """Median of each time-to-event, with the same speech onset on every row."""
+
     def tr(zh, english):
         return english if en else zh
 
-    title = tr(
-        "推理期间，机械臂有多少时间在运动？",
-        "How often was the arm moving during inference?",
-    )
-    results = {r["key"]: r for r in data["episodes"]}
-    keys = [key for key in ORDER if key in results]
-    height = 228 + len(keys) * 95
-    art = [
-        label(44, 57, title, 33, INK, 730),
-        box(47, 89, 30, 13, BEFORE, 5),
-        label(89, 104, "main  ·  7d99668", 21, MUTED, 590),
-        box(313, 89, 30, 13, GREEN, 5),
-        label(355, 104, "v0.5", 21, GREEN, 680),
-        label(888, 104, tr("改口接管时间", "Takeover after ASR"), 22, INK, 680),
-        label(1226, 104, tr("秒", "seconds"), 18, MUTED, 500, "end"),
+    study = data["serial_study"]
+    title = tr("改口后，多久能接管？", "How long does a spoken correction take?")
+    stages = [
+        ("recognition", tr("语音识别完成", "Final transcript")),
+        ("move", tr("首条完整动作", "First action line")),
+        ("control", tr("新动作接管", "Physical takeover")),
+        ("turn", tr("确认转向", "Turn confirmed")),
     ]
-    for i in range(0, 101, 25):
-        x = 280 + 5 * i
+    art = [
+        label(44, 59, title, 34, INK, 710),
+        label(
+            45,
+            101,
+            "ROBOTWIN  2.0    /    GPT-6.3 ASTRA",
+            19,
+            MUTED,
+            600,
+            "start",
+            True,
+        ),
+        label(
+            1235, 61, f"−{study['control_reduction_pct']:.2f}%", 42, GREEN, 720, "end"
+        ),
+        label(
+            1235,
+            100,
+            tr("接管时间中位数", "Median takeover time"),
+            20,
+            MUTED,
+            550,
+            "end",
+        ),
+        box(46, 144, 26, 14, BEFORE, 5),
+        label(84, 159, tr("串行", "Serial"), 20, INK, 600),
+        box(178, 144, 26, 14, GREEN, 5),
+        label(217, 159, tr("流式", "Streaming"), 20, GREEN, 630),
+        label(
+            1234,
+            159,
+            tr("从开口计时 · 秒", "Seconds from speech onset"),
+            20,
+            MUTED,
+            550,
+            "end",
+        ),
+        box(23, 370, 1234, 90, "#e1f1eb", 12),
+    ]
+    for x in range(0, 9, 2):
+        p = 326 + 107 * x
         art.extend(
             [
-                path(f"M{x} 151 V{height - 69}", LINE, 1.6),
-                label(x, 140, str(i) + "%", 16, MUTED, 500, "middle"),
+                path(f"M{p} 195 V555", LINE, 1.5),
+                label(p, 192, str(x), 17, MUTED, 500, "middle"),
             ]
         )
-    for i, key in enumerate(keys):
-        r = results[key]
-        y = 152 + i * 95
-        art.extend(
-            [
-                label(45, y + 36, NAMES[key][int(en)], 24, INK, 700),
-                label(
-                    45,
-                    y + 66,
-                    (
-                        "LIBERO *"
-                        if key in ("juice", "milk")
-                        else "RoboTwin"
-                        if key in ("redirect", "team")
-                        else "RoboDojo"
-                    ),
-                    18,
-                    MUTED,
-                ),
-                path(f"M43 {y + 87}H1233", LINE, 1),
-            ]
+    for i, (key, caption) in enumerate(stages):
+        y = 208 + i * 87
+        art.append(
+            label(44, y + 42, caption, 24, GREEN if key == "control" else INK, 700)
         )
-        for j, (side, color) in enumerate((("before", BEFORE), ("after", GREEN))):
-            v = r[side]["overlap_pct"]
-            w = round(5 * v, 2)
+        for j, (mode, fill, ink) in enumerate(
+            (("serial", BEFORE, MUTED), ("stream", GREEN, GREEN))
+        ):
+            value = study[mode]["median_from_onset_ms"][key] / 1000
+            width = round(value * 107, 3)
+            v = y + 3 + 31 * j
             art.extend(
                 [
-                    box(280, y + 16 + j * 32, w, 18, color, 6),
+                    box(326, v, width, 18, fill, 6),
                     label(
-                        291 + w,
-                        y + 32 + j * 32,
-                        f"{v:.1f}%",
-                        20,
-                        MUTED if not j else GREEN,
-                        670,
+                        341 + width, v + 17, f"{value:.3f}", 21, ink, 620, "start", True
                     ),
                 ]
             )
-            value = r[side]["takeover_ms"]
-            stamp = f"{value / 1000:.2f}" if value is not None else "—"
-            art.append(
-                label(
-                    959 + j * 229,
-                    y + 52,
-                    stamp,
-                    27,
-                    INK if j else MUTED,
-                    660 if j else 500,
-                    "middle",
-                    True,
-                )
-            )
-        art.append(path(f"M1030 {y + 43}h82m-8 -7l8 7l-8 7", MUTED, 2))
     art.append(
         label(
-            43,
-            height - 27,
+            44,
+            597,
             tr(
-                "* LIBERO 更换了模型。各任务每版各一条记录，非官方评测。",
-                "* LIBERO changed models. One recording per task and version. Custom tasks.",
+                f"{study['pairs']} 组配对实验 · 同一初始场景、同一段录音 · 各阶段取中位数",
+                f"{study['pairs']} matched pairs · Identical initial scene and speech per pair · Medians by stage",
             ),
             20,
             MUTED,
         )
     )
-    return surface(height, title, art)
+    return surface(624, title, art)
 
 
 def diagrams():

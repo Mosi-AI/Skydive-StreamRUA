@@ -1,15 +1,15 @@
-# Preview and reproduce v0.5
+# Install, run and verify Skydive StreamRUA
 
-[简体中文](setup.zh-CN.md) · [Home](../../README.en.md) · [Performance](performance.md) · [Earlier experiments](research.md)
+[简体中文](setup.zh-CN.md) · [Home](../../README.en.md) · [Performance](performance.md)
 
 ## Watch the recordings
 
-From a checkout containing v0.5, use Linux, Bash and Python 3.10 or newer. Playback requires no model account, simulation runtime or weights.
+From the repository root, use Linux, Bash and Python 3.10 or newer. Playback requires no model account, simulation runtime or weights.
 
 ```bash
-./run.sh v05 verify
-./run.sh v05 budget
-./run.sh v05 preview 8145
+./run.sh verify
+./run.sh budget
+./run.sh replay 8145
 ```
 
 Open `http://127.0.0.1:8145/`. Scrub to inspect the camera input, voice, raw model output and measured drive at the same instant. The server binds only to loopback and serves files under `docs`. Forward the port over SSH for a remote host. The portable review checks the films, audio and input sheet, command attribution, audit digest and takeover timings. Physics audits also need the private logs and scene dependencies.
@@ -32,8 +32,8 @@ export CUDA_VISIBLE_DEVICES=""
 **Fresh installations.** The shared speech installer supplies ASR. The twin setup includes SAPIEN and software Vulkan. The third command provides OSMesa and offline media tools. Only install the components you need.
 
 ```bash
-./run.sh v04 setup voice
-./run.sh v04 setup robotwin
+./run.sh setup speech
+./run.sh setup robotwin
 ./run.sh setup sim
 ```
 
@@ -73,7 +73,7 @@ uv pip install --python "$VL/dojo/client/bin/python" -r requirements/robodojo-cl
 
 ## Six fixed tasks
 
-Choose a single key. Each uses the corresponding archived recording. Replay reads public data. A new `demo` invokes the model and may incur charges. The older `v05 run` experiments have separate counters. The breakfast feature is included in the checkout.
+Choose the key for the desired scene and audio. Replays use the included recordings. The `demo` command invokes the model and may incur charges. The breakfast feature is ready for playback.
 
 | Environment | Key and speech | Scene argument |
 | --- | --- | --- |
@@ -83,27 +83,27 @@ Choose a single key. Each uses the corresponding archived recording. Replay read
 
 ### Preflight and launch
 
-This example selects redirect. `doctor` checks the client, Mandarin recognizer and packages. By default it looks for the Codex executable without authenticating or connecting. `check` matches the selected PCM digests with the archive and decodes each clip on CPU. Neither spends a run.
+This example selects redirect. `doctor` checks the client, Mandarin recognizer and packages. By default it looks for the Codex executable without authenticating or connecting. `check` matches the selected PCM digests against the recording manifest and decodes each clip on CPU. Neither spends a run.
 
 ```bash
 key=redirect
 scene=twin
-./run.sh v05 budget
-./run.sh v05 doctor "$scene"
-./run.sh v05 check "$key"
+./run.sh budget
+./run.sh doctor "$scene"
+./run.sh check "$key"
 ```
 
 **Default model.** Use an authenticated Codex CLI with access to `gpt-6.3-astra`. Two ephemeral read-only sessions can receive observations and finalized dialogue. Confirm the service may receive those data. Pick one of the two backends below when ready. For RoboDojo, prepare the single-use worker first.
 
 ```bash
-./run.sh v05 demo "$key"
+./run.sh demo "$key"
 ```
 
 **Compatible vision API.** Add `--external` during preflight to skip Codex discovery. Set `VISION_MODEL` to a served vision model ID. Supply an optional Bearer token through `STREAMRUA_API_KEY` and keep it out of command lines and logs. This launch is an alternative using the same slot.
 
 ```bash
-./run.sh v05 doctor "$scene" --external
-./run.sh v05 demo "$key" --api-base http://127.0.0.1:8000/v1 --model "${VISION_MODEL:?}"
+./run.sh doctor "$scene" --external
+./run.sh demo "$key" --api-base http://127.0.0.1:8000/v1 --model "${VISION_MODEL:?}"
 ```
 
 Use a base ending in `/v1` with HTTPS for remote services. The [client](../../streamrua/v05/chat.py) sends `POST /v1/chat/completions` with explicit history, text, PNG data URLs and `stream=true`. It reads SSE `choices[0].delta.content` through `[DONE]`. The model must follow the [action protocol](../../streamrua/v05/steering.py). Local interface and interruption tests do not validate task completion by external models.
@@ -128,13 +128,13 @@ After `READY RoboDojo v5`, export `STREAMRUA_V05_ISAAC_SOCKET` in the CPU client
 
 ### Resident Fast-RUA service
 
-For the original Fast-RUA Python tools and SAM 3 use the [v0.4 runtime](../../RUNTIME.md). This example needs an allocated idle GPU and permission to download weights. Check for reusable local copies first.
+For native Fast-RUA Python tools and SAM 3 see the [deployment guide](../../RUNTIME.md). This example needs an allocated idle GPU and permission to download weights. Check for reusable local copies first.
 
 ```bash
-./run.sh v04 models available
-./run.sh v04 setup vllm
-./run.sh v04 models download 4b
-./run.sh v04 guard --gpus "${GPU:?}" --idle 60 serve \
+./run.sh models available
+./run.sh setup vllm
+./run.sh models download 4b
+./run.sh guard --gpus "${GPU:?}" --idle 60 serve \
   --engine vllm --model 4b --gpus "$GPU" --tp 1 --port 8124
 ```
 
@@ -147,7 +147,7 @@ Use an existing complete recording with the original `key` and `scene`. Preserve
 ```bash
 run="$V05_REGISTRY/showcase/$key"
 out="$(mktemp -d)"
-./run.sh v05 audit "$scene" "$run" > "$out/audit.json"
+./run.sh audit "$scene" "$run" > "$out/audit.json"
 ```
 
 Export from existing states needs scratch space, media packages from `./run.sh setup sim`, FFmpeg 7 and DejaVu Sans Mono. RoboDojo reads native frames directly. Use new output subdirectories.
@@ -164,11 +164,10 @@ MEDIA_PY="$STREAMRUA_HOME/sim/bin/python"
 
 ## Offline regression
 
-The first four commands require the Python standard library. The final two use FontTools and pytest in the media environment. The API test uses a local temporary SSE server. No GPU, model or token is needed.
+The first three commands require the Python standard library. The final two use FontTools and pytest in the media environment. The API test uses a local temporary SSE server. No GPU, model or token is needed.
 
 ```bash
 ./run.sh verify
-./run.sh v05 verify
 python3 -B -m tools.v05.paired --check
 python3 -B -m unittest discover -s tests -p test_release.py
 "$STREAMRUA_HOME/sim/bin/python" -B -m tools.v05.figures --check

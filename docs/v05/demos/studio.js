@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id)
 const titles = {
   breakfast: ['LIBERO', 'MuJoCo', '帮我收拾一下早餐', 'Clear the breakfast table', 'zh'],
   juice: ['LIBERO', 'MuJoCo', '还是拿最开始说的橙汁', 'Back to orange juice', 'zh'],
-  milk: ['LIBERO', 'MuJoCo', '换个顺序，最先说的是牛奶', 'Milk came first', 'zh'],
+  milk: ['LIBERO', 'MuJoCo', '换个顺序，先说牛奶', 'Milk came first', 'zh'],
   redirect: ['RoboTwin', 'SAPIEN', '拿稳了，换到右边', 'Change the destination', 'zh'],
   team: ['RoboTwin', 'SAPIEN', '两只手分工，分别放好', 'Two arms, two deliveries', 'en'],
   car: ['RoboDojo', 'Isaac Sim', '把玩具车放回原位', 'Return the toy car', 'zh'],
@@ -15,7 +15,10 @@ const get = async url => {
 }
 const folder = key => key==='breakfast' ? 'v05/breakfast/' : 'v05/demos/'+key+'/'
 const image = key => folder(key)+(key==='breakfast'?'cover.webp':'poster.webp')
-const stamp = seconds => [Math.floor(seconds/60),Math.floor(seconds%60)].map(i=>String(i).padStart(2,'0')).join(':')
+const stamp = seconds => {
+  const s = Math.round(seconds)
+  return [Math.floor(s/60),s%60].map(i=>String(i).padStart(2,'0')).join(':')
+}
 const node = (tag, text) => {
   const n=document.createElement(tag)
   if (text) n.textContent=text
@@ -71,10 +74,19 @@ export async function prepare(params) {
     team:['双臂碰撞预检拒绝过一条动作。模型收到反馈后让左臂避让。','A collision check rejected one motion. The model moved the left arm clear.']
   }
   const voice=language==='zh'?['中文原声','Mandarin audio']:['英文原声','English audio']
+  const follow=$('follow')
   return {
     base,
+    stream(latest, action, english, multiple) {
+      $('owner').textContent=action ? ' · #'+action.seq+' / '+(english?'action ':'动作 ')+(action.index+1) : ''
+      $('subframe').hidden=!multiple
+      follow.disabled=!action
+      return action && follow.getAttribute('aria-pressed')==='true' ? action.seq : latest?.seq
+    },
     translate(english) {
       const label=english?en:zh
+      $('chart').src='v05/demos/performance.'+(english?'en':'zh')+'.svg'
+      $('chart').alt=english?'Median time to physical takeover, 6.604 s serial and 4.396 s streaming':'语音开口至实际接管的中位数，串行 6.604 秒，流式 4.396 秒'
       document.title=label+' · Skydive StreamRUA'
       $('title').textContent=label
       const l=Number(english)
