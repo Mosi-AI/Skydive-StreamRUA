@@ -1,0 +1,16 @@
+1
+00:00:00,060 --> 00:00:06,000
+User · Slowly lift the pot with both hands. Keep it level, at least five centimeters off the table, and bring it ten centimeters toward me.
+
+2
+00:00:24,558 --> 00:00:25,098
+User · Pause.
+
+3
+00:00:28,438 --> 00:00:29,958
+User · Go on. Hold it there.
+
+4
+00:00:55,948 --> 00:00:57,418
+Robot · I'm holding the pot with both hands.
+

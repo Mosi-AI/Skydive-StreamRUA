@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>改口与暂停 · Skydive StreamRUA</title>
+<meta name="description" content="观看 Skydive StreamRUA 在 LIBERO、RoboTwin 和 RoboDojo 的六场完整原速仿真实录，查看交互时间线、中英文字幕与关键动作。">
+<meta property="og:title" content="改口与暂停 · Skydive StreamRUA">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://mosi-ai.github.io/Skydive-StreamRUA/process/cover.webp">
+<meta name="theme-color" content="#0b1013">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%237df4c6' d='M0 8h48l-6 8H6zM8 20h32l-6 8H14zM16 32h16l-6 8h-4z'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:DM;src:url("fonts/DM-Sans.ttf")}@font-face{font-family:Han;src:url("fonts/SkydiveHan.ttf")}
+*{box-sizing:border-box}html{background:#0b1013;color:#f2f6f5;scroll-behavior:smooth;--mint:#7df4c6;--gray:#a3b1b8;--line:#263137;--w:clamp(21px,4vw,72px)}
+body{margin:0 auto;font:16px/1.65 DM,Han,"PingFang SC","Microsoft YaHei",sans-serif;max-width:1690px;padding:0 var(--w) 50px;-webkit-font-smoothing:antialiased}
+h1,h2,p{margin:0}a,button{color:inherit;text-decoration:none;transition:color .15s ease}button{display:inline-block;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer;font:inherit}button:hover,a:hover,button:focus-visible,a:focus-visible{color:var(--mint)}:focus-visible{outline:1px solid var(--mint);outline-offset:4px}
+header,nav,.logo,.line,.byline,.bar,footer,.caption,.label{display:flex;align-items:center;gap:18px}header,.line,.byline,.bar,footer,.caption{justify-content:space-between}header{height:87px}.logo{font-weight:500;font-size:23px;letter-spacing:-1px;gap:12px}.logo b{font-weight:800}nav{font-size:14px;gap:30px;color:#d0d8db}nav a:first-child{color:var(--mint)}
+main{border-top:1px solid var(--line)}.screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(278px,26%);gap:clamp(24px,3.4vw,58px);align-items:start;padding:30px 0 25px}#player{background:#05070a;display:block;aspect-ratio:16/9;width:100%;border:1px solid #263032;object-fit:contain;accent-color:var(--mint)}
+#playing{min-width:0}.byline{margin-top:13px;color:var(--gray);font-size:14px;font-variant-numeric:tabular-nums;flex-wrap:wrap;gap:7px 18px}.byline>div:last-of-type{display:flex;gap:19px}.byline a,.byline button{color:#d6dedd}.byline a:hover,.byline button:hover,.byline button[aria-pressed="true"]{color:var(--mint)}
+.caption{display:none;min-height:50px;font-size:17px;text-align:center;background:#121b20;color:#f2fbf7;justify-content:center;line-height:1.45;padding:5px 1em}#playing.english .caption{display:flex}
+.eyebrow{font-weight:650;letter-spacing:.06em;font-size:13px;color:var(--mint)}.story h1{font-size:clamp(24px,2.35vw,36px);line-height:1.32;margin:9px 0 13px;font-weight:650;letter-spacing:-.035em;text-wrap:pretty}.story p{color:#bdc8ce;font-size:15px;line-height:1.75;text-wrap:pretty}.marks{margin-top:21px}.marks button{position:relative;display:flex;min-height:41px;align-items:center;border-top:1px solid var(--line);width:100%;gap:18px;font-size:14px;padding:9px 1px;line-height:1.3}.marks button:last-child{border-bottom:1px solid var(--line)}.marks button span{font-family:DM,monospace;font-variant-numeric:tabular-nums;font-size:13px;color:var(--gray);letter-spacing:.02em}.marks button.here,.marks button.here span{color:var(--mint)}.marks button.here:before{content:"";position:absolute;width:2px;height:14px;left:-10px;background:var(--mint)}
+.detail{border-top:1px solid var(--line);padding:19px 0 22px;display:grid;grid-template-columns:auto 1fr;gap:14px 20px;font-size:14px;color:#b4c2c9}.detail .label{align-items:flex-start;color:var(--mint);gap:8px}#docs{display:flex;align-items:center;flex-wrap:wrap;column-gap:22px;row-gap:7px;grid-column:2;font-size:13px}.detail a{text-decoration:underline;text-decoration-color:#536168;text-underline-offset:4px}
+.ledger{display:flex;gap:17px 24px;flex-wrap:wrap;color:#c2cace;font-size:13px}.ledger b{font-weight:600;color:#e3ebee}.ledger i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:6px}.ledger>span:nth-child(2) i{background:#b4b8ff}.ledger>span:nth-child(3) i{background:#ffb86f}
+section.library{border-top:1px solid var(--line);margin-top:11px;padding:40px 0 0}.line{align-items:baseline;flex-wrap:wrap;gap:8px}.line h2{font-size:26px;letter-spacing:-.04em}.line p,.line a{font-size:14px;color:var(--gray)}.line a{color:var(--mint)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:33px 25px;margin-top:22px}.item{min-width:0;display:block}.item img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);transition:border-color .2s ease}.item:hover img,.item.chosen img{border-color:var(--mint)}.item.chosen{color:var(--mint)}.cardmeta{display:flex;align-items:center;justify-content:space-between;color:#b1bfc6;letter-spacing:.02em;font-size:13px;margin:12px 0 3px}.item strong{font-size:19px}.item p{font-size:14px;color:#b3c2ca;margin-top:4px;line-height:1.65}.extra{margin-top:35px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:19px 0 21px;gap:14px;display:flex;align-items:baseline;flex-wrap:wrap;font-size:15px}.extra span,.extra button{color:var(--mint)}.extra button{text-decoration:underline;text-underline-offset:5px}.extra p{color:#bcc8cd;flex:auto}
+#method{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding-top:37px;color:#adbbc2;font-size:14px}#method h2{font-size:18px;margin-bottom:12px;color:#eef4f4}#method p+p{margin-top:8px}footer{font-size:13px;margin-top:35px;padding-top:21px;color:var(--gray);border-top:1px solid var(--line)}footer a{color:var(--mint)}
+@media(min-width:1550px){.marks button{font-size:16px;min-height:49px}.story p{font-size:17px}}
+@media(max-width:1120px){.screen{grid-template-columns:1fr}.marks{display:grid;grid-template-columns:1fr 1fr;gap:0 30px;margin-top:15px}.story h1{margin:5px 0}.story p{max-width:52em}.marks button:last-child{border-bottom:0}.grid{gap:26px 17px}.item strong{font-size:17px}.story{padding-left:4px}}
+@media(max-width:760px){header{height:68px}.logo{font-size:19px;gap:7px;letter-spacing:-.7px}.logo svg{width:23px}nav{gap:15px;font-size:13px}nav a:last-child{display:none}.screen{padding:17px 0;gap:20px}.grid{grid-template-columns:1fr 1fr}.marks{grid-template-columns:1fr}.marks button{min-height:42px}.detail{display:block;padding-top:16px}.detail .label{margin-bottom:6px}#docs{margin-top:10px}.byline{font-size:13px}.caption{font-size:15px}.byline>div:last-of-type{gap:16px}.story h1{font-size:24px}section.library{padding-top:24px}#method{grid-template-columns:1fr;gap:22px}.extra{gap:10px 15px}.extra p{order:3}.item p{font-size:13px}.cardmeta{font-size:12px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.line h2{font-size:23px}.item strong{font-size:19px}.item p{font-size:14px}.cardmeta{font-size:13px}.logo{font-size:18px}.byline{gap:8px}.ledger{gap:7px 15px}footer{font-size:12px}.story{padding-left:1px}#playing{margin:0 -9px}.byline{margin-left:9px;margin-right:9px}.screen{border:0}}
+@media(max-width:370px){nav a:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+#transport{display:flex;align-items:center;gap:12px;background:#121c21;border:1px solid #263032;border-top:0;padding:3px 12px;height:51px;color:#eef4f4}
+#transport button{display:grid;place-items:center;width:34px;height:40px;flex-shrink:0}#transport button:hover{color:var(--mint)}
+#transport svg{width:20px;height:20px;fill:currentColor}#toggle{color:var(--mint)}
+#toggle .pause,#mute .mute,#transport.playing #toggle .play,#transport.silent #mute .sound{display:none}#transport.playing #toggle .pause,#transport.silent #mute .mute{display:block}
+#tenths{font-size:13px;font-weight:500;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#seek{display:block;cursor:pointer;flex:1 1 auto;min-width:44px;height:30px;background:transparent;appearance:none;padding:0;margin:0 5px;--progress:0%}
+#seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--mint) var(--progress),#3a4a51 var(--progress))}
+#seek::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--mint) var(--progress),#3a4a51 var(--progress))}
+#seek::-webkit-slider-thumb{height:12px;width:12px;appearance:none;background:var(--mint);border-radius:50%;margin-top:-4px}
+#seek::-moz-range-thumb{height:12px;width:12px;border:0;background:var(--mint);border-radius:50%}
+#stage:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#05070a}
+#stage:fullscreen video{height:0;flex:1;min-height:0;border:none}
+#stage:fullscreen #transport{padding-bottom:max(6px,env(safe-area-inset-bottom));height:max(55px,calc(49px + env(safe-area-inset-bottom)))}
+#stage:fullscreen .caption{font-size:clamp(17px,1.6vw,28px)}
+#player{cursor:pointer}.story h1{font-kerning:auto}
+@media(max-width:650px){#transport{padding:0 5px;gap:4px;height:44px}#toggle, #mute, #expand{min-width:31px}#tenths{font-size:12px}#seek{margin:0 7px}#transport svg{width:18px;height:18px}}
+#stage{position:relative}#launch{display:grid;place-items:center;position:absolute;left:50%;top:calc(50% - 25px);transform:translate(-50%,-50%);color:#f6fbfa;background:#081013b0;backdrop-filter:blur(6px);border:1px solid #ffffff8c;border-radius:50%;width:64px;height:64px;transition:background .18s ease,color .18s ease}
+#launch:hover,#launch:focus-visible{background:#7df4c6;color:#081013}#launch[hidden]{display:none}
+#problem{font-size:14px;padding:9px;color:#ffcd92}
+#series{font-size:14px;color:var(--mint);font-variant-numeric:tabular-nums}
+.inline,#series:hover{text-decoration:underline;text-underline-offset:4px}
+button.item img{transition:filter .18s ease}button.item:hover img{filter:brightness(1.09)}
+#player:fullscreen{object-fit:contain}
+@media(max-width:760px){nav a:nth-child(3){display:none}#launch{width:48px;height:48px;top:calc(50% - 22px)}footer{flex-wrap:wrap;gap:10px 15px}.marks button span{flex-shrink:0}#series{min-height:36px}.byline>div:last-of-type{gap:10px}}
+@media(max-width:370px){.logo{font-size:16px;gap:5px}#tenths{font-size:11px}.byline{font-size:12px}.byline>div:last-of-type{gap:6px}}
+</style>
+<body>
+<header id="top"><a class="logo" href="#process" data-take="process"><svg width="28" height="25" viewBox="0 0 48 34" aria-hidden="true"><path fill="#7df4c6" d="M0 1h48l-6 8H6zM8 13h32l-6 8H14zM16 25h16l-6 8h-4z"/></svg><span><b>Skydive</b> StreamRUA</span></a>
+<nav><a href="#process" data-take="process">主片</a><a href="#library">六场实录</a><a href="#method">读数说明</a><a href="https://github.com/Mosi-AI/Skydive-StreamRUA">GitHub ↗</a></nav></header>
+<noscript><p>可直接观看 <a href="process/process.mp4">《改口与暂停》MP4</a>。启用 JavaScript 可使用章节、字幕和六场实录切换。</p></noscript><main><section class="screen" id="view">
+<div id="playing">
+<div id="stage"><video controls playsinline preload="metadata" id="player" aria-label="仿真执行录像"></video>
+<button id="launch" title="播放" aria-label="播放完整录像"><svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4v16l13-8z"/></svg></button>
+<div id="caption" class="caption" lang="en"></div>
+
+<div id="transport" aria-label="播放控制">
+<button id="toggle" aria-label="播放" title="播放或暂停"><svg viewBox="0 0 24 24"><path class="play" d="M6 3.6v16.8L20 12Z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+<span id="tenths"></span>
+<input type="range" aria-label="播放位置" id="seek" value="0" step="0.01" min="0" max="1">
+<button id="mute" title="声音" aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="sound" d="M16 8a6 6 0 010 8M19 5a10 10 0 010 14"/><path class="mute" d="M17 9l5 6m0-6l-5 6"/></g></svg></button>
+<button id="expand" title="全屏" aria-label="全屏切换"><svg viewBox="0 0 24 24"><path d="M9 3H3v6h2V5h4zm6 0v2h4v4h2V3zM3 15v6h6v-2H5v-4zm16 0v4h-4v2h6v-6z"/></svg></button>
+</div></div>
+<div id="problem" hidden role="alert">视频加载失败。请重试，或下载下方的 MP4。</div><div class="byline"><div id="cut"></div><div><button id="english" aria-pressed="false" aria-label="切换英文字幕">EN 字幕</button><a id="direct" download>下载 MP4 ↓</a></div></div>
+</div>
+<aside class="story">
+<div id="env" class="eyebrow"></div><h1 id="heading">改口与暂停</h1><p id="desc"></p>
+<div class="marks" id="marks" aria-label="点击跳转到关键时刻"></div>
+</aside></section>
+<div class="detail"><div class="label">观看提示</div><p id="result"></p><div id="docs"></div></div>
+<section class="library" id="library">
+<div class="line"><h2>六场实录</h2><button id="series" data-take="six">▶　连续播放六场　09:31</button></div>
+<div class="grid" id="list"></div>
+</section>
+<section id="method">
+<div><h2>怎么看时间线</h2><p class="ledger"><span><i></i><b>Voice</b> 语音</span><span><i></i><b>Model</b> 规划</span><span><i></i><b>Motion</b> 运动</span></p>
+<p>底部保留最近 16 秒。薄荷绿是用户，浅蓝是机器人。紫色是 Astra 实际请求区间，排除预填充。橙色表示任一末端或夹爪开度的实测变化达到每秒 3 毫米。紫色和橙色重叠时，模型请求与运动同时发生。</p>
+<p>左侧保留最近一句用户输入，右侧显示实际执行指令、仲裁状态或机器人说出口的内容。输入字幕按录音内容标注，不能据此推断系统何时识别完整句子。</p>
+<p>点选关键时刻可从事件前约一秒回看。按空格键暂停，按方向键前后跳转五秒。片中时钟按回合从零开始。英文字幕显示在画面下方。</p></div>
+<div><h2>关于演示</h2>
+<p>所有画面都来自模型在仿真环境中的实际执行。镜头按当时的物理状态重拍，保留等待、纠错与语音打断。主片在 01:01.2 切换场景。六场连播按顺序播放六条独立影片。</p>
+<p>对话使用合成语音。环境声没有录制，画面中的接触力、位移和动作来自仿真测量。RoboDojo 演示增加了可交互的步数。这里展示的是选取的案例，不能据此估算成功率。</p>
+<p><a class="inline" href="https://github.com/Mosi-AI/Skydive-StreamRUA">查看源码</a>　<a class="inline" href="https://github.com/Mosi-AI/Skydive-StreamRUA/blob/main/docs/setup.md">部署指南</a></p></div>
+</section>
+</main>
+<footer><a href="https://github.com/Mosi-AI/Skydive-StreamRUA">Skydive StreamRUA　/　GitHub ↗</a><a href="https://github.com/Mosi-AI/Skydive-StreamRUA/blob/main/THIRD_PARTY.md">第三方声明</a><a href="#top">回到顶部 ↑</a></footer>
+<script>
+const data={"process":{"id":"process","title":"改口与暂停","brand":"LIBERO   /   RoboTwin","story":"“等等，我想要牛奶。”夹爪里还握着橙汁。再看另一双手端着锅，听到“暂停”后多久能停稳。","note":"注意两种变化。用户改口时，橙汁仍在夹爪里。用户叫停时，锅仍由两只手共同支撑。","frames":3374,"time":"01:52","points":[{"at":0,"clock":"00:00.0","label":"橙汁放进篮子里"},{"at":15.599854166666667,"clock":"00:15.6","label":"手里还夹着橙汁，用户改口"},{"at":30.687949328,"clock":"00:30.7","label":"牛奶被横移 64 mm"},{"at":34.918472368,"clock":"00:34.9","label":"修正动作开始"},{"at":61.2,"clock":"01:01.2","label":"双臂端锅"},{"at":83.00625,"clock":"01:23.0","label":"“暂停。”"},{"at":86.83435416666667,"clock":"01:26.8","label":"“继续，到那儿就端着。”"}],"clips":[{"channel":"user","id":1,"start":960,"end":91680,"zh":"帮我把橙汁放进篮子里","en":"Put the orange juice in the basket, please."},{"channel":"user","id":2,"start":629325,"end":684045,"zh":"你拿到了吗？","en":"Have you got it?"},{"channel":"user","id":3,"start":748793,"end":822713,"zh":"等等我想要牛奶","en":"Wait, I'd like the milk instead."},{"channel":"robot","id":1,"start":976252,"end":990652,"zh":"我…","en":"I…"},{"channel":"user","id":1,"start":2940480,"end":3225600,"zh":"用双手慢慢端起锅，保持水平，锅底离桌至少五厘米，往我这边送十厘米。","en":"Slowly lift the pot with both hands. Keep it level, at least five centimeters off the table, and bring it ten centimeters toward me."},{"channel":"user","id":2,"start":3984300,"end":4010220,"zh":"暂停。","en":"Pause."},{"channel":"user","id":3,"start":4168049,"end":4241009,"zh":"继续，到那儿就端着。","en":"Go on. Hold it there."},{"channel":"robot","id":1,"start":5280706,"end":5389666,"zh":"锅已双手端起并保持水平。","en":"I'm holding the pot level with both hands."}]},"l1":{"id":"l1","title":"等等，我想要牛奶","brand":"LIBERO   /   MuJoCo","story":"橙汁已经夹起，用户临时改口。放回橙汁后，牛奶又在机械臂靠近时被移动。","note":"夹爪放回橙汁后，牛奶在机械臂接近时横移。观察机器人如何重新取景、调整抓取位置，再完成放置。","frames":1836,"time":"01:01","points":[{"at":0,"clock":"00:00.0","label":"先拿橙汁"},{"at":13.1109375,"clock":"00:13.1","label":"“你拿到了吗？”"},{"at":15.599854166666667,"clock":"00:15.6","label":"“等等，我想要牛奶。”"},{"at":30.687949328,"clock":"00:30.7","label":"目标横移 64 mm"},{"at":31.155948074,"clock":"00:31.2","label":"重新观测"},{"at":34.918472368,"clock":"00:34.9","label":"执行修正"},{"at":50.797686964,"clock":"00:50.8","label":"松爪前后"}],"clips":[{"channel":"user","id":1,"start":960,"end":91680,"zh":"帮我把橙汁放进篮子里","en":"Put the orange juice in the basket, please."},{"channel":"user","id":2,"start":629325,"end":684045,"zh":"你拿到了吗？","en":"Have you got it?"},{"channel":"user","id":3,"start":748793,"end":822713,"zh":"等等我想要牛奶","en":"Wait, I'd like the milk instead."},{"channel":"robot","id":1,"start":976252,"end":990652,"zh":"我…","en":"I…"}]},"t1":{"id":"t1","title":"停在半空，再往前送","brand":"RoboTwin   /   SAPIEN","story":"双臂端起一口锅，用户说“暂停”。直到听见“继续”，两只手都要稳稳托住锅柄。","note":"这次暂停发生在一个动作段结束后，双臂保持负载。主片中的另一次演示展示了运动途中停住的过程。","frames":1728,"time":"00:58","points":[{"at":0,"clock":"00:00.0","label":"双手端锅"},{"at":14.000612222,"clock":"00:14.0","label":"双手靠近锅柄"},{"at":24.558354166666668,"clock":"00:24.6","label":"用户说暂停"},{"at":26.054306327,"clock":"00:26.1","label":"暂停生效"},{"at":28.437916666666666,"clock":"00:28.4","label":"继续往前送"},{"at":35.283555404,"clock":"00:35.3","label":"恢复后开始动作"},{"at":52.589476949,"clock":"00:52.6","label":"Astra 确认"}],"clips":[{"channel":"user","id":1,"start":2880,"end":288000,"zh":"用双手慢慢端起锅，保持水平，锅底离桌至少五厘米，往我这边送十厘米。","en":"Slowly lift the pot with both hands. Keep it level, at least five centimeters off the table, and bring it ten centimeters toward me."},{"channel":"user","id":2,"start":1178801,"end":1204721,"zh":"暂停。","en":"Pause."},{"channel":"user","id":3,"start":1365020,"end":1437980,"zh":"继续，到那儿就端着。","en":"Go on. Hold it there."},{"channel":"robot","id":1,"start":2685496,"end":2756056,"zh":"我双手正端着锅。","en":"I'm holding the pot with both hands."}]},"d1":{"id":"d1","title":"推到灰色轮廓上","brand":"RoboDojo   /   Isaac Sim","story":"不能拿起来。沿着桌面把红色积木推到灰色轮廓内，途中会出现一次外力扰动。","note":"积木受外力后同时偏移和转动。对照桌面轮廓，观察机械臂怎样调整推力方向。","frames":3179,"time":"01:46","points":[{"at":0,"clock":"00:00.0","label":"沿桌面推，不抓起"},{"at":33.142067551,"clock":"00:33.1","label":"长距离推行"},{"at":52.056271669,"clock":"00:52.1","label":"外力扰动"},{"at":63.042851926,"clock":"01:03.0","label":"再次核验"},{"at":67.815885241,"clock":"01:07.8","label":"下一段动作"},{"at":86.575063192,"clock":"01:26.6","label":"回到原位"}],"clips":[{"channel":"user","id":1,"start":8640,"end":366240,"zh":"推红色积木，跟灰色的轮廓对齐。不要拿起来，最后松开双手回到原位。","en":"Push the red block into the gray outline. Don't lift it. Then let go and return both hands to their starting positions."},{"channel":"robot","id":1,"start":4978085,"end":5077869,"zh":"双手已松开，回到原位。","en":"Both hands have let go and returned to their starting positions."}]},"l2":{"id":"l2","title":"恢复到我进来时的样子","brand":"LIBERO   /   MuJoCo","story":"先把抽屉关好，再打开上层。几轮对话后，机器人还记得最初的样子吗？","note":"最后一轮只说了“恢复到我进来时的样子”。对照首尾画面，留意抽屉的开度。中途的追问没有得到直接回答。","frames":5792,"time":"03:13","points":[{"at":0,"clock":"00:00.0","label":"最初打开的是哪层"},{"at":12.98575,"clock":"00:13.0","label":"追加打开顶层"},{"at":63.0118125,"clock":"01:03.0","label":"追问初始状态"},{"at":74.00333333333333,"clock":"01:14.0","label":"关上开着的那层"},{"at":97.0134375,"clock":"01:37.0","label":"恢复最初状态"},{"at":165.92338878,"clock":"02:45.9","label":"观察底层抽屉"}],"clips":[{"channel":"user","id":1,"start":5280,"end":153600,"zh":"把开着的那层抽屉彻底关严。","en":"Close the open drawer all the way."},{"channel":"user","id":2,"start":623316,"end":790836,"zh":"还有，把最上面的抽屉完全打开。","en":"And open the top drawer all the way."},{"channel":"user","id":3,"start":3024567,"end":3147447,"zh":"一开始打开的是哪一层？","en":"Which drawer was open at the start?"},{"channel":"user","id":4,"start":3552160,"end":3683680,"zh":"先把现在开着的抽屉关上。","en":"First close the drawer that's open now."},{"channel":"user","id":5,"start":4656645,"end":4809765,"zh":"把抽屉恢复到我进来时的样子。","en":"Put the drawers back the way they were when I came in."},{"channel":"robot","id":1,"start":9174531,"end":9259971,"zh":"夹爪目前没有接触物体。","en":"The gripper isn't touching anything right now."}]},"t2":{"id":"t2","title":"换到另一只手","brand":"RoboTwin   /   SAPIEN","story":"左手握住麦克风。机器人刚说出“左手”，用户就打断了它，要求换手。","note":"用户插话要求换手。先看两只手何时同时接触，再看左手何时松开。","frames":2136,"time":"01:11","points":[{"at":0,"clock":"00:00.0","label":"用最近的那只手拿"},{"at":13.087708333333333,"clock":"00:13.1","label":"追问是哪只手"},{"at":17.264291666666665,"clock":"00:17.3","label":"打断回答，要求换手"},{"at":51.733333333333334,"clock":"00:51.7","label":"两手共同支撑"},{"at":55.809017074,"clock":"00:55.8","label":"交给右手"},{"at":66.972682929,"clock":"01:07.0","label":"确认，听最终回答"}],"clips":[{"channel":"user","id":1,"start":2880,"end":102720,"zh":"用最近的那只手拿起麦克风。","en":"Pick up the microphone with the hand closest to it."},{"channel":"user","id":2,"start":628210,"end":715570,"zh":"现在是左手还是右手拿着？","en":"Which hand is holding it, left or right?"},{"channel":"robot","id":1,"start":805698,"end":829218,"zh":"左手…","en":"Left hand…"},{"channel":"user","id":3,"start":828686,"end":930926,"zh":"换到另一只手上，继续举着。","en":"Switch to the other hand and keep it up."},{"channel":"robot","id":2,"start":3342422,"end":3409142,"zh":"现在是右手拿着。","en":"It's in my right hand now."}]},"d2":{"id":"d2","title":"把第一下再敲一遍","brand":"RoboDojo   /   Isaac Sim","story":"拿起小木锤，按顺序敲三下。用户接着说“把刚才第一下再敲一遍”。","note":"比较第一次和最后一次的落点。每一次触键都标有接触力，画面中的数值来自仿真传感器。","frames":2449,"time":"01:22","points":[{"at":0,"clock":"00:00.0","label":"听顺序，拿木锤"},{"at":38.632125036000005,"clock":"00:38.6","label":"第 1 下 · 第 1 片 · 6.55 N"},{"at":47.933038405000005,"clock":"00:47.9","label":"第 2 下 · 第 3 片 · 5.41 N"},{"at":51.235312139,"clock":"00:51.2","label":"第 3 下 · 第 2 片 · 4.26 N"},{"at":63.30897916666667,"clock":"01:03.3","label":"“把刚才第一下再敲一遍。”"},{"at":72.519655418,"clock":"01:12.5","label":"再敲第一片"}],"clips":[{"channel":"user","id":1,"start":3360,"end":361920,"zh":"拿起小木锤，从左往右数，敲第一片，第三片，再敲第二片。每一下都要又快又有力。","en":"Pick up the wooden mallet. Counting from the left, strike the first bar, then the third, then the second. Make each stroke quick and firm."},{"channel":"user","id":2,"start":3038831,"end":3131951,"zh":"把刚才第一下再敲一遍。","en":"Play the first note again."}]}}, order=["l1", "t1", "d1", "l2", "t2", "d2"], base="", $=id=>document.getElementById(id), v=$('player');
+const make=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt||'';if(cls)n.className=cls;return n}
+let key='',subline='',selected=-1,english=false,series=false;
+
+v.controls=false;
+$('launch').onclick=()=>start();
+v.addEventListener('error',()=>{$('problem').hidden=false; $('launch').hidden=true});
+v.addEventListener('ended',()=>{
+ if(!series)return;
+ const next=order.indexOf(key)+1;
+ if(next<order.length)playFilm(order[next],true,false,true);
+ else series=false;
+});
+const range=$('seek'),stage=$('stage');
+function playPause(){if(v.paused||v.ended)start();else v.pause()}
+function updateButtons(){
+ const active=!v.paused&&!v.ended;
+ $('launch').hidden=active||v.currentTime>0.01||Boolean(v.error);
+ $('transport').classList.toggle('playing',active);
+ $('transport').classList.toggle('silent',v.muted);
+ $('toggle').setAttribute('aria-label',active?'暂停':'播放');
+ $('mute').setAttribute('aria-label',v.muted?'取消静音':'静音');
+}
+function clock(seconds){let t=Math.max(0,Math.round(seconds*10));const z=a=>String(a).padStart(2,'0');return z(Math.floor(t/600))+':'+z(Math.floor(t%600/10))+'.'+t%10}
+function clockDisplay(t){
+ if(!key || !Number.isFinite(t))return;
+ const length=data[key].frames/30;
+ const now=Math.min(length,t);
+ const str=clock(now)+' / '+clock(length);
+ if($('tenths').textContent!==str)$('tenths').textContent=str;
+ range.max=length;
+ range.value=now;
+ range.setAttribute('aria-valuetext',str);
+ range.style.setProperty('--progress',String(100*now/length)+'%')
+}
+v.onclick=playPause;
+$('toggle').onclick=playPause;
+$('mute').onclick=()=>{v.muted=!v.muted;updateButtons()};
+range.oninput=()=>{v.currentTime=Number(range.value);clockDisplay(v.currentTime)};
+$('expand').onclick=async()=>{
+ try{if(document.fullscreenElement){await document.exitFullscreen()}else if(stage.requestFullscreen){await stage.requestFullscreen()}else if(v.webkitEnterFullscreen){v.webkitEnterFullscreen()}else v.controls=true}
+ catch{v.controls=true}
+};
+['play','pause','volumechange','ended','loadedmetadata'].forEach(x=>v.addEventListener(x,updateButtons));
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('a,button,input')||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ if(e.code==='Space'||e.key==='k'){e.preventDefault();playPause()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();v.currentTime=Math.max(0,Math.min(data[key].frames/30,v.currentTime+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?1/30:5)))}
+});
+
+function tick(time){clockDisplay(time);
+ if(time>0.01&&!$('launch').hidden)$('launch').hidden=true;
+  if(!key)return; const d=data[key];let active=0;
+  d.points.forEach((p,i)=>{if(time>=p.at)active=i});
+  if(selected!==active){[...$('marks').children].forEach((b,i)=>{b.classList.toggle('here',i===active);b.setAttribute('aria-current',i===active?'true':'false')});selected=active}
+  const s=english?d.clips.filter(c=>time*48000>=c.start&&time*48000<c.end).map(c=>(c.channel==='user'?'User · ':'Robot · ')+c.en).join('     '):'';
+  if(s!==subline){$('caption').textContent=s;subline=s}
+}
+function sync(now,metadata){tick(metadata.mediaTime);v.requestVideoFrameCallback(sync)}
+if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(sync);
+['timeupdate','loadedmetadata','seeked','pause','ended'].forEach(n=>v.addEventListener(n,()=>tick(v.currentTime)));
+function start(){v.play().catch(e=>{if(e.name!=='AbortError')v.controls=true})}
+function jump(t){v.currentTime=Math.max(0,t-1.1);tick(v.currentTime);start();if(v.getBoundingClientRect().top<0||innerWidth<760)$('view').scrollIntoView({block:'start'})}
+function playFilm(id,play,nav,more=false){
+ const address=id;
+ series=id==='six'||more;
+ if(id==='six')id=order[0];
+ $('problem').hidden=true;
+ const d=data[id];if(!d)return;key=id;selected=-1;v.pause();v.poster=base+id+'/cover.webp';v.src=base+id+'/'+id+'.mp4';v.load();
+ $('env').textContent=d.brand;$('heading').textContent=d.title;$('desc').textContent=d.story;$('result').textContent=d.note;$('cut').textContent=(id==='process'?'主片 · 改口与暂停':(series?(order.indexOf(id)+1)+'/6 · ':'')+id.toUpperCase())+'　/　1080p · 1×';$('direct').href=v.src;v.setAttribute('aria-label',d.title);$('launch').setAttribute('aria-label','播放「'+d.title+'」');
+ $('marks').replaceChildren();for(const p of d.points){const b=make('button');b.append(make('span',p.clock),document.createTextNode(p.label));b.onclick=()=>jump(p.at);$('marks').append(b)}
+ $('docs').replaceChildren();const link=(url,label)=>{let a=make('a',label);a.href=url;a.target='_blank';a.rel='noopener';$('docs').append(a)};
+ const scene={l:'libero',t:'robotwin',d:'robodojo'}[id[0]];
+ link('https://github.com/Mosi-AI/Skydive-StreamRUA/blob/main/docs/setup.md'+(scene?'#'+scene:''),scene?'部署 '+d.brand.split(' ')[0]:'部署指南');
+ link(base+id+'/zh.srt','中文 SRT');link(base+id+'/en.srt','English SRT');
+ [...$('list').children].forEach(b=>b.classList.toggle('chosen',b.dataset.take===id));
+ document.title=(id==='process'?'改口与暂停':d.title)+' · Skydive StreamRUA';
+ if(nav){try{history.replaceState(null,'','#'+address)}catch{}$('top').scrollIntoView({block:'start'})}
+ updateButtons();tick(0);if(play)start()
+}
+for(const id of order){
+ const d=data[id];let b=make('button','','item');b.dataset.take=id;let im=make('img');im.loading='lazy';im.src=base+id+'/still.webp';im.alt='';let row=make('div','','cardmeta');row.append(make('span',d.brand.split(' ')[0]+'  /  '+id.toUpperCase()),make('span',d.time));
+ b.append(im,row,make('strong',d.title),make('p',d.story));$('list').append(b)
+}
+document.querySelectorAll('[data-take]').forEach(b=>b.onclick=e=>{e.preventDefault();playFilm(b.dataset.take,true,true)});
+$('english').onclick=()=>{english=!english;$('english').setAttribute('aria-pressed',String(english));$('playing').classList.toggle('english',english);tick(v.currentTime)};
+const fromAddress=()=>{const id=location.hash.slice(1);return (Object.hasOwn(data,id)||id==='six')?id:''};
+window.addEventListener('hashchange',()=>{let n=fromAddress();if(n&&(n!==key||series))playFilm(n,false,true)});
+playFilm(fromAddress()||'process',false,false);
+if(new URLSearchParams(location.search).get('lang')==='en')$('english').click();
+</script></body></html>

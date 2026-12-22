@@ -1,0 +1,32 @@
+1
+00:00:00,020 --> 00:00:01,910
+User · Put the orange juice in the basket, please.
+
+2
+00:00:13,111 --> 00:00:14,251
+User · Have you got it?
+
+3
+00:00:15,600 --> 00:00:17,140
+User · Wait, I'd like the milk instead.
+
+4
+00:00:20,339 --> 00:00:20,639
+Robot · I…
+
+5
+00:01:01,260 --> 00:01:07,200
+User · Slowly lift the pot with both hands. Keep it level, at least five centimeters off the table, and bring it ten centimeters toward me.
+
+6
+00:01:23,006 --> 00:01:23,546
+User · Pause.
+
+7
+00:01:26,834 --> 00:01:28,354
+User · Go on. Hold it there.
+
+8
+00:01:50,015 --> 00:01:52,285
+Robot · I'm holding the pot level with both hands.
+

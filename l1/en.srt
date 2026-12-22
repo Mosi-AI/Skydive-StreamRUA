@@ -1,0 +1,16 @@
+1
+00:00:00,020 --> 00:00:01,910
+User · Put the orange juice in the basket, please.
+
+2
+00:00:13,111 --> 00:00:14,251
+User · Have you got it?
+
+3
+00:00:15,600 --> 00:00:17,140
+User · Wait, I'd like the milk instead.
+
+4
+00:00:20,339 --> 00:00:20,639
+Robot · I…
+

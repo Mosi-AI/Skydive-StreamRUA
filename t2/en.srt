@@ -1,0 +1,20 @@
+1
+00:00:00,060 --> 00:00:02,140
+User · Pick up the microphone with the hand closest to it.
+
+2
+00:00:13,088 --> 00:00:14,908
+User · Which hand is holding it, left or right?
+
+3
+00:00:16,785 --> 00:00:17,275
+Robot · Left hand…
+
+4
+00:00:17,264 --> 00:00:19,394
+User · Switch to the other hand and keep it up.
+
+5
+00:01:09,634 --> 00:01:11,024
+Robot · It's in my right hand now.
+
