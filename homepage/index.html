@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Skydive StreamRUA：面向语音交互与运动中动态重规划的流式具身智能控制框架。边思考边行动、跨意图持续物理记忆、双源视觉监督与并发语音对话，统一驱动 LIBERO、RoboTwin 与 RoboDojo。">
+  <meta property="og:title" content="Skydive StreamRUA · 流式具身智能控制框架">
+  <meta property="og:description" content="用户意图可以瞬间改变，物理状态必须延续。让机器人在运动中听懂改口、回答问题并从当前物理状态继续规划。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/hero-l1-real.jpg">
+  <title>Skydive StreamRUA · 流式具身智能控制框架</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 34'%3E%3Cpath fill='%23195bc8' d='M0 1h48l-6 8H6zM8 13h32l-6 8H14zM16 25h16l-6 8h-4z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#demos" data-i18n="skip">跳至六场实录</a>
+
+  <!-- 1. Floating Pill Navigation -->
+  <header id="masthead">
+    <div class="navbar">
+      <a class="brand" href="#overview" aria-label="Skydive StreamRUA 首页">
+        <svg viewBox="0 0 48 34" aria-hidden="true"><path fill="currentColor" d="M0 1h48l-6 8H6zM8 13h32l-6 8H14zM16 25h16l-6 8h-4z"/></svg>
+        <span><b>Skydive</b> StreamRUA</span>
+      </a>
+      <nav id="main-nav" aria-label="主导航">
+        <a href="#overview" aria-current="location" data-i18n="nav.overview">概览</a>
+        <a href="#memory-continuity" data-i18n="nav.memory">物理记忆</a>
+        <a href="#try-streamrua" data-i18n="nav.try">亲自体验</a>
+        <a href="#architecture" data-i18n="nav.architecture">核心创新</a>
+        <a href="#demos" data-i18n="nav.demos">六场实录</a>
+        <a href="#runtime" data-i18n="nav.runtime">运行时</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to English">EN</button>
+        <a class="cta-pill" href="https://github.com/Mosi-AI/Skydive-StreamRUA" target="_blank" rel="noopener">
+          <span class="play-note" aria-hidden="true"><span data-i18n="nav.sourceCode">项目源码</span>
+            <svg viewBox="0 0 50 26"><path d="M2 10C18 29 34 16 26 9C18 2 12 27 47 8M36 6L47 8L42 18"/></svg>
+          </span>
+          GitHub <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </div>
+      <button class="menu" type="button" aria-label="切换导航菜单" aria-controls="main-nav" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. Section 1: Brand-Forward Spotlight Hero Carousel -->
+    <section class="spotlight" id="overview" aria-label="核心亮点演示" aria-roledescription="carousel">
+      <div class="slides" tabindex="0" aria-label="使用左右方向键切换亮点场景">
+        <!-- Slide 1: Cobalt Blue — Stream Replan (Real LIBERO / MuJoCo 1080p Capture) -->
+        <article class="slide t-cobalt current" data-slide="0" aria-label="L1 持物改口与流式重规划">
+          <img class="slide-bg" id="hero-s1-bg" src="assets/hero-l1-real.jpg" alt="LIBERO MuJoCo 真实仿真画面：Franka Panda 机械臂手持橙汁悬停在篮子上方，准备响应语音改口转向牛奶盒">
+          <div class="slide-meta">
+            <span><b>L1</b> <span data-i18n="hero.s1.meta">持物改口 · 流式重规划</span> <small>LIBERO · Panda</small></span>
+            <div class="hero-view-toggle" role="group" aria-label="切换实景定格与实景动态">
+              <button type="button" class="hero-view-btn active" data-hero-view="concept" aria-pressed="true" data-i18n="hero.view.concept">实景定格</button>
+              <button type="button" class="hero-view-btn" data-hero-view="sim" aria-pressed="false" data-i18n="hero.view.sim">实景动态</button>
+            </div>
+          </div>
+
+          <div class="slide-copy">
+            <div class="hero-brand-pill"><span class="brand-dot" aria-hidden="true"></span><span>Skydive StreamRUA</span> · <span data-i18n="hero.brandSub">Streaming Robot-Use Agent</span></div>
+            <h1 data-i18n-html="hero.s1.title">用户意图可以瞬间改变，<br>物理状态必须延续。</h1>
+            <p data-i18n="hero.s1.desc">让机器人在运动中听懂改口、回答问题，并从当前物理状态继续规划。</p>
+            <div class="actions">
+              <a class="pill solid" id="watch-main-film" href="#research">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"/></svg>
+                <span data-i18n="hero.s1.cta1">观看主片 01:52</span>
+              </a>
+              <a class="pill outline" href="#try-streamrua" data-i18n="hero.s1.cta2">亲自体验 Try StreamRUA ↓</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Slide 2: Emerald Teal — Bimanual Pot Hold & Air Handover (Real RoboTwin / SAPIEN) -->
+        <article class="slide t-emerald following" data-slide="1" aria-label="T1 与 T2 双臂承重暂停与空中换手" aria-hidden="true">
+          <img class="slide-bg" src="assets/hero-t1-real.jpg" onerror="this.onerror=null;this.src='assets/t1-004.webp'" alt="RoboTwin SAPIEN 真实仿真画面：双臂 Franka Panda 水平共同端起锅具并稳定悬停">
+          <div class="slide-meta">
+            <span><b>T1 / T2</b> <span data-i18n="hero.s2.meta">双臂承重暂停与空中换手</span> <small>RoboTwin · 双 Panda</small></span>
+            <button type="button" class="pill outline" style="min-height:34px;padding:0 14px;font-size:.82rem" data-open-demo="t1" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"/></svg>
+              <span data-i18n="hero.watchDemo">观看演示</span>
+            </button>
+          </div>
+
+          <div class="slide-copy">
+            <h2 data-i18n="hero.s2.title">双臂协同承重，暂停期间保持负载姿态</h2>
+            <p data-i18n="hero.s2.desc">MultiHand 独立追踪每只末端的接触相位与负载归属：半空叫停保持锅具水平与夹持状态，回答过程中接受新指令并完成双臂空中交接。</p>
+            <div class="actions">
+              <button type="button" class="pill solid" data-open-demo="t1" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"/></svg>
+                <span data-i18n="hero.s2.cta1">观看端锅演示</span>
+              </button>
+              <button type="button" class="pill outline" data-open-demo="t2" aria-haspopup="dialog" data-i18n="hero.s2.cta2">观看换手演示</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Slide 3: Warm Gold — Perturbation Recovery & Episodic Memory (Real RoboDojo / Isaac Sim) -->
+        <article class="slide t-amber previous" data-slide="2" aria-label="D1 与 D2 外力扰动自恢复与跨轮记忆" aria-hidden="true">
+          <img class="slide-bg" src="assets/hero-d1-real.jpg" alt="RoboDojo Isaac Sim 真实仿真画面：双臂 ARX X5 在外力扰动后沿桌面将红色 T 型积木精准推回灰色轮廓">
+          <div class="slide-meta">
+            <span><b>D1 / D2</b> <span data-i18n="hero.s3.meta">外力扰动自恢复与跨轮记忆</span> <small>RoboDojo · 双 ARX X5</small></span>
+            <button type="button" class="pill outline" style="min-height:34px;padding:0 14px;font-size:.82rem" data-open-demo="d1" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"/></svg>
+              <span data-i18n="hero.watchDemo">观看演示</span>
+            </button>
+          </div>
+
+          <div class="slide-copy">
+            <h2 data-i18n="hero.s3.title">感知环境扰动，重新观测并自主纠偏</h2>
+            <p data-i18n="hero.s3.desc">融合本地 Jev 与远端 Luna 独立交叉核验，在 22 N 外力偏转后重新规划推力方向对齐至 7 mm 内，并凭情景记忆精准复奏乐音。</p>
+            <div class="actions">
+              <button type="button" class="pill solid" data-open-demo="d1" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"/></svg>
+                <span data-i18n="hero.s3.cta1">观看扰动对齐</span>
+              </button>
+              <button type="button" class="pill outline" data-open-demo="d2" aria-haspopup="dialog" data-i18n="hero.s3.cta2">观看木琴复奏</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="carousel-tools">
+        <button id="previous" type="button" aria-label="上一个亮点场景">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+        </button>
+        <div class="dots" role="group" aria-label="选择亮点场景">
+          <button type="button" aria-label="L1 持物改口与流式重规划" aria-pressed="true"></button>
+          <button type="button" aria-label="T1 / T2 双臂承重暂停与空中换手" aria-pressed="false"></button>
+          <button type="button" aria-label="D1 / D2 外力扰动自恢复与跨轮记忆" aria-pressed="false"></button>
+        </div>
+        <button id="next" type="button" aria-label="下一个亮点场景">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Section 2: Featured Film & Abstract -->
+    <section id="research" aria-labelledby="film-title">
+      <div class="research-body frame">
+        <div class="film" id="film">
+          <h2 id="film-title" data-i18n="film.heading">什么是流式具身智能控制？</h2>
+
+          <figure class="screen">
+            <video id="intro-video" playsinline preload="none" poster="assets/preview.webp" aria-label="Skydive StreamRUA 主片：改口与暂停">
+              <source src="https://mosi-ai.github.io/Skydive-StreamRUA/process/process.mp4" type="video/mp4">
+            </video>
+            <button class="cover" id="film-cover" type="button" aria-label="播放完整主片《改口与暂停》，1分52秒">
+              <span class="round-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+              <span data-i18n="film.coverLabel">播放完整主片《改口与暂停》 · 01:52</span>
+            </button>
+          </figure>
+
+          <div class="chapter-bar" role="group" aria-label="主片关键时刻跳转">
+            <button type="button" class="chapter-chip active" data-seek="0" aria-pressed="true">
+              <time>00:00</time> <span data-i18n="film.ch1">抓橙汁</span>
+            </button>
+            <button type="button" class="chapter-chip" data-seek="15.0" aria-pressed="false">
+              <time>00:15</time> <span data-i18n="film.ch2">持物改口</span>
+            </button>
+            <button type="button" class="chapter-chip" data-seek="30.0" aria-pressed="false">
+              <time>00:30</time> <span data-i18n="film.ch3">牛奶横移 64mm</span>
+            </button>
+            <button type="button" class="chapter-chip" data-seek="61.2" aria-pressed="false">
+              <time>01:01</time> <span data-i18n="film.ch4">双臂端锅暂停</span>
+            </button>
+          </div>
+
+          <p data-i18n-html="film.p1">传统机器人控制链路往往在完整规划结束后才启动执行，一旦用户在途中改口、插话或环境突发移位，整条计划便只能中断重来。<strong>Skydive StreamRUA</strong> 将语音监听、意图仲裁、流式动作生成、物理记忆追踪与视觉监督解耦为并行闭环。</p>
+          <p data-i18n-html="film.p2">当机械臂举起橙汁悬停在篮子上方时听到“等等，我想要牛奶”，系统及时撤销未执行的未来队列，依托持续的<strong>物理状态记忆</strong>先安全归还橙汁，在重观测中捕获牛奶 64 mm 横移并一次修正抓取——随后在双臂端锅任务中即时响应“暂停”并稳持负载。</p>
+        </div>
+
+        <details class="abstract" id="abstract" open>
+          <summary>
+            <h2 data-i18n="abstract.heading">核心摘要 · Abstract</h2>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+          </summary>
+          <div class="abstract-text">
+            <p data-i18n-html="abstract.p1">在真实人机协同场景中，人类指令随时可能发生追问、追加、改口甚至紧急叫停，而被操控物体的接触关系、负载分布与空间位姿却必须连续演进。为此，我们提出 <strong>Skydive StreamRUA</strong>——一套面向实时语音交互与连续动态重规划的<strong>流式具身智能控制框架</strong>，围绕三大核心机制重构机器人运行时：</p>
+            <ul class="pillar-list">
+              <li class="t-cobalt" data-i18n-html="abstract.l1"><strong>边思考，边行动（Stream-While-Acting）：</strong>Astra 规划器以逐行流式方式输出可执行动作，首行通过安全与兼容性校验即可立刻启动执行；调度器在机械臂运动期间非阻塞预取后续动作段，实现意图变更与环境扰动下的平稳接管。</li>
+              <li class="t-emerald" data-i18n-html="abstract.l2"><strong>改变计划，保留物理记忆（Persistent Physical Custody）：</strong>单控制线程以确定性频率维持 <code>PhysicalMemory</code> 与 <code>MultiHand</code> 末端账本，跨任务保留每只手的持物身份、夹爪驱动与接触历史，确保“改口放回”、“半空悬停”与“空中换手”均无负载丢失。</li>
+              <li class="t-amber" data-i18n-html="abstract.l3"><strong>双源独立监督与并发对话（Dual-Source Verification &amp; Grounded Dialogue）：</strong>融合本地 <code>VisualReviewer</code> 与远端 <code>Luna</code> 交叉复核以触发 Astra 最终裁决，同时由独立对话线程执行四维事实核验，在运动过程中实时回答进度追问，并支持流式插话检测与语音播放中断。</li>
+            </ul>
+            <p data-i18n-html="abstract.p2">一套统一的模块化 <code>Runtime</code> 无缝驱动 <strong>LIBERO</strong>（单臂 Franka Panda）、<strong>RoboTwin</strong>（双臂 Franka Panda）与 <strong>RoboDojo</strong>（双臂 ARX X5）三大物理引擎与机器人构型，并开放可插拔的模型与设备协议，为新一代交互式具身智能体提供坚实底座。</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="metrics-strip frame" aria-label="核心能力指标">
+        <div class="metric-card t-cobalt">
+          <strong>3</strong>
+          <span data-i18n="metrics.m1.label">仿真平台与构型</span>
+          <small data-i18n="metrics.m1.sub">LIBERO · RoboTwin · RoboDojo</small>
+        </div>
+        <div class="metric-card t-emerald">
+          <strong>6</strong>
+          <span data-i18n="metrics.m2.label">端到端语音操控实录</span>
+          <small data-i18n="metrics.m2.sub">总计 09:31 原速执行</small>
+        </div>
+        <div class="metric-card t-cobalt">
+          <strong>5</strong>
+          <span data-i18n="metrics.m3.label">并发模型与语音子系统</span>
+          <small data-i18n="metrics.m3.sub">ASR · Jev · Astra · Luna · TTS</small>
+        </div>
+        <div class="metric-card t-amber">
+          <strong>4</strong>
+          <span data-i18n="metrics.m4.label">核心意图编排原语</span>
+          <small data-i18n="metrics.m4.sub">KEEP · APPEND · REPLACE · HOLD</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Section 3 (NEW): Change Plans, Keep Physical Memory (#memory-continuity) -->
+    <section id="memory-continuity" class="memory-section" aria-labelledby="memory-title">
+      <div class="memory-head frame">
+        <span class="section-eyebrow t-emerald" data-i18n="mem.eyebrow">CORE INSIGHT · 持续物理记忆</span>
+        <h2 id="memory-title" data-i18n="mem.title">改变计划，保留物理记忆</h2>
+        <p data-i18n="mem.desc">用户指令可以随时改变，但已经发生的抓取、接触力与空间位姿依然真实存在。StreamRUA 将可变意图流与连续物理状态解耦，确保每一次改口都从当前真实状态平稳延续。</p>
+      </div>
+
+      <div class="dual-timeline-card frame" id="memory-timeline" data-active-step="2">
+        <div class="timeline-toolbar">
+          <div class="timeline-steps" role="tablist" aria-label="物理记忆演进步骤">
+            <button type="button" role="tab" class="step-pill" data-mem-step="0" aria-selected="false" aria-pressed="false" data-i18n="mem.step0">01 初始指令</button>
+            <button type="button" role="tab" class="step-pill" data-mem-step="1" aria-selected="false" aria-pressed="false" data-i18n="mem.step1">02 抓取橙汁</button>
+            <button type="button" role="tab" class="step-pill active" data-mem-step="2" aria-selected="true" aria-pressed="true" data-i18n="mem.step2">03 途中改口 · REPLACE</button>
+            <button type="button" role="tab" class="step-pill" data-mem-step="3" aria-selected="false" aria-pressed="false" data-i18n="mem.step3">04 安全放回橙汁</button>
+            <button type="button" role="tab" class="step-pill" data-mem-step="4" aria-selected="false" aria-pressed="false" data-i18n="mem.step4">05 重新定位抓牛奶</button>
+          </div>
+          <button type="button" class="timeline-play-btn" id="memory-autoplay" aria-pressed="false" data-i18n="mem.autoplay">▶ 自动演进</button>
+        </div>
+
+        <div class="dual-tracks">
+          <!-- Track 1: User Intent -->
+          <div class="track-row track-intent is-intent t-cobalt">
+            <div class="track-label is-intent">
+              <strong data-i18n="mem.trackIntent">用户意图</strong>
+              <span>User Intent</span>
+            </div>
+            <div class="intent-rail">
+              <div class="intent-node revoked" data-intent-node="0">
+                <strong data-i18n="mem.in0.title">拿橙汁</strong>
+                <small class="node-sub" data-i18n="mem.in0.sub">“帮我把橙汁放进篮子里”</small>
+              </div>
+              <div class="rail-line is-switch" data-rail-line="0" aria-hidden="true"></div>
+              <div class="intent-node is-switch active" data-intent-node="1">
+                <strong data-i18n="mem.in1.title">⚡ 中途改口</strong>
+                <small class="node-sub" data-i18n="mem.in1.sub">“等等，我想要牛奶”</small>
+              </div>
+              <div class="rail-line" data-rail-line="1" aria-hidden="true"></div>
+              <div class="intent-node" data-intent-node="2">
+                <strong data-i18n="mem.in2.title">拿牛奶</strong>
+                <small class="node-sub" data-i18n="mem.in2.sub">重新规划抓取目标</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical Bridge -->
+          <div class="replace-bridge active is-active" id="replace-bridge">
+            <span class="bridge-badge" data-i18n="mem.bridge">↓ REPLACE · 撤销未执行旧队列，保留物理账本</span>
+          </div>
+
+          <!-- Track 2: Physical State -->
+          <div class="track-row track-physical is-physical t-emerald">
+            <div class="track-label is-physical">
+              <strong data-i18n="mem.trackPhys">物理状态</strong>
+              <span>Physical State</span>
+            </div>
+            <div class="physical-rail">
+              <div class="phys-node passed" data-phys-node="0">
+                <strong data-i18n="mem.pn0">空手</strong>
+              </div>
+              <div class="phys-node passed" data-phys-node="1">
+                <strong data-i18n="mem.pn1">抓取橙汁</strong>
+              </div>
+              <div class="phys-node active" data-phys-node="2">
+                <strong data-i18n="mem.pn2">持有橙汁</strong>
+              </div>
+              <div class="phys-node" data-phys-node="3">
+                <strong data-i18n="mem.pn3">放回橙汁</strong>
+              </div>
+              <div class="phys-node" data-phys-node="4">
+                <strong data-i18n="mem.pn4">抓取牛奶</strong>
+              </div>
+              <div class="continuity-brace active is-active" id="continuity-brace">
+                <span class="continuity-label" data-i18n="mem.brace">状态连续 · 持物归属与夹爪驱动完整保留</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-insight" aria-live="polite">
+          <div class="insight-box is-intent">
+            <small class="insight-label" data-i18n="mem.kickerIntent">意图层状态 · Intent Layer</small>
+            <strong id="mem-intent-title">Jev 仲裁 REPLACE：撤销未执行的投篮队列</strong>
+            <p id="mem-intent-desc">用户中途改口“等等，我想要牛奶”，系统将原“放进篮子”后续队列标为失效并切入新版本规划。</p>
+          </div>
+          <div class="insight-box is-physical">
+            <small class="insight-label" data-i18n="mem.kickerPhys">物理记忆账本 · PhysicalMemory</small>
+            <strong id="mem-phys-title">状态连续：橙汁仍由夹爪稳固持有</strong>
+            <p id="mem-phys-desc">PhysicalMemory 跨任务保留当前持物身份与夹爪驱动状态，绝不因意图替换而丢失负载或直接松爪。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="memory-figure-card frame">
+        <button type="button" class="figure-zoom" id="memory-figure-zoom" aria-haspopup="dialog" aria-controls="figure-detail" aria-label="放大查看 L1 实景物理连续性帧序列">
+          <img src="assets/fig-physical-memory-real.jpg" loading="lazy" alt="Skydive StreamRUA L1 实景物理连续性 5 帧序列：空手就绪、抓取橙汁、持物改口、安全放回橙汁、重定位放牛奶">
+        </button>
+        <div class="figure-caption-bar">
+          <span>
+            <strong>Real Rollout Fig.</strong> —
+            <span data-i18n="mem.figCaption">截取自 L1（LIBERO / MuJoCo）真实 1080p 仿真实录：00:15.8 用户改口后，物理记忆完整延续持物状态并先将橙汁安全放回桌面，随后重新观测并完成牛奶放置。</span>
+          </span>
+          <button type="button" id="open-memory-zoom" aria-haspopup="dialog" aria-controls="figure-detail">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>
+            <span data-i18n="arch.zoom">放大查看</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Section 4 (NEW): Try StreamRUA Interactive Playground (#try-streamrua) -->
+    <section id="try-streamrua" class="try-section" aria-labelledby="try-title">
+      <div class="try-head frame">
+        <span class="section-eyebrow t-cobalt" data-i18n="try.eyebrow">TRY STREAMRUA · 交互式示意</span>
+        <h2 id="try-title" data-i18n="try.title">如果机器人已经开始执行，你现在改变主意会发生什么？</h2>
+        <p data-i18n="try.desc">点击右侧不同语音指令，实时切换观察系统决策、仿真演示画面与动作队列变化。以下内容基于预录仿真画面与状态机交互示意，无需在线部署大模型。</p>
+      </div>
+
+      <div class="try-stage frame">
+        <div class="try-viewport">
+          <div class="try-media-wrap">
+            <img id="try-media-img" class="try-media" src="assets/l1-003.webp" alt="L1 持物改口仿真演示画面">
+            <video id="try-media-video" class="try-video" controls playsinline preload="none" hidden></video>
+            <div class="try-top-bar">
+              <span class="try-op-badge" id="try-op-badge" data-op="REPLACE">Jev 决策 · REPLACE</span>
+              <span class="try-badge-note" data-i18n="try.walkthroughBadge">交互式示意</span>
+            </div>
+          </div>
+          <div class="try-caption-bar">
+            <div class="try-caption-text">
+              <strong id="try-caption-quote">“等等，我想要牛奶”</strong>
+              <span id="try-caption-behavior">替换目标并重新规划：先放回手中橙汁，再重新观测并抓取牛奶</span>
+            </div>
+            <button type="button" class="try-mp4-btn" id="try-play-mp4" data-i18n="try.playMp4">▶ 播放原速录像</button>
+          </div>
+        </div>
+
+        <div class="try-commands" role="radiogroup" aria-label="选择语音指令体验流式调度">
+          <button type="button" class="try-cmd-card" data-try="keep" role="radio" aria-checked="false" aria-pressed="false">
+            <div class="try-cmd-top">
+              <strong class="try-cmd-quote" data-i18n="try.cmd.keep.quote">“继续刚才的任务”</strong>
+              <span class="op-chip" data-op="KEEP">KEEP</span>
+            </div>
+            <p class="try-cmd-desc" data-i18n="try.cmd.keep.desc">保持当前任务与运动队列，平稳完成原有目标</p>
+          </button>
+
+          <button type="button" class="try-cmd-card" data-try="append" role="radio" aria-checked="false" aria-pressed="false">
+            <div class="try-cmd-top">
+              <strong class="try-cmd-quote" data-i18n="try.cmd.append.quote">“还有，把最上面的抽屉完全打开”</strong>
+              <span class="op-chip" data-op="APPEND">APPEND</span>
+            </div>
+            <p class="try-cmd-desc" data-i18n="try.cmd.append.desc">不中断当前动作，在队列尾部无缝追加新任务</p>
+          </button>
+
+          <button type="button" class="try-cmd-card active" data-try="replace" role="radio" aria-checked="true" aria-pressed="true">
+            <div class="try-cmd-top">
+              <strong class="try-cmd-quote" data-i18n="try.cmd.replace.quote">“等等，我想要牛奶”</strong>
+              <span class="op-chip" data-op="REPLACE">REPLACE</span>
+            </div>
+            <p class="try-cmd-desc" data-i18n="try.cmd.replace.desc">撤销未执行的旧队列，先放回手中橙汁再重规划抓牛奶</p>
+          </button>
+
+          <button type="button" class="try-cmd-card" data-try="hold" role="radio" aria-checked="false" aria-pressed="false">
+            <div class="try-cmd-top">
+              <strong class="try-cmd-quote" data-i18n="try.cmd.hold.quote">“暂停一下”</strong>
+              <span class="op-chip" data-op="HOLD">HOLD</span>
+            </div>
+            <p class="try-cmd-desc" data-i18n="try.cmd.hold.desc">立刻暂停轨迹推进，双臂继续保持当前夹持与负载姿态</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="try-telemetry frame" aria-live="polite" aria-label="实时状态机遥测">
+        <div class="tel-card">
+          <span class="tel-label" data-i18n="try.tel.utterance">当前用户指令</span>
+          <strong class="tel-value" id="tel-utterance">“等等，我想要牛奶”</strong>
+        </div>
+        <div class="tel-card is-custody">
+          <span class="tel-label" data-i18n="try.tel.held">当前持有物体</span>
+          <strong class="tel-value" id="tel-held">橙汁（PhysicalMemory 持续保留持物记录）</strong>
+        </div>
+        <div class="tel-card is-active">
+          <span class="tel-label" data-i18n="try.tel.active">正在执行的动作</span>
+          <strong class="tel-value" id="tel-active">RETURN(orange_juice → table_safe) · 安全放回</strong>
+        </div>
+        <div class="tel-card is-revoked">
+          <span class="tel-label" data-i18n="try.tel.revoked">已撤销的动作</span>
+          <strong class="tel-value revoked-text" id="tel-revoked">PLACE(orange_juice → basket) [已撤销]</strong>
+        </div>
+        <div class="tel-card">
+          <span class="tel-label" data-i18n="try.tel.next">下一步计划</span>
+          <strong class="tel-value" id="tel-next">OBSERVE(milk) → 重新定位并抓取牛奶入篮</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Section 5: Architecture & Five Core Innovations -->
+    <section id="architecture" class="paper" aria-labelledby="arch-heading">
+      <div class="figure-header frame">
+        <div>
+          <h2 id="arch-heading" data-i18n="arch.heading">系统架构与五大核心创新</h2>
+          <p data-i18n="arch.sub">切换查看三大能力支柱与完整三轨控制流水线，点击任意图幅放大审阅细节。</p>
+        </div>
+        <div class="figure-tabs" role="tablist" aria-label="切换系统架构图">
+          <button type="button" role="tab" class="figure-tab active" data-fig="pillars" aria-selected="true" aria-pressed="true" data-i18n="arch.tab.pillars">三大平台实景全景</button>
+          <button type="button" role="tab" class="figure-tab" data-fig="pipeline" aria-selected="false" aria-pressed="false" data-i18n="arch.tab.pipeline">完整三轨控制流水线</button>
+        </div>
+      </div>
+
+      <div class="figure-stage frame">
+        <button type="button" class="figure-zoom" id="figure-zoom-trigger" aria-haspopup="dialog" aria-controls="figure-detail" aria-label="放大查看当前架构图">
+          <img id="active-figure-img" src="assets/fig-three-pillars-real.jpg" alt="Skydive StreamRUA 三大真实仿真平台全景：LIBERO 单臂改口、RoboTwin 双臂端锅、RoboDojo 双臂扰动对齐">
+        </button>
+        <div class="figure-caption-bar">
+          <span>
+            <strong id="active-figure-tag">Fig. 1</strong> —
+            <span id="active-figure-caption">三大真实仿真平台实景全景：同一套流式运行时无缝驱动 LIBERO 单臂改口、RoboTwin 双臂承重暂停与 RoboDojo 外力扰动对齐。</span>
+          </span>
+          <button type="button" id="open-figure-zoom" aria-haspopup="dialog" aria-controls="figure-detail">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>
+            <span data-i18n="arch.zoom">放大查看</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="innovations-grid frame">
+        <article class="innovation-card t-cobalt">
+          <span class="inno-tag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            01 · Streaming Planning
+          </span>
+          <h3 data-i18n="inn.i1.title">边思考，边行动</h3>
+          <p data-i18n="inn.i1.desc">Astra 逐行流式输出结构化动作，首行通过语法与物理前置校验即可立刻启动机械臂；双通道非阻塞推理结合动态跑道前瞻（NEXT / OBSERVE / END），在运动途中平稳衔接下一段规划。</p>
+          <div class="inno-modules">
+            <code>Pipeline</code><code>Inference</code><code>Program</code>
+          </div>
+          <div class="inno-stat" data-i18n="inn.i1.stat">首行校验即动 · 动态跑道前瞻</div>
+        </article>
+
+        <article class="innovation-card t-emerald">
+          <span class="inno-tag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            02 · Persistent Physical Memory
+          </span>
+          <h3 data-i18n="inn.i2.title">改变计划，保留物理记忆</h3>
+          <p data-i18n="inn.i2.desc">跨任务持久维护每只末端的持物归属、夹爪驱动与接触历史，单一末端松开不会抹除另一端负载；融合 80 mm 平行夹爪标定与 ≥4 mm 离爪安全联锁，从底层杜绝误放与跌落。</p>
+          <div class="inno-modules">
+            <code>PhysicalMemory</code><code>MultiHand</code><code>ParallelJaw</code>
+          </div>
+          <div class="inno-stat" data-i18n="inn.i2.stat">80 mm 行程标定 · ≥4 mm 离爪安全联锁</div>
+        </article>
+
+        <article class="innovation-card t-cobalt">
+          <span class="inno-tag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            03 · Online Replanning
+          </span>
+          <h3 data-i18n="inn.i3.title">随时改口，即时重规划</h3>
+          <p data-i18n="inn.i3.desc">Jev 结合实时持物快照执行字符指针指代消解，精准判定 KEEP / APPEND / REPLACE / HOLD 四大编排原语；版本化新鲜度门控确保每次改口及时撤销未执行的过期队列，杜绝旧指令回放。</p>
+          <div class="inno-modules">
+            <code>Arbiter</code><code>Jev</code><code>Runtime</code>
+          </div>
+          <div class="inno-stat" data-i18n="inn.i3.stat">4 大意图原语 · 版本化新鲜度门控</div>
+        </article>
+
+        <article class="innovation-card t-amber">
+          <span class="inno-tag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            04 · Visual Supervision &amp; Recovery
+          </span>
+          <h3 data-i18n="inn.i4.title">主动发现偏差，自主纠正</h3>
+          <p data-i18n="inn.i4.desc">本地 VisualReviewer 与远端 Luna 独立并行巡检，仅在跨来源连续核验（streak ≥ 2）一致时提出异常质疑；结合 24 mm 深度扰动检测自动触发重新取景，由 Astra 给出闭环修正裁决。</p>
+          <div class="inno-modules">
+            <code>SemanticWatch</code><code>Luna</code><code>Supervision</code>
+          </div>
+          <div class="inno-stat" data-i18n="inn.i4.stat">双源交叉核验 (streak ≥ 2) · 24 mm 深度扰动感知</div>
+        </article>
+
+        <article class="innovation-card t-emerald">
+          <span class="inno-tag">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            05 · Concurrent Embodied Dialogue
+          </span>
+          <h3 data-i18n="inn.i5.title">一边行动，一边对话</h3>
+          <p data-i18n="inn.i5.desc">独立对话线程在执行期间实时响应进度追问，播音前严格执行四维事实核验（SUPPORTED / UPDATE / CURRENT / DIRECT），支持流式插话检测与语音播放中断。</p>
+          <div class="inno-modules">
+            <code>Dialogue</code><code>Speaker</code><code>Hearing</code>
+          </div>
+          <div class="inno-stat" data-i18n="inn.i5.stat">四维播前事实核验 · 流式插话检测与播音中断</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. Section 6: Six Multi-Platform Demonstrations -->
+    <section id="demos" aria-labelledby="demos-title">
+      <div class="section-heading frame">
+        <h2 id="demos-title" data-i18n="demos.heading">三大仿真平台 · 六大端到端实录</h2>
+        <p data-i18n="demos.sub">同一套流式运行时无缝驱动单臂与双臂构型，点击任意场景查看原速录像、关键时刻时间线与完整对话脚本。</p>
+      </div>
+
+      <!-- Platform Band 1: LIBERO -->
+      <div class="platform-band frame t-cobalt">
+        <div class="band-head">
+          <h3><span>LIBERO</span> <em style="font-style:normal" data-i18n="demos.p1.title">单臂 Franka Panda</em></h3>
+          <p>MuJoCo · 7-DoF Single-Arm · Streaming Replanning &amp; Multi-Turn Memory</p>
+        </div>
+        <div class="demo-grid">
+          <button type="button" class="demo-card" data-open-demo="l1" aria-haspopup="dialog">
+            <div class="demo-thumb">
+              <img src="assets/l1-003.webp" loading="lazy" alt="L1 持物时改拿牛奶 仿真演示">
+              <span class="demo-play-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                L1 · 01:01
+              </span>
+            </div>
+            <div class="demo-body">
+              <h4 data-i18n="demo.l1.title">持物时改拿牛奶</h4>
+              <p data-i18n="demo.l1.summary">夹爪正握着橙汁悬停篮子上方，用户中途改口要牛奶；机器人放回橙汁并在牛奶横移 64 mm 后重新取景精准抓取放置。</p>
+              <div class="demo-cue" data-i18n-html="demo.l1.cue"><strong>语音改口：</strong>“等等，我想要牛奶。”</div>
+              <div class="demo-specs">
+                <span data-i18n="demo.l1.s1">−64 mm 扰动恢复</span>
+                <span data-i18n="demo.l1.s2">持物记忆归还</span>
+                <span>REPLACE</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="demo-card" data-open-demo="l2" aria-haspopup="dialog">
+            <div class="demo-thumb">
+              <img src="assets/l2-005.webp" loading="lazy" alt="L2 把抽屉恢复原样 仿真演示">
+              <span class="demo-play-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                L2 · 03:13
+              </span>
+            </div>
+            <div class="demo-body">
+              <h4 data-i18n="demo.l2.title">把抽屉恢复原样</h4>
+              <p data-i18n="demo.l2.summary">历经关闭、追加打开顶层与五轮连续语音交互后，系统依托跨轮情景记忆精准复原最初底层抽屉开度，误差控制在 10 mm 以内。</p>
+              <div class="demo-cue" data-i18n-html="demo.l2.cue"><strong>跨轮指代：</strong>“把抽屉恢复到我进来时的样子。”</div>
+              <div class="demo-specs">
+                <span data-i18n="demo.l2.s1">5 轮连续对话</span>
+                <span data-i18n="demo.l2.s2">≤10 mm 精准复原</span>
+                <span>APPEND</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Platform Band 2: RoboTwin -->
+      <div class="platform-band frame t-emerald">
+        <div class="band-head">
+          <h3><span>RoboTwin</span> <em style="font-style:normal" data-i18n="demos.p2.title">双臂 Franka Panda</em></h3>
+          <p>SAPIEN 250 Hz · Dual-Arm Bimanual · Load Custody &amp; Mid-Air Handover</p>
+        </div>
+        <div class="demo-grid">
+          <button type="button" class="demo-card" data-open-demo="t1" aria-haspopup="dialog">
+            <div class="demo-thumb">
+              <img src="assets/t1-004.webp" loading="lazy" alt="T1 双臂端锅，暂停后继续 仿真演示">
+              <span class="demo-play-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                T1 · 00:58
+              </span>
+            </div>
+            <div class="demo-body">
+              <h4 data-i18n="demo.t1.title">双臂端锅，暂停后继续</h4>
+              <p data-i18n="demo.t1.summary">双臂协同端起锅具并响应“暂停”指令，保持 ≤5° 水平倾角稳稳承重悬停，听见“继续”后平稳前送至目标位姿。</p>
+              <div class="demo-cue" data-i18n-html="demo.t1.cue"><strong>半空叫停：</strong>“暂停。” → “继续，到那儿就端着。”</div>
+              <div class="demo-specs">
+                <span data-i18n="demo.t1.s1">≤5° 水平保持</span>
+                <span data-i18n="demo.t1.s2">≥1.5 s 承重悬停</span>
+                <span>HOLD</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="demo-card" data-open-demo="t2" aria-haspopup="dialog">
+            <div class="demo-thumb">
+              <img src="assets/t2-006.webp" loading="lazy" alt="T2 回答中途换手 仿真演示">
+              <span class="demo-play-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                T2 · 01:11
+              </span>
+            </div>
+            <div class="demo-body">
+              <h4 data-i18n="demo.t2.title">回答中途换手</h4>
+              <p data-i18n="demo.t2.summary">机器人刚说出“左手…”即在回答过程中接受新指令，立即中断旧语音并规划双臂共持相位，完成麦克风空中交接并回报右手持有。</p>
+              <div class="demo-cue" data-i18n-html="demo.t2.cue"><strong>插话打断：</strong>“左手…” → “换到另一只手上，继续举着。”</div>
+              <div class="demo-specs">
+                <span data-i18n="demo.t2.s1">语音插话打断</span>
+                <span data-i18n="demo.t2.s2">双臂空中交接</span>
+                <span>MultiHand</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Platform Band 3: RoboDojo -->
+      <div class="platform-band frame t-amber">
+        <div class="band-head">
+          <h3><span>RoboDojo</span> <em style="font-style:normal" data-i18n="demos.p3.title">双臂 ARX X5</em></h3>
+          <p>Isaac Sim 5.1 · Dual ARX X5 · Perturbation Recovery &amp; Force-Rich Recall</p>
+        </div>
+        <div class="demo-grid">
+          <button type="button" class="demo-card" data-open-demo="d1" aria-haspopup="dialog">
+            <div class="demo-thumb">
+              <img src="assets/d1-004.webp" loading="lazy" alt="D1 外力扰动后对齐积木 仿真演示">
+              <span class="demo-play-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                D1 · 01:46
+              </span>
+            </div>
+            <div class="demo-body">
+              <h4 data-i18n="demo.d1.title">外力扰动后对齐积木</h4>
+              <p data-i18n="demo.d1.summary">严守“沿桌面推行不抓起”约束，在红色 T 型积木遭遇 22 N 外力冲量偏转后，双源视觉核验驱动闭环重调推力方向，最终对齐精度优于 7 mm。</p>
+              <div class="demo-cue" data-i18n-html="demo.d1.cue"><strong>物理约束：</strong>“推红色积木，跟灰色的轮廓对齐。不要拿起来。”</div>
+              <div class="demo-specs">
+                <span data-i18n="demo.d1.s1">22 N 冲量恢复</span>
+                <span data-i18n="demo.d1.s2">&lt;7 mm 对齐精度</span>
+                <span>Luna + Jev</span>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" class="demo-card" data-open-demo="d2" aria-haspopup="dialog">
+            <div class="demo-thumb">
+              <img src="assets/d2-003.webp" loading="lazy" alt="D2 听到追加要求后复奏 仿真演示">
+              <span class="demo-play-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                D2 · 01:22
+              </span>
+            </div>
+            <div class="demo-body">
+              <h4 data-i18n="demo.d2.title">听到追加要求后复奏</h4>
+              <p data-i18n="demo.d2.summary">持木锤快速有力连敲第 1、3、2 片琴键（接触力 4.26–6.55 N），响应追加指令“把刚才第一下再敲一遍”，凭历史落点记忆精准复奏第 1 片。</p>
+              <div class="demo-cue" data-i18n-html="demo.d2.cue"><strong>追加复奏：</strong>“把刚才第一下再敲一遍。”</div>
+              <div class="demo-specs">
+                <span data-i18n="demo.d2.s1">&gt;0.3 m/s 敲击</span>
+                <span>4.26–6.55 N</span>
+                <span>[1, 3, 2, 1]</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Section 7: Universal Pluggable Runtime & Model Stack -->
+    <section id="runtime" aria-labelledby="runtime-title">
+      <div class="section-heading frame">
+        <h2 id="runtime-title" data-i18n="runtime.heading">通用可插拔运行时与五维模型栈</h2>
+        <p data-i18n="runtime.sub">单控制线程管理连续物理会话，五个并发子系统均通过清晰协议解耦，支持按需替换任意本地或云端后端与自定义机器人设备。</p>
+      </div>
+
+      <div class="stack-table-wrap frame">
+        <table class="stack-table">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="stack.th.module">子系统模块</th>
+              <th scope="col" data-i18n="stack.th.backend">参考模型 / 引擎</th>
+              <th scope="col" data-i18n="stack.th.deploy">部署形态</th>
+              <th scope="col" data-i18n="stack.th.role">核心职责</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Streaming ASR</strong></td>
+              <td><code>sherpa-onnx Zipformer INT8</code></td>
+              <td><span class="deploy-pill cpu" data-deploy="cpu" data-i18n="stack.localCpu">本机 CPU</span></td>
+              <td data-i18n="stack.r1.role">接收 16 kHz 流式音频，流式检测用户开口与插话打断，实时提交定稿文本。</td>
+            </tr>
+            <tr>
+              <td><strong>Jev</strong></td>
+              <td><code>Sage-Decision-1.5-27B</code></td>
+              <td><span class="deploy-pill gpu" data-deploy="gpu" data-i18n="stack.localGpu">本机 GPU · BF16</span></td>
+              <td data-i18n="stack.r2.role">融合用户原话与物理持物快照判定 KEEP / APPEND / REPLACE / HOLD，并协同视觉巡检与事实核验。</td>
+            </tr>
+            <tr>
+              <td><strong>Astra</strong></td>
+              <td><code>gpt-6.3-astra</code></td>
+              <td><span class="deploy-pill remote" data-deploy="remote" data-i18n="stack.remotePlan">远程流式规划</span></td>
+              <td data-i18n="stack.r3.role">逐行流式生成可执行动作序列，首行校验即动，并在异常重观测后给出最终纠偏裁决。</td>
+            </tr>
+            <tr>
+              <td><strong>Luna</strong></td>
+              <td><code>gpt-6-luna (2× Sessions)</code></td>
+              <td><span class="deploy-pill remote" data-deploy="remote" data-i18n="stack.dualSession">双路独立会话</span></td>
+              <td data-i18n="stack.r4.role">一路独立执行远端视觉交叉复核，一路并行基于真实物理进度生成异步进度回答。</td>
+            </tr>
+            <tr>
+              <td><strong>Interruptible TTS</strong></td>
+              <td><code>sherpa-onnx VITS</code></td>
+              <td><span class="deploy-pill cpu" data-deploy="cpu" data-i18n="stack.localCpu">本机 CPU</span></td>
+              <td data-i18n="stack.r5.role">将四维核验通过的回复即时合成为自然语音，并支持流式插话检测与语音播放中断。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="dev-grid frame">
+        <!-- Left: Minimal Python Runtime Integration -->
+        <div class="code-card">
+          <div class="code-head">
+            <span data-i18n="code.pythonTitle">Python · 接入自定义机器人与模型后端</span>
+            <button type="button" class="copy-btn" data-copy="python-code" data-i18n="code.copy">复制代码</button>
+          </div>
+          <pre><code id="python-code"><span class="kw">from</span> contextlib <span class="kw">import</span> ExitStack, closing
+<span class="kw">from</span> streamrua.v05.runtime <span class="kw">import</span> Arbiter, Camera, Log, Runtime
+
+<span class="kw">def</span> <span class="fn">serve</span>(folder, env, make_planner, interpret, inbox, register_stop):
+    <span class="cm"># Single deterministic control loop + decoupled async workers</span>
+    <span class="kw">with</span> ExitStack() <span class="kw">as</span> stack:
+        log = stack.enter_context(closing(Log(folder)))
+        camera = stack.enter_context(closing(Camera(folder)))
+        planner = stack.enter_context(closing(make_planner(folder)))
+        arbiter = stack.enter_context(closing(Arbiter(<span class="str">"active"</span>, interpret)))
+        controller = Runtime(
+            folder, <span class="str">"live"</span>, env, planner, inbox, log, camera,
+            arbiter=arbiter,
+        )
+        register_stop(controller.stop)
+        controller.loop()</code></pre>
+        </div>
+
+        <!-- Right: CPU Quickstart Verification + BibTeX Citation -->
+        <div class="citation-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <h3 data-i18n="code.cliTitle">快速开始 · CPU 运行时验证</h3>
+            <button type="button" class="copy-btn" data-copy="cli-code" data-i18n="code.copy">复制代码</button>
+          </div>
+          <pre><code id="cli-code">git clone --depth 1 https://github.com/Mosi-AI/Skydive-StreamRUA.git
+cd Skydive-StreamRUA
+uv venv --python 3.11 .venv &amp;&amp; source .venv/bin/activate
+uv pip install --python .venv/bin/python -r requirements/dev.txt
+./run.sh verify &amp;&amp; ./run.sh test -k 'test_v05_runtime or test_v05_jev_server'</code></pre>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px">
+            <h3 data-i18n="code.bibTitle">学术引用 · BibTeX</h3>
+            <button type="button" class="copy-btn" data-copy="bibtex-code" data-i18n="code.copyBib">复制 BibTeX</button>
+          </div>
+          <pre><code id="bibtex-code">@software{skydive_streamrua_2026,
+  title   = {Skydive StreamRUA: Streaming Robot-Use Agents with
+             Persistent Physical Memory and Spoken Replanning},
+  author  = {Skydive StreamRUA Contributors},
+  year    = {2026},
+  version = {0.5.0},
+  url     = {https://github.com/Mosi-AI/Skydive-StreamRUA}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. Clean ForesightBench-style Footer -->
+  <footer>
+    <div class="frame footer-inner">
+      <a class="brand" href="#overview" aria-label="返回 Skydive StreamRUA 顶部">
+        <svg viewBox="0 0 48 34" aria-hidden="true"><path fill="currentColor" d="M0 1h48l-6 8H6zM8 13h32l-6 8H14zM16 25h16l-6 8h-4z"/></svg>
+        <span><b>Skydive</b> StreamRUA</span>
+      </a>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px">
+        <a href="https://github.com/Mosi-AI/Skydive-StreamRUA" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://mosi-ai.github.io/Skydive-StreamRUA/" target="_blank" rel="noopener" data-i18n="footer.player">离线六场连播剧场 ↗</a>
+        <a href="#overview" data-i18n="footer.top">回到顶部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Dialog 1: Enlarged Architecture / Concept Figure Lightbox -->
+  <dialog id="figure-detail" aria-label="架构图放大预览">
+    <form method="dialog">
+      <button type="submit" class="close" aria-label="关闭放大预览"></button>
+    </form>
+    <img id="figure-detail-img" src="assets/fig-three-pillars-real.jpg" alt="Skydive StreamRUA 实景全景与架构图放大视图">
+  </dialog>
+
+  <!-- Dialog 2: Interactive Six-Scenario Video & Timeline Modal -->
+  <dialog id="scene-modal" aria-labelledby="scene-title">
+    <div class="dialog-inner">
+      <form class="dialog-head" method="dialog">
+        <div>
+          <div id="scene-code" style="font-size:.84rem;font-weight:660;color:var(--accent);margin-bottom:4px"></div>
+          <h2 id="scene-title"></h2>
+        </div>
+        <button type="submit" class="close" aria-label="关闭演示窗口"></button>
+      </form>
+      <p id="scene-desc" style="margin-bottom:14px"></p>
+
+      <video id="scene-video" class="modal-video" controls playsinline preload="metadata"></video>
+
+      <div id="scene-marks" class="modal-marks" role="group" aria-label="关键时刻跳转"></div>
+
+      <h3 style="font-size:.94rem;margin-top:6px" data-i18n="modal.transcript">多轮语音交互脚本 · Spoken Turns</h3>
+      <div id="scene-clips" class="modal-turns"></div>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid #edf0f5">
+        <span id="scene-metric" style="font-size:.86rem;font-weight:620;color:var(--accent)"></span>
+        <a id="scene-download" class="cta-pill" href="#" target="_blank" rel="noopener" style="min-height:38px;font-size:.86rem" data-i18n="modal.openMp4">打开 1080p 原片 ↗</a>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

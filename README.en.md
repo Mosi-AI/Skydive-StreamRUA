@@ -8,6 +8,8 @@
 
 <a href="docs/v05/breakfast/breakfast.mp4?raw=true"><img src="docs/v05/demos/hero.webp" width="896" alt="A robot redirects the milk while listening. Three synchronized tracks show speech, model requests and physical motion."></a>
 
+**[🌐 Open Interactive Project Homepage](https://raw.githack.com/Mosi-AI/Skydive-StreamRUA/pzj/homepage/index.html)** · [Homepage Folder `homepage/`](homepage/) · [Entry `index.html`](homepage/index.html)
+
 **[▶ Clear the breakfast table](docs/v05/breakfast/breakfast.mp4?raw=true)** · 8 spoken turns · 01:37 · Mandarin audio · 1080p at 1×
 
 [Interactive replay](#quick-start) · [Key moments](docs/v05/breakfast/guide.md) · [Model output](docs/v05/breakfast/trace.json) · [Physics audit](docs/v05/breakfast/audit.json)

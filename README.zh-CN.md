@@ -8,6 +8,8 @@
 
 <a href="docs/v05/breakfast/breakfast.mp4?raw=true"><img src="docs/v05/demos/hero.webp" width="896" alt="机械臂夹着牛奶，用户在运动途中改口。点击观看完整早餐任务"></a>
 
+**[🌐 在线打开项目交互主页](https://raw.githack.com/Mosi-AI/Skydive-StreamRUA/pzj/homepage/index.html)**　·　[主页源码目录 `homepage/`](homepage/)　·　[主页入口 `index.html`](homepage/index.html)
+
 **[▶ 播放早餐任务 · 01:37](docs/v05/breakfast/breakfast.mp4?raw=true)**　·　[五页交互汇报 HTML](docs/StreamRUA-Report.html)　·　[原始实验数据](docs/data/timings.csv)
 
 </div>
