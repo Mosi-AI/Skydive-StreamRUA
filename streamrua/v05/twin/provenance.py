@@ -6,7 +6,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from ...actions.robotwin import _LIMITS, _PAD_M, _hand_rotation
-from ...v04.robotwin.dual_pose import DualPoseMove, audit_drives
+from ...shared.robotwin.dual_pose import DualPoseMove, audit_drives
 from .cue import STRIDE, Encoder, TransferCue
 from .feedback import ARMS, LINKS, SUBSTEPS
 
@@ -43,7 +43,7 @@ def forward(q):
     yield pos, mat
     for axis, (xyz, tilt) in enumerate(JOINTS):
         pos = pos + _apply(mat, xyz)
-        turn = Rotation.from_euler("z", q[..., axis].reshape(-1)).as_matrix()
+        turn = Rotation.from_euler("z", q[..., axis].reshape(-1, 1)).as_matrix()
         mat = (
             mat
             @ Rotation.from_euler("x", tilt, degrees=True).as_matrix()

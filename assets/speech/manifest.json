@@ -1,0 +1,119 @@
+{
+  "engine": "Kokoro multilingual v1.1",
+  "sherpa_onnx": "2.0.4",
+  "rate": 16000,
+  "files": {
+    "en/dual-next.wav": {
+      "speaker": 0,
+      "speed": 1.04,
+      "text": "Share the work between the two arms. Now put the green block in the other box.",
+      "samples": 61970,
+      "sha256": "5fd86de9acfe2a57140a14a4c249df9d7026139d424721d15b73718cf3b6d8c9"
+    },
+    "en/gentle-right.wav": {
+      "speaker": 0,
+      "speed": 1.04,
+      "text": "Pick up the red block and carry it very slowly and smoothly over to the right box.",
+      "samples": 63008,
+      "sha256": "607fefbfb6d729b0f3d3b7e77a29771517030470d4f20c6ff0472530e992dd71"
+    },
+    "en/left.wav": {
+      "speaker": 0,
+      "speed": 1.04,
+      "text": "Wait, put it in the box on the left.",
+      "samples": 28650,
+      "sha256": "cecdcce13e753e4e1716f007c17246bd95fce9014da16d2cc84b6aac3028b499"
+    },
+    "en/natural-next-car.wav": {
+      "speaker": 0,
+      "speed": 1.04,
+      "text": "Now hold up the white toy car next to it so I can see it.",
+      "samples": 47690,
+      "sha256": "52f27c80f05773c21da74b772ef7a2a8a7baa245a658339c0de5dd68b41a7e04"
+    },
+    "en/natural-shampoo.wav": {
+      "speaker": 0,
+      "speed": 1.04,
+      "text": "Pick up the shampoo bottle, lift it up and bring it closer to me.",
+      "samples": 50214,
+      "sha256": "7c688acaa513035e195b1deb06f0535981b4d280cfba55f3ab7e5d4635dff3d7"
+    },
+    "en/undo-clear.wav": {
+      "speaker": 0,
+      "speed": 1.04,
+      "text": "Wait, wrong one. Put it back where it was, let go completely and take a look at the table.",
+      "samples": 68950,
+      "sha256": "fe95397f99177f7a1dae6b169bcdca6ff0893d8d49b0e9e53a00d3c8da4b5a22"
+    },
+    "zh/gentle-left.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "把红色方块拿起来，再慢慢地、稳稳地移到左边的盒子里。",
+      "samples": 78706,
+      "sha256": "95eff10550ebc73a6081de164d18d088ed918ed259041c45f884609625d41b32"
+    },
+    "zh/juice-edit.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "等等，我想要橙汁。",
+      "samples": 25762,
+      "sha256": "9e95ad7f499f10dd8a076decc4dce89c1685c6c6af8f4a4007c05405b7815847"
+    },
+    "zh/juice.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "帮我把橙汁放进篮子里。",
+      "samples": 31470,
+      "sha256": "7f5f7c5e9079761c387969c519481344308e74f7d96c377e4496f136ffc2e851"
+    },
+    "zh/milk-first.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "帮我把牛奶放进篮子里。",
+      "samples": 32160,
+      "sha256": "992ac701f715c6bb5a60beefbc56a0f75672adfd9f665008209554929a7e96c2"
+    },
+    "zh/milk.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "等等，我想要牛奶。",
+      "samples": 25814,
+      "sha256": "203a61c8d29164fd2c791dc3c50a600779ee6991330a7196177001b844d1258b"
+    },
+    "zh/natural-car.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "帮我把白色玩具车拿起来，举高一点，再往我这边递。",
+      "samples": 71458,
+      "sha256": "8985d6072b4d848289f54061bdb3f36edac83ecdd58f779cdfbe360b113c0d60"
+    },
+    "zh/natural-next-shampoo.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "现在请把旁边的洗发水举起来给我看看。",
+      "samples": 55442,
+      "sha256": "7388409f7d7b1342352a9515f8a2bb4cfc499696269126047997462b53145c46"
+    },
+    "zh/recall.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "还是拿我最开始说的那个吧。",
+      "samples": 37280,
+      "sha256": "4e14cc0c0af0c070614075fdb2c89a7b655cf8aa9777934104866f53a465ac19"
+    },
+    "zh/undo-clear.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "等等，拿错了。放回刚才的位置，完全松手，再看一下桌面。",
+      "samples": 80924,
+      "sha256": "94d6289195525a262b084466d018acca40fe8185077c0c233edf6ae683b85974"
+    },
+    "zh/wait-right.wav": {
+      "speaker": 3,
+      "speed": 1.09,
+      "text": "等等，放右边！",
+      "samples": 19530,
+      "sha256": "f2be975fc662decb0ae303bc3373e3a7b6ebfce60b830fa96779132ba776571e"
+    }
+  }
+}

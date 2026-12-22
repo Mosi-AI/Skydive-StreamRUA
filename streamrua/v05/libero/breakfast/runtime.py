@@ -26,7 +26,7 @@ from .policy import Program, Relative, as_move, prompt
 class Breakfast(Pipeline):
     def __init__(self, *args):
         clips = [SOUNDS / TASK / f"{i}.wav" for i in range(1, COUNT + 1)]
-        super().__init__(*args, clips=clips)
+        super().__init__(*args, clips=clips, max_replies=9)
         self.cues = Cues()
         self.frames = {}
         self.origins = {}

@@ -3,7 +3,11 @@
 if [ -z "${V05_LIBERO_HOME:-}" ] && [ -f "$VL/libero/runtime-root" ]; then
     IFS= read -r V05_LIBERO_HOME < "$VL/libero/runtime-root"
 fi
-export V05_LIBERO_HOME="${V05_LIBERO_HOME:-${STREAMRUA_NATIVE_HOME:-${STREAMRUA_HOME:-$PWD/.local}/v04-libero}}"
+native_home="${STREAMRUA_HOME:-$PWD/.local}/libero"
+if [[ ! -d "$native_home" && -d "${STREAMRUA_HOME:-$PWD/.local}/v04-libero" ]]; then
+    native_home="${STREAMRUA_HOME:-$PWD/.local}/v04-libero"
+fi
+export V05_LIBERO_HOME="${V05_LIBERO_HOME:-${STREAMRUA_NATIVE_HOME:-$native_home}}"
 if [ ! -x "$V05_LIBERO_HOME/sim/bin/python" ] || [ ! -d "$V05_LIBERO_HOME/upstream/harness/src" ]; then
     printf '%s\n' "Expected a simulation environment and the Fast-RUA harness in $V05_LIBERO_HOME" >&2
     return 1

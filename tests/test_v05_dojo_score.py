@@ -9,8 +9,8 @@ import math
 import pytest
 from PIL import Image
 
-from streamrua.v04.dojo.audit import _PoseReference
-from streamrua.v04.dojo.pose import segment
+from streamrua.shared.dojo.audit import _PoseReference
+from streamrua.shared.dojo.pose import segment
 from streamrua.v05.dojo.audit import JointReference, _commands, timeline
 from streamrua.v05.dojo.motion import joint_segment, parse
 from streamrua.v05.dojo.physical import BOTTLE, CAR, _carry, _centre, _flatness

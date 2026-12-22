@@ -53,7 +53,28 @@ For compatible consecutive MOVE6 translations only, a monotone time profile can 
         )
         self._handoff = self._timing = self._transit = None
 
+    def read_hand(self):
+        """Expose only the right arm TCP, finger encoders and applied drive."""
+        from ...actions.dojo_isaac import _tool
+        from ..runtime.physical import HandReading
+
+        sensors = self._feedback
+        tcp, _, axis = _tool(sensors["arms"]["right"])
+        return HandReading(
+            tuple(float(x) * 1000 for x in tcp),
+            1000 * sum(sensors["fingers"]["right"]),
+            (54 * self._drive - 10) * 100 / 44,
+            axis=tuple(float(x) for x in axis[:2]),
+        )
+
+    def terminated(self):
+        return self._feedback["terminal"]
+
     def exposure(self):
+        # A live controller never calls state() for scoring. Request a due
+        # sensor sample at this tick even when no spectator is recording.
+        if self._rgb is None and self._due():
+            self._ensure_frame()
         if self._rgb is None:
             return None
         data = self._feedback

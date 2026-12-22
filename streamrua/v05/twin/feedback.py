@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ...v04.robotwin.feedback import ARMS, JOINTS
+from ...shared.robotwin.feedback import ARMS, JOINTS
 
 FILE = "feedback.bin"
 HZ = 250

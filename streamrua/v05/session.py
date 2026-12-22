@@ -12,7 +12,6 @@ from ..bench.recorder import save
 from . import TURNS, png
 from .evidence import Camera, Log
 from .hearing import Listener
-from .ledger import SOUNDS
 from .model import Inference
 from .protocol import Action, Lines, Memory
 
@@ -35,6 +34,7 @@ class Session:
         self.period = round(1e9 / self.hz)
         self.version = self.listening = self.quiet = self.replies = 0
         self.memory = Memory()
+        self.max_replies = None
         self.pending = deque()
         self.current = self.last = self.prefill = self.parser = None
         self.driving = False
@@ -163,7 +163,7 @@ class Session:
 
     def _request(self):
         self.replies += 1
-        if self.replies > 16:
+        if self.max_replies is not None and self.replies > self.max_replies:
             raise RuntimeError("Observation budget exhausted for the current utterance")
         prior = self.current
         warm = self.prefill
@@ -185,6 +185,8 @@ class Session:
         self.quiet = 0
 
     def _play(self):
+        from .ledger import SOUNDS
+
         self.listening = self.version + 1
         self.onset = None
         token = None
@@ -303,11 +305,7 @@ class Session:
             return
         cmd = self.pending[0]
         owner = self._owner(cmd)
-        if (
-            cmd.version != self.version
-            or owner.seq != cmd.seq
-            or owner.cancel.is_set()
-        ):
+        if cmd.version != self.version or owner.seq != cmd.seq or owner.cancel.is_set():
             raise RuntimeError("Obsolete action at control boundary")
         before = now()
         try:
@@ -329,12 +327,15 @@ class Session:
         )
         print("Drive", self.env.step, cmd.seq, cmd.line, flush=True)
 
+    def _state(self):
+        return self.env.state()
+
     def _record(self, hold, begin, end):
         if self.env.step != self.previous_step + 1:
             raise RuntimeError("Lost control sample")
         self.previous_step = self.env.step
         cmd = self.last
-        state = self.env.state()
+        state = self._state()
         self.log.record(
             state,
             step=self.env.step,
@@ -450,6 +451,7 @@ def run(root, scene, adapter, *, mode, session_type=Session, camera_type=Camera)
             },
         )
         session = session_type(root, scene, env, model, mic, log, camera, mode=mode)
+        session.max_replies = 16  # Fixed comparison protocol.
         try:
             session.loop()
         finally:

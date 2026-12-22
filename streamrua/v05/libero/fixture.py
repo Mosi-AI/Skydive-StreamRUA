@@ -252,9 +252,74 @@ def breakfast_force(step: int) -> float:
     return DAMPING * 0.0055 * min(1.0, t, max(0.0, (42.0 - t) / 4.0))
 
 
-def open_scene(*, breakfast=False, pantry=False):
-    """Prepare the native controller and the registered initial frame."""
+def _start(sim, xml, seed, *, carriage=False):
+    """Install camera MJCF before the native reset and settling period."""
     import mujoco
+
+    original = sim.rs.sim.model._model
+    nq, nv = original.nq, original.nv
+    sim.scene_xml = xml
+    sim.rs.close()
+    sim.rs._initialize_sim(xml_string=xml)
+    new = sim.rs.sim.model._model
+    if not carriage:
+        if (new.nq, new.nv) != (nq, nv):
+            raise ValueError("Unexpected change in native DOFs")
+    else:
+        joint = new.joint(JOINT).id
+        if (new.nq, new.nv, new.jnt_qposadr[joint], new.jnt_dofadr[joint]) != (
+            nq + 1,
+            nv + 1,
+            nq,
+            nv,
+        ):
+            raise ValueError("Carriage must append exactly one slide DOF")
+    sim.reset(seed)
+    sim.rs.ignore_done = True
+    if abs(sim.rs.control_timestep - 1 / HZ) > 1e-10 or sim.rs.action_dim != 7:
+        raise ValueError("Expected Panda OSC_POSE at 20 Hz")
+    mujoco.mj_forward(sim.model, sim.data)
+    return sim
+
+
+def registered_scene(suite, index, name, seed, lenses):
+    """Load the registry's BDDL and initial states, including unbudgeted suites.
+
+    The pinned harness has no official horizon for LIBERO-90. Reuse its
+    environment factory, state restoration and Panda calibration directly.
+    Only the interaction runtime bounds the length of this continuous episode.
+    """
+    from rua_harness.benches.libero.sim import LiberoSim, make, task_of
+
+    class Registered(LiberoSim):
+        def __init__(self):
+            self.suite, self.index = suite, index
+            self.task = f"{suite}_t{index}"
+            self.size = 512
+            self.info, self.init_states, self.bddl = task_of(suite, index)
+            if self.info.name != name:
+                raise ValueError("Unexpected LIBERO task order")
+            self.embodiment = "panda"
+            self.profile = self.calibration = self.calibrated_cameras = None
+            self.horizon = 2**31 - 1  # numeric argument required by the native factory
+            self.env = make(self.bddl, self.horizon, self.size, embodiment=self.embodiment)
+
+    sim = Registered()
+    try:
+        tree = ET.fromstring(sim.rs.model.get_xml())
+        world, visual = tree.find("worldbody"), tree.find("visual")
+        for camera in lenses:
+            _camera(world, *camera)
+        ET.SubElement(visual, "quality", offsamples="0", shadowsize="512")
+        ET.SubElement(visual, "global", offwidth="512", offheight="512")
+        return _start(sim, ET.tostring(tree, encoding="unicode"), seed)
+    except BaseException:
+        sim.close()
+        raise
+
+
+def open_scene(*, breakfast=False, pantry=False, pantry_seed=PANTRY_SEED):
+    """Prepare the native controller and the registered initial frame."""
     import numpy as np
     from rua_harness.benches.libero.protocol import init_index
     from rua_harness.benches.libero.sim import LiberoSim
@@ -264,11 +329,11 @@ def open_scene(*, breakfast=False, pantry=False):
             raise ValueError("Choose a single LIBERO layout")
         from types import SimpleNamespace
 
-        from ...v04.libero.market import arrange
+        from ...shared.libero.market import arrange
 
         # Reuse the exact old seven-body initialization, including seeded XY
         # perturbations, robot joints and quaternions. No model or service.
-        seed = PANTRY_SEED
+        seed = pantry_seed
         setup = SimpleNamespace()
         arrange(setup, "libero_object_t7", seed, "pantry")
         sim = setup.sim
@@ -287,32 +352,8 @@ def open_scene(*, breakfast=False, pantry=False):
             slot = init_index(seed, len(sim.init_states))
             state = initial_state(model, sim.init_states[slot], breakfast=breakfast)
             sim.init_states = np.array([state])
-        nq, nv = model.nq, model.nv
         xml = scene_xml(sim.rs.model.get_xml(), pantry=pantry)
-        sim.scene_xml = xml
-        # The stock constructor compiled the original arena. Install the new
-        # MJCF before the episode's sole reset and native settling period.
-        sim.rs.close()
-        sim.rs._initialize_sim(xml_string=xml)
-        new = sim.rs.sim.model._model
-        if pantry:
-            if (new.nq, new.nv) != (nq, nv):
-                raise ValueError("Unexpected extra DOF in the pantry")
-        else:
-            joint = new.joint(JOINT).id
-            if (new.nq, new.nv, new.jnt_qposadr[joint], new.jnt_dofadr[joint]) != (
-                nq + 1,
-                nv + 1,
-                nq,
-                nv,
-            ):
-                raise ValueError("Carriage must append exactly one slide DOF")
-        sim.reset(seed)
-        sim.rs.ignore_done = True
-        if abs(sim.rs.control_timestep - 1 / HZ) > 1e-10 or sim.rs.action_dim != 7:
-            raise ValueError("Expected Panda OSC_POSE at 20 Hz")
-        mujoco.mj_forward(sim.model, sim.data)
-        return sim
+        return _start(sim, xml, seed, carriage=not pantry)
     except BaseException:
         sim.close()
         raise

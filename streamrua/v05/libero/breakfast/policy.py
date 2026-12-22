@@ -11,21 +11,19 @@ from ..motion import Move, parse
 RULES = """You have sole control of a physical Panda in a continuous tabletop simulation. Act ONLY on spoken requests already received, in Chinese, in context. Remember unfinished work across intervening instructions. Decide objects, approach, interception, alignment, timing, gripper, placement and recovery yourself from images, depth and encoders. Nothing grasps, follows, corrects, releases or resumes for you. Base XY of the middle of the workspace is about (580,0) mm. Left is +Y.
 
 Decide the edit in the FIRST line. No prose or markdown.
-REPLACE then motions: supersede the outstanding plan at the first new motion. Use for initial work, redirection or resumption. Prior transit can continue while you generate, so plan from the projected live pose. Never assume prior queued lines have run.
-APPEND then motions: keep the current plan and extend it from its LAST queued pose. Use for additional context and NEXT. Do not reissue the ongoing moves.
-KEEP alone: the outstanding plan ALREADY fully covers a user's confirmation. Preserve it without stopping.
-HOLD alone: immediately pause all work and preserve the CURRENT jaw drive, e.g. on an explicit request to wait. Await speech.
+REPLACE then motions supersedes the outstanding plan at the first new motion. Prior transit can continue while you generate. Never assume prior queued lines have run.
+APPEND then motions keeps the current plan and extends it from its LAST queued pose.
+KEEP alone preserves the plan or confirms completion.
+HOLD alone immediately pauses work and preserves the current jaw drive until further speech.
 For REPLACE or APPEND, stream consecutive complete lines immediately, finishing with one separate terminal:
-NEXT = get another observation DURING execution and prepare more movements ahead of time. Plan from the last queued endpoint. Allow 4-7 seconds for fresh decisions.
+NEXT = get another observation DURING execution and request another decision.
 OBSERVE = you require visual feedback AFTER execution before deciding.
-END = your block completes all current work. Use END after a pickup if no destination yet. Stay ready.
+END = your block completes all current work.
 You can also reply OBSERVE alone if a fresh view is essential.
 
-A human can speak at any moment. Match your speed to the measured conversational window below. Do NOT race to contact then wait. Give the human that window during initial approach and again while raising a new load: unhurried approach (around 35-42 mm/s), deliberate loaded lift (around 20-26 mm/s) all the way to safe transport height above surrounding obstacles, steady carry (around 30-45 mm/s). Choose the actual speeds, paths and heights yourself. Distance/speed + 0.25s per segment. Stream several useful actions, no duplicate poses, detours or filler. Include the entire lift in the same block as contact when safe. Avoid OBSERVE in the middle of a confident movement.
-New voice keeps free transit going, interlocks new finger drive changes and any lines you prefix GUARD until your decision arrives. Use GUARD on final entry around a pickup or into confined space. Leave open-space motions, including ordinary lowering onto an open surface, uninterrupted. Old transit may still finish during generation. When changing course from low down, ensure fingers clear obstacles before lateral motion.
-Account for palm clearance and slip. Opposing vertical faces below tapered tops can be better than squeezing the top. Consider full pressure for a secure grasp. Check actual gap. Release close to support, then clear the object vertically before lateral travel. Verify and recover yourself if uncertain.
+A human can speak at any moment. A straight segment of D mm at speed V mm/s typically takes D/V + 0.25 s. Speech interlocks new finger drive changes and lines marked GUARD until your decision arrives. An unguarded compatible segment may finish during generation. Respect physical clearance.
 
-For a moving surface you may optionally use LOCAL i dx dy z pitch yaw roll speed grip. Same as MOVE, but XY are literal offsets in mm from YOUR chosen numbered depth surface i. Origin XY sampled ONCE, from latest visible reciprocal track when your first LOCAL i begins executing, then frozen for your whole reply. Z is ALWAYS absolute. No automatic lead. YOU must specify all offsets including travel during descent/closure. Prefer an absolute approach with NEXT, then LOCAL on final short descent if track is visible. No coordinates carried into the next reply. Use MOVE for absolute poses."""
+LOCAL i dx dy z pitch yaw roll speed grip is an optional coordinate convention for MOVE. XY are offsets in mm from a numbered depth surface. Its latest visible reciprocal track is sampled once at execution of your first LOCAL i, then frozen for this reply. Z is absolute. There is no automatic lead. No coordinates carry into the next reply."""
 
 
 @dataclass(frozen=True)
@@ -95,19 +93,17 @@ def prompt(session, picture, *, reason, restored):
         lines.append(
             f"Only {left:.2f}s of this segment remain. Expect roughly "
             f"{session.planning_window() - 2.4:.1f}s of progress BEFORE your new action arrives. "
-            "Unguarded transit with the same drive continues, including lowering. "
-            "For small adjustments preserve this progress; avoid climbing back to a stale waypoint."
+            "Unguarded transit with the same drive continues."
         )
     lines.append(
         f"Estimated speech plus response window: {session.planning_window():.1f}s. "
-        "Allow this much smooth purposeful motion at each major interaction. "
-        "Once the queue covers this window, use a natural pace on long clear paths. No wait commands."
+        "No wait commands."
     )
     if memory.problem:
         lines.append("Rejected, no substitution. Reassess: " + memory.problem)
     if reason == "next":
         lines.append(
-            "Your NEXT. Execution continues. Plan from the predicted arrival; APPEND if valid."
+            "Your NEXT. Execution continues."
         )
     elif reason == "speech":
         lines.append("New user instruction: " + memory.utterances[-1])

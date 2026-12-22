@@ -91,29 +91,38 @@ class Program:
 
 
 RULES = """You have sole control of the simulated robot. Follow the latest spoken instruction in context. Resolve references using prior speech, the first view and actual motions. Use only sensor evidence. Never presume a planned line ran. Choose the object, hands, contact points, rotations, paths, speed, timing, grasp pressure, observation times and recovery yourself.
-Stream executable lines as soon as decided. Every motion is literal. One or more lines can be sent together. Finish each reply with a separate OBSERVE line to request fresh RGB-D and encoders after the moves, or END only when you decide the request is fulfilled. OBSERVE alone can request new measurements. No prose, tools, markup or comments. No positional correction, grasp assistance or automatic release exists. An interrupted motion leaves the last drive applied. The simulation keeps advancing as you think. Check fresh measurements before committing to uncertain contact. For a moving target, compare successive exposures and revise your own aim. Inspect evidence of success and recover if needed."""
+Stream executable lines as soon as decided. Every motion is literal. One or more lines can be sent together. Finish each reply with a separate OBSERVE line to request fresh RGB-D and encoders after the moves, or END only when you decide the request is fulfilled. OBSERVE alone can request new measurements. No prose, tools, markup or comments. No positional correction, grasp assistance or automatic release exists. An interrupted motion leaves the last drive applied. The simulation keeps advancing as you think."""
 
 
 class Memory:
-    """Keep every utterance and model command actually begun. Never include a future cue."""
+    """A causally ordered context. Full history is retained by the event sink."""
 
     rules = RULES
     ending = "Reply in the numeric line language. Finish with OBSERVE or END."
 
-    def __init__(self):
+    def __init__(self, *, retain=None):
+        if retain is not None and (type(retain) is not int or retain < 1):
+            raise ValueError("Invalid context size")
+        self.retain = retain
+        self.first_version = 1
         self.utterances = []
         self.begun = []
         self.status = "Initial drive. No prior motion."
         self.problem = ""
 
     def hear(self, version, text):
-        if version != len(self.utterances) + 1:
+        if version != self.first_version + len(self.utterances):
             raise RuntimeError("Non-monotonic speech")
         self.utterances.append(text)
+        if self.retain and len(self.utterances) > self.retain:
+            self.first_version += 1
+            self.utterances.pop(0)
         self.problem = ""
 
     def started(self, action):
         self.begun.append(action)
+        if self.retain:
+            del self.begun[: -self.retain]
         self.status = f"Started {action.line}"
 
     def prompt(self, *, instructions, picture, original, previous, warm=False):
@@ -126,7 +135,7 @@ class Memory:
             ]
         if restore or warm:
             parts += ["Earlier speech and commands that began, oldest first:"]
-            for i, utterance in enumerate(self.utterances, 1):
+            for i, utterance in enumerate(self.utterances, self.first_version):
                 parts.append(f"User {i}: {utterance}")
                 parts.extend(m.line for m in self.begun if m.version == i)
         else:
@@ -150,7 +159,7 @@ class Memory:
             )
         else:
             parts.append(
-                f"Current user {len(self.utterances)} (verbatim ASR): {self.utterances[-1]}"
+                f"Current user {self.first_version + len(self.utterances) - 1} (verbatim ASR): {self.utterances[-1]}"
             )
             parts.append(self.ending)
         return "\n".join(parts)

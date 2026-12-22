@@ -18,7 +18,7 @@ from streamrua.v05.dojo.view import GALLERY_NAME, NAME, SIZE, register
 
 
 def serve(listener, path, app, root, timeout, *, view=NAME):
-    from tools.v04_dojo_server import FILM_VIEWS, Rendering, _physics_workers, episode
+    from tools.v05.dojo.server import FILM_VIEWS, Rendering, _physics_workers, episode
 
     options = Rendering(
         size=SIZE,

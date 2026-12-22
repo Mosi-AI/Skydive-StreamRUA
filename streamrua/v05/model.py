@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..bench.recorder import save
-from ..v04.backends import Conversation
+from ..shared.backends import Conversation
 from .evidence import Picture, materialize
 
 now = time.monotonic_ns
@@ -71,6 +71,18 @@ class Reply:
     data: dict
 
 
+def worker_fields(reply, *, stale):
+    """Keep transport receipts identical during execution and after cancellation."""
+    return dict(
+        version=reply.request.version,
+        seq=reply.request.seq,
+        received=reply.ns,
+        kind=reply.event,
+        stale=stale,
+        **reply.data,
+    )
+
+
 class CameraThread(Conversation):
     """Restore an original view as well as text if a cancelled turn lost its context."""
 
@@ -108,7 +120,7 @@ class Lane:
         self.archiver = ThreadPoolExecutor(1, "model-evidence")
         self.writes = deque()
         self.write_error = None
-        self.futures = []
+        self.futures = deque()
 
     def submit(self, q):
         last = self.latest
@@ -163,6 +175,8 @@ class Lane:
             self.write_error = error
 
     def check(self):
+        while self.futures and self.futures[0].done():
+            self.futures.popleft().result()
         if self.write_error is not None:
             raise RuntimeError("Failed to record model evidence") from self.write_error
 

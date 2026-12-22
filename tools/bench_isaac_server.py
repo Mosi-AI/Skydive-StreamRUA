@@ -77,10 +77,10 @@ def reset(env, root, *, depth=False):
     return state, rgb, plane
 
 
-def bind_grasp(layout, name):
+def bind_score_at_reset(layout, name):
     """Change only the in-memory reward label, never the USD, the seed or a physical pose."""
     if name not in ("car", "shampoo"):
-        raise ValueError("Unexpected grasp target")
+        raise ValueError("Unexpected scoring target")
     records = layout.get_layout_records(0, "Rigid")
     (car,) = [r for r in records if r["inst_name"].startswith("car_")]
     (shampoo,) = [r for r in records if r["inst_name"].startswith("shampoo_")]
@@ -104,7 +104,7 @@ def bind_grasp(layout, name):
             else:
                 del shampoo["label"]
         raise
-    print("Committed grasp target", name, flush=True)
+    print("Reset scoring target", name, flush=True)
 
 
 def observe(env, step, *, depth=False):
@@ -191,7 +191,6 @@ def serve(listener, app, root, timeout, stack, *, depth=False):
         with client:
             client.settimeout(timeout)
             step = 0
-            grasp = None
             version = None
             try:
                 while True:
@@ -205,8 +204,8 @@ def serve(listener, app, root, timeout, stack, *, depth=False):
                             or req.get("step") != step):
                         raise ValueError("Unexpected request sequence")
                     rgbd = version == RGBD_VERSION
-                    if rgbd and req.get("grasp") is not None:
-                        raise ValueError("RGB-D accepts numeric joint actions only")
+                    if req.get("grasp") is not None:
+                        raise ValueError("Only numeric joint actions are accepted")
                     if "score_target" in req and not (rgbd and step == 0 and op == "reset"):
                         raise ValueError("Score target is fixed at RGB-D reset")
                     if step == 0 and op == "shutdown":
@@ -222,18 +221,11 @@ def serve(listener, app, root, timeout, stack, *, depth=False):
                             state, rgb, plane = reset(env, root, depth=depth)
                         if rgbd and req.get("score_target", "car") != "car":
                             layout = env.scene_manager.layout_manager
-                            bind_grasp(layout, req["score_target"])
+                            bind_score_at_reset(layout, req["score_target"])
                             state["target"] = layout.get_instance_name(0, "target")
                         print("Episode reset", state["sim_steps"], flush=True)
                     elif step > 0 and op == "step" and not env.end_flag[0]:
                         check_action(req["action"])
-                        if req.get("grasp") is not None:
-                            if grasp is not None:
-                                raise ValueError(
-                                    "Cannot change the target after contact commitment"
-                                )
-                            grasp = req["grasp"]
-                            bind_grasp(env.scene_manager.layout_manager, grasp)
                         env.take_action(req["action"])
                         state, rgb, plane = observe(env, step, depth=rgbd)
                     else:

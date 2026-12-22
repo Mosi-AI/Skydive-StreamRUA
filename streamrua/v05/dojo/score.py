@@ -15,7 +15,8 @@ from PIL import Image
 
 from ...actions.isaac_audit import _ARM, _JAW, _integer, _number, _require
 from ...bench.recorder import hashfile
-from ...v04.dojo.scene import describe
+from ...shared.dojo.scene import describe
+from ..ledger import SOUNDS
 from .adapter import LAYOUT, SEED
 from .audit import controls, physical_timing, timeline
 from .physical import BOTTLE, CAR, STABLE, physical
@@ -35,7 +36,7 @@ def speech_receipts(root, rows, events):
     """Evaluate at the last completed physics tick before the audible packet."""
     finals = [e for e in events if e["event"] == "final"]
     _require([e["version"] for e in finals] == [1, 2, 3, 4, 5], "incomplete ASR")
-    sounds = Path(__file__).resolve().parents[3] / "docs/v05/voice"
+    sounds = SOUNDS
     credits = _json(sounds / "credits.json")["clips"]
     stamps = [rows[0]["end"]] + [
         r["state"]["profile_ns"]["encoder_samples"][-1] for r in rows[1:]

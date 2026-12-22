@@ -33,7 +33,7 @@ def _check_cpu():
 def create(run_dir: Path):
     """One physical reset. The runner alone owns task and speech boundaries."""
     _check_cpu()
-    from ...v04.robotwin.control import Options
+    from ...shared.robotwin.control import Options
     from .runtime import Twin
     from .scene import Bench
 

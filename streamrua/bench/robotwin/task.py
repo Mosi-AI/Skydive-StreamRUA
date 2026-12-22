@@ -1,4 +1,4 @@
-"""RoboTwin scene, native action generation and CPU joint control."""
+"""RoboTwin scene setup and native dense joint control."""
 
 from __future__ import annotations
 
@@ -11,17 +11,12 @@ import torch
 import yaml
 from envs.robot import MplibPlanner, Robot
 from envs.stack_blocks_two import stack_blocks_two
-from envs.utils import ArmTag
-from scipy.spatial.transform import Rotation, Slerp
 
 # Pairs of episode seeds share a native scene but exchange the two labels.
 # Keep the original selection first for exact replay of seeds 0 and 1.
 LAYOUT_SEEDS = (91, 165, 400)
 PHYSICS_HZ = 250
 SUBSTEPS = 25
-APPROACH_TICKS = 68
-PRE_GRASP = 0.104
-LIFT = 0.14
 
 
 class _GripperRamp:
@@ -30,7 +25,7 @@ class _GripperRamp:
 
 
 class LiftScene(stack_blocks_two):
-    """Use setup_demo, load_actors, grasp_actor and take_dense_action upstream."""
+    """Use upstream setup_demo, load_actors and take_dense_action."""
 
     def __init__(self, seed: int, run_dir: Path):
         super().__init__()
@@ -73,8 +68,6 @@ class LiftScene(stack_blocks_two):
         self.limits = self.arm.get_qlimits()[:7]
         self.target = np.array(self.robot.get_left_arm_jointState()[:7])
         self.velocity = np.zeros(7)
-        self.grip = None
-        self.grip_index = 0
         if not np.isclose(self.scene.timestep, 1 / PHYSICS_HZ):
             raise RuntimeError("Unexpected physics timestep")
         table_body = self.table.find_component_by_type(
@@ -121,70 +114,6 @@ class LiftScene(stack_blocks_two):
     def load_actors(self):
         np.random.seed(self.layout_seed)
         super().load_actors()
-
-    def choose_best_pose(self, res_pose, center_pose, arm_tag):
-        # Keep the canonical top-down contact pose. No GPU search over tilts.
-        return res_pose
-
-    def grasp_actions(self, actor):
-        _, actions = self.grasp_actor(
-            actor,
-            ArmTag("left"),
-            pre_grasp_dis=PRE_GRASP,
-            grasp_dis=0.015,
-            contact_point_id=0,
-            gripper_pos=0.35,
-        )
-        return actions
-
-    def begin_motion(self, goal, ticks):
-        # Capture measured state here, even for a replacement during motion.
-        self.start_pose = np.asarray(self.robot.get_left_ee_pose())
-        self.goal = np.array(goal)
-        quaternions = np.array([self.start_pose, self.goal])[:, [4, 5, 6, 3]]
-        self.rotate = Slerp([0, 1], Rotation.from_quat(quaternions))
-        self.reference = self.arm.qpos.astype(float)
-        self.duration = ticks
-        self.elapsed = 0
-
-    def motion_tick(self):
-        self.elapsed += 1
-        u = self.elapsed / self.duration
-        s = u * u * (3 - 2 * u)
-        xyz = self.start_pose[:3] + s * (self.goal[:3] - self.start_pose[:3])
-        pose = np.r_[xyz, self.rotate(s).as_quat()[[3, 0, 1, 2]]]
-        hand_pose = self.robot._trans_from_gripper_to_endlink(pose, "left")
-        q, ok, error = self.pin.compute_inverse_kinematics(
-            self.hand.index,
-            self.arm.pose.inv() * hand_pose,
-            self.reference,
-            eps=2e-6,
-            dt=0.7,
-            max_iterations=50,
-        )
-        if not ok or not np.all(
-            (q[:7] >= self.limits[:, 0]) & (q[:7] <= self.limits[:, 1])
-        ):
-            raise RuntimeError(f"Unreachable Panda pose, IK error {error}, q {q}")
-        self._advance(self.reference[:7], q[:7])
-        self.reference = q
-        return self.elapsed == self.duration
-
-    def begin_close(self, value):
-        self.grip = self.set_gripper(set_tag="left", left_pos=value)
-        self.grip_index = 0
-
-    def close_tick(self):
-        g = self.grip
-        values = g["result"][self.grip_index : self.grip_index + SUBSTEPS]
-        self._advance(
-            self.target, self.target, {**g, "num_step": len(values), "result": values}
-        )
-        self.grip_index += len(values)
-        return self.grip_index == g["num_step"]
-
-    def hold_tick(self):
-        self._advance(self.target, self.target)
 
     def _advance(self, start, end, grip=None):
         # One call to the native dense executor, exactly 25 x 4 ms.

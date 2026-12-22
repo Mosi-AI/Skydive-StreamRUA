@@ -10,7 +10,7 @@ from pathlib import Path
 
 from ..actions.speech import Recognizer, read_pcm
 from ..bench.recorder import hashfile
-from ..v04.voice import voiced_offset
+from ..shared.voice import voiced_offset
 from . import TURNS
 from .ledger import SOUNDS
 

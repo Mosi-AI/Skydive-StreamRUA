@@ -50,7 +50,9 @@ class LiveCamera:
     The pending slot includes archival, so memory and disk pressure are bounded.
     """
 
-    def __init__(self, root):
+    def __init__(self, root, *, describe=message, refresh_at_reset=False):
+        self.describe = describe
+        self.refresh_at_reset = refresh_at_reset
         self.folder = root / "depth"
         self.worker = ThreadPoolExecutor(1, "d435")
         self.encode = ThreadPoolExecutor(1, "rgb")
@@ -78,7 +80,7 @@ class LiveCamera:
         else:
             ready = self.encode.submit(_png, (640, 480), pixels)
             self.cached = (digest, ready)
-        text = message(step, rgb, depth, intrinsic, extrinsic, height)
+        text = self.describe(step, rgb, depth, intrinsic, extrinsic, height)
         packet = Picture(step, start, text, "", digest, ready)
         ready.result()
         metadata = {
@@ -101,7 +103,7 @@ class LiveCamera:
             self.pending.result()
         if env.step - self.submitted < PERIOD:
             return False
-        if self.first is None:
+        if self.first is None and not self.refresh_at_reset:
             if env.step != 0 or env.task.render_freq:
                 raise ValueError(
                     "Need the settled initial frame and exclusive camera access"
@@ -127,24 +129,36 @@ class LiveCamera:
             start = now()
             env.task.scene.update_render()
             sensor.take_picture()
-            self.pending = self.worker.submit(
-                self._analyze,
+            args = (
                 env.step,
                 start,
                 now(),
                 env._intrinsic,
                 env._extrinsic,
                 env._table_z,
-                camera=sensor,
             )
+            if self.first is None:
+                if env.step != 0 or env.task.render_freq:
+                    raise ValueError("Expected the settled reset and exclusive camera access")
+                # Shader warm-up may predate readiness by seconds. Capture again
+                # at the true session boundary instead of relabelling a stale frame.
+                self.first = self._analyze(*args, camera=sensor)
+            else:
+                self.pending = self.worker.submit(self._analyze, *args, camera=sensor)
         self.submitted = env.step
         return True
 
     @property
-    def latest_step(self):
+    def frame(self):
+        """Latest complete Picture, stamped at capture, never at consumption."""
         if self.pending and self.pending.done():
             self.pending.result()
-        return -1 if self.last is None else self.last.step
+        return self.last
+
+    @property
+    def latest_step(self):
+        frame = self.frame
+        return -1 if frame is None else frame.step
 
     def sense(self, env):
         if self.pending and self.pending.done():

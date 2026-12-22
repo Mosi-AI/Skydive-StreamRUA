@@ -98,7 +98,12 @@ def freeze(root, out, workers):
     scene = ticket["scene"]
     events = rows(root / "events.jsonl")
     origin = next(i["start_ns"] for i in events if i["event"] == "speech")
-    end = next(i["ns"] for i in events if i["event"] == "settled")
+    if ticket["settings"].get("task") == "handoff":
+        # Speech continues over the last recorded pose after the control clock
+        # stops. An interrupted take has no settled event and stays interrupted.
+        end = max(i["ns"] for i in events if i["event"] in ("settled", "playback"))
+    else:
+        end = next(i["ns"] for i in events if i["event"] == "settled")
     samples = rows(root / "states.jsonl")
     times = [s["end"] for s in samples]
     optics = None

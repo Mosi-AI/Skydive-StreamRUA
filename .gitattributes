@@ -1,11 +1,7 @@
 * text=auto eol=lf
-*.mp4 binary
-*.webp binary
-*.png binary
 *.wav binary
+*.webp binary
 *.gz binary
 *.ttf binary
-# WebVTT cues include a terminating blank line. Preserve their recorded hash.
-*.vtt text eol=lf whitespace=-blank-at-eof
 # Retain the upstream OFL file byte-for-byte, including the space on line 21.
-docs/fonts/notosanssc-OFL.txt whitespace=-blank-at-eol
+assets/fonts/notosanssc-OFL.txt whitespace=-blank-at-eol

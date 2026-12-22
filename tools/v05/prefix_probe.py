@@ -16,7 +16,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 
 from streamrua.bench.recorder import hashfile, save
-from streamrua.v04.robotwin.dual_pose import DualPoseMove
+from streamrua.shared.robotwin.dual_pose import DualPoseMove
 from streamrua.v05.audit import demand, load, rows, verify_files
 from streamrua.v05.hearing import Listener
 
@@ -246,7 +246,7 @@ def geometry_prefix(run, doc):
         + doc["sensors"]
         + "\n"
         + doc["encoders"]
-        + "\n请根据新语音重新规划下一段，保持被夹物的压力，不重复旧任务。\n新语音：\n"
+        + "\n根据新语音、已有接触和当前读数决定下一步。\n新语音：\n"
     )
     return static, dynamic
 
@@ -274,7 +274,7 @@ def encoder_prefix(run, doc):
         rows.append(" ".join(value or "?" for value in values))
     demand(rows, "No camera patches")
     static += (
-        "上面是历史。当前意图以最新语音为准。注意手臂间距，抓物时维持夹持力。"
+        "上面是历史。当前意图以最新语音为准。接触状态随实际运动变化。注意手臂间距。"
         "依据当前读数和最新语音，输出下一条完整 MOVE6 指令或 OBSERVE。\n"
         "可见表面，每行 RGB、中心XY、Z范围、长宽(mm)、角度(度)、像素UV。? 表示不可见。\n"
     )

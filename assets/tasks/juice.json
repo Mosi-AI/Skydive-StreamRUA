@@ -1,0 +1,19 @@
+{
+  "voices": [
+    {
+      "zh": "帮我把橙汁放进篮子里。",
+      "en": "Please put the orange juice in the basket.",
+      "pcm_sha256": "89960b3cfa3c2167a3d3750f5cdd42c534a6394d3be0fd4028520fcb662e72c2"
+    },
+    {
+      "zh": "等等，我想要牛奶。",
+      "en": "Wait, I want the milk.",
+      "pcm_sha256": "247a1932982c92adf4ccaaca88e64defa222f35e43f9661efd04030bbee3d1a9"
+    },
+    {
+      "zh": "还是拿我最开始说的那个吧。",
+      "en": "Actually, get the first thing I asked for.",
+      "pcm_sha256": "eb06e9457e234b6fc4261cf44ed8eabae0eb631c6deb20114de1bee7a9b4e90f"
+    }
+  ]
+}

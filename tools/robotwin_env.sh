@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Source in the simulator shell from v01. Vulkan must see only Mesa lavapipe.
-export ROBOTWIN_HOME="${ROBOTWIN_HOME:-$HOME/local/streamrua/robotwin}"
+# Source in the simulator shell for RoboTwin. Vulkan must see only Mesa lavapipe.
+robotwin_home="${STREAMRUA_HOME:-$PWD/.local}/robotwin"
+if [[ ! -d "$robotwin_home" && -d "${STREAMRUA_HOME:-$PWD/.local}/v04/robotwin" ]]; then
+    robotwin_home="${STREAMRUA_HOME:-$PWD/.local}/v04/robotwin"
+fi
+export ROBOTWIN_HOME="${ROBOTWIN_HOME:-$robotwin_home}"
 export ROBOTWIN_REVISION=11702113eb0ef07d57222e2de88770d020b925c5
 export ROBOTWIN_SOURCE="$ROBOTWIN_HOME/RoboTwin-$ROBOTWIN_REVISION"
 export BENCH_PY="$ROBOTWIN_HOME/venv/bin/python"

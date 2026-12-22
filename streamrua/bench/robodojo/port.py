@@ -1,4 +1,5 @@
 """General Pickup on CPU MuJoCo with one reset and contact-only object motion."""
+
 from __future__ import annotations
 
 import math
@@ -6,15 +7,18 @@ from pathlib import Path
 
 import mujoco as mj
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
+from ...actions.dojo_isaac import _cloud, _measure
 from .assets import DATASET, LAYOUT, MANIFEST, REVISION, UPSTREAM, digest
-from .control import APPROACH, HZ, RECIPE, Motion
-from .kinematics import APPROACH_Z, OBJECTS, OPEN, grasp_pose, ik
+from .control import HZ, PROMPT, SYNTAX, Motion
+from .isaac_motion import _LIMITS, _TABLE
+from .kinematics import OPEN, ik
 from .scene import scene_xml
 
 WIDTH, HEIGHT = 640, 480
 SUBSTEPS, SETTLE = 20, 350
+OBJECTS = ("shampoo", "car")
 REQUEST = {
     "car": "Pick up the toy car and hold it at least 10 cm above the table.",
     "shampoo": "Pick up the shampoo bottle and hold it at least 10 cm above the table.",
@@ -22,31 +26,51 @@ REQUEST = {
 
 
 class GeneralPickup:
-    prompt = (
-        "The camera shows a cluttered table. The two letter markers point to selectable objects. "
-        "Use the letter attached to the requested object. Approach it, grasp it, then lift it "
-        "without lifting anything else. Each action takes one uppercase letter on its own line."
-    )
+    prompt = PROMPT
 
     def __init__(self, seed: int, run_dir: Path, *, swap_labels=False):
         self.run_dir = Path(run_dir)
-        self.labels = dict(zip("AB", OBJECTS if bool(seed % 2) == swap_labels else reversed(OBJECTS)))
-        self.instructions = {letter: REQUEST[tag] for letter, tag in self.labels.items()}
+        self.labels = dict(
+            zip("AB", OBJECTS if bool(seed % 2) == swap_labels else reversed(OBJECTS))
+        )
+        self.instructions = {
+            letter: REQUEST[tag] for letter, tag in self.labels.items()
+        }
         self.info = {
             "backend": "MuJoCo CPU / OSMesa (RoboDojo task port)",
-            "task": "general_pickup", "hz": HZ, "labels": list(self.labels), "commands": RECIPE.copy(),
-            "native": False, "port": True, "benchmark_score": False,
+            "task": "general_pickup",
+            "hz": HZ,
+            "labels": list(self.labels),
+            "commands": [SYNTAX],
+            "limits": [list(b) for b in _LIMITS],
+            "native": False,
+            "port": True,
+            "benchmark_score": False,
             "disclosure": "Custom goal switch on a MuJoCo port of RoboDojo General Pickup. "
-                          "No Isaac Sim, PhysX, official evaluator or leaderboard score.",
-            "assistance": "Simulation ground truth for ID projection, grasp points, IK and scoring. "
-                          "Scripted X5 joint control. Object motion only through physics.",
-            "upstream": {"code": UPSTREAM, "dataset": DATASET, "revision": REVISION,
-                         "layout": LAYOUT, "config": "arx_x5", "layout_set": 0, "layout_id": 3,
-                         "original_target": "car", "manifest_sha256": digest(MANIFEST)},
-            "seed": int(seed), "seed_effect": "odd seeds exchange the visual letters on a fixed layout",
-            "mujoco": mj.__version__, "substeps": SUBSTEPS, "settle_substeps": SETTLE,
-            "approach_ticks": APPROACH, "quaternion": "wxyz", "camera": "overview",
-            "image_size": [WIDTH, HEIGHT], "reset_count": 1,
+            "No Isaac Sim, PhysX, official evaluator or leaderboard score.",
+            "assistance": "Unmarked RGB-D and X5 proprioception. Object poses only for logging and scoring. "
+            "Numerical poses, interpolated X5 IK and finger drive. Object motion only through physics.",
+            "upstream": {
+                "code": UPSTREAM,
+                "dataset": DATASET,
+                "revision": REVISION,
+                "layout": LAYOUT,
+                "config": "arx_x5",
+                "layout_set": 0,
+                "layout_id": 3,
+                "original_target": "car",
+                "manifest_sha256": digest(MANIFEST),
+            },
+            "seed": int(seed),
+            "seed_effect": "odd seeds exchange the scoring labels on a fixed layout",
+            "mujoco": mj.__version__,
+            "substeps": SUBSTEPS,
+            "settle_substeps": SETTLE,
+            "table_world_z_m": float(_TABLE[2]),
+            "quaternion": "wxyz",
+            "camera": "overview",
+            "image_size": [WIDTH, HEIGHT],
+            "reset_count": 1,
         }
         xml, self.tags = scene_xml()
         self.model = mj.MjModel.from_xml_string(xml)
@@ -59,11 +83,13 @@ class GeneralPickup:
         self.last_action = "RESET"
         # Only initialization sets robot qpos. All eleven object roots are
         # sourced directly from the layout. Afterwards only controls change.
-        for offset, side, xyz in [(0, "left", [-.375, -.305, .976]),
-                                  (8, "right", [.205, -.316, .975])]:
+        for offset, side, xyz in [
+            (0, "left", [-0.375, -0.305, 0.976]),
+            (8, "right", [0.205, -0.316, 0.975]),
+        ]:
             q = np.r_[ik(np.asarray(xyz), 2.4, side), OPEN, OPEN]
-            self.data.qpos[offset:offset+8] = q
-            self.data.ctrl[offset:offset+8] = q
+            self.data.qpos[offset : offset + 8] = q
+            self.data.ctrl[offset : offset + 8] = q
         mj.mj_step(self.model, self.data, nstep=SETTLE)
         mj.mj_forward(self.model, self.data)
         self.epoch = self.data.time
@@ -80,28 +106,20 @@ class GeneralPickup:
         axis = site.xmat.reshape(3, 3)[:, 1]
         return np.r_[site.xpos, math.atan2(axis[1], axis[0]) % (2 * math.pi)]
 
-    def _grasp(self, label):
-        tag = self.labels[label]
-        body = self.data.body(tag)
-        return grasp_pose(tag, body.xpos, body.xmat.reshape(3, 3))
-
-    def _approach(self, label):
-        xyz, _ = self._grasp(label)
-        xyz[2] = APPROACH_Z
-        return xyz
-
-    def start(self, line: str):
-        velocity = np.empty(6)
-        mj.mj_objectVelocity(self.model, self.data, mj.mjtObj.mjOBJ_SITE,
-                             self.model.site("right_tcp").id, velocity, 0)
-        self.motion = Motion.plan(line, self.labels, self.motion, self._tcp(),
-                                  velocity[[3, 4, 5, 2]], self._grasp)
+    def start(self, line):
+        wrist = self.data.body("right_link6")
+        self.motion = Motion.plan(
+            line,
+            np.r_[wrist.xpos, wrist.xquat],
+            self.data.qpos[8:14],
+            float(np.mean(self.data.ctrl[14:16])),
+        )
 
     def tick(self) -> bool:
         if not self.motion:
             raise RuntimeError("start() required before tick()")
         target = self.motion.advance()
-        self._advance(f"{self.motion.verb} {self.motion.label}", target)
+        self._advance(self.motion.line, target)
         return self.motion.done
 
     def hold(self):
@@ -123,8 +141,10 @@ class GeneralPickup:
         self.step += 1
         self.last_action = action
         self._frame = None
-        if (abs(self.data.time - self.epoch - self.step / HZ) > 1e-7
-                or not np.isfinite(self.data.qpos).all()):
+        if (
+            abs(self.data.time - self.epoch - self.step / HZ) > 1e-7
+            or not np.isfinite(self.data.qpos).all()
+        ):
             raise RuntimeError("Unstable MuJoCo state or clock discontinuity")
         self.contacts = {tag: [] for tag in self.tags}
         for i, contact in enumerate(self.data.contact):
@@ -150,20 +170,28 @@ class GeneralPickup:
 
     def state(self):
         xyz = self._tcp()[:3]
-        waypoints = {label: self._approach(label) for label in self.labels}
         objects = {}
         for tag in self.tags:
             body = self.data.body(tag)
             key = next((k for k, name in self.labels.items() if name == tag), tag)
-            objects[key] = {"name": tag, "pos": body.xpos.tolist(), "quat": body.xquat.tolist(),
-                            "dz": self._height(tag), "pads": sorted(set(self.contacts[tag]))}
+            objects[key] = {
+                "name": tag,
+                "pos": body.xpos.tolist(),
+                "quat": body.xquat.tolist(),
+                "dz": self._height(tag),
+                "pads": sorted(set(self.contacts[tag])),
+            }
         return {
-            "step": self.step, "sim_time": self.data.time - self.epoch,
-            "eef": xyz.tolist(), "left_eef": self.data.site("left_tcp").xpos.tolist(),
-            "objects": objects, "joints": self.data.qpos[:16].tolist(),
-            "action": {"line": self.last_action, "joint_targets": self.data.ctrl.tolist()},
-            "waypoints": {k: point.tolist() for k, point in waypoints.items()},
-            "distances": {k: float(np.linalg.norm(point - xyz)) for k, point in waypoints.items()},
+            "step": self.step,
+            "sim_time": self.data.time - self.epoch,
+            "eef": xyz.tolist(),
+            "left_eef": self.data.site("left_tcp").xpos.tolist(),
+            "objects": objects,
+            "joints": self.data.qpos[:16].tolist(),
+            "action": {
+                "line": self.last_action,
+                "joint_targets": self.data.ctrl.tolist(),
+            },
         }
 
     def score(self, target: str):
@@ -173,12 +201,21 @@ class GeneralPickup:
         predicate = lift > 0.10 and other_peak <= 0.05
         return {
             "passed": bool(predicate and self.held[tag] >= 5),
-            "target": target, "object": tag, "lift_m": lift, "peak_lift_m": self.peaks[tag],
-            "other_peak_lift_m": other_peak, "bilateral_hold_ticks": self.held[tag],
-            "contact_pads": sorted(set(self.contacts[tag])), "peak_by_object_m": self.peaks.copy(),
-            "other_pad_contacts": [name for name in self.tags if name != tag and self.touched[name]],
-            "ported_height_predicates": predicate, "original_target": tag == "car",
-            "native": False, "benchmark_score": False,
+            "target": target,
+            "object": tag,
+            "lift_m": lift,
+            "peak_lift_m": self.peaks[tag],
+            "other_peak_lift_m": other_peak,
+            "bilateral_hold_ticks": self.held[tag],
+            "contact_pads": sorted(set(self.contacts[tag])),
+            "peak_by_object_m": self.peaks.copy(),
+            "other_pad_contacts": [
+                name for name in self.tags if name != tag and self.touched[name]
+            ],
+            "ported_height_predicates": predicate,
+            "original_target": tag == "car",
+            "native": False,
+            "benchmark_score": False,
         }
 
     def frame(self) -> Image.Image:
@@ -193,22 +230,31 @@ class GeneralPickup:
         return self._frame.copy()
 
     def image(self) -> Image.Image:
-        frame = self.frame()
-        draw = ImageDraw.Draw(frame)
-        font = ImageFont.load_default(size=24)
+        return self.frame()
+
+    def observe(self):
+        """Read the same camera and robot tick as image(), without hidden actor poses."""
+        self.frame()
+        self.renderer.enable_depth_rendering()
+        try:
+            depth = self.renderer.render().copy()
+        finally:
+            self.renderer.disable_depth_rendering()
         cam = self.data.camera("overview")
         focal = HEIGHT / (2 * math.tan(math.radians(self.model.cam_fovy[cam.id]) / 2))
-        for label in self.labels:
-            point, _ = self._grasp(label)
-            x, y, z = cam.xmat.reshape(3, 3).T @ (point - cam.xpos)
-            u, v = round(WIDTH / 2 - focal * x / z), round(HEIGHT / 2 + focal * y / z)
-            cx, cy = u + 62, v - 22
-            draw.line((cx, cy, u, v), fill="#071728", width=5)
-            draw.line((cx, cy, u, v), fill="#fff37a", width=2)
-            draw.ellipse((u-4, v-4, u+4, v+4), fill="#fff37a", outline="#071728")
-            draw.ellipse((cx-18, cy-18, cx+18, cy+18), fill="#071728", outline="#fff37a", width=2)
-            draw.text((cx, cy-1), label, anchor="mm", font=font, fill="white", stroke_width=1)
-        return frame
+        k = np.array([[focal, 0, WIDTH / 2], [0, focal, HEIGHT / 2], [0, 0, 1]])
+        eye = 1000 * (cam.xpos - _TABLE)
+        cloud = _cloud(depth, k, cam.xmat.reshape(3, 3), eye)
+        tcp = self._tcp()
+        xyz = 1000 * (tcp[:3] - _TABLE)
+        gap = 1000 * sum(self.data.qpos[14:16])
+        drive = 100 * np.mean(self.data.ctrl[14:16]) / OPEN
+        return (
+            f"Right X5 TCP mm {xyz.round(1).tolist()}, yaw {math.degrees(tcp[3]):.1f} deg. "
+            f"Measured gap {gap:.1f} mm (full 88 mm), drive {drive:.1f}%. "
+            "Visible camera patches at current tick, pixel boxes and table XYZ ranges in mm.\n"
+            + _measure(cloud)
+        )
 
     def close(self):
         if self.renderer is not None:

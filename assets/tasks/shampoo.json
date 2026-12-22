@@ -1,0 +1,19 @@
+{
+  "voices": [
+    {
+      "zh": "拿起洗发水，举高一点，再往我这边递。",
+      "en": "Pick up the shampoo bottle, lift it up and bring it closer to me.",
+      "pcm_sha256": "f1b715d8c512563da3ac8aec3d458710d08fc3e676c7715e76052c73d3db39b0"
+    },
+    {
+      "zh": "等等，拿错了。放回原位，完全松开，再看一下桌面。",
+      "en": "Wait, wrong one. Put it back where it was, let go completely and take a look at the table.",
+      "pcm_sha256": "94d353523b1ca5442873a56b5060c03d517763f90676c3a25076e0aee7119011"
+    },
+    {
+      "zh": "现在把旁边的白色玩具车举起来给我看看。",
+      "en": "Now hold up the white toy car next to it so I can see it.",
+      "pcm_sha256": "2afea7871a399883ea4a311d4d99c11a846d42bda578c848d5da316d1cc2e398"
+    }
+  ]
+}

@@ -46,9 +46,16 @@ class Camera:
 
     def __init__(self, folder):
         self.worker = ThreadPoolExecutor(2, "encode")
-        self.first = self.last = None
+        self.first = self.last = self.frame = None
         self.resolution = None
         self.recent = OrderedDict()
+
+    @property
+    def latest_step(self):
+        return self.last.step if self.last else -1
+
+    def pump(self, env):
+        self.frame = self.sense(env)
 
     def sense(self, env):
         if self.last is not None and self.last.step == env.step:

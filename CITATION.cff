@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite this record and acknowledge the upstream model and simulator."
 title: "Skydive StreamRUA"
 type: software
-version: "0.4.0"
+version: "0.5.0"
 repository-code: "https://github.com/Mosi-AI/Skydive-StreamRUA"
 authors:
   - name: "Skydive StreamRUA contributors"

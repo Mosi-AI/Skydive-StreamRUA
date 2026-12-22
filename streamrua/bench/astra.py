@@ -18,12 +18,17 @@ from pathlib import Path
 
 
 class Astra:
-    def __init__(self, model="gpt-6.3-astra", *, timeout=90, scratch=None, **kwargs):
+    service_tier = None
+    instructions = "You are a visual controller in a simulated robot environment. Output only the requested newline-separated command language. Never use tools. No explanation or markdown."
+
+    def __init__(
+        self, model="gpt-6.3-astra", *, timeout=90, scratch=None, effort="low", **kwargs
+    ):
         self.model, self.timeout = model, timeout
         self._work = tempfile.TemporaryDirectory(dir=scratch)
         self._queue = queue.Queue()
         self._index = 0
-        self.metadata = {"provider": "codex", "model": model, "effort": "low"}
+        self.metadata = {"provider": "codex", "model": model, "effort": effort}
         self.turn = {}
         self.process = subprocess.Popen(
             [
@@ -127,6 +132,11 @@ class Astra:
         raise TimeoutError(f"Codex {method} timed out")
 
     def _start(self):
+        config = {}
+        if self.metadata["effort"] == "none":
+            config["config"] = {"model_reasoning_effort": "none"}
+        if self.service_tier:
+            config["serviceTier"] = self.service_tier
         response = self._rpc(
             "thread/start",
             {
@@ -135,11 +145,16 @@ class Astra:
                 "cwd": self._work.name,
                 "sandbox": "read-only",
                 "approvalPolicy": "never",
-                "baseInstructions": "You are a visual controller in a simulated robot environment. Output only the requested newline-separated command language. Never use tools. No explanation or markdown.",
+                "baseInstructions": self.instructions,
+                **config,
             },
         )
         if response["model"] != self.model:
             raise RuntimeError("Codex model mismatch")
+        if self.metadata["effort"] == "none" and response.get("reasoningEffort") != "none":
+            raise RuntimeError("Codex did not accept reasoning effort none")
+        if self.service_tier and response.get("serviceTier") != self.service_tier:
+            raise RuntimeError("Codex did not accept the requested service tier")
         self.metadata.update(
             server_model=response["model"], model_provider=response["modelProvider"]
         )
@@ -161,6 +176,7 @@ class Astra:
                 "threadId": thread,
                 "model": self.model,
                 "effort": self.metadata["effort"],
+                **({"serviceTier": self.service_tier} if self.service_tier else {}),
                 "input": self._inputs(prompt, image),
             },
         )

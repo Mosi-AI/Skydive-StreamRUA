@@ -11,14 +11,16 @@ from collections import deque
 from dataclasses import asdict
 from statistics import median
 
+from .model import worker_fields
 from .protocol import Action, Program
 from .session import Session, now
 from .steering import prompt
 
 
 class Pipeline(Session):
-    def __init__(self, *args, clips):
+    def __init__(self, *args, clips=(), max_replies=None):
         super().__init__(*args)
+        self.max_replies = max_replies
         self.clips = tuple(clips)
         self.count = len(self.clips)
         self.periods = deque(maxlen=24)
@@ -119,7 +121,7 @@ class Pipeline(Session):
             # as a finished program if the user confirms the ongoing plan.
             self.terminal = "OBSERVE"
         self.replies += 1
-        if self.replies > 9:
+        if self.max_replies is not None and self.replies > self.max_replies:
             raise RuntimeError("Repeated unsuccessful decisions")
         prev = (
             self.current
@@ -216,6 +218,7 @@ class Pipeline(Session):
             return
         if index == 0:
             self.first_moves_s.append((received - q.created) / 1e9)
+            del self.first_moves_s[:-24]
             if mode == "REPLACE":
                 self._stop("policy replacement")
             self.waiting = self.paused = False
@@ -231,6 +234,10 @@ class Pipeline(Session):
         )
         self.pending.append(Action(q.version, q.seq, index, line, move))
 
+    def _consume(self, text, final, received):
+        for row in self.parser.feed(text, final=final):
+            self._line(*row, received)
+
     def collect(self):
         for msg in self.model.poll():
             q = msg.request
@@ -242,15 +249,7 @@ class Pipeline(Session):
                 self.terminal = "OBSERVE"
                 q.resume = False
                 self._cancel(q, "new speech")
-            self.event(
-                "worker",
-                version=q.version,
-                seq=q.seq,
-                received=msg.ns,
-                kind=msg.event,
-                stale=stale,
-                **msg.data,
-            )
+            self.event("worker", **worker_fields(msg, stale=stale))
             if stale or msg.event == "begin":
                 continue
             if msg.event == "fault" or msg.data.get("cancelled"):
@@ -263,10 +262,7 @@ class Pipeline(Session):
                     raise RuntimeError("Unexpected prefill response")
                 continue
             try:
-                for row in self.parser.feed(
-                    msg.data.get("text", ""), final=msg.event == "finish"
-                ):
-                    self._line(*row, msg.ns)
+                self._consume(msg.data.get("text", ""), msg.event == "finish", msg.ns)
             except ValueError as err:
                 self._reject(err)
         if self.confirmed:
@@ -355,6 +351,9 @@ class Pipeline(Session):
                     accepted=joined,
                 )
 
+    def _more_speech(self):
+        return self.version < self.count
+
     def _advance(self):
         self._start()
         hold = not self.driving
@@ -383,28 +382,46 @@ class Pipeline(Session):
             and not self.invalid
         )
         self.quiet = self.quiet + 1 if done else 0
-        ready = self._cue(done)
+        self._after_control(done)
+
+    def _scheduled_input(self, done):
+        """Advance finite recordings only in scripted experiments."""
         if (
-            0 < self.version < self.count
+            self.version
+            and self._more_speech()
             and not self.listening
+            and self._cue(done)
             and not self.mic.task.is_alive()
-            and ready
         ):
             self._play()
-        elif (
-            self.quiet >= 4
+            return True
+        if self.env.step - self.last_speech > 120 * self.hz:
+            raise TimeoutError("No progress to the next speech cue in 120 s")
+        if self._more_speech() and self.quiet > 2 * self.hz:
+            raise RuntimeError(
+                "Program ended before reaching the next physical speech cue"
+            )
+        return False
+
+    def _after_control(self, done):
+        if (
+            not self._scheduled_input(done)
+            and self.quiet >= 4
             and self.last
             and self.verified_seq != self.last.seq
             and self._fresh(self.after)
         ):
             self.quiet = 0
             self._request("observe")
-        if self.env.step - self.last_speech > 120 * self.hz:
-            raise TimeoutError("No progress to the next speech cue in 120 s")
-        if self.version < self.count and self.quiet > 2 * self.hz:
-            raise RuntimeError(
-                "Program ended before reaching the next physical speech cue"
-            )
+
+    def _check_running(self):
+        """Optional owner-thread cancellation and timeout checks."""
+
+    def _ready(self):
+        self._play()
+
+    def _settled(self):
+        return self.quiet >= self.settle and not self._more_speech()
 
     def loop(self):
         start = now()
@@ -413,15 +430,17 @@ class Pipeline(Session):
         self.camera.pump(self.env)
         self._request("prefill")
         while not self.current.ended:
+            self._check_running()
             self.collect()
             time.sleep(0.003)
         self.event("ready", preload_ns=now() - start)
-        self._play()
+        self._ready()
         self.due = now() + self.period
         while True:
+            self._check_running()
             self.inputs()
             self.collect()
-            if self.quiet >= self.settle and self.version == self.count:
+            if self._settled():
                 self.log.capture(self.env, final=True)
                 self.event("settled")
                 return

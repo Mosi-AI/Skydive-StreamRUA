@@ -6,8 +6,6 @@ import hashlib
 import json
 import os
 import subprocess
-import tarfile
-import tempfile
 import time
 from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -26,15 +24,6 @@ def hashfile(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             sha.update(chunk)
         return sha.hexdigest()
-
-
-def new_dir(base, prefix):
-    base.mkdir(parents=True, exist_ok=True)
-    return Path(
-        tempfile.mkdtemp(
-            dir=base, prefix=time.strftime("%Y%m%d-%H%M%S-") + prefix + "-"
-        )
-    ).resolve()
 
 
 def ffmpeg():
@@ -57,68 +46,6 @@ def ffmpeg():
     except ImportError:
         return "ffmpeg"
     return imageio_ffmpeg.get_ffmpeg_exe()
-
-
-def hashes(folder):
-    save(
-        folder / "hashes.json",
-        {
-            str(p.relative_to(folder)): hashfile(p)
-            for p in sorted(folder.rglob("*"))
-            if p.is_file() and not p.is_symlink() and p.name != "hashes.json"
-        },
-    )
-
-
-def sources(name):
-    base = Path(__file__).resolve().parent
-    files = [*base.glob("*.py"), *(base / name).rglob("*.py")]
-    return {str(p.relative_to(base)): hashfile(p) for p in sorted(files)}
-
-
-def snapshot(root, scene, *, actions=False):
-    """Archive known source files only, never home, weights or Git metadata."""
-    base = Path(__file__).resolve().parents[2]
-    bench = base / "streamrua/bench"
-    files = {
-        base / "run.sh",
-        base / "tools/bench.sh",
-        *(
-            [base / "tools/bench_isaac_server.py", base / "tools/bench_native_frame.py"]
-            if scene == "robodojo"
-            else []
-        ),
-        base / f"tools/{scene}_env.sh",
-        base / "streamrua/__init__.py",
-        base / "streamrua/devices.py",
-        base / "experiments/models/moe.py",
-        *(base / "streamrua").glob("*.py"),
-        *(base / "streamrua/camera").glob("*.py"),
-        bench / "live.html",
-        *bench.glob("*.py"),
-        *(bench / scene).glob("*.py"),
-        *(bench / scene).glob("*.sha256"),
-        *(bench / "manifests").glob("*.json"),
-    }
-
-    if actions:
-        files.update((base / "streamrua/actions").glob("*.py"))
-        files.update((base / "docs/data/voice-v03").glob("*"))
-
-    def scrub(info):
-        info.uid = info.gid = 0
-        info.uname = info.gname = ""
-        return info
-
-    with tarfile.open(root / "source.tar.gz", "x:gz") as archive:
-        for path in sorted(files):
-            if path.is_file() and not path.is_symlink():
-                archive.add(
-                    path,
-                    arcname=str(path.relative_to(base)),
-                    recursive=False,
-                    filter=scrub,
-                )
 
 
 class Writer:

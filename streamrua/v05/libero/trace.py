@@ -23,7 +23,7 @@ def _roots():
     }
 
 
-def archive_sim(run_dir, xml):
+def archive_sim(run_dir, xml, *, model=None):
     """Keep the MJCF and hashes. Never copy meshes, textures or absolute paths."""
     roots = _roots()
     tree = ET.fromstring(xml)
@@ -40,6 +40,12 @@ def archive_sim(run_dir, xml):
         else:
             raise ValueError("Unexpected MJCF dependency")
     doc = {"xml": ET.tostring(tree, encoding="unicode"), "assets": assets}
+    if model is not None:
+        # LIBERO places fixtures during reset in compiled model coordinates.
+        # The initial MJCF and the free joint state both omit these transforms.
+        doc["placement"] = {
+            key: getattr(model, key).tolist() for key in ("body_pos", "body_quat")
+        }
     dest = run_dir / "scene.json"
     with dest.open("x", encoding="utf8") as out:
         json.dump(doc, out, sort_keys=True)
@@ -71,6 +77,13 @@ def load_sim(run_dir):
     if checked != set(doc["assets"]):
         raise ValueError("Recorded scene asset list mismatch")
     model = mj.MjModel.from_xml_string(ET.tostring(tree, encoding="unicode"))
+    if "placement" in doc:
+        for key in ("body_pos", "body_quat"):
+            values = np.asarray(doc["placement"][key], dtype=float)
+            array = getattr(model, key)
+            if values.shape != array.shape or not np.isfinite(values).all():
+                raise ValueError("Invalid recorded placement")
+            array[:] = values
     return model, mj.MjData(model)
 
 
@@ -102,8 +115,106 @@ def restore(model, data, state):
         raise ValueError("Reconstructed geometry differs from recorded sample")
 
 
+def _sample_type(width):
+    return np.dtype([("host_ns", "<i8"), ("values", "<f8", (width,))])
+
+
+class IntegrationTrace:
+    """Optional native checkpoints, including all bodies, at every solver step.
+
+    The initial record precedes control. Subsequent records use the exact host
+    timestamps of the substeps in states.jsonl. No callbacks query this file.
+    """
+
+    filename = "integration.bin"
+
+    def __init__(self, root, sim):
+        import mujoco as mj
+
+        self.spec = int(mj.mjtState.mjSTATE_INTEGRATION)
+        size = mj.mj_stateSize(sim.model, self.spec)
+        self.info = {
+            "file": self.filename,
+            "spec": self.spec,
+            "size": size,
+            "format": "little-endian int64 monotonic ns followed by mjSTATE_INTEGRATION float64",
+            "nq": sim.model.nq,
+            "nv": sim.model.nv,
+        }
+        self.sim = sim
+        self._snapshot = mj.mj_getState
+        self._sample = np.empty((), dtype=_sample_type(size))
+        self._file = (root / self.filename).open("xb", buffering=1024 * 1024)
+
+    def append(self, ns):
+        self._sample["host_ns"] = ns
+        self._snapshot(self.sim.model, self.sim.data, self._sample["values"], self.spec)
+        self._file.write(self._sample.tobytes())
+
+    def close(self):
+        self._file.close()
+
+
+def checkpoint_map(root, info):
+    """Map native records read-only without importing the simulator."""
+    schema = info["integration"]
+    path = root / IntegrationTrace.filename
+    stride = info["joint_trace_hz"] // info["hz"]
+    width, nq, nv = (schema[k] for k in ("size", "nq", "nv"))
+    if (
+        schema["file"] != path.name or stride <= 0
+        or stride * info["hz"] != info["joint_trace_hz"]
+        # The first three native state bits are time, qpos and qvel.
+        or schema["spec"] & 7 != 7 or width < 1 + nq + nv
+        or min(nq, nv) < 1
+    ):
+        raise ValueError("Invalid native checkpoint layout")
+    shape = _sample_type(width)
+    count, remainder = divmod(path.stat().st_size, shape.itemsize)
+    if remainder or not count or (count - 1) % stride:
+        raise ValueError("Missing or trailing MuJoCo checkpoints")
+    samples = np.memmap(path, dtype=shape, mode="r")
+    host = samples["host_ns"]
+    values = samples["values"]
+    times = np.arange(len(host)) / info["joint_trace_hz"] + values[0, 0]
+    if (
+        (np.diff(host) <= 0).any()
+        or not np.allclose(values[:, 0], times, atol=1e-7, rtol=0)
+    ):
+        raise ValueError("Invalid native checkpoint clock or reading")
+    return samples
+
+
+def integration_samples(root, info, rows):
+    """Check every native clock tick and agreement with control-boundary logs."""
+    samples = checkpoint_map(root, info)
+    nq, nv = (info["integration"][k] for k in ("nq", "nv"))
+    stride = info["joint_trace_hz"] // info["hz"]
+    host, values = samples["host_ns"], samples["values"]
+    if not rows or len(samples) != 1 + stride * (len(rows) - 1):
+        raise ValueError("Missing or trailing MuJoCo checkpoints")
+    if not np.isfinite(values).all():
+        raise ValueError("Invalid native checkpoint reading")
+    for i, row in enumerate(rows):
+        state = row["state"]
+        tick = stride * i
+        if (
+            values[tick, 0] != state["sim_time"]
+            or not np.array_equal(values[tick, 1 : 1 + nq], state["qpos"])
+            or not np.array_equal(values[tick, 1 + nq : 1 + nq + nv], state["qvel"])
+            or (i and not np.array_equal(
+                host[tick - stride + 1 : tick + 1],
+                [sample["host_ns"] for sample in state["substeps"]],
+            ))
+        ):
+            raise ValueError(f"MuJoCo checkpoint mismatch at control step {i}")
+    return samples
+
+
 class Recorder:
     """Sample each solver interval on this instance, including genuine contacts."""
+
+    integration = None
 
     def __init__(self, sim, *, carriage=True):
         self.sim = sim
@@ -128,6 +239,15 @@ class Recorder:
 
     def close(self):
         setattr(self.sim.rs.sim, self.name, self.native)
+        if self.integration is not None:
+            self.integration.close()
+
+    def record_integration(self, root):
+        if self.sim.steps or self.integration is not None:
+            raise ValueError("Integration recording must start exactly once before control")
+        self.integration = IntegrationTrace(root, self.sim)
+        self.integration.append(time.monotonic_ns())
+        return self.integration.info
 
     def _substep(self, *args, **kwargs):
         # mj_step2 solves contacts from the interval's start, then integrates
@@ -135,6 +255,8 @@ class Recorder:
         before = self.sim.data.time
         result = self.native(*args, **kwargs)
         host_ns = time.monotonic_ns()
+        if self.integration is not None:
+            self.integration.append(host_ns)
         d = self.sim.data
         self.samples.append(
             {

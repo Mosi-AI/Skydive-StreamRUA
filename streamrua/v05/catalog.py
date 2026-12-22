@@ -15,7 +15,7 @@ from pathlib import Path
 
 from ..actions.speech import Recognizer, read_pcm
 from .hearing import PACKET
-from .ledger import BASE
+from .ledger import BASE, SOUNDS
 
 
 @dataclass(frozen=True)
@@ -27,7 +27,7 @@ class Fixture:
     @property
     def clips(self):
         return tuple(
-            BASE / "docs/v04/speech" / self.lang / (n + ".wav") for n in self.names
+            SOUNDS / self.lang / (n + ".wav") for n in self.names
         )
 
     def recognizer(self):
@@ -53,7 +53,7 @@ DEMOS = {
 
 def check_audio(key, *, decode=False):
     fixture = DEMOS[key]
-    archive = json.loads((BASE / f"docs/data/{key}.json").read_text(encoding="utf8"))
+    archive = json.loads((BASE / f"assets/tasks/{key}.json").read_text(encoding="utf8"))
     pcm = [read_pcm(clip) for clip in fixture.clips]
     if [hashlib.sha256(w).hexdigest() for w in pcm] != [
         v["pcm_sha256"] for v in archive["voices"]

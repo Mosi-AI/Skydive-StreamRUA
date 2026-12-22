@@ -23,7 +23,7 @@ from ...actions.isaac_audit import (
     _number,
     _require,
 )
-from ...v04.dojo.audit import (
+from ...shared.dojo.audit import (
     _actuators,
     _arc,
     _check_pose,
@@ -31,9 +31,9 @@ from ...v04.dojo.audit import (
     _PoseReference,
     _rotation_error,
 )
-from ...v04.dojo.protocol import SENSOR_SIZE
-from ...v04.dojo.scene import describe
-from ...v04.dojo.score import LIMITS, physical
+from ...shared.dojo.protocol import SENSOR_SIZE
+from ...shared.dojo.scene import describe
+from ...shared.dojo.score import LIMITS, physical
 from .adapter import LAYOUT, SEED
 from .audit import JointReference, _calibration, physical_timing, timeline
 from .physical import _centre
@@ -41,7 +41,7 @@ from .score import _exposures, _json, _rows
 from .showcase import Showcase, _check_key
 from .showcase_view import surface_text
 
-# Additional gallery checks. The thresholds in v04.dojo.score stay unchanged.
+# Additional gallery checks. The thresholds in shared.dojo.score stay unchanged.
 ELEVATED_MM = 40
 MIN_TRAVEL_MM = 0.1
 

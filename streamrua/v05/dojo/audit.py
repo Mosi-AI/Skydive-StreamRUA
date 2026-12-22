@@ -20,7 +20,7 @@ from ...actions.isaac_audit import (
     _require,
     _vector,
 )
-from ...v04.dojo.audit import _actuators, _check_pose, _PoseReference
+from ...shared.dojo.audit import _actuators, _check_pose, _PoseReference
 
 
 def _identity(record):

@@ -14,10 +14,10 @@ import numpy as np
 import pytest
 
 from streamrua.actions.isaac_audit import _ARM, _forward
-from streamrua.v04.dojo import pose
-from streamrua.v04.dojo.layout import FILM_VIEWS, spectator
-from streamrua.v04.dojo.scene import film_pixel
-from streamrua.v04.pose6 import PoseMove
+from streamrua.shared.dojo import pose
+from streamrua.shared.dojo.layout import FILM_VIEWS, spectator
+from streamrua.shared.dojo.scene import film_pixel
+from streamrua.shared.pose6 import PoseMove
 from streamrua.v05.dojo.adapter import INSTRUCTIONS, Adapter, create
 from streamrua.v05.dojo.cues import Cues, Reading
 from streamrua.v05.dojo.motion import JointMove, joint_segment, parse
@@ -26,6 +26,77 @@ from streamrua.v05.dojo.socket import connect, seal
 from streamrua.v05.dojo.view import NAME, SIZE, TRIPOD, register, verify
 
 LINE = "MOVEJ6 140 -180 145 8 -14 7 65 50"
+
+
+def test_benchmark_x5_motion_requires_one_numeric_command():
+    from streamrua.bench.robodojo.control import Motion
+
+    link = [0.3, -0.45, 0.8655, 1, 0, 0, 0]
+    q = np.zeros(6)
+    for invalid in ("APPROACH A", "GRASP B", "LIFT A", "MOVE 140 -180 145 45 35 1"):
+        with pytest.raises(ValueError):
+            Motion.plan(invalid, link, q, 0.044)
+    move = Motion.plan("MOVE 140 -180 145 45 35 50", link, q, 0.044)
+    for _ in range(50):
+        assert not move.done
+        target = move.advance()
+    assert move.done
+    point, _, closing = _forward(target[:6], 0.0)
+    np.testing.assert_allclose(point, [0.14, -0.18, 0.145], atol=0.0001)
+    np.testing.assert_allclose(closing[:2], np.sqrt(0.5), atol=0.0001)
+    np.testing.assert_allclose(target[6:], 0.044 * 0.35)
+    with pytest.raises(RuntimeError):
+        move.advance()
+
+
+def test_benchmark_native_moves_do_not_depend_on_scoring_or_scene_identity(tmp_path):
+    from streamrua.actions.dojo_isaac import _LAYOUT
+    from streamrua.bench.robodojo.isaac import NativePickup
+    from streamrua.bench.robodojo.isaac_protocol import check_action
+
+    actions = []
+    for swap in (False, True):
+        target = "shampoo" if swap else "car"
+        objects = {f"item_{n}": [0, 0, 0] for n in range(9)}
+        objects.update(car_0=[int(swap), 1, 0], shampoo_0=[1, int(swap), 0])
+        joint = {f"{side}_arm_joint_state": [0.0] * 6 for side in ("left", "right")}
+        joint.update(left_ee_joint_state=[1], right_ee_joint_state=[0.6])
+        obs = {
+            "layout_sha256": _LAYOUT,
+            "arms": {
+                "right": [0.3, -0.45, 0.8655, math.sqrt(0.5), 0, 0, math.sqrt(0.5)]
+            },
+            "joint_action": joint,
+            "objects": objects,
+            "target": target + "_0",
+            "terminal": False,
+            "success": False,
+        }
+        with patch("streamrua.bench.robodojo.isaac.Connection") as connection:
+            client = connection.return_value
+            client.request.side_effect = [
+                (dict(obs, step=i, sim_steps=10 * i, dispatcher_time=i), b"")
+                for i in range(3)
+            ]
+            robot = NativePickup(0, tmp_path, swap_labels=swap, score_target=target)
+            try:
+                client.request.assert_called_once_with("reset", score_target=target)
+                assert robot.score("B")["object"] == target
+                robot.start("MOVE 140 -180 145 45 35 50")
+                plan = robot._segment
+                with pytest.raises(ValueError):
+                    robot.start("GRASP B")
+                assert robot._segment is plan and not robot.tick()
+                action = client.request.call_args.args[1]
+                check_action(action)
+                assert not client.request.call_args.kwargs
+                robot.hold()
+                client.request.assert_called_with("step", action)
+                actions.append(plan)
+            finally:
+                robot.close()
+    for first, second in zip(*actions, strict=True):
+        np.testing.assert_array_equal(first, second)
 
 
 def test_operator_film_matches_speech_axes_and_preserves_legacy_views():

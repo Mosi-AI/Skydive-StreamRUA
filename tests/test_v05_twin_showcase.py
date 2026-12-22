@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from streamrua.actions.robotwin import _hand_rotation
-from streamrua.v04.robotwin import evaluate as original
+from streamrua.shared.robotwin import evaluate as original
 from streamrua.v05.twin import showcase as show
 from streamrua.v05.twin.d435 import PERIOD, message, verify
 from streamrua.v05.twin.profile import curve, join, path, rotation
@@ -24,7 +24,7 @@ def test_no_bootstrap_without_layout_and_trace(tmp_path):
 
 
 def test_interrupted_velocity_cannot_escape_drive_audit():
-    from streamrua.v04.robotwin.transition import reference
+    from streamrua.shared.robotwin.transition import reference
     from streamrua.v05.twin.review import _registers
     from streamrua.v05.twin.samples import DTYPE
 
@@ -269,7 +269,7 @@ def test_original_gallery_optics_cue_and_score(key):
     team = key == "team"
     meta = json.loads(
         (
-            Path(__file__).resolve().parents[1] / "docs/data" / (key + ".json")
+            Path(__file__).resolve().parents[1] / "assets/tasks" / (key + ".json")
         ).read_text()
     )
     root = Path(base) / ("dual" if team else "") / meta["episode"]

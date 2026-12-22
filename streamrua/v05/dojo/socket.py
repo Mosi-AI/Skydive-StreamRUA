@@ -6,7 +6,7 @@ import os
 import stat
 from pathlib import Path
 
-from ...v04.dojo.protocol import Connection
+from ...shared.dojo.protocol import Connection
 
 
 def seal(path):

@@ -56,5 +56,7 @@ def record(registry: Path, key: str, *, api_base=None, model=None):
                 "png": png.backend.__name__,
             },
         )
-        Pipeline(root, scene, env, policy, mic, log, view, clips=fixture.clips).loop()
+        Pipeline(
+            root, scene, env, policy, mic, log, view, clips=fixture.clips, max_replies=9
+        ).loop()
     return root

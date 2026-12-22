@@ -14,9 +14,9 @@ import pytest
 from PIL import Image
 
 from streamrua.actions.isaac_audit import _ARM, _JAW
-from streamrua.v04.dojo import pose
-from streamrua.v04.dojo.layout import FILM_VIEWS, spectator
-from streamrua.v04.dojo.scene import describe, film_pixel
+from streamrua.shared.dojo import pose
+from streamrua.shared.dojo.layout import FILM_VIEWS, spectator
+from streamrua.shared.dojo.scene import describe, film_pixel
 from streamrua.v05.dojo import showcase
 from streamrua.v05.dojo.adapter import Adapter
 from streamrua.v05.dojo.physical import _rotated
@@ -249,7 +249,10 @@ def test_no_blending_turns_grip_changes_or_late_successors():
     assert plan.packets is original
 
 
-def test_idle_image_has_truthful_clock_and_live_encoder_text(tmp_path):
+@pytest.mark.parametrize("live", [False, True])
+def test_idle_image_has_truthful_clock_and_live_encoder_text(tmp_path, live):
+    from streamrua.v05.dojo.showcase_view import LiveView
+
     (tmp_path / "depth").mkdir()
     rgb = np.arange(640 * 480 * 3, dtype=np.uint8).tobytes()
     depth = np.full((480, 640), 0.235, dtype="<f4")
@@ -262,13 +265,15 @@ def test_idle_image_has_truthful_clock_and_live_encoder_text(tmp_path):
     raw = Frame(0, 123, rgb, depth.tobytes(), k, tuple(wrist), tuple(q), 88, 1.0)
     latest = describe(1, wrist, q, 85.0, 1.0, k, depth, pose6d=True).partition("\n")[0]
     env = SimpleNamespace(step=0, exposure=lambda: raw, proprioception=lambda: "first")
-    with closing(showcase.camera(tmp_path)) as view:
+    with closing(LiveView(tmp_path) if live else showcase.camera(tmp_path)) as view:
         assert view.latest_step == -1
         view.pump(env)
         assert view.latest_step == 0
         env.step, env.exposure, env.proprioception = 1, lambda: None, lambda: latest
         shot = view.sense(env)
         assert shot.step == 0 and shot.ns == 123 and shot.encoders == latest
+        if live:
+            assert view.frame.step == 0 and view.frame.ns == shot.ns
         assert view.first.encoders == "first"
         with Image.open(io.BytesIO(shot.ready.result().read_bytes())) as image:
             assert image.tobytes() == rgb
@@ -304,6 +309,32 @@ def test_idle_image_has_truthful_clock_and_live_encoder_text(tmp_path):
     args[3].pop(1)
     with pytest.raises(ValueError, match="measurement"):
         _sensors(*args, dict(doc, encoders="changed"))
+
+
+def test_live_x5_acquires_due_images_independently_of_the_score_recorder():
+    env = object.__new__(showcase.Showcase)
+    env.step, env._drive = 12, 1
+    env._rgb = None
+    env._feedback = {
+        "arms": {"right": (0.12, -0.20, 1.03, 1, 0, 0, 0)},
+        "fingers": {"right": (0.044, 0.044)},
+        "head": {},
+        "joint_action": {_ARM: [0.0] * 6},
+    }
+    calls = []
+
+    def sample():
+        calls.append(env.step)
+        env._rgb, env._depth, env._last_host = b"rgb", b"depth", 95
+
+    env._ensure_frame = sample
+    env.state = lambda: pytest.fail("A score request cannot be required for RGB-D")
+    env._due = lambda: False
+    assert env.exposure() is None
+    env._due = lambda: True
+    first = env.exposure()
+    assert first.step == 12 and first.ns == 95
+    assert env.exposure() == first and calls == [12]
 
 
 def test_at_speech_uses_only_completed_contact_and_joint_samples():

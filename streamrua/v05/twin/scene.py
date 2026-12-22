@@ -7,9 +7,9 @@ import sapien
 from envs._base_task import Base_Task
 from sapien import render
 
-from ...v04.robotwin.dual_env import DualTable
-from ...v04.robotwin.scene import TABLE
-from ...v04.robotwin.visuals import _material, _rounded, bin_body, workbench
+from ...shared.robotwin.dual_env import DualTable
+from ...shared.robotwin.scene import TABLE
+from ...shared.robotwin.visuals import _material, _rounded, bin_body, workbench
 from .layout import BAR_DENSITY, BAR_HALF, BAR_XY, BASE, RIM, TRAY_HALF, TRAYS
 
 
@@ -73,7 +73,7 @@ class Bench(DualTable):
         mount["position"] = [0, 0.347, 1.595]
         super().load_camera(**options)
 
-    def worktop(self):
+    def background(self):
         workbench(self.scene, self.table, TABLE)
         for entity in self.scene.get_entities():
             tone = {
@@ -86,6 +86,9 @@ class Bench(DualTable):
                     render.RenderBodyComponent
                 ).render_shapes:
                     mesh.material.base_color = [*tone, 1]
+
+    def worktop(self):
+        self.background()
         self.bins = {
             side: bin_body(self.scene, side, (*xy, TABLE), TRAY_HALF, BASE, RIM, tint)
             for side, (xy, tint) in TRAYS.items()

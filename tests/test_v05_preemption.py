@@ -158,3 +158,36 @@ def test_archive_error_fails_run_and_closes_both_lanes(tmp_path, monkeypatch):
     assert all(lane.actor.closed for lane in model.lanes)
     with pytest.raises(RuntimeError, match="record model evidence"):
         list(model.poll())
+
+
+def test_stop_archives_every_late_receipt_without_interpreting_it(tmp_path):
+    from streamrua.v05.evidence import Log
+    from streamrua.v05.release.run import _close_planner
+
+    started = threading.Event()
+
+    class Late(Port):
+        def stream(self, prompt, image, cancel):
+            yield "REPLACE\n"
+            started.set()
+            assert cancel.wait(timeout=3)
+            yield "OBSERVE\n"
+
+    frame = Future()
+    frame.set_result(Payload(b"pixels", 0))
+    with closing(Log(tmp_path)) as log:
+        model = Inference(tmp_path, Late)
+        try:
+            req = submit(model, frame, 2)
+            assert started.wait(2)
+        finally:
+            _close_planner(model, SimpleNamespace(step=17), log)
+    events = [
+        json.loads(row) for row in (tmp_path / "events.jsonl").read_text().splitlines()
+    ]
+    assert [e["kind"] for e in events] == ["begin", "delta", "delta", "finish"]
+    assert all(e["event"] == "worker" and e["stale"] for e in events)
+    assert all((e["step"], e["version"], e["seq"]) == (17, 2, req.seq) for e in events)
+    assert events[-1]["cancelled"] and not req.trusted
+    assert req.text == (req.folder / "raw.txt").read_text() == "REPLACE\nOBSERVE\n"
+    assert list(model.poll()) == []

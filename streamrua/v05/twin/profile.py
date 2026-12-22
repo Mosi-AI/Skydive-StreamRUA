@@ -8,7 +8,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from ...actions.robotwin import _hand_rotation
-from ...v04.pose6 import PoseMove
+from ...shared.pose6 import PoseMove
 from .showcase import parts
 
 

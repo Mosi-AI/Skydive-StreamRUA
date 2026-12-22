@@ -1,0 +1,7 @@
+# Separate CUDA environment for internlm/Sage-Decision-1.5-27B, Python 3.12.
+# Tested together on CUDA. The 2.9 vision Conv3d path exceeded the review deadline.
+torch==2.10.0
+torchvision==0.25.0
+transformers==5.14.1
+Pillow>=10
+huggingface-hub==1.33.0

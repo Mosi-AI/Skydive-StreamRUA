@@ -137,8 +137,53 @@ def _matches(before, after):
     }
 
 
-def describe(step, views, previous=None):
+def visible_surfaces(pin, depth):
+    """Measure connected, locally smooth surfaces without segmentation IDs.
+
+    A depth edge may split a single body. Adjacent bodies can appear as one
+    surface. Ranges describe visible pixels only and imply no hidden thickness.
+    """
+    import cv2
+
+    xyz = pin.cloud(depth, workspace=False).reshape((*depth.shape, 3))
+    x, y, z = xyz.transpose(2, 0, 1)
+    workspace = (x >= 50) & (x <= 900) & (abs(y) <= 650) & (z >= 0) & (z <= 720)
+    smooth = cv2.dilate(depth, None) - cv2.erode(depth, None) < 0.007
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(np.uint8(workspace & smooth))
+    # Cap image packet size by projected area, independent of intent or category.
+    ids = sorted(range(1, len(stats)), key=lambda i: -stats[i, cv2.CC_STAT_AREA])
+    for i in ids[:20]:
+        u, v, width, height, pixels = stats[i]
+        if pixels < 128:
+            break
+        box = np.s_[v : v + height, u : u + width]
+        points = xyz[box][labels[box] == i]
+        lo, hi = np.percentile(points, [1, 99], axis=0)
+        center = (lo + hi) / 2
+        pixel = pin.pixel(center, depth.shape)
+        if pixel is not None:
+            yield pixel, center, hi - lo
+
+
+def describe(step, views, previous=None, *, profile="band"):
     """No semantic categories, task input, simulator handles or future state."""
+    if profile == "surfaces":
+        lines = [
+            (
+                f"RGB-D at t={step / HZ:.2f}s. Visible surfaces. Each row gives projected center "
+                "u,v, then visible bounds center XYZ and spans XYZ in arm mm. Bounds exclude 1% tails."
+            )
+        ]
+        for name, (pin, depth) in zip(("overhead", "side"), views, strict=True):
+            lines.append(name)
+            for (u, v), center, span in visible_surfaces(pin, depth):
+                numbers = " ".join(f"{n:.0f}" for n in (*center, *span))
+                lines.append(f"{u:.0f},{v:.0f} {numbers}")
+        # These facets are not tabletop footprints. Never feed them to a
+        # horizontal displacement detector or invent a velocity matching them.
+        return "\n".join(lines), (step, []), []
+    if profile != "band":
+        raise ValueError("Unknown depth profile")
     points = np.concatenate([pin.cloud(depth, workspace=True) for pin, depth in views])
     items = patches(points)
     then, before = (step, []) if previous is None else previous
@@ -200,7 +245,7 @@ class Cameras:
     def __init__(self, folder, sim):
         import cv2
 
-        from ...v04.libero.sensors import ParallelCameras
+        from ...shared.libero.sensors import ParallelCameras
 
         cv2.setNumThreads(1)
         self.folder = folder

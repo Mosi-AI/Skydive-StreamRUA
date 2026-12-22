@@ -1,0 +1,8 @@
+# CPU tests, offline analysis and local recording export on Python 3.11
+numpy==1.26.4
+scipy==1.15.3
+Pillow>=10
+pytest>=8
+av>=14
+PyYAML>=6
+opencv-python-headless==4.11.0.86

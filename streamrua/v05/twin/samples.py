@@ -6,7 +6,7 @@ import hashlib
 
 import numpy as np
 
-from ...v04.robotwin.feedback import ARMS, BODIES, JOINTS
+from ...shared.robotwin.feedback import ARMS, BODIES, JOINTS
 from .feedback import FILE, HZ, LINKS, SUBSTEPS, _write_pose
 
 DTYPE = np.dtype(
@@ -39,7 +39,7 @@ def schema():
 
 
 class Recorder:
-    def __init__(self, task, root):
+    def __init__(self, task, root, *, bodies=BODIES, dtype=DTYPE):
         self.arms = []
         for side in ARMS:
             body = getattr(task.robot, side + "_entity")
@@ -49,8 +49,8 @@ class Recorder:
             self.arms.append(
                 (body, joints, [body.find_link_by_name(name) for name in LINKS])
             )
-        self.bodies = [task.pieces[k] for k in BODIES]
-        self.buffer = np.empty(1, dtype=DTYPE)
+        self.bodies = [task.pieces[k] for k in bodies]
+        self.buffer = np.empty(1, dtype=dtype)
         self.stream = (root / FILE).open("xb", buffering=256 * 1024)
         self.count = 0
         try:
@@ -70,6 +70,7 @@ class Recorder:
                 _write_pose(dest, link.entity_pose)
         for dest, body in zip(row["body"], self.bodies, strict=True):
             _write_pose(dest, body.pose)
+        self._instrument(row)
         if not self.count or self.count % SUBSTEPS == 1:
             self.digest = hashlib.sha256()
         data = self.buffer.tobytes()
@@ -79,6 +80,9 @@ class Recorder:
 
     def close(self):
         self.stream.close()
+
+    def _instrument(self, row):
+        """Optional read-only instrumentation at the same solver boundary."""
 
 
 def read(root, controls, times):

@@ -87,7 +87,7 @@ class Connection:
         self.version = RGBD_VERSION if depth else VERSION
         self.depth = None
 
-    def request(self, op, action=None, *, grasp=None, score_target=None):
+    def request(self, op, action=None, *, score_target=None):
         seq = self.step + 1
         if action is not None:
             check_action(action)
@@ -95,9 +95,6 @@ class Connection:
         if self.version == VERSION:
             if score_target is not None:
                 raise ValueError("Reset-only scoring requires RGB-D")
-            request["grasp"] = grasp
-        elif grasp is not None:
-            raise ValueError("RGB-D episodes have no grasp command")
         elif score_target is not None:
             if op != "reset" or seq or score_target not in ("car", "shampoo"):
                 raise ValueError("Select the scoring target at reset only")

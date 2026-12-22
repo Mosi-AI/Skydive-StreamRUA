@@ -97,19 +97,22 @@ def create(
     scene, backend, seed, root, *, expected=None, action_format="move", rua_frame=None
 ):
     options = {}
+    if action_format == "rua" and scene != "libero":
+        raise ValueError("The Fast-RUA Panda interface requires LIBERO")
     if scene == "robodojo":
-        name = {"isaac": "dojo_isaac", "mujoco": "dojo_port"}[backend]
-        if backend == "isaac":
-            options["score_target"] = {"A": "shampoo", "B": "car", None: "car"}[
-                expected
-            ]
+        if backend == "mujoco":
+            from ..bench.robodojo.port import GeneralPickup
+
+            return GeneralPickup(seed, root)
+        if backend != "isaac":
+            raise ValueError("Unknown RoboDojo backend")
+        name = "dojo_isaac"
+        options["score_target"] = {"A": "shampoo", "B": "car", None: "car"}[expected]
     elif scene in ("libero", "robotwin") and backend is None:
         name = scene
     else:
         raise ValueError("Unknown action environment")
     if action_format == "rua":
-        if scene != "libero":
-            raise ValueError("The Fast-RUA Panda interface requires LIBERO")
         options["rua"] = rua_frame or True
     return importlib.import_module("." + name, __package__).create(
         seed, root, **options
@@ -124,6 +127,29 @@ def make_program(info, first):
     return Program(info["limits"])
 
 
+def instruction_history(history):
+    """Preserve turn boundaries and starts even when the user changes instructions."""
+    rows = []
+    for entry in history[:-1]:
+        rows.append(
+            {
+                "user": entry["text"],
+                "started": entry.get("started", [])[-16:],
+            }
+        )
+    prior = ""
+    if rows:
+        prior = (
+            "Prior speech and recent actions started per turn, in order. "
+            "A start does not guarantee completion.\n"
+            + json.dumps(rows, ensure_ascii=False)
+            + "\n"
+        )
+    return prior + "Current user instruction: " + json.dumps(
+        history[-1]["text"], ensure_ascii=False
+    ) + "\n"
+
+
 def prompt(
     info, observation, history, first, *, edit_seconds=0.0, rua_prompt=None, voice=False
 ):
@@ -131,12 +157,9 @@ def prompt(
     if "arm_frame" in info:
         from .rua import tool_prompt
 
-        text = tool_prompt(
+        return tool_prompt(
             info, observation, history, first, edit_seconds, rua_prompt=rua_prompt
         )
-        if voice and first and len(history) == 1:
-            text += "\nFor this first open reach only, choose a slow speed of at most 0.06 m/s so the operator can speak before reaching the target."
-        return text
     fmt = (
         "Control a real-time simulated robot by writing numeric actions only. "
         "One line per absolute command, exactly six numbers in this order:\n"
@@ -150,38 +173,21 @@ def prompt(
         "Maintain the desired grip on every move. No skill calls, object names, reasoning, fences or code.\n"
     )
     last = history[-1]
-    old = [r["text"] for r in history[-4:-1]]
-    if old:
-        fmt += (
-            "Superseded user instructions: "
-            + json.dumps(old, ensure_ascii=False)
-            + "\n"
-        )
-    fmt += (
-        "Current user instruction: "
-        + json.dumps(last["text"], ensure_ascii=False)
-        + "\n"
-    )
+    fmt += instruction_history(history)
     fmt += "Sensor observations (current image attached):\n" + observation + "\n"
     if first:
         if edit_seconds and len(history) == 1:
             window = min(edit_seconds, 120 / info["hz"])
-            fmt += (
-                f"The operator wants about {window:g} seconds to revise this first reach. "
-                "Allow time for that while moving smoothly. Later moves may be faster.\n"
-            )
+            fmt += f"Estimated speech window is {window:g} seconds.\n"
         return fmt + (
-            "First choose the object from the image. Output just ONE safe open-hand MOVE "
-            "above it with ample clearance for a possible change of instruction. "
-            "Choose all six values yourself. Finish with OBSERVE on its own line. "
+            "Output ONE numeric MOVE and finish with OBSERVE on its own line. "
             "You will see a fresh frame during this movement."
         )
     return fmt + (
         "Already started actions for the current instruction (the last may still be moving):\n"
         + "\n".join(last["started"][-16:])
         + "\nYour commands will start after that motion. Plan the remaining actions to accomplish "
-        "the task, taking account of geometry, closing across the narrow side, travel time "
-        "and time for the fingers to respond. Do not repeat the approach unless correcting it. "
+        "the task using the observations and prior execution. "
         "Write each numeric MOVE in execution order. Finish with END on its own line. "
         "If another image is needed after your moves, end with OBSERVE instead of END."
     )

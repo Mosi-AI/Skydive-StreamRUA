@@ -16,7 +16,7 @@ from sapien.wrapper.pinocchio_model import PinocchioModel
 from scipy.spatial.transform import Rotation
 
 from streamrua.actions.robotwin import _PAD_M, _hand_rotation
-from streamrua.v04.robotwin.feedback import JOINTS
+from streamrua.shared.robotwin.feedback import JOINTS
 
 
 def calibration():

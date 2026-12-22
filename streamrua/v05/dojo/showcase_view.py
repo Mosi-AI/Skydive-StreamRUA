@@ -9,8 +9,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from ...v04.dojo.protocol import SENSOR_SIZE
-from ...v04.dojo.scene import describe
+from ...shared.dojo.protocol import SENSOR_SIZE
+from ...shared.dojo.scene import describe
 from ..evidence import Camera
 from .adapter import _save_depth
 
@@ -71,7 +71,7 @@ class View:
         self.writer = ThreadPoolExecutor(1, "x5-depth")
         self.current = self.job = self.first = None
         self.busy = None
-        self.saved = set()
+        self.saved_step = -1
         self.writes = []
 
     @property
@@ -82,12 +82,12 @@ class View:
 
     def _read(self, env):
         frame = self.current
-        if frame.step not in self.saved:
+        if frame.step > self.saved_step:
             while self.writes and (len(self.writes) >= 4 or self.writes[0].done()):
                 self.writes.pop(0).result()
             path = self.directory / f"step-{frame.step:04d}.npy"
             self.writes.append(self.writer.submit(_save_depth, path, frame.plane()))
-            self.saved.add(frame.step)
+            self.saved_step = frame.step
         return replace(self.job.result(), ns=frame.ns, encoders=env.proprioception())
 
     def pump(self, env):
@@ -122,3 +122,28 @@ class View:
         for pending in (self.busy, self.job, *self.writes):
             if pending:
                 pending.result()
+
+
+class LiveView(View):
+    """Publish only finished frames. Never wait for RGB-D processing in a tick."""
+
+    frame = None
+
+    @property
+    def latest_step(self):
+        return self.frame.step if self.frame else -1
+
+    def pump(self, env):
+        if self.job is not None:
+            if not self.job.done():
+                return
+            if self.frame is None or self.current.step != self.frame.step:
+                self.frame = self._read(env)
+        super().pump(env)
+        if self.frame is None:
+            self.frame = self.first
+
+    def sense(self, env):
+        if self.frame is None:
+            raise RuntimeError("Missing initial X5 frame")
+        return replace(self.frame, encoders=env.proprioception())

@@ -102,3 +102,92 @@ def describe(rgb, depth, intrinsic, extrinsic, table_z):
                 line += f" top XY {x:.1f},{y:.1f} {w:.1f}x{h:.1f} at {angle:.1f} deg"
         result.append(line)
     return result
+
+
+@lru_cache(maxsize=2)
+def _rays(shape, calibration):
+    v, u = np.indices(shape)
+    rays = np.stack((u + 0.5, v + 0.5, np.ones(shape)), axis=-1)
+    return (rays @ _inverse(calibration).T).astype(np.float32)
+
+
+def _regions3d(depth, xyz):
+    import cv2
+
+    # Split at depth discontinuities even when two silhouettes touch. Keep
+    # achromatic and dark surfaces. The robot can appear in any component.
+    valid = (depth > 0) & (xyz[..., 2] > 2) & (xyz[..., 2] < 460)
+    h, w = depth.shape
+    mask = np.zeros((2 * h - 1, 2 * w - 1), dtype=np.uint8)
+    mask[::2, ::2] = valid
+    mask[::2, 1::2] = valid[:, :-1] & valid[:, 1:] & (np.abs(np.diff(depth, axis=1)) < 18)
+    mask[1::2, ::2] = valid[:-1] & valid[1:] & (np.abs(np.diff(depth, axis=0)) < 18)
+    _, labels = cv2.connectedComponents(mask, connectivity=4)
+    v, u = np.nonzero(valid)
+    group = labels[2 * v, 2 * u]
+    counts = np.bincount(group)
+    for label in np.argsort(-counts[1:], kind="stable")[:10] + 1:
+        if counts[label] < 24:
+            break
+        select = group == label
+        yield v[select], u[select]
+
+
+def _profile(xyz):
+    import cv2
+
+    xy = np.ascontiguousarray(xyz[:, :2], dtype=np.float32)
+    (x, y), (w, h), angle = cv2.minAreaRect(xy)
+    if w < h:
+        w, h, angle = h, w, angle + 90
+    while angle > 90:
+        angle -= 180
+    z = xyz[:, 2]
+    line = (
+        f"XY {x:.1f},{y:.1f} {w:.1f}x{h:.1f} at {angle:.1f} deg "
+        f"Z {z.min():.1f}..{z.max():.1f}"
+    )
+    if w >= 24 and h >= 2:
+        a = np.deg2rad(angle)
+        axis = np.array([np.cos(a), np.sin(a)])
+        along = (xy - [x, y]) @ axis
+        across = (xy - [x, y]) @ [-axis[1], axis[0]]
+        profile = []
+        for offset in np.linspace(-0.5 * w + 3, 0.5 * w - 3, 7):
+            keep = np.abs(along - offset) <= 3
+            if keep.sum() < 3:
+                profile.append("-")
+                continue
+            cx, cy = np.median(xy[keep], axis=0)
+            profile.append(
+                f"{cx:.1f},{cy:.1f},{np.percentile(z[keep], 98):.1f}/{np.ptp(across[keep]):.1f}"
+            )
+        line += " sections " + " ".join(profile)
+    return line
+
+
+def surfaces(step, rgb, depth, intrinsic, extrinsic, height):
+    """Unlabelled optical profiles. Inputs are raw RGB-D planes and calibration."""
+    if rgb.shape != (480, 640, 3) or depth.shape != (480, 640):
+        raise ValueError("Unexpected D435 resolution")
+    if not np.isfinite(depth).all() or not np.any(depth > 0):
+        raise ValueError("Missing optical depth")
+    rays = _rays(depth.shape, np.asarray(intrinsic, dtype=np.float64).tobytes())
+    rays = rays * depth[..., None].astype(np.float32)
+    extrinsic = extrinsic.astype(np.float32)
+    xyz = (rays - 1000 * extrinsic[:, 3]) @ extrinsic[:, :3]
+    xyz[..., 2] -= height * 1000
+    lines = [
+        (
+            f"Head RGB-D tick {step}, 640x480. Visible depth patches above table, including "
+            "robot, may split, merge or be occluded. UV from top left. Table mm. XY is "
+            "visible footprint box center, long x short span and angle from +X. Sections "
+            "along long axis: visible X,Y,top-Z/width (not solid centers)."
+        )
+    ]
+    for v, u in _regions3d(depth, xyz):
+        lines.append(
+            f"UV {u.min()},{v.min()}..{u.max()},{v.max()} RGB {median8(rgb[v, u])} "
+            + _profile(xyz[v, u])
+        )
+    return "\n".join(lines)

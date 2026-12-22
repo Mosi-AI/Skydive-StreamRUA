@@ -10,8 +10,8 @@ import math
 
 import numpy as np
 
-from ...v04.dojo import pose
-from ...v04.pose6 import PoseMove
+from ...shared.dojo import pose
+from ...shared.pose6 import PoseMove
 from .motion import JointMove, joint_segment
 
 

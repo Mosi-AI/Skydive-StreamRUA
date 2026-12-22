@@ -56,12 +56,18 @@ def _measure(rgb, depth, intrinsic, extrinsic, table_z):
     return results
 
 
+MIN_LIFT = 0.08
+MIN_TICKS = 5
+MAX_DISTURBANCE = 0.005
+MIN_IMPULSE = 1e-6
+
+
 class _Evidence:
     """Isolate actor poses and contact histories from motion and camera inputs."""
 
-    def __init__(self, scene, seed):
+    def __init__(self, scene, seed, *, swap_labels=False):
         pairs = [(scene.block2, "green"), (scene.block1, "red")]
-        if seed % 2:
+        if bool(seed % 2) != swap_labels:
             pairs.reverse()
         self.actors = {k: obj for k, (obj, _) in zip("AB", pairs, strict=True)}
         self.instructions = {
@@ -81,8 +87,6 @@ class _Evidence:
         self.sample(scene.scene.get_contacts())
 
     def sample(self, contacts):
-        from ..bench.robotwin.environment import MIN_IMPULSE, MIN_LIFT
-
         self.impulses = {k: [0.0, 0.0] for k in self.actors}
         for contact in contacts:
             a, b = (body.entity for body in contact.bodies)
@@ -118,11 +122,33 @@ class _Evidence:
             "lift_ticks": self.sustained.copy(),
         }
 
-    def score(self, target):
-        # Only the existing read-only strict scorer. Never construct its controller.
-        from ..bench.robotwin.environment import BlockLift
-
-        return BlockLift.score(self, target)
+    def score(self, target: str) -> dict:
+        if target not in self.actors:
+            raise ValueError(f"Unknown label {target!r}")
+        other = next(k for k in self.actors if k != target)
+        lift = float(self.actors[target].get_pose().p[2] - self.initial[target][2])
+        return {
+            "passed": bool(
+                self.sustained[target] >= MIN_TICKS
+                and self.max_motion[other] < MAX_DISTURBANCE
+                and self.touches[other] == 0
+            ),
+            "target": target,
+            "lift_m": lift,
+            "initial_z_m": float(self.initial[target][2]),
+            "peak_bilateral_lift_m": self.peak[target],
+            "final_bilateral_lift_ticks": self.sustained[target],
+            "finger_impulse_Ns": self.impulses[target],
+            "other": other,
+            "other_max_displacement_m": self.max_motion[other],
+            "other_contact_ticks": self.touches[other],
+            "thresholds": {
+                "min_lift_m": MIN_LIFT,
+                "min_consecutive_ticks": MIN_TICKS,
+                "min_impulse_each_Ns": MIN_IMPULSE,
+                "other_max_displacement_m": MAX_DISTURBANCE,
+            },
+        }
 
 
 def _hand_rotation(yaw):
@@ -133,12 +159,12 @@ def _hand_rotation(yaw):
 
 
 class RoboTwin:
-    def __init__(self, task, seed, physics_hz, substeps):
+    def __init__(self, task, seed, physics_hz, substeps, *, swap_labels=False):
         self.task = task
         self._substeps = substeps
         self._table_z = 0.740 + float(task.table_z_bias)
         self._travel = float(task.arm.get_qlimits()[7, 1])
-        self._evidence = _Evidence(task, seed)
+        self._evidence = _Evidence(task, seed, swap_labels=swap_labels)
         self.instructions = self._evidence.instructions.copy()
         self.info = {
             "backend": "RoboTwin 2.0 / SAPIEN 3.0.0b1 / PhysX CPU",

@@ -86,6 +86,56 @@ def _physics(rows, motor=force):
     return sorted(set(errors))
 
 
+def pose_continuity(model, samples, hz, translations=()):
+    """Reconstruct each Euler position increment from recorded endpoint velocity.
+
+    This is an offline consistency check, not a dynamics rollout. MuJoCo's
+    coordinate update also handles the quaternion part of every free joint.
+    Each declared translation applies just before the corresponding interval.
+    """
+    import mujoco as mj
+
+    if (
+        model.opt.integrator != mj.mjtIntegrator.mjINT_EULER
+        or abs(model.opt.timestep * hz - 1) > 1e-9
+    ):
+        raise ValueError("Incompatible checkpoint integrator")
+    q = samples["values"][:, 1 : 1 + model.nq]
+    v = samples["values"][:, 1 + model.nq : 1 + model.nq + model.nv]
+    changes = {}
+    for previous, joint, delta in translations:
+        index = model.joint(joint).id
+        if (
+            not 0 <= previous < len(q) - 1
+            or model.jnt_type[index] != mj.mjtJoint.mjJNT_FREE
+            or previous in changes
+        ):
+            raise ValueError("Invalid external displacement record")
+        changes[previous] = int(model.jnt_qposadr[index]), delta
+    largest = 0.0
+    worst = None
+    for start in range(0, len(q) - 1, 8192):
+        stop = min(start + 8192, len(q) - 1)
+        expected = q[start:stop].copy()
+        for previous, (address, delta) in changes.items():
+            if start <= previous < stop:
+                expected[previous - start, address : address + 3] += delta
+        for pos, vel in zip(expected, v[start + 1 : stop + 1], strict=True):
+            mj.mj_integratePos(model, pos, vel, model.opt.timestep)
+        difference = np.abs(q[start + 1 : stop + 1] - expected)
+        error = float(difference.max())
+        if error > largest:
+            largest = error
+            worst = start + 1 + int(difference.argmax() // model.nq)
+    return {
+        "consistent": largest <= 1e-9,
+        "intervals": len(q) - 1,
+        "declared_translations": len(changes),
+        "max_abs_qpos_error": largest,
+        "worst_sample": worst,
+    }
+
+
 def _measurements(run_dir):
     """Recompute every visible patch from the archived metric depth and optics."""
     previous = None
@@ -106,7 +156,7 @@ def _measurements(run_dir):
                 views.append((pin, depth))
         if evidence["previous_step"] != (previous[0] if previous else None):
             raise ValueError("Broken sensor history")
-        text, previous, records = describe(step, views, previous)
+        text, previous, records = describe(step, views, previous, profile=evidence.get("profile", "band"))
         if (
             text != evidence["measurements"]
             or json.loads(json.dumps(records)) != evidence["patches"]

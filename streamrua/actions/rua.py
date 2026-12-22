@@ -7,7 +7,7 @@ import math
 import re
 from dataclasses import asdict, dataclass
 
-from .base import Move
+from .base import Move, instruction_history
 
 
 @dataclass(frozen=True)
@@ -307,7 +307,7 @@ def resolve(call, info, state, previous, *, legacy_euler=False):
 
 
 def measurements(observation, info):
-    """Compact depth measurements of all tall components, in fixed image order."""
+    """All visible depth patches in sensor order, without inferred grasp points."""
     from .libero_frame import Calibration
 
     cal = Calibration(**info["arm_frame"])
@@ -316,15 +316,11 @@ def measurements(observation, info):
         if not row.startswith("uv="):
             continue
         xyz, span = row.split("top=")[1].split(" seenXY=")
-        x, y, z = [float(v) for v in xyz[1:-1].split(",")]
-        if z < 100:
-            continue
+        x, y, z = cal.table_to_arm([float(v) for v in xyz[1:-1].split(",")])
         w, h = [float(v) / 1000 for v in span.split("x")]
-        x, y, mid = cal.table_to_arm([x, y, z / 2])
-        top = cal.table_to_arm([0.0, 0.0, z])[2]
         uv = row.split(" rgb")[0]
         lines.append(
-            f"{uv} center=({x:.3f}, {y:.3f}, {mid:.3f}) top={top:.3f} span={w:.3f}x{h:.3f}"
+            f"{uv} top=({x:.3f}, {y:.3f}, {z:.3f}) span={w:.3f}x{h:.3f}"
         )
     return "\n".join(lines)
 
@@ -339,28 +335,25 @@ def tool_prompt(info, observation, history, first, edit_seconds=0, *, rua_prompt
             edit_seconds,
             visual=rua_prompt == "visual",
         )
-    task = history[-1]["text"]
     head = (
         "You control a Franka Panda robot in LIBERO. Write only tool calls, one per line.\n"
-        "robot.goto((x,y,z), pitch=90, yaw=angle, roll=0, grip='open') moves the grasp point between the pads. Coordinates in metres in arm frame. Pitch 90 points down, yaw 0 closes along Y and yaw 90 along X. Omit grip to keep its state.\n"
+        "robot.goto((x,y,z), pitch=..., yaw=..., roll=..., grip=...) moves the grip site. Coordinates in metres in arm frame. Pitch 90 points down, yaw 0 closes along Y and yaw 90 along X. Omit grip to keep its state.\n"
         "robot.gripper('close') squeezes. robot.gripper('open') releases.\n"
         "Table z=0. Camera RGB-D measurements (visible regions, m):\n"
     )
-    if len(history) > 1 and ("first" in task.lower() or "again" in task.lower()):
-        head += "First request: " + history[0]["text"] + "\n"
-    head += measurements(observation, info) + "\nTask: " + task + "\n"
+    head += measurements(observation, info) + "\n" + instruction_history(history)
     if first:
         if edit_seconds and len(history) == 1:
-            head += f"Allow about {edit_seconds:g} seconds for an edit using speed in m/s.\n"
+            head += f"Estimated speech window is {edit_seconds:g} seconds.\n"
         return (
             head
-            + "First, move to a safe point above the target with open gripper. Reply with just one robot.goto call using numeric literals. No markdown."
+            + "Reply with just one robot.goto call using numeric literals. No markdown."
         )
     return (
         head
         + "Already executing:\n"
         + "\n".join(history[-1]["started"][-12:])
-        + "\nWrite all remaining calls to finish the task. To grip a carton descend with open fingers to the center of its sides and squeeze there. Carry above the rim and let go inside. Use numeric literals only. No variables or explanations."
+        + "\nWrite all remaining calls to finish the task. Use numeric literals only. No variables or explanations."
     )
 
 
@@ -392,17 +385,14 @@ def calibrated_prompt(info, observation, history, first, edit_seconds, *, visual
             if visual:
                 uv += " RGB[" + rgb.replace(" ", "") + "]"
             patches.append(f"{uv}: {vec((x, y))} z=0..{z:.3f} {span}")
-    task = history[-1]["text"]
-    if len(history) > 1 and ("first" in task.lower() or "again" in task.lower()):
-        task = task + " First request: " + history[0]["text"]
     header = (
-        f"Control a LIBERO Panda. Task: {task}\n"
+        "Control a LIBERO Panda.\n"
+        f"{instruction_history(history)}"
         f"Agentview 640x480, {info['rua_frame']} frame in metres, +x down image, +y right, +z up.\n"
         f"Pad midpoint {vec(pos)}, down, yaw {heading:.1f} deg, gap {float(width) / 1000:.3f} m, opening command {float(opening) / 100:g}.\n"
     )
     if visual:
         header += (
-            "Find the requested carton visually. Read the packaging and match its colors, height and image location to a patch.\n"
             f"Pixel box (u right, v down), median RGB, {info['rua_frame']} XY metres, height range metres, size mm:\n"
         )
     else:
@@ -410,42 +400,35 @@ def calibrated_prompt(info, observation, history, first, edit_seconds, *, visual
     text = header + "\n".join(patches) + "\n"
     if visual and first:
         if edit_seconds and len(history) == 1:
-            text += f"Allow approximately {edit_seconds:g} seconds to revise the first motion.\n"
+            text += f"Estimated speech window is {edit_seconds:g} seconds.\n"
         return text + (
-            "Move above its XY, safely clear with fingers open. Reply with one literal "
+            "Reply with one literal "
             "robot.goto((x,y,z), yaw=..., grip=..., speed=...) in metres and degrees, then OBSERVE. No explanation. "
             "grip is 'open' or 'close', speed in 0.01 to 0.25 m/s."
         )
     clearance = ""
-    if visual:
+    if not first:
         text += (
             "Already started for this request:\n"
             + "\n".join(history[-1]["started"][-12:])
             + "\n"
         )
-        if info.get("visual_prompt_version") == 2:
+        if visual and "min_final_height_m" in info:
             clearance = (
                 "Final clearance criterion: open hand at least "
                 f"{info['min_final_height_m']:.2f} m above the table. "
             )
-        elif "min_final_height_m" in info:
-            # Reconstruct the earlier visual prompt for recorded runs.
-            text += (
-                "After releasing inside the basket, withdraw the open hand vertically. "
-                f"The final pad height must be at least {info['min_final_height_m']:.2f} m above the table. "
-                "End once clear. Do not return to the source.\n"
-            )
     text += "Write only literal robot calls, one per line, no markdown. robot.goto(xyz, yaw=, grip=, speed=) moves the pad midpoint in a straight line to a tuple of metres. Downward jaw yaw in degrees (0 closes along y), speed 0.01 to 0.25 m/s. robot.gripper(opening) takes 'open' or 'close'.\n"
     if first:
         if edit_seconds and len(history) == 1:
-            text += f"Allow approximately {edit_seconds:g} seconds to revise the first motion.\n"
+            text += f"Estimated speech window is {edit_seconds:g} seconds.\n"
         return (
             text
-            + "This turn only, move safely above the requested carton with fingers open. Give one call, then OBSERVE on a new line."
+            + "Give one call, then OBSERVE on a new line."
         )
     return (
         text
-        + "Fresh image. Pick a grasp height strictly inside the carton height interval. Near objects move vertically to avoid collisions. Clear the rim with the entire load.\n"
+        + "Fresh image.\n"
         + clearance
         + "Complete the task with a sequence of calls. End with END on a new line."
     )

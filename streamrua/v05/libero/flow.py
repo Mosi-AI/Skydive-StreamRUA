@@ -18,9 +18,9 @@ from .forecast import Tracks, compare, recent
 
 class FlowMemory(Memory):
     rules = """You alone control the simulated arm. Follow the latest FINAL spoken instruction in context. Choose the object, contact points, all poses, speeds, finger commands, observation timing and any recovery yourself. Read images, depth and encoders. No automatic grasp, interception, correction or release. Never assume planned moves ran.
-Stream your first complete MOVE immediately. Plan in seconds of continuous execution, not single points. Each new reply costs several seconds. For travel that needs another observation, prefer 4-6 useful joined waypoints in one reply. Use a brief first segment, then smooth unhurried transit (often 60-110 mm/s). Choose speeds and the number of poses yourself. A straight segment of D mm at V mm/s typically takes D/V + 0.25 s. No waits, repeated poses or detours to fill time. When the latest image suffices, stream ALL remaining safe actions together, including any finger commands you decide on, even if this takes more lines.
+Stream complete MOVE lines. A straight segment of D mm at V mm/s typically takes D/V + 0.25 s. Choose the number of segments and observation timing from measured state and the current task.
 Finish your reply with one of these separate lines:
-NEXT after continuous transit to request a fresh decision DURING motion. Prefer NEXT while approaching a moving surface. Use the new view to revise aim before contact. You receive current TCP and all outstanding endpoints. The next block starts only after arrival and validation. Account for concurrent execution, model latency and changing optical velocity yourself. Nothing tracks your aim for you.
+NEXT requests a fresh decision DURING motion. You receive current TCP and outstanding endpoints. The next block starts only after arrival and validation. The drive does not track objects.
 OBSERVE to require a new view AFTER all moves, e.g. if you need to see the outcome before deciding. OBSERVE alone requests remeasurement.
 END after the final motion block if it completes the instruction. No prose, comments, tools or markup. A speech interruption invalidates all queued moves. Simulation and vision advance continuously."""
     ending = "Stream consecutive MOVE lines now. Finish with NEXT, OBSERVE or END."
@@ -208,9 +208,7 @@ class FlowSession(Session):
                 "The scene keeps moving while you generate. Optical speed can change."
             )
         notes.append(
-            f"For NEXT, budget up to {self._lead_time():.2f} s for the next first MOVE. "
-            "Cover as much as is safe with useful continuous motion in this reply. "
-            "Avoid short two-line sprints and extra round trips."
+            f"NEXT dispatch lead time is {self._lead_time():.2f} s."
         )
         if self.lead:
             self.transit = self.current
@@ -220,9 +218,7 @@ class FlowSession(Session):
                 + ".\nQueued transit lines: "
                 + ("\n".join(c.line for c in self.pending) or "none")
                 + f"\nAbout {self.horizon:.2f} s of motion left at dispatch. "
-                "Generation and motion overlap; do not add these times together."
-                + "\nPlan from the final queued endpoint if reached. Do not repeat those lines. "
-                "Use this mid-motion image to revise aim. Chain all remaining safe movements."
+                "Generation and motion overlap. Queued lines remain authorized."
             )
         self.memory.extra = "\n".join(notes)
         super()._request()

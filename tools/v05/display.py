@@ -23,7 +23,7 @@ GRAY = (197, 210, 214)
 MINT = (116, 250, 201)
 AMBER = (255, 184, 111)
 LILAC = (180, 184, 255)
-FONTS = BASE / "docs/fonts"
+FONTS = BASE / "assets/fonts"
 MONO = Path(
     os.getenv("V05_MONO", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
 )

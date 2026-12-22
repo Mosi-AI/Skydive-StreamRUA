@@ -111,7 +111,7 @@ class Gallery(Movie):
         self.total = math.ceil(self.length * FPS) + 1
         self._streams(events, t, prefill=True)
         self.packets = [telemetry(r, self.scene, env, t["origin_ns"]) for r in states]
-        baseline = load(BASE / f"docs/data/{self.key}.json")
+        baseline = load(BASE / f"assets/tasks/{self.key}.json")
         self.audio = t["audio"]
         for utterance, orig in zip(self.audio, baseline["voices"], strict=True):
             utterance["caption"] = caption(

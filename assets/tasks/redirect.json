@@ -1,0 +1,15 @@
+{
+  "voices": [
+    {
+      "zh": "把红色方块拿起来，再慢慢地、稳稳地移到左边的盒子里。",
+      "en": "Pick up the red block and slowly move it to the left box.",
+      "pcm_sha256": "a45a6bff05c6f24e6985d1af01080eb3bed9c71155874358972471b07acfb319"
+    },
+    {
+      "zh": "等等，放右边！",
+      "en": "Wait, put it on the right!",
+      "pcm_sha256": "33f6e61074ee5eef4ce251464419cd8dfeb3d8982996c8917e26fda821d7517c"
+    }
+  ],
+  "episode": "20261217-015018-robotwin-zh-stream-lvsb_j94"
+}

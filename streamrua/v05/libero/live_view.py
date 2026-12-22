@@ -74,9 +74,9 @@ class _Features:
         )
 
     def cloud(self, depth, *, workspace):
-        if not workspace or depth is not self.depth:
+        if depth is not self.depth:
             raise ValueError("Misaligned depth cache")
-        return self.points
+        return self.points if workspace else self.pin.cloud(depth)
 
     def pixel(self, xyz, shape):
         return self.pin.pixel(xyz, shape)
@@ -176,8 +176,9 @@ def _verify(frames, references):
 class _Archive:
     """Only the analysis thread advances the chronological feature history."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, profile="band"):
         self.folder = Path(folder)
+        self.profile = profile
         self.folder.mkdir()
         self.previous = self.current = None
         self._writer = ThreadPoolExecutor(1, thread_name_prefix="depth-archive")
@@ -200,7 +201,7 @@ class _Archive:
             _verify(frames, references)
         start = now()
         views = [(f.features, f.features.depth) for f in frames]
-        text, updated, records = describe(step, views, self.previous)
+        text, updated, records = describe(step, views, self.previous, profile=self.profile)
         photo = Image.fromarray(np.concatenate([f.rgb for f in frames], axis=1))
         result = Snapshot(step, freeze[0], photo, text, records)
         evidence = {
@@ -208,6 +209,7 @@ class _Archive:
             "previous_step": self.previous[0] if self.previous else None,
             "rgb": hashlib.sha256(photo.tobytes()).hexdigest(),
             "measurements": text,
+            "profile": self.profile,
             "patches": records,
             "freeze_ns": freeze,
             "render_ns": {
@@ -239,7 +241,7 @@ class _Archive:
 class LiveView:
     """Sample at most once every five controls. Busy exposures skip new work."""
 
-    def __init__(self, folder, sim):
+    def __init__(self, folder, sim, *, profile="band"):
         import cv2
 
         if (
@@ -251,7 +253,7 @@ class LiveView:
         cv2.setNumThreads(1)
         self._owner = get_ident()
         self._model_id = id(sim.model)
-        self._archive = _Archive(folder)
+        self._archive = _Archive(folder, profile)
         self._last = self._job = None
         with ExitStack() as stack:
             stack.callback(self._archive.close)

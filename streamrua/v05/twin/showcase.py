@@ -8,11 +8,11 @@ from pathlib import Path
 
 from ...actions.base import Move
 from ...actions.robotwin import _LIMITS
-from ...v04.pose6 import ORIENTATION, SYNTAX, PoseMove
-from ...v04.robotwin.dual_pose import SYNTAX as DUAL6
-from ...v04.robotwin.dual_pose import DualPoseMove
-from ...v04.robotwin.dual_program import SYNTAX as DUAL
-from ...v04.robotwin.dual_program import DualMove
+from ...shared.pose6 import ORIENTATION, SYNTAX, PoseMove
+from ...shared.robotwin.dual_pose import SYNTAX as DUAL6
+from ...shared.robotwin.dual_pose import DualPoseMove
+from ...shared.robotwin.dual_program import SYNTAX as DUAL
+from ...shared.robotwin.dual_program import DualMove
 from .adapter import _check_cpu
 from .feedback import SUBSTEPS, sample_times
 
@@ -44,9 +44,14 @@ The tips extend 8.9 mm past the pad midpoint. Grip 0..100 sets the drive for a g
 def read_action(line, key):
     if key not in SEEDS:
         raise ValueError("Unknown RoboTwin layout")
+    return parse_motion(line, key == "team")
+
+
+def parse_motion(line, dual_arm):
+    """Parse one absolute numeric line without access to any scene."""
     if not isinstance(line, str) or not line.isascii() or not line.isprintable():
         raise ValueError("Expected one printable motion line")
-    kinds = (DualMove, DualPoseMove) if key == "team" else (Move, PoseMove)
+    kinds = (DualMove, DualPoseMove) if dual_arm else (Move, PoseMove)
     return kinds[int(line.startswith("MOVE6 "))].parse(line, _LIMITS)
 
 
@@ -139,10 +144,10 @@ def create(root: Path, key: str):
     if key not in SEEDS:
         raise ValueError("Unknown RoboTwin layout")
     _check_cpu()
-    from ...v04.robotwin.control import Options
-    from ...v04.robotwin.dual_env import DualTable
-    from ...v04.robotwin.scene import SortingTable
-    from ...v04.robotwin.transition import enable
+    from ...shared.robotwin.control import Options
+    from ...shared.robotwin.dual_env import DualTable
+    from ...shared.robotwin.scene import SortingTable
+    from ...shared.robotwin.transition import enable
     from .transfer import Transfer
 
     table = DualTable if key == "team" else SortingTable

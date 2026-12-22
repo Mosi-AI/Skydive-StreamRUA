@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from streamrua.actions.robotwin import _LIMITS
-from streamrua.v04.robotwin.dual_pose import DualPoseMove
+from streamrua.shared.robotwin.dual_pose import DualPoseMove
 from streamrua.v05.twin import adapter
 from streamrua.v05.twin.cue import Encoder, TransferCue
 from streamrua.v05.twin.feedback import DTYPE, read_samples, sample_times
@@ -26,9 +26,27 @@ def test_import_requires_explicit_cpu_setup(monkeypatch):
         adapter._check_cpu()
 
 
+def test_benchmark_twin_only_starts_explicit_numeric_motion():
+    from streamrua.bench.robotwin.environment import BlockLift
+
+    robot = BlockLift.__new__(BlockLift)
+    robot.info = {"limits": _LIMITS}
+    robot.task = SimpleNamespace(arm=SimpleNamespace(qpos=np.zeros(9)))
+    robot._tcp = lambda: (np.array([0.1, 0.02, 0.11]), 10)
+    robot._opening = 0.37
+    robot.start("MOVE 84 -7 124 60 31 47")
+    assert robot._command.ticks == 47 and robot._command.grip == 31
+    assert robot._turn == 50 and robot._from_opening == 0.37
+    np.testing.assert_allclose(robot._span, [-0.016, -0.027, 0.014])
+    for invalid in ("APPROACH A", "GRASP B", "LIFT A"):
+        with pytest.raises(ValueError):
+            robot.start(invalid)
+    assert robot._command.ticks == 47
+
+
 def test_d435_message_matches_full_plane():
     pytest.importorskip("cv2")
-    from streamrua.v04.robotwin.vision import describe as legacy
+    from streamrua.shared.robotwin.vision import describe as legacy
     from streamrua.v05.twin.vision import describe
 
     rgb = np.full((81, 120, 3), 128, np.uint8)
@@ -55,7 +73,7 @@ def test_d435_message_matches_full_plane():
 
 def test_d435_sparse_components_and_even_medians():
     pytest.importorskip("cv2")
-    from streamrua.v04.robotwin.vision import components
+    from streamrua.shared.robotwin.vision import components
     from streamrua.v05.twin.vision import median8, regions
 
     rgb = np.zeros((19, 24, 3), np.uint8)

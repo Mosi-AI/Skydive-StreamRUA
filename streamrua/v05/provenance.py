@@ -22,6 +22,125 @@ def rgb_hash(path):
         return hashlib.sha256(image.convert("RGB").tobytes()).hexdigest()
 
 
+def _checkpoints(data, turns, error):
+    """Verify the compacted prefix and remove proven echoes from this JSON copy."""
+    heard = [turn["text"] for turn in turns]
+    old = max(0, len(heard) - 32)
+    required = {1, *range(max(1, old - 3), old + 1)} if old else set()
+    hand = data.get("physical", {})
+    parts = hand.get("effectors", {})
+
+    # Only the recorded target for the source turn can exempt a public name.
+    # Preserve sensor values and other model text in the future-input scan.
+    def name(record, key, source):
+        value = record.get(key)
+        if (
+            source
+            and isinstance(value, str)
+            and value == turns[source - 1].get("target")
+            and any(value in text for text in heard)
+        ):
+            del record[key]
+
+    name(data, "target", len(turns))
+    for part in (hand, *parts.values()):
+        for key in ("grasp", "last_release", "failed_grasp"):
+            if load := part.get(key):
+                origin = load["action"][0]
+                demand(type(origin) is int and 0 <= origin <= len(turns), error)
+                name(load, "item", origin)
+                if key != "failed_grasp" and 0 < origin <= old:
+                    required.add(origin)
+    retained = data.get("earlier_checkpoints", [])
+    demand(isinstance(retained, list) and len(retained) == len(required), error)
+    for row, version in zip(retained, sorted(required), strict=True):
+        demand(
+            isinstance(row, dict)
+            and type(row.get("version")) is int
+            and row["version"] == version
+            and row.get("speech") == heard[version - 1],
+            error,
+        )
+        del row["speech"]
+
+    return old
+
+
+def _speech_history(q, speech):
+    """Verify numbered ASR turns, then scan the rest for premature transcripts.
+
+    Both a continued and a restored thread receive the same explicit history.
+    A trusted previous response never substitutes for a missing turn here.
+    """
+    error = f"Speech history mismatch in query {q['seq']}"
+    version = q["version"]
+    demand(type(version) is int and 0 <= version <= len(speech), error)
+    for i, turn in enumerate(speech, 1):
+        demand(
+            type(turn["version"]) is int
+            and turn["version"] == i
+            and isinstance(turn["text"], str)
+            and turn["text"].strip()
+            and (turn["final_ns"] <= q["created_ns"]) == (i <= version),
+            error,
+        )
+    heard = [turn["text"] for turn in speech[:version]]
+    lines = q["prompt"].split("\n")
+    start = "Spoken history, earliest to latest (FINAL ASR):"
+    end = "Recently started in order, including possible interruptions:"
+    demand(lines.count(start) == lines.count(end) == (1 if version else 0), error)
+    if version:
+        lo, hi = lines.index(start), lines.index(end)
+        demand(lo < hi, error)
+        # Early stream recordings retained all turns and had no JSON context.
+        contexts = [
+            i for i in range(hi, len(lines)) if lines[i].startswith('{"request":')
+        ]
+        demand(len(contexts) <= 1, error)
+        old = 0
+        if contexts:
+            pos = contexts[0]
+            data = json.loads(lines[pos])
+            demand(
+                type(data.get("version")) is int
+                and data["version"] == version
+                and data["request"] == q["kind"]
+                and json.dumps(data, ensure_ascii=False) == lines[pos],
+                error,
+            )
+            old = _checkpoints(data, speech[:version], error)
+            lines[pos] = json.dumps(data, ensure_ascii=False)
+        expected = "\n".join(
+            f"{i}. {text}" for i, text in enumerate(heard[old:], old + 1)
+        )
+        demand("\n".join(lines[lo + 1 : hi]) == expected, error)
+        del lines[lo + 1 : hi]
+
+    echo = "New user instruction: "
+    echoes = [i for i, line in enumerate(lines) if line.startswith(echo)]
+    if echoes:
+        demand(
+            version
+            and q["kind"] in ("speech", "repair")
+            and len(echoes) == 1
+            and echoes[0] > lines.index(end),
+            error,
+        )
+        pos = echoes[0]
+        expected = (echo + heard[-1]).split("\n")
+        demand(lines[pos : pos + len(expected)] == expected, error)
+        del lines[pos : pos + len(expected)]
+    remainder = "\n".join(lines)
+    for turn in speech[version:]:
+        text = turn["text"]
+        demand(
+            text not in remainder
+            and json.dumps(text, ensure_ascii=False)[1:-1] not in remainder
+            and (text not in q["prompt"] or any(text in prior for prior in heard)),
+            error,
+        )
+
+
 def check_input(root, event, speech, queries):
     seq = event["seq"]
     path = root / "queries" / f"{seq:04d}"
@@ -51,12 +170,7 @@ def check_input(root, event, speech, queries):
             q["first_rgb"] == rgb_hash(path / "first.png") == queries[1]["rgb"],
             "Restored an unknown first image",
         )
-    for utterance in speech:
-        heard = utterance["final_ns"] <= q["created_ns"]
-        demand(
-            heard == (utterance["version"] <= u) == (utterance["text"] in q["prompt"]),
-            f"Speech history mismatch in query {seq}",
-        )
+    _speech_history(q, speech)
     demand((u == 0) == (q["kind"] == "prefill"), "Motion requested before speech")
     return q, (path / "raw.txt").read_text(encoding="utf8")
 
@@ -64,7 +178,10 @@ def check_input(root, event, speech, queries):
 def trace(root, events, states, speech, read_action):
     queries, recorded, delivered, starts, revocations = {}, {}, {}, {}, {}
     lines, discarded, closed, decisions = {}, set(), set(), {}
-    complete = set()
+    complete, cancelled = set(), set()
+    # A buffered line can be committed after several packets have arrived.
+    # Recover the prefix at its own receipt, including only complete rows.
+    prefixes = {}
     for e in events:
         event, seq = e["event"], e.get("seq")
         key = seq, e.get("index")
@@ -73,24 +190,47 @@ def trace(root, events, states, speech, read_action):
             if q["previous"]:
                 demand(q["previous"] in complete, "Unconfirmed prefix")
             queries[seq], recorded[seq], delivered[seq] = q, text, ""
+        elif event == "cancel":
+            demand(seq in queries, "Cancellation without a request")
+            cancelled.add(seq)
+            complete.discard(seq)
         elif event == "worker":
-            demand(e["received"] <= e["ns"] and seq not in closed, "Late packet")
+            demand(
+                seq in queries
+                and e["version"] == queries[seq]["version"]
+                and e["received"] <= e["ns"]
+                and seq not in closed,
+                "Late or misattributed packet",
+            )
+            if e["stale"] or e.get("cancelled") or e["kind"] == "fault":
+                cancelled.add(seq)
             if e["kind"] == "delta":
                 delivered[seq] += e["text"]
             elif e["kind"] in ("finish", "fault"):
                 closed.add(seq)
-                if not e["stale"] and e.get("resume") and not e.get("cancelled"):
+                if seq not in cancelled and e.get("resume"):
                     complete.add(seq)
+            if e["kind"] in ("delta", "finish"):
+                prefixes[seq, e["received"]] = (
+                    len(delivered[seq]),
+                    e["kind"] == "finish",
+                )
         elif event in ("decision", "line"):
-            replies = [s.strip() for s in delivered[seq].splitlines() if s.strip()]
             demand(
                 0 < queries[seq]["version"] == e["version"]
-                and e["received"] <= e["ns"],
-                "Wrong command version",
+                and seq not in cancelled
+                and e["received"] <= e["ns"]
+                and (seq, e["received"]) in prefixes,
+                "Revoked or unattributed command",
             )
+            end, final = prefixes[seq, e["received"]]
+            chunks = delivered[seq][:end].split("\n")
+            if not final:
+                chunks.pop()
+            replies = [s.strip() for s in chunks if s.strip()]
             if event == "decision":
                 demand(
-                    replies[0] == e["mode"] and seq not in decisions,
+                    replies and replies[0] == e["mode"] and seq not in decisions,
                     "Unknown policy edit",
                 )
                 decisions[seq] = e["mode"]
@@ -98,6 +238,8 @@ def trace(root, events, states, speech, read_action):
             demand(
                 decisions[seq] in ("REPLACE", "APPEND")
                 and key not in lines
+                and type(e["index"]) is int
+                and 0 <= e["index"] < len(replies) - 1
                 and replies[e["index"] + 1] == e["line"],
                 "Unattributed motion",
             )
@@ -108,6 +250,8 @@ def trace(root, events, states, speech, read_action):
             )
             lines[key] = e
         elif event in ("start", "discard", "interrupt"):
+            # Cancelling a stream only closes it to new admissions. Committed
+            # lines retain their original owner until discarded or interrupted.
             source = lines[key]
             demand(
                 e["line"] == source["line"] and key not in discarded,

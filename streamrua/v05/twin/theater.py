@@ -7,10 +7,10 @@ import json
 import numpy as np
 import sapien
 
-from ...v04.robotwin.dual_env import DualTable
-from ...v04.robotwin.environment import capture, projection
-from ...v04.robotwin.feedback import BODIES
-from ...v04.robotwin.scene import TABLE, SortingTable
+from ...shared.robotwin.dual_env import DualTable
+from ...shared.robotwin.environment import capture, projection
+from ...shared.robotwin.feedback import BODIES
+from ...shared.robotwin.scene import TABLE, SortingTable
 from .feedback import LINKS, rows, sample_times
 from .layout import FILM
 from .provenance import check_links

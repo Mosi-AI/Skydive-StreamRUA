@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ...v04.dojo import pose
-from ...v04.pose6 import PoseMove
+from ...shared.dojo import pose
+from ...shared.pose6 import PoseMove
 
 
 @dataclass(frozen=True)
@@ -22,7 +22,7 @@ def parse(line: str) -> PoseMove:
     return PoseMove.parse(line, pose.LIMITS_XYZ)
 
 
-def joint_segment(move: JointMove, measured, drive, bias):
+def joint_segment(move: JointMove, measured, drive, bias, *, native_drive=False):
     """Bounded joint blend to the exact commanded XYZ/RPY configuration.
 
     Axis six has a physical stop. At the endpoint, center the periodic wrist
@@ -57,7 +57,7 @@ def joint_segment(move: JointMove, measured, drive, bias):
     jump = np.max(np.abs(np.diff(path, axis=0, prepend=start[None, :])))
     if jump > pose.MAX_TICK_JOINT_RAD:
         raise ValueError(f"MOVEJ6 peak joint step {jump:.4f} exceeds 0.5 rad per tick")
-    opening = (10.0 + 44.0 * (move.grip / 100.0)) / 54.0
+    opening = pose.opening_percent(move.grip, native_drive=native_drive)
     jaw = drive + blend * (opening - drive)
     jaw[-1] = opening
     return path, jaw

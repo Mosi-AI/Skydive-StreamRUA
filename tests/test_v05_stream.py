@@ -6,7 +6,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import SimpleNamespace
 from typing import ClassVar
 
@@ -42,6 +42,38 @@ def test_arbitrary_delta_boundaries():
     assert list(parser.feed("SERVE", final=True)) == [(2, "OBSERVE", None)]
     with pytest.raises(ValueError):
         list(parser.feed("\n8\n"))
+
+
+@pytest.mark.parametrize("interface", ["move", "tool", "calibrated", "visual"])
+def test_prompt_keeps_started_history_and_unfiltered_measurements(interface):
+    from streamrua.actions.base import prompt
+
+    info = {"hz": 20, "limits": [[0, 1000]] * 3}
+    if interface != "move":
+        pytest.importorskip("scipy")
+        info["arm_frame"] = {
+            "base_xyz_mm": [0, 0, 0],
+            "base_rotation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+            "pad_offset_mm": [0, 0, 0],
+        }
+        if interface != "tool":
+            info["rua_frame"] = "base"
+    observation = (
+        "xyz mm=[500, 0, 80], yaw=0 measured opening=24 drive=0\n"
+        "uv=box1 rgb=[1,2,3] top=(420,0,32) seenXY=40x35\n"
+        "uv=box2 rgb=[4,5,6] top=(450,0,171) seenXY=55x47"
+    )
+    history = [
+        {"text": "甲", "started": ["ONE"], "pending": ["UNSENT"]},
+        {"text": "乙", "started": ["TWO"]},
+    ]
+    text = prompt(info, observation, history, False, rua_prompt=interface)
+    assert text.index("甲") < text.index("ONE") < text.index("乙") < text.index("TWO")
+    assert "UNSENT" not in text
+    assert text.index("box1") < text.index("box2")
+    if interface != "move":
+        assert "0.032" in text and "0.171" in text
+        assert "0.016" not in text
 
 
 @pytest.mark.parametrize(
@@ -148,6 +180,106 @@ def test_no_unstarted_lines_in_history():
     assert "Current user 2 (verbatim ASR): B" in mem.prompt(
         instructions="NUM", picture=shot, original=None, previous=None
     )
+
+
+def _history_query(words, version, previous):
+    from streamrua.v05.runtime import Runtime
+    from streamrua.v05.runtime.physical import Grasp, Group
+
+    shot = SimpleNamespace(step=0, sensors="measured", encoders="actual")
+    s = Runtime(None, "meter", Meter(), None, None, None, None, arbiter=None)
+    s.version = version
+    s.target = "甲"
+    speech = [
+        {"version": i, "text": text, "final_ns": i, "target": s.target}
+        for i, text in enumerate(words, 1)
+    ]
+    for i, text in enumerate(words[:version], 1):
+        if i == 2:
+            a = replace(s.hand.state, grasp=Grasp("甲", (2, 3, 0), (1, 2, 3)))
+            s.hand.state = a
+        if i == 3:
+            a = s.hand.state
+            b = replace(a, grasp=None, last_release=Grasp("甲", (3, 4, 0), (1, 2, 3)))
+            s.hand.state = Group(**vars(a), effectors={"a": a, "b": b}, channel="a")
+        s.memory.remember(i, text, s.hand.state)
+    kind = "speech" if version else "prefill"
+    return {
+        "seq": version + 1,
+        "version": version,
+        "kind": kind,
+        "created_ns": version,
+        "previous": previous,
+        "prompt": s._prompt(shot, reason=kind, restored=previous is None),
+    }, speech
+
+
+@pytest.mark.parametrize("continued", [True, False])
+def test_audit_repeated_and_overlapping_speech(continued):
+    from streamrua.v05.provenance import _speech_history
+
+    words = ["复查甲", "复查甲", "甲", "复查甲的末尾"]
+    for version in range(len(words) + 1):
+        previous = version if version and continued else None
+        q, speech = _history_query(words, version, previous)
+        _speech_history(q, speech)
+        if version < len(words):
+            leaked = q["prompt"] + "\n" + words[version]
+            with pytest.raises(ValueError, match="Speech history"):
+                _speech_history(dict(q, prompt=leaked), speech)
+
+    q, speech = _history_query(words, 2, 2 if continued else None)
+    prompt = q["prompt"]
+    for bad in (
+        prompt.replace("2. 复查甲\n", ""),
+        prompt.replace("2. 复查甲", "1. 复查甲"),
+        prompt.replace("2. 复查甲", "2. 复查甲\n3. 甲"),
+        prompt.replace("New user instruction: 复查甲", "New user instruction: 甲"),
+        prompt.replace('"target": "甲"', '"target": "复查甲的末尾"'),
+        prompt.replace('"exposures": []', '"exposures": ["甲"]'),
+    ):
+        assert bad != prompt
+        with pytest.raises(ValueError, match="Speech history"):
+            _speech_history(dict(q, prompt=bad), speech)
+    with pytest.raises(ValueError, match="Speech history"):
+        _speech_history(dict(q, created_ns=3), speech)
+    with pytest.raises(ValueError, match="Speech history"):
+        _speech_history(
+            q, [dict(speech[0], target="乙"), dict(speech[1], target="乙"), *speech[2:]]
+        )
+    with pytest.raises(ValueError, match="Speech history"):
+        _speech_history(q, [speech[0], dict(speech[1], version=1), *speech[2:]])
+
+
+@pytest.mark.parametrize("previous", [None, 90])
+def test_audit_bounded_speech_requires_exact_retained_context(previous):
+    from streamrua.v05.provenance import _speech_history
+
+    words = [f"第{i}轮" for i in range(1, 92)]
+    q, speech = _history_query(words, 90, previous)
+    _speech_history(q, speech)
+    prompt = q["prompt"]
+    context = next(
+        line for line in prompt.splitlines() if line.startswith('{"request":')
+    )
+    retained = json.loads(context)["earlier_checkpoints"]
+    assert [r["version"] for r in retained] == [1, 2, 3, 55, 56, 57, 58]
+    for bad in (
+        prompt.replace("59. 第59轮\n", ""),
+        prompt.replace(context, ""),
+        prompt.replace("第2轮", "第91轮"),
+        prompt.replace('"version": 55,', '"version": 54,'),
+        prompt.replace(json.dumps(retained[1], ensure_ascii=False) + ", ", ""),
+        prompt.replace(json.dumps(retained[2], ensure_ascii=False) + ", ", ""),
+    ):
+        assert bad != prompt
+        with pytest.raises(ValueError, match="Speech history"):
+            _speech_history(dict(q, prompt=bad), speech)
+
+    # Legacy full-history streams have no compressed context.
+    prefix = "".join(f"{i}. {words[i - 1]}\n" for i in range(1, 59))
+    full = prompt.replace(context, "").replace("59. 第59轮", prefix + "59. 第59轮")
+    _speech_history(dict(q, prompt=full), speech)
 
 
 class Pipe:

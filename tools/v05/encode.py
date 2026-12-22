@@ -42,7 +42,7 @@ def sound(take):
     return samples
 
 
-def mux(path, frames, audio, *, crf=16, threads=4):
+def mux(path, frames, audio, *, crf=16, threads=4, web_budget=True):
     path.parent.mkdir(parents=True, exist_ok=True)
     demand(not path.exists(), "Choose a new movie path")
     count = len(audio) // SPF
@@ -54,8 +54,8 @@ def mux(path, frames, audio, *, crf=16, threads=4):
         "Audio clipping",
     )
     rate = 112 if channels == 1 else 192
-    cap = math.floor(15.2 * 1024**2 * 8 * FPS / count / 1000) - rate
-    demand(cap > 245, "Full length requires separate master and web budgets")
+    cap = math.floor(15.2 * 1024**2 * 8 * FPS / count / 1000) - rate if web_budget else None
+    demand(cap is None or cap > 245, "Full length requires separate master and web budgets")
     with tempfile.TemporaryDirectory() as tmp:
         wav = Path(tmp) / "track.wav"
         with wave.open(str(wav), "wb") as out:
@@ -102,10 +102,7 @@ def mux(path, frames, audio, *, crf=16, threads=4):
             "bt709",
             "-crf",
             str(crf),
-            "-maxrate",
-            f"{cap}k",
-            "-bufsize",
-            f"{cap}k",
+            *(["-maxrate", f"{cap}k", "-bufsize", f"{cap}k"] if cap else []),
             "-preset",
             "medium",
             "-g",
@@ -136,7 +133,8 @@ def mux(path, frames, audio, *, crf=16, threads=4):
                     print(written, "/", count, flush=True)
             proc.stdin.close()
             demand(proc.wait() == 0 and written == count, "Incomplete export")
-    demand(path.stat().st_size < 16 * 1024**2, "Web asset too large")
+    if web_budget:
+        demand(path.stat().st_size < 16 * 1024**2, "Web asset too large")
     return {
         "frames": count,
         "fps": FPS,

@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 
 from ...actions.isaac_audit import _require
-from ...v04.dojo.score import BOTTLE, CAR, _angle
+from ...shared.dojo.score import BOTTLE, CAR, _angle
 
 PEN = "pen_0_10"
 STABLE = 5

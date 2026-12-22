@@ -7,10 +7,10 @@ import sapien
 from PIL import Image
 
 from ...actions.robotwin import _PAD_M
-from ...v04.robotwin.control import Interval
-from ...v04.robotwin.dual_env import DualDestination
-from ...v04.robotwin.pose import PoseArm, angles
-from ...v04.robotwin.vision import head_rgbd
+from ...shared.robotwin.control import Interval
+from ...shared.robotwin.dual_env import DualDestination
+from ...shared.robotwin.pose import PoseArm, angles
+from ...shared.robotwin.vision import head_rgbd
 from ..evidence import now
 from .feedback import ARMS, SUBSTEPS
 from .guard import PairCheck
@@ -18,7 +18,6 @@ from .layout import FILM
 from .profile import curve, join, path
 from .samples import Recorder, schema
 from .showcase import HZ, SEEDS, Cue, Reading, compatible, parts, protocol, read_action
-from .studio import assets
 
 
 def _origin(arm):
@@ -62,8 +61,10 @@ def _track(arm, move, origin, phases, initial):
     return ticks
 
 
-class Transfer(DualDestination):
+class DualExecutor(DualDestination):
+    """Numeric two-arm executor shared by legacy and native RoboTwin scenes."""
     arm_type = PoseArm
+    team = True
 
     def _sense(self):
         # Prime the native sensor once, without sending truth observations to
@@ -83,69 +84,11 @@ class Transfer(DualDestination):
             raise ValueError("Unexpected native D435 pixel conversion")
         self._frame = Image.fromarray(self._rgb)
 
-    def __init__(self, task, root, key):
-        super().__init__(task, SEEDS[key], root, revision=2, rgbd="single")
-        try:
-            self.key = key
-            self.team = key == "team"
-            self.speaker = Cue(self.team)
-            self.guard = PairCheck(self.arms) if self.team else None
-            self.instructions = protocol(self.team)
-            self._projection[:2] *= FILM[0] / task.film.width
-            self.monitor = Recorder(task, root)
-            self._evidence.original.feedback = self.monitor
-            self.first_ns = None
-            task.on_substep = self._after_solver
-            self.move = self.continuation = self.cut = None
-            self.phase = 0.0
-            self.info.update(
-                task="Two-arm division of labor"
-                if self.team
-                else "Change the destination",
-                dual_arm=self.team,
-                team=self.team,
-                layout="common workspace v1" if self.team else "left workspace v1",
-                sensor_protocol=self.instructions,
-                sensor_protocol_revision=10,
-                move_syntax="MOVE6 or MOVE, optional GUARD prefix handled by session",
-                ik_validation="preflight",
-                pacing="substep",
-                velocity_profile="monotone Hermite phase, balanced feed-forward on replacement",
-                joint_feedback=schema(),
-                offline_film=True,
-                studio_meshes_sha256=assets(),
-                film_size=list(FILM),
-                film_projection_from_table_m=self._projection.tolist(),
-            )
-        except BaseException:
-            self.close()
-            raise
-
     def _after_solver(self):
         self._evidence.substep()
         stamps = self._evidence.original._times
         if len(stamps) == 1:
             self.first_ns = stamps[0]
-
-    def parse(self, line):
-        return read_action(line, self.key)
-
-    def proprioception(self):
-        return super().proprioception() if self.team else self.arms[0].readings()
-
-    def cue(self, version, quiet, active):
-        readings = []
-        for arm in self.arms:
-            xyz, _ = arm._tcp()
-            readings.append(
-                Reading(
-                    1000 * xyz[0],
-                    1000 * xyz[2],
-                    arm._jaw_mm(),
-                    2000 * arm._travel * arm._opening,
-                )
-            )
-        return self.speaker.due(readings, version, quiet, active)
 
     def remaining(self):
         return len(self._remaining) / HZ
@@ -274,3 +217,65 @@ class Transfer(DualDestination):
             solver_sha256=self.monitor.digest.hexdigest(),
             phase=self.phase,
         )
+
+
+class Transfer(DualExecutor):
+    def __init__(self, task, root, key):
+        from .studio import assets
+
+        super().__init__(task, SEEDS[key], root, revision=2, rgbd="single")
+        try:
+            self.key = key
+            self.team = key == "team"
+            self.speaker = Cue(self.team)
+            self.guard = PairCheck(self.arms) if self.team else None
+            self.instructions = protocol(self.team)
+            self._projection[:2] *= FILM[0] / task.film.width
+            self.monitor = Recorder(task, root)
+            self._evidence.original.feedback = self.monitor
+            self.first_ns = None
+            task.on_substep = self._after_solver
+            self.move = self.continuation = self.cut = None
+            self.phase = 0.0
+            self.info.update(
+                task="Two-arm division of labor"
+                if self.team
+                else "Change the destination",
+                dual_arm=self.team,
+                team=self.team,
+                layout="common workspace v1" if self.team else "left workspace v1",
+                sensor_protocol=self.instructions,
+                sensor_protocol_revision=10,
+                move_syntax="MOVE6 or MOVE, optional GUARD prefix handled by session",
+                ik_validation="preflight",
+                pacing="substep",
+                velocity_profile="monotone Hermite phase, balanced feed-forward on replacement",
+                joint_feedback=schema(),
+                offline_film=True,
+                studio_meshes_sha256=assets(),
+                film_size=list(FILM),
+                film_projection_from_table_m=self._projection.tolist(),
+            )
+        except BaseException:
+            self.close()
+            raise
+
+    def parse(self, line):
+        return read_action(line, self.key)
+
+    def proprioception(self):
+        return super().proprioception() if self.team else self.arms[0].readings()
+
+    def cue(self, version, quiet, active):
+        readings = []
+        for arm in self.arms:
+            xyz, _ = arm._tcp()
+            readings.append(
+                Reading(
+                    1000 * xyz[0],
+                    1000 * xyz[2],
+                    arm._jaw_mm(),
+                    2000 * arm._travel * arm._opening,
+                )
+            )
+        return self.speaker.due(readings, version, quiet, active)

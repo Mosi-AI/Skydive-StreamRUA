@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections import deque
 
 from ...actions.robotwin import _PAD_M
-from ...v04.pose6 import ORIENTATION
-from ...v04.robotwin.dual_pose import SYNTAX, DualPoseMove
-from ...v04.robotwin.environment import capture, projection
-from ...v04.robotwin.pose import DualPoseDestination
+from ...shared.pose6 import ORIENTATION
+from ...shared.robotwin.dual_pose import SYNTAX, DualPoseMove
+from ...shared.robotwin.environment import capture, projection
+from ...shared.robotwin.pose import DualPoseDestination
 from .cue import STRIDE, Encoder, TransferCue
 from .feedback import SUBSTEPS, Feedback, schema
 from .guard import PairCheck

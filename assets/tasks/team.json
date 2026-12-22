@@ -1,0 +1,20 @@
+{
+  "voices": [
+    {
+      "zh": "拿起红色方块，慢慢地、稳稳地移到右边的盒子。",
+      "en": "Pick up the red block and carry it very slowly and smoothly over to the right box.",
+      "pcm_sha256": "990f718b50c765ce309022a7aa01a59d465120f676147b2d6cc3f48aef7fe608"
+    },
+    {
+      "zh": "等等，放到左边的盒子里。",
+      "en": "Wait, put it in the box on the left.",
+      "pcm_sha256": "849f8cc2649a26ce1d80be5b58308c4f60ea194c80d8cf2ab64b517c0b491abd"
+    },
+    {
+      "zh": "请两只手分工。再把绿色方块放进另一个盒子。",
+      "en": "Share the work between the two arms. Now put the green block in the other box.",
+      "pcm_sha256": "9ce3ede44ffc84c7658b29d0692ec1e790d6b4d84b31be7db53da54978a70ba7"
+    }
+  ],
+  "episode": "20261217-025845-robotwin-en-stream-xu0ssh46"
+}

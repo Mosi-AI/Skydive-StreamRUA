@@ -1,41 +1,34 @@
-name: Showcase checks
-
-on:
-  push:
-  pull_request:
-  workflow_dispatch:
-
+name: StreamRUA v0.5
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
-
-env:
-  CUDA_VISIBLE_DEVICES: ""
-  PYTHONDONTWRITEBYTECODE: "1"
-
 jobs:
-  showcase:
-    name: Release files, model traces and paired timings
+  offline:
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Verify tracked links, media, commands and measured timings
-        run: ./run.sh verify
-      - name: Verify v0.5 audio, actions, uncut video receipts and timing comparisons
-        run: ./run.sh v05 verify
-      - name: Test link failures, byte ranges and the local player
-        run: python3 -B -m unittest discover -s tests -p test_release.py -v
-      - name: Check simulation and local player entry points
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check tracked files for web pages and generated outputs
         run: |
-          for f in run.sh tools/*.sh tools/v04/*.sh tools/v05/*/env.sh; do bash -n "$f"; done
-          ./run.sh preview --help
-          ./run.sh replay --help
+          unwanted=$(git ls-files -- \
+            ':(icase)*.'{html,htm,mp4,mov,webm,log,zip,tar,tar.gz,tgz,onnx,safetensors,bak} \
+            ':(glob)**/'{.local,.venv,runs,logs,__pycache__}'/**')
+          if [[ -n "$unwanted" ]]; then
+            printf 'Keep generated files and web pages outside the repository.\n%s\n' "$unwanted" >&2
+            exit 1
+          fi
+      - name: Check shell entry points and speech fixtures
+        run: |
+          for f in run.sh tools/*.sh tools/v05/*/env.sh; do bash -n "$f"; done
+          ./run.sh verify
+          ./run.sh budget
           ./run.sh demo --help
-          ./run.sh live robotwin --help
-          ./run.sh v04 serve --help
-          for bench in libero robotwin dojo; do
-            ./run.sh v04 run "$bench" --help
-            ./run.sh v04 live "$bench" --help
-          done
+      - name: Run offline tests
+        run: |
+          python3 -m pip install -r requirements/dev.txt
+          ./run.sh test -rs

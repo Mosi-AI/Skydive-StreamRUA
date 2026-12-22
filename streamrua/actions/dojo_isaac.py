@@ -13,83 +13,14 @@ from types import MappingProxyType
 import numpy as np
 from PIL import Image
 
+from ..bench.robodojo.isaac_motion import _LIMITS, _TABLE, _angle, _segment, _tool
 from ..bench.robodojo.isaac_protocol import RGBD_VERSION, Connection
-from ..bench.robodojo.x5 import TCP, ik
+from ..bench.robodojo.x5 import TCP
 from .base import Move
 
-_TABLE = np.array([0.0, 0.0, 0.765])
-_LIMITS = ((-200, 700), (-400, 60), (0, 350))
 _LAYOUT = "3df058fc65b8c241a5310d8b5f9bf1b402cd9ff8447a47dafb7367dd19a00072"
 _HZ = 25
 _MAX_STEPS = 200
-
-
-def _tool(link):
-    """Measured link6 XYZ WXYZ -> pad midpoint (table metres) and local X/Y axes."""
-    p = np.asarray(link, dtype=float)
-    if (
-        p.shape != (7,)
-        or not np.isfinite(p).all()
-        or abs(np.linalg.norm(p[3:]) - 1) > 0.01
-    ):
-        raise ValueError("Invalid right wrist pose")
-    w, x, y, z = p[3:] / np.linalg.norm(p[3:])
-    forward = np.array(
-        [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)]
-    )
-    closing = np.array(
-        [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x)]
-    )
-    return p[:3] + TCP * forward - _TABLE, forward, closing
-
-
-def _angle(direction):
-    return math.atan2(direction[1], direction[0])
-
-
-def _drive(percent):
-    # robot_config.yml: 0..44 mm of physical travel per slide, but
-    # RoboDojo maps a normalized command onto -10..44 mm per slide.
-    return (10.0 + 44.0 * (percent / 100.0)) / 54.0
-
-
-def _segment(move: Move, link, measured, drive, root_bias):
-    """Convert exactly one MOVE to endpoint-inclusive references. No scene inputs."""
-    move.validate(_LIMITS)
-    current = np.asarray(measured, dtype=float)
-    start, forward, _ = _tool(link)
-    end = np.array([move.x, move.y, move.z], dtype=float) / 1000
-    t = np.arange(1, move.ticks + 1, dtype=float) / move.ticks
-    t = t * t * (3 - 2 * t)
-
-    def solve(point):
-        q = ik(point + _TABLE, math.radians(move.yaw))
-        q[0] -= root_bias
-        q[5] = math.remainder(q[5], math.tau)
-        return q
-
-    goal = solve(end)
-    if forward[2] > -math.cos(math.radians(2)):
-        # The native reset is folded and horizontal. Blend all six measured
-        # joints until the requested downward pose, including on interruption.
-        q = current + t[:, None] * (goal - current)
-    else:
-        # Interpolate XYZ with a downward tool. q6 = base heading + pi/2 - yaw.
-        # Use the continuous yaw path ending on the requested wrist branch.
-        q = np.array([solve(start + f * (end - start)) for f in t])
-        q[:, 5] = q[:, 0] - (
-            (1 - t) * (current[0] - current[5]) + t * (goal[0] - goal[5])
-        )
-    q[-1] = goal
-    if (
-        not np.isfinite(q).all()
-        or np.max(abs(q[:, 5])) > 3.14
-        or np.max(abs(q)) > math.tau
-    ):
-        raise ValueError("MOVE exceeds native X5 joint limits")
-    opening = drive + t * (_drive(move.grip) - drive)
-    opening[-1] = _drive(move.grip)
-    return q, opening
 
 
 def _camera(calibration):
@@ -195,12 +126,17 @@ class _Evidence:
 
     names = MappingProxyType({"A": "shampoo", "B": "car"})
 
-    def __init__(self, initial, score_target):
+    def __init__(self, initial, score_target, *, swap_labels=False):
+        if swap_labels:
+            self.names = MappingProxyType({"A": self.names["B"], "B": self.names["A"]})
         self.initial = initial["objects"]
         self.instances = {}
         for label, kind in self.names.items():
             (name,) = [n for n in self.initial if n.startswith(kind + "_")]
             self.instances[label] = name
+        self.original = next(
+            self.instances[k] for k, kind in self.names.items() if kind == "car"
+        )
         self.target = initial["target"]
         if not self.target.startswith(score_target + "_") or len(self.initial) != 11:
             raise RuntimeError("Unexpected native reset or reward binding")
@@ -241,8 +177,8 @@ class _Evidence:
             "peak_lift_m": self.peaks[name],
             "other_peak_lift_m": other,
             "peak_by_object_m": dict(self.peaks),
-            "original_target": name == self.instances["B"],
-            "reward_rebound": self.target != self.instances["B"],
+            "original_target": name == self.original,
+            "reward_rebound": self.target != self.original,
             "reward_target": self.target,
             "terminal": obs["terminal"],
             "native_success": obs["success"],
@@ -251,13 +187,18 @@ class _Evidence:
 
 
 class DojoIsaac:
-    def __init__(self, connection, seed, run_dir, score_target):
+    def __init__(self, connection, seed, run_dir, score_target, *, swap_labels=False):
         self._conn = connection
         self.run_dir = Path(run_dir)
         self.instructions = {
             "A": "Pick up the shampoo bottle and lift it more than 10 cm from its starting height without lifting anything else.",
             "B": "Pick up the toy car and lift it more than 10 cm from its starting height without lifting anything else.",
         }
+        if swap_labels:
+            self.instructions = {
+                "A": self.instructions["B"],
+                "B": self.instructions["A"],
+            }
         self.info = {
             "task": "RoboDojo General Pickup / arx_x5",
             "backend": "RoboDojo / Isaac Sim 5.1 (PhysX CPU, RTX RGB-D)",
@@ -292,7 +233,7 @@ class DojoIsaac:
         self._action = self._segment = None
         self._obs, self._rgb = self._conn.request("reset", score_target=score_target)
         self._initial_steps = self._obs["sim_steps"]
-        self._evidence = _Evidence(self._obs, score_target)
+        self._evidence = _Evidence(self._obs, score_target, swap_labels=swap_labels)
         self._record(None)
         # A folded reset points along base +X. Read the root rotation error
         # from proprioception instead of assuming an exact quarter turn.
@@ -339,17 +280,25 @@ class DojoIsaac:
             "right_arm_joint_state": joints[self._age].tolist(),
             "right_ee_joint_state": [float(openings[self._age])],
         }
+        self._advance(action)
+        self._age += 1
+        done = self._age == len(joints) or self._obs["terminal"]
+        if done:
+            self._segment = None
+        return done
+
+    def _advance(self, action):
         stamp = self._obs["dispatcher_time"]
         self._obs, self._rgb = self._conn.request("step", action)
         self._action = action
         self._drive = action["right_ee_joint_state"][0]
         self.step += 1
-        self._age += 1
         self._record(stamp)
-        done = self._age == len(joints) or self._obs["terminal"]
-        if done:
-            self._segment = None
-        return done
+
+    def hold(self):
+        if self._obs["terminal"] or self.step >= _MAX_STEPS:
+            raise RuntimeError("Native episode already ended")
+        self._advance(self._action or self._obs["joint_action"])
 
     def frame(self):
         return Image.frombytes("RGB", (640, 480), self._rgb)
@@ -371,7 +320,7 @@ class DojoIsaac:
             f"tool pointing vector={axis.round(3).tolist()}, projected closing yaw={math.degrees(_angle(closing)):.1f}, "
             f"joint angles deg={joints.round(1).tolist()}. Jaw gap={width:.1f} mm, full opening 88 mm, "
             f"drive={(54 * self._drive - 10) * 100 / 44:.1f}%. Fingertips extend about 13 mm past TCP. "
-            "The folded arm rotates to vertical during a move. Downward reach requires "
+            "The folded arm rotates to vertical during a move. Joint step limit 0.30 rad/tick. Downward reach requires "
             "hypot(R-20,Z+141.2) < 515 mm for horizontal distance R from base (300,-450).\n"
             "Head RGB-D 640x480, pixel (u right,v down) from top left. "
             f"Focal xy=({k[0, 0]:.3f},{k[1, 1]:.3f}) px, principal=({k[0, 2] - 0.5:g},{k[1, 2] - 0.5:g}) px, "

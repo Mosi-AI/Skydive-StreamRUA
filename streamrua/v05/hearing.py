@@ -12,7 +12,7 @@ from pathlib import Path
 
 from ..actions.speech import RATE, Recognizer, read_pcm
 from ..bench.recorder import save
-from ..v04.voice import voiced_offset
+from ..shared.voice import voiced_offset
 
 now = time.monotonic_ns
 PACKET = 2 * (RATE // 25)  # 40 ms
@@ -26,6 +26,57 @@ class Heard:
     samples: int
     text: str = ""
     onset: int = 0
+
+
+class Inbox:
+    """Thread-safe live input. An ASR can signal onset before the transcript arrives.
+
+    The producer owns utterance numbering. Only the physics owner consumes packets.
+    Use submit for text, or begin and finish for a streaming recognizer.
+    """
+
+    def __init__(self):
+        self._updates = queue.SimpleQueue()
+        self._lock = threading.RLock()
+        self._turn = 0
+        self._onset = None
+
+    def begin(self):
+        with self._lock:
+            if self._onset is not None:
+                raise ValueError("An utterance is already open")
+            self._turn += 1
+            self._onset = now()
+            self._updates.put(Heard("speech", self._turn, self._onset, 0))
+            self._updates.put(
+                Heard("onset", self._turn, self._onset, 0, onset=self._onset)
+            )
+            return self._turn
+
+    def finish(self, turn, text):
+        with self._lock:
+            if self._onset is None or turn != self._turn:
+                raise ValueError("No matching utterance")
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("Empty transcript")
+            self._updates.put(Heard("final", turn, now(), 0, text, self._onset))
+            self._onset = None
+
+    def submit(self, text):
+        with self._lock:
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError("Empty transcript")
+            turn = self.begin()
+            self.finish(turn, text)
+            return turn
+
+    def poll(self):
+        while True:
+            try:
+                packet = self._updates.get_nowait()
+            except queue.Empty:
+                return
+            yield packet
 
 
 class Listener:
@@ -44,6 +95,10 @@ class Listener:
         self.latest = 0
         self.cancel_token = None
         self.signal_ns = None
+
+    @property
+    def leading_silence(self):
+        return self.task is not None and self.task.is_alive() and not self.onset
 
     def play(self, version, path, *, cancel=None):
         if self.task is not None and self.task.is_alive():
@@ -127,6 +182,7 @@ class Listener:
             {
                 "start_ns": epoch,
                 "onset_ns": self.onset,
+                "stop_signal_ns": self.signal_ns,
                 "final_ns": stamp,
                 "text": final,
                 "samples": result.samples,

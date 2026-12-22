@@ -10,8 +10,8 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from ...actions.robotwin import _PAD_M
-from ...v04.robotwin import evaluate as original_score
-from ...v04.robotwin.transition import reference
+from ...shared.robotwin import evaluate as original_score
+from ...shared.robotwin.transition import reference
 from .d435 import verify
 from .feedback import ARMS, SUBSTEPS, rows, sample_times
 from .profile import path

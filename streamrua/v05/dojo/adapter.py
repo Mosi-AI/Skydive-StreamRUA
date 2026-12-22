@@ -14,8 +14,8 @@ from pathlib import Path
 import numpy as np
 
 from ...actions.dojo_isaac import _angle, _tool
-from ...v04.dojo.protocol import SENSOR_SIZE
-from ...v04.dojo.scene import Scene, describe
+from ...shared.dojo.protocol import SENSOR_SIZE
+from ...shared.dojo.scene import Scene, describe
 from .cues import Cues, Reading
 from .motion import JointMove, joint_segment, parse
 from .socket import connect
