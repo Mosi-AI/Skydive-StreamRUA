@@ -1,6 +1,6 @@
 # Third-party notices · 第三方声明
 
-[Skydive StreamRUA](https://github.com/Mosi-AI/Skydive-StreamRUA) v0.5. The proposed license for original project code is pending approval. No license is granted by this page. Upstream works retain their own terms.
+[Skydive JevStream-RUA](https://github.com/Mosi-AI/JevStream-RUA) v0.5. The proposed license for original project code is pending approval. No license is granted by this page. Upstream works retain their own terms.
 
 本项目保留上游项目署名。自有代码许可仍待确认。本页不授予许可，第三方作品分别适用各自条款。
 

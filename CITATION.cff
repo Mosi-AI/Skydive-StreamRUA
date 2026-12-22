@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite this record and acknowledge the upstream model and simulator."
-title: "Skydive StreamRUA"
+title: "Skydive JevStream-RUA"
 type: software
 version: "0.5.0"
-repository-code: "https://github.com/Mosi-AI/Skydive-StreamRUA"
+repository-code: "https://github.com/Mosi-AI/JevStream-RUA"
 authors:
-  - name: "Skydive StreamRUA contributors"
+  - name: "Skydive JevStream-RUA contributors"
 abstract: "Spoken interruptions, model-generated actions and continuous task replanning in LIBERO, RoboTwin and RoboDojo simulations."
 keywords:
   - robot-use agents

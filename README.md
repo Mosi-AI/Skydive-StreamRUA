@@ -1,69 +1,69 @@
 <div align="center">
 
-# Skydive StreamRUA
+# JevStream-RUA
 
-**让机器人在运动中听懂改口、回答问题，并从当前物理状态继续规划。**
+**skydive jevstream-rua** · 让机器人在运动中听懂改口、回答问题，并从当前物理状态继续规划。
 
 [完整演示](#仿真演示) · [快速开始](#快速开始) · [模型与部署](#模型与部署) · [工作原理](#流式控制原理) · [接入新环境](#通用运行时) · [English](#english)
 
-<a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/process/process.mp4"><img src="docs/demos/preview.webp" width="896" alt="下载完整主片《改口与暂停》。夹爪还握着橙汁时，用户改口要牛奶。下方同步显示语音、规划和实测运动。"></a>
+<a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/process/process.mp4"><img src="docs/demos/preview.webp" width="896" alt="下载完整主片《改口与暂停》。夹爪还握着橙汁时，用户改口要牛奶。下方同步显示语音、规划和实测运动。"></a>
 
-**[↓ 下载主片《改口与暂停》](https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/process/process.mp4)**　·　01:52　·　1080p 原速有声　·　MP4 14.5 MB
+**[↓ 下载主片《改口与暂停》](https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/process/process.mp4)**　·　01:52　·　1080p 原速有声　·　MP4 14.5 MB
 
-[下载全部演示和双语字幕 · ZIP 104 MB](https://github.com/Mosi-AI/Skydive-StreamRUA/archive/refs/heads/gh-pages.zip)　·　[安装指南](docs/setup.md)　·　[运行第一个示例](#运行第一个示例)
+[下载全部演示和双语字幕 · ZIP 104 MB](https://github.com/Mosi-AI/JevStream-RUA/archive/refs/heads/gh-pages.zip)　·　[安装指南](docs/setup.md)　·　[运行第一个示例](#运行第一个示例)
 
 </div>
 
 “等等，我想要牛奶。”这时，机械臂已经把橙汁举到了篮子上方。
 
-**用户意图可以瞬间改变，物理状态必须延续。** StreamRUA 可以撤销尚未执行的计划，同时保留每只手的持物状态、接触关系和已执行的动作。机器人据此放回橙汁，重新观察，再去拿牛奶。
+**用户意图可以瞬间改变，物理状态必须延续。** JevStream-RUA 可以撤销尚未执行的计划，同时保留每只手的持物状态、接触关系和已执行的动作。机器人据此放回橙汁，重新观察，再去拿牛奶。
 
 LIBERO、RoboTwin 和 RoboDojo 共用一套[流式运行时](streamrua/v05/runtime/)。你可以运行下面的六个示例，也可以接入自己的设备和模型后端。
 
 ## 仿真演示
 
-点击动图或下方链接下载对应的完整 MP4。要连续观看六场演示，请[下载离线播放器](https://github.com/Mosi-AI/Skydive-StreamRUA/archive/refs/heads/gh-pages.zip)，解压后打开 `index.html`。可按关键时刻跳转，切换英文字幕，或选择 **连续播放六场**（约 9 分 31 秒）。
+点击动图或下方链接下载对应的完整 MP4。要连续观看六场演示，请[下载离线播放器](https://github.com/Mosi-AI/JevStream-RUA/archive/refs/heads/gh-pages.zip)，解压后打开 `index.html`。可按关键时刻跳转，切换英文字幕，或选择 **连续播放六场**（约 9 分 31 秒）。
 
 <table>
 <tr><th width="33%">LIBERO · Panda</th><th width="33%">RoboTwin · 双 Panda</th><th width="33%">RoboDojo · 双 ARX X5</th></tr>
 <tr>
   <td align="center" valign="top">
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/l1/l1.mp4"><img src="docs/demos/l1-003.webp" width="100%" alt="下载完整演示 · 持物时改拿牛奶"></a><br>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/l1/l1.mp4"><img src="docs/demos/l1-003.webp" width="100%" alt="下载完整演示 · 持物时改拿牛奶"></a><br>
     <strong>持物时改拿牛奶</strong><br>
     放回橙汁后，牛奶突然移位。机器人重新对准抓取位置。<br>
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/l1/l1.mp4">↓ 01:01 · MP4</a>　<code>l1</code>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/l1/l1.mp4">↓ 01:01 · MP4</a>　<code>l1</code>
   </td>
   <td align="center" valign="top">
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/t1/t1.mp4"><img src="docs/demos/t1-004.webp" width="100%" alt="下载完整演示 · 双臂端锅，暂停后继续"></a><br>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/t1/t1.mp4"><img src="docs/demos/t1-004.webp" width="100%" alt="下载完整演示 · 双臂端锅，暂停后继续"></a><br>
     <strong>双臂端锅，暂停后继续</strong><br>
     双臂共同承重，等待期间保持锅的姿态。<br>
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/t1/t1.mp4">↓ 00:58 · MP4</a>　<code>t1</code>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/t1/t1.mp4">↓ 00:58 · MP4</a>　<code>t1</code>
   </td>
   <td align="center" valign="top">
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/d1/d1.mp4"><img src="docs/demos/d1-004.webp" width="100%" alt="下载完整演示 · 外力扰动后对齐积木"></a><br>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/d1/d1.mp4"><img src="docs/demos/d1-004.webp" width="100%" alt="下载完整演示 · 外力扰动后对齐积木"></a><br>
     <strong>外力扰动后对齐积木</strong><br>
     积木受力后偏转，机器人沿桌面把它推回轮廓内。<br>
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/d1/d1.mp4">↓ 01:46 · MP4</a>　<code>d1</code>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/d1/d1.mp4">↓ 01:46 · MP4</a>　<code>d1</code>
   </td>
 </tr>
 <tr>
   <td align="center" valign="top">
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/l2/l2.mp4"><img src="docs/demos/l2-005.webp" width="100%" alt="下载完整演示 · 把抽屉恢复原样"></a><br>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/l2/l2.mp4"><img src="docs/demos/l2-005.webp" width="100%" alt="下载完整演示 · 把抽屉恢复原样"></a><br>
     <strong>把抽屉恢复原样</strong><br>
     经过五轮对话，机器人根据最初的开度恢复抽屉。<br>
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/l2/l2.mp4">↓ 03:13 · MP4</a>　<code>l2</code>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/l2/l2.mp4">↓ 03:13 · MP4</a>　<code>l2</code>
   </td>
   <td align="center" valign="top">
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/t2/t2.mp4"><img src="docs/demos/t2-006.webp" width="100%" alt="下载完整演示 · 回答中途换手"></a><br>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/t2/t2.mp4"><img src="docs/demos/t2-006.webp" width="100%" alt="下载完整演示 · 回答中途换手"></a><br>
     <strong>回答中途换手</strong><br>
     用户打断回答。双手短暂共持，麦克风交到右手。<br>
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/t2/t2.mp4">↓ 01:11 · MP4</a>　<code>t2</code>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/t2/t2.mp4">↓ 01:11 · MP4</a>　<code>t2</code>
   </td>
   <td align="center" valign="top">
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/d2/d2.mp4"><img src="docs/demos/d2-003.webp" width="100%" alt="下载完整演示 · 听到追加要求后复奏"></a><br>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/d2/d2.mp4"><img src="docs/demos/d2-003.webp" width="100%" alt="下载完整演示 · 听到追加要求后复奏"></a><br>
     <strong>听到追加要求后复奏</strong><br>
     敲完三个音，机器人根据“第一下”找回最初的落点。<br>
-    <a href="https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/d2/d2.mp4">↓ 01:22 · MP4</a>　<code>d2</code>
+    <a href="https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/d2/d2.mp4">↓ 01:22 · MP4</a>　<code>d2</code>
   </td>
 </tr>
 </table>
@@ -79,8 +79,8 @@ LIBERO、RoboTwin 和 RoboDojo 共用一套[流式运行时](streamrua/v05/runti
 准备 Linux、Bash、Git 和 [uv](https://docs.astral.sh/uv/)。下列检查无需 GPU、仿真器或模型账号。
 
 ```bash
-git clone --depth 1 https://github.com/Mosi-AI/Skydive-StreamRUA.git
-cd Skydive-StreamRUA
+git clone --depth 1 https://github.com/Mosi-AI/JevStream-RUA.git
+cd JevStream-RUA
 uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -r requirements/dev.txt
 source .venv/bin/activate
@@ -166,7 +166,7 @@ V05_TEST_JEV=1 ./run.sh test -k live_jev_protocol -s
 
 ## 流式控制原理
 
-[![StreamRUA 流式控制原理。Jev 解释指令，Astra 逐行规划，控制线程校验并执行。传感器和执行历史更新物理记忆，供重新规划、监督与语音回答使用。](docs/streamrua-pipeline.svg)](docs/streamrua-pipeline.svg)
+[![JevStream-RUA 流式控制原理。Jev 解释指令，Astra 逐行规划，控制线程校验并执行。传感器和执行历史更新物理记忆，供重新规划、监督与语音回答使用。](docs/streamrua-pipeline.svg)](docs/streamrua-pipeline.svg)
 
 1. **边执行，边规划。** Astra 逐行返回动作，第一条动作通过校验后即可启动。[调度器](streamrua/v05/pipeline.py)可以在运动中请求下一段，或在动作完成后重新取景。
 2. **改口时保留物理状态。** Jev 区分继续、追加、替换和暂停（`KEEP`、`APPEND`、`REPLACE`、`HOLD`），也能识别提问和需要澄清的输入。[物理记忆](streamrua/v05/runtime/physical.py)跨任务保留持物身份、夹爪驱动和接触历史。
@@ -219,9 +219,9 @@ def serve(folder, env, make_planner, interpret, inbox, register_stop):
 
 ## English
 
-Skydive StreamRUA is a streaming robot control framework for spoken interaction during motion. A change of intent can invalidate a plan while the controller keeps track of what each hand is holding. Planning, visual review and speech run concurrently across LIBERO, RoboTwin and RoboDojo.
+**Skydive JevStream-RUA** is a streaming robot control framework for spoken interaction during motion. A change of intent can invalidate a plan while the controller keeps track of what each hand is holding. Planning, visual review and speech run concurrently across LIBERO, RoboTwin and RoboDojo.
 
-**[Download the film with sound](https://github.com/Mosi-AI/Skydive-StreamRUA/raw/refs/heads/gh-pages/process/process.mp4)** · **[Get all six demos and the offline player](https://github.com/Mosi-AI/Skydive-StreamRUA/archive/refs/heads/gh-pages.zip)**
+**[Download the film with sound](https://github.com/Mosi-AI/JevStream-RUA/raw/refs/heads/gh-pages/process/process.mp4)** · **[Get all six demos and the offline player](https://github.com/Mosi-AI/JevStream-RUA/archive/refs/heads/gh-pages.zip)**
 
 Extract the ZIP, open `index.html` and select **EN 字幕** for English captions. Each video also comes with English and Chinese SRT and WebVTT files. The recordings preserve pauses and corrections. The two RoboDojo examples use extended step limits.
 

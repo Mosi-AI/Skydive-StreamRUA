@@ -2,7 +2,7 @@
 
 [返回仓库](../README.md) · [Jev 安装与复用](#jev-server) · [Astra 与 Luna](#remote-models) · [运行示例](#run-options) · [离线回放](#replay) · [第三方声明](../THIRD_PARTY.md)
 
-在仓库根目录使用 [`run.sh`](../run.sh)。按下表选择要安装的组件。只想看演示时，可直接[下载离线播放包](https://github.com/Mosi-AI/Skydive-StreamRUA/archive/refs/heads/gh-pages.zip)，解压后打开 `index.html`。
+在仓库根目录使用 [`run.sh`](../run.sh)。按下表选择要安装的组件。只想看演示时，可直接[下载离线播放包](https://github.com/Mosi-AI/JevStream-RUA/archive/refs/heads/gh-pages.zip)，解压后打开 `index.html`。
 
 | 要做的工作 | 所需环境 |
 | --- | --- |
