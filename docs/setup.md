@@ -1,8 +1,8 @@
 # 环境配置
 
-[返回仓库](../README.md) · [Jev 安装与复用](#jev-server) · [Astra 与 Luna](#remote-models) · [实验方案](experiments.md) · [第三方声明](../THIRD_PARTY.md)
+[返回仓库](../README.md) · [Jev 安装与复用](#jev-server) · [Astra 与 Luna](#remote-models) · [运行示例](#run-options) · [离线回放](#replay) · [第三方声明](../THIRD_PARTY.md)
 
-从仓库根目录使用 [`run.sh`](../run.sh)。先按要做的工作准备环境。只有 `release run` 会在六例实验中登记新回合，执行前请确认模型访问权限与费用。`demo` 和 `run` 也会登记各自的实验。
+在仓库根目录使用 [`run.sh`](../run.sh)。按下表选择要安装的组件。只想看演示时，可直接[下载离线播放包](https://github.com/Mosi-AI/Skydive-StreamRUA/archive/refs/heads/gh-pages.zip)，解压后打开 `index.html`。
 
 | 要做的工作 | 所需环境 |
 | --- | --- |
@@ -77,7 +77,7 @@ source .venv/bin/activate
 
 [安装器](../tools/setup_libero.sh)要求 LIBERO 目标目录尚不存在。它检出固定版本的 Fast-RUA harness，用 Python 3.11.18 创建仿真环境并安装[补充依赖](../requirements/libero.txt)。[运行入口](../tools/v05/libero/env.sh)默认用 OSMesa 在 CPU 离屏绘制。为 `release render` 设置 `MUJOCO_EGL_DEVICE_ID` 可选择支持 EGL 的 GPU。
 
-两种交互布局使用同一 [Panda 传感适配器](../streamrua/v05/libero/proprioception.py)。掌壳和连杆制动需要接触法线、压力与机器人接触点速度。4 mm/s 的门限针对 20 Hz 控制配置，移植到新设备时须重新验证采样频率、单位、法线方向及允许接触的工作面。可在主机运行 `./run.sh test -k 'contact_guard or contact_velocity or panda_brakes'` 先检查测量与制动契约。阈值分析和离线回放限制见[实验结果](experiments.md#release-results)。
+两种交互布局使用同一 [Panda 传感适配器](../streamrua/v05/libero/proprioception.py)。掌壳和连杆制动需要接触法线、压力与机器人接触点速度。4 mm/s 的门限针对 20 Hz 控制配置，移植到新设备时须重新验证采样频率、单位、法线方向及允许接触的工作面。可在主机运行 `./run.sh test -k 'contact_guard or contact_velocity or panda_brakes'` 先检查测量与制动契约。
 
 <a id="robotwin"></a>
 
@@ -125,7 +125,7 @@ uv pip install --python .local/v05/dojo/client/bin/python -r requirements/robodo
 
 在已准备好的 Kit 环境中查看 [worker 入口](../tools/v05/dojo/worker.py) 的 `--help`。这两个任务使用 `--run --gallery`，另需 `--repo-root`、`--experience`、`--portable-root`、`--material-cache` 和 `--socket`。选择权限为 0700 的新目录放置一次性套接字。收到 `READY RoboDojo v5` 后，将客户端的 `STREAMRUA_V05_ISAAC_SOCKET` 指向该套接字。
 
-## 模型与测试
+## 模型服务
 
 <a id="jev-server"></a>
 
@@ -191,7 +191,7 @@ V05_TEST_JEV=1 ./run.sh test -k live_jev_protocol -s
 | 启动时提示 `BF16-capable GPU` | 用 `nvidia-smi` 核对设备和驱动，检查 `CUDA_VISIBLE_DEVICES` 以及独立解释器中的 PyTorch 是否支持 CUDA。服务会在加载权重前检查 GPU |
 | `401` 或图片路径错误 | 核对客户端与服务端的共享目录、文件权限和密钥。请求引用 `images/` 内的相对文件名，不接受外部 URL |
 | 缺少模型文件或版本不符 | 检查 `model/` 下的上游快照是否完整。不要把旧文件和新分片混放，可在新的仓库外目录重装 |
-| 文本可用，图像超时 | 检查 GPU 占用、驱动及 PyTorch 与 torchvision 的组合。在参考机上，PyTorch 2.9.1 的视觉卷积超过了复核时限，2.10.0 通过了同一测试 |
+| 文本可用，图像超时 | 检查 GPU 占用、驱动及 PyTorch 与 torchvision 的组合。建议使用 [Jev 依赖清单](../requirements/jev.txt) 中的版本，单独执行上面的视觉自检 |
 | 本机 Jev 正常，正式运行仍失败 | 分开检查语音、仿真环境和远程模型授权。`release check` 与 `/health` 均不会测试远程模型 |
 
 ### 本地 Jev 服务契约
@@ -216,7 +216,7 @@ V05_TEST_JEV=1 ./run.sh test -k live_jev_protocol -s
 
 ### 规划、监督与发言
 
-按 [Codex CLI 安装说明](https://github.com/openai/codex)准备客户端并登录。在运行实验的同一终端检查本机命令、登录状态和 `app-server` 的 `--stdio` 支持。
+按 [Codex CLI 安装说明](https://github.com/openai/codex)准备客户端并登录。在准备运行示例的终端检查本机命令、登录状态和 `app-server` 的 `--stdio` 支持。
 
 ```bash
 command -v codex
@@ -224,17 +224,56 @@ codex login status
 codex app-server --help
 ```
 
-这些命令不能确认账号是否有权使用实验中的模型 ID。只有具备对应授权时再执行 `release run`。仅部署和测试本地 Jev 可跳过此节。
+这些命令不能确认账号是否有权使用示例指定的模型 ID。只有具备对应授权时再执行 `release run`。仅部署和测试本地 Jev 可跳过此节。
 
-[六例运行入口](../streamrua/v05/release/run.py)通过已授权的 `codex app-server --stdio` 调用视觉模型。Astra（`gpt-6.3-astra`）负责规划与最终裁决。Luna（`gpt-6-luna`，推理档位 `none`）负责独立复核和异步回答，默认请求 `priority`，`--standard-luna` 可关闭加速。`--monitor off` 关闭持续监督，仍保留 Jev 意图判断、发言核验及独立回答请求。正式执行可能向服务发送仿真图像、已收到的用户指令及执行上下文，请按实际授权和预算运行。
-
-`release run` 可用 `--planner-effort low`、`medium` 或 `high` 设定 Astra 推理档位，默认为 `low`，Luna 的档位单独配置。持续监督可设为 `active`、`shadow` 或 `off`。`shadow` 保留观察开销，报告不触发干预。通用会话默认不限调用次数，六例实验还受墙钟时限约束。用 `./run.sh release run --help` 核对所有选项。语音单独生成、按证据核验并可取消，未通过的候选不会自动补成一句答复。
+[示例运行入口](../streamrua/v05/release/run.py)通过已授权的 `codex app-server --stdio` 调用视觉模型。Astra（`gpt-6.3-astra`）负责规划与最终裁决。Luna（`gpt-6-luna`，推理档位 `none`）使用独立会话进行复核和异步回答。发言须通过证据核验，允许用户打断。未通过核验时保持沉默。
 
 `demo milk` 等固定任务也可用 `--api-base` 和 `--model` 指定支持流式视觉的 Chat Completions 服务，通过 `STREAMRUA_API_KEY` 提供密钥。这两个选项仅适用于支持该后端的 `demo` 入口。
 
+<a id="run-options"></a>
+
+## 运行示例
+
+选择[六个示例](../README.md#仿真演示)中的一个，准备对应平台、本地语音、Jev 和远程模型。以下命令只检查 L1 的语音输入并列出可用选项，不会启动仿真。
+
+```bash
+./run.sh release check l1
+./run.sh release run --help
+```
+
+> [!WARNING]
+> `release run`、`demo` 和 `run` 会登记运行记录，可能向远程模型发送仿真画面、用户指令文本与执行上下文并产生费用。请在确认权限和预算后执行。
+
+运行 `./run.sh release run l1` 即可启动一次 LIBERO 示例。其他编号为 `l2`、`t1`、`t2`、`d1`、`d2`。在编号后追加可选参数。
+
+| 选项 | 作用 |
+| --- | --- |
+| `--duration` | 预热后的运行时限，默认 480 秒 |
+| `--planner-effort` | Astra 规划和裁决的推理档位，默认 `low`，也可用 `medium` 或 `high` |
+| `--monitor` | `active` 允许监督器提请复核。`shadow` 只观察和记录，仍有调用开销。`off` 关闭持续监督，保留意图判断、发言核验与独立回答 |
+| `--standard-luna` | 关闭两路 Luna 默认请求的 `priority` 服务 |
+| `--planner`、`--reviews`、`--patrols`、`--repairs`、`--replies` | 分别限制规划、复核、远程巡检、修正和回答次数。未指定的项默认不限次数 |
+
+每次执行单独写入 `$V05_REGISTRY/release/<case>/attempt-NNN/`，默认在仓库旁的 `../runs/` 下。`ticket.json` 保存配置，`events.jsonl` 和 `states.jsonl` 分别保存事件与物理采样。启动失败时记录可能不完整。独立评分需单独执行。
+
+<a id="replay"></a>
+
+## 离线评分和重新渲染
+
+将 `TAKE` 设为自己已封存的 L1 原始目录的绝对路径。准备好对应平台、资产与 FFmpeg 后，可按下例重新评分并从广角机位导出视频。两条命令都不调用模型。下载的播放包只用于观看，重新渲染需要原始物理采样。
+
+```bash
+export V05_REGISTRY="${V05_REGISTRY:-$PWD/../runs}"
+take="${TAKE:?Set TAKE to an existing l1 attempt directory}"
+mkdir -p "$V05_REGISTRY/exports"
+out=$(mktemp -d "$V05_REGISTRY/exports/replay.XXXXXXXX")
+./run.sh release score l1 "$take" --output "$out/report.json"
+./run.sh release render l1 "$take" --view wide --output "$out/wide.mov"
+```
+
 ### 测试与视频导出
 
-`./run.sh test` 使用主机环境。`./run.sh test libero -rs` 和 `./run.sh test twin -rs` 使用对应平台的解释器，需在其中安装 pytest。设置 `V05_LIVE_VIEW_ARCHIVE` 可测试 LIBERO 相机复原，设置 `STREAMRUA_TWIN_GALLERY` 可复核 RoboTwin 旧记录。依赖本地资产的测试会按可用条件启用。
+`./run.sh test` 使用主机环境。`./run.sh test libero -rs` 和 `./run.sh test twin -rs` 使用对应平台的解释器，需在其中安装 pytest。设置 `V05_LIVE_VIEW_ARCHIVE` 可测试 LIBERO 相机复原，设置 `STREAMRUA_TWIN_GALLERY` 可复核 RoboTwin 录制数据。依赖本地资产的测试会按可用条件启用。
 
 [原生机位母版](../streamrua/v05/release/media.py)使用 1920×1080、30 fps、BT.709 和 H.264 4:4:4。[剪辑与转码](../tools/v05/edition.py)需要开发环境中的 PyAV 和系统 `PATH` 上的 `ffmpeg`、`ffprobe`，FFmpeg 需支持 `libx264` 和 AAC。[发布视频](../tools/v05/encode.py)使用 4:2:0 和 48 kHz AAC。`FFMPEG_EXE` 可以指定母版编码器，后期工具仍直接查找系统命令。[展映页](../tools/v05/screening.py)可选安装 `fonttools` 生成 WOFF 子集，缺少时嵌入随附 TTF。
 
